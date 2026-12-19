@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DigitalShelf — Digital Products</title>
+<meta name="description" content="Storefront for digital products with variants, discounts, licence tokens and a labelled checkout simulation. Free, MIT, offline.">
+<meta name="theme-color" content="#1d4ed8">
+<!-- Original work, MIT licence. One autonomous file: no external assets, no CDN, no tracking. Works offline. -->
+<style>
+:root{--accent:#1d4ed8}
+:root{--bg:#f6f3ec;--panel:#fffdf8;--inset:#efe9db;--ink:#191c22;--muted:#5d6470;--line:#ddd5c3;--danger:#b42318;--ok:#127a52;--warn:#9a5b00;--radius:16px;--shadow:0 1px 2px rgba(25,28,34,.05),0 14px 34px rgba(25,28,34,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body[data-density="compact"]{font-size:14px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:99}
+.wrap{max-width:1240px;margin:auto;padding:1rem 1rem 3rem}
+.topbar{display:flex;align-items:center;gap:.8rem;padding:.7rem 0}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:850;letter-spacing:.03em;flex:none}
+.topbar strong{font-size:1.05rem;letter-spacing:-.02em}.topbar .sub{color:var(--muted);font-size:.83rem}
+.top-actions{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.hero{background:var(--ink);color:#f7f3e9;border-radius:22px;padding:1.5rem 1.6rem;box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:1rem}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--accent) 26%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 26%,transparent) 1px,transparent 1px);background-size:44px 44px;opacity:.32;pointer-events:none}
+.hero>*{position:relative}.eyebrow{margin:0 0 .35rem;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:800;color:color-mix(in srgb,var(--accent) 45%,#fff)}
+.hero h1{margin:0 0 .4rem;font-size:clamp(1.65rem,3.6vw,2.45rem);letter-spacing:-.035em;line-height:1.1}
+.hero p{margin:0;color:#d9dbe0;max-width:860px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:.9rem 1rem}
+.stat b{display:block;font-size:1.55rem;letter-spacing:-.03em;line-height:1.1}.stat span{color:var(--muted);font-size:.85rem}
+.tabs{display:flex;gap:.45rem;overflow-x:auto;padding:.35rem 0 .8rem;scrollbar-width:none}
+.tabs button{white-space:nowrap;border-radius:999px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem;box-shadow:0 1px 2px rgba(25,28,34,.04)}
+.card h2,.card h3{margin:.1rem 0 .6rem;letter-spacing:-.025em}
+.muted{color:var(--muted)}.small{font-size:.87rem}.row{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.stack{display:grid;gap:.7rem}
+button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;padding:.52rem .85rem;cursor:pointer;font:inherit;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;transition:border-color .15s,background .15s,transform .15s}
+button:hover,.btn:hover{border-color:var(--accent)}button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:750}
+button.dark{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+button.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+button.ghost-danger{color:var(--danger)}button.small-btn{min-height:44px;padding:.35rem .65rem;font-size:.9rem}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:.6rem .7rem;font:inherit;background:#fff;color:var(--ink);min-height:44px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:3px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+textarea{min-height:88px;resize:vertical}label{display:grid;gap:.28rem;font-weight:620;font-size:.9rem}
+label.inline{display:flex;align-items:center;gap:.5rem;font-weight:550}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--accent);flex:none}
+input[type=range]{accent-color:var(--accent)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:.6rem;margin-bottom:1rem}
+.pill{display:inline-block;padding:.14rem .55rem;border-radius:999px;background:var(--inset);font-size:.78rem;font-weight:720}
+.pill.ok{background:#dcf2e6;color:#075e43}.pill.warn{background:#fdeeda;color:#8a4b00}.pill.bad{background:#fde3e0;color:#8f1d14}.pill.accent{background:color-mix(in srgb,var(--accent) 15%,#fff);color:var(--accent)}
+.item{border:1px solid var(--line);border-radius:13px;padding:.85rem;background:#fff}
+.list{display:grid;gap:.6rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+.table-wrap{overflow-x:auto}
+.bar{height:10px;background:var(--inset);border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:.7rem;align-items:center;margin:.45rem 0}
+.kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(262px,300px);gap:1rem;overflow-x:auto;padding-bottom:.8rem;scroll-snap-type:x proximity}
+.column{background:var(--inset);border:1px dashed #c9bfa6;border-radius:16px;padding:.85rem;min-height:280px;scroll-snap-align:start}
+.column.dragover{outline:3px solid var(--accent);outline-offset:-3px}
+.column.over-wip{border-color:var(--danger);background:#fbeae7}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:.8rem;margin:.6rem 0;box-shadow:0 2px 8px rgba(25,28,34,.06);cursor:grab}
+.kcard h4{margin:.25rem 0}.kcard.overdue{border-left:4px solid var(--danger)}
+.heat{display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:16px;gap:3px;overflow-x:auto;padding:.4rem 0}
+.heat i{width:16px;height:16px;border-radius:4px;background:var(--inset);display:block}
+.heat i.l1{background:color-mix(in srgb,var(--accent) 35%,#fff)}.heat i.l2{background:color-mix(in srgb,var(--accent) 65%,#fff)}.heat i.l3{background:var(--accent)}.heat i.freeze{background:repeating-linear-gradient(45deg,#bcd6e8 0 3px,#e7f0f7 3px 6px)}
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+video{width:100%;max-height:540px;background:#101216;border-radius:16px}
+pre{overflow:auto;background:var(--inset);padding:.85rem;border-radius:12px;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
+.kbd{font-family:ui-monospace,monospace;background:var(--inset);padding:.08rem .38rem;border-radius:6px;border:1px solid var(--line)}
+details{margin-top:.7rem}summary{cursor:pointer;font-weight:720;min-height:44px;display:flex;align-items:center}
+.notice{border:1px solid color-mix(in srgb,var(--accent) 45%,#fff);background:color-mix(in srgb,var(--accent) 9%,#fff);border-radius:13px;padding:.85rem 1rem}
+.notice.warn{border-color:#e5c07b;background:#fdf3df}
+#toast{position:fixed;right:1rem;bottom:1rem;background:var(--ink);color:#fff;padding:.85rem 1.05rem;border-radius:13px;opacity:0;pointer-events:none;transition:opacity .18s;z-index:60;max-width:min(440px,92vw);box-shadow:var(--shadow)}
+#toast.show{opacity:1}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:1.4rem;text-align:center;color:var(--muted)}
+.avatar{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,#fff);color:var(--accent);font-weight:800;font-size:.75rem;border:1px solid color-mix(in srgb,var(--accent) 35%,#fff)}
+.progress-ring{font-variant-numeric:tabular-nums}
+.footer{margin-top:2rem;color:var(--muted);font-size:.85rem;text-align:center}
+@media(max-width:760px){.wrap{padding:.7rem .7rem 2.5rem}.toolbar{grid-template-columns:1fr 1fr}.hero{padding:1.15rem}.top-actions .hide-sm{display:none}.bar-row{grid-template-columns:90px 1fr auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+
+<style id="appforge-v3-style">
+.v3bar{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,720px)}
+.v3bar button,.v3panel button{min-height:44px;border:1px solid #1c1917;border-radius:999px;background:#fffdf7;color:#1c1917;padding:9px 13px;font:700 13px system-ui;box-shadow:0 8px 24px #0002;cursor:pointer}
+.v3bar button:focus-visible,.v3panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v3panel{position:fixed;inset:auto 14px 70px auto;z-index:9999;width:min(94vw,520px);max-height:78vh;overflow:auto;background:#fffdf7;color:#1c1917;border:1px solid #1c1917;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0004;font:15px/1.5 system-ui}
+.v3panel h2{margin:0 40px 8px 0;font-size:22px}.v3panel input{width:100%;min-height:44px;border:1px solid #78716c;border-radius:12px;padding:10px;margin:8px 0}
+.v3close{position:absolute;right:12px;top:12px}.v3list{display:grid;gap:7px}.v3list button{text-align:left;border-radius:12px;box-shadow:none}
+.v3check{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #e7e5e4}.v3muted{color:#57534e}
+.v3tour{outline:4px solid #f59e0b!important;outline-offset:4px!important;scroll-margin:90px}
+html.v3-large{font-size:18px}html.v3-contrast body{filter:contrast(1.18)}html.v3-motion *{transition:none!important;animation:none!important}
+@media print{.v3bar,.v3panel{display:none!important}body{background:#fff!important}}
+@media(max-width:640px){.v3bar{left:8px;right:8px;bottom:8px}.v3bar button{padding:8px 10px}.v3panel{right:8px;left:8px;width:auto;bottom:118px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:2rem;font-family:system-ui">This app needs JavaScript. All data stays in your browser.</p></noscript>
+<script>
+'use strict';
+/* Shared local-first runtime (inlined in every standalone file). */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const todayISO=(d=new Date())=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtDate=iso=>iso?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(new Date(iso.length<=10?iso+'T12:00:00':iso)):'—';
+const money=(cents,cur='EUR')=>{try{return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur}).format((Number(cents)||0)/100)}catch{return ((Number(cents)||0)/100).toFixed(2)+' '+cur}};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';
+const slugify=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'item';
+let state=null, focusRestore=null;
+const storeKey=()=> 'appforge-v2-'+SLUG;
+function loadState(){
+  let raw=null; try{raw=localStorage.getItem(storeKey())}catch(e){}
+  if(raw){try{const p=JSON.parse(raw);const s=seed();state={...s,...p,settings:{...s.settings,...(p.settings||{})},ui:{...s.ui,...(p.ui||{})}};return}catch(e){}}
+  state=seed(); saveState();
+}
+function saveState(){try{localStorage.setItem(storeKey(),JSON.stringify(state))}catch(e){toast('Storage is full or blocked — export a JSON backup now.')}}
+function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)}
+function download(name,content,type='application/json'){const b=content instanceof Blob?content:new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400)}
+const csvCell=v=>{const s=String(v??'');return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCSV=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\n');
+function parseCSV(text){
+  const rows=[];let row=[],cur='',q=false;const s=String(text||'').replace(/\r\n?/g,'\n');
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){if(c==='"'&&s[i+1]==='"'){cur+='"';i++}else if(c==='"')q=false;else cur+=c}
+    else if(c==='"')q=true;
+    else if(c===','||c===';'||c==='\t'){row.push(cur.trim());cur=''}
+    else if(c==='\n'){row.push(cur.trim());cur='';if(row.some(x=>x!==''))rows.push(row);row=[]}
+    else cur+=c;}
+  row.push(cur.trim());if(row.some(x=>x!==''))rows.push(row);return rows;
+}
+function confirmAction(msg){return !state.settings.confirmDelete||window.confirm(msg)}
+/* ---- view helpers ---- */
+function shell(o){
+  document.body.dataset.density=state.settings.density||'comfortable';
+  const tabs=o.tabs.map(([v,label])=>`<button role="tab" aria-selected="${state.ui.view===v}" data-act="tab" data-view="${v}">${esc(label)}</button>`).join('');
+  return `<div class="wrap">
+  <header class="topbar"><div class="mark" aria-hidden="true">${esc(o.mark)}</div>
+    <div><strong>${esc(o.title)}</strong><div class="sub">${esc(state.settings.workspace||'Local workspace')} · saved in this browser only</div></div>
+    <div class="top-actions">
+      <button class="hide-sm" data-act="export-json">Export JSON</button>
+      <label class="btn hide-sm" style="cursor:pointer">Import JSON<input type="file" accept="application/json,.json" data-file="import-json" class="sr" style="position:absolute;opacity:0;width:1px;height:1px" aria-label="Import JSON backup"></label>
+      <button data-act="tab" data-view="help" aria-label="Open help">Help</button>
+    </div></header>
+  <section class="hero"><p class="eyebrow">${esc(o.eyebrow)}</p><h1>${esc(o.heading)}</h1><p>${esc(o.lede)}</p></section>
+  <section class="stats" aria-label="Key numbers">${o.stats.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</section>
+  <nav class="tabs" role="tablist" aria-label="Views">${tabs}</nav>
+  <main id="main">${o.body}</main>
+  <p class="footer">${esc(o.title)} is an original, free, MIT-licensed local-first app. No account, no tracking, no external requests. Data lives in localStorage key <code>${esc(storeKey())}</code>.</p>
+  </div>`;
+}
+const searchBox=(ph='Search…')=>`<label>Search<input id="search" type="search" data-ui="search" value="${esc(state.ui.search||'')}" placeholder="${esc(ph)}" aria-label="Search"></label>`;
+function selectUI(name,label,options){return `<label>${esc(label)}<select data-ui="${name}" aria-label="${esc(label)}">${options.map(([v,l])=>`<option value="${esc(v)}" ${String(state.ui[name])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
+function field(label,name,attrs=''){return `<label>${esc(label)}<input name="${name}" ${attrs}></label>`}
+function selectField(label,name,options,value){return `<label>${esc(label)}<select name="${name}">${options.map(([v,l])=>`<option value="${esc(v)}" ${String(value)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
+const pill=(t,cls='')=>`<span class="pill ${cls}">${esc(t)}</span>`;
+const barRow=(label,val,max,display)=>`<div class="bar-row"><span>${esc(label)}</span><div class="bar" role="img" aria-label="${esc(label)}: ${esc(display)}"><i style="width:${max?Math.min(100,Math.round(val/max*100)):0}%"></i></div><strong>${esc(display)}</strong></div>`;
+const emptyState=(t,hint)=>`<div class="empty"><strong>${esc(t)}</strong><p>${esc(hint)}</p></div>`;
+function settingsHTML(extra=''){
+  const s=state.settings;
+  return `<div class="grid2"><section class="card"><h2>Workspace settings</h2>
+  <form data-form="settings" class="stack">
+    ${field('Workspace name','workspace',`value="${esc(s.workspace||'')}" required`)}
+    ${selectField('Density','density',[['comfortable','Comfortable'],['compact','Compact']],s.density)}
+    <label class="inline"><input type="checkbox" name="confirmDelete" ${s.confirmDelete?'checked':''}> Ask before deleting</label>
+    ${extra}
+    <div class="row"><button class="primary" type="submit">Save settings</button></div>
+  </form></section>
+  <section class="card"><h2>Your data</h2><p class="muted">Everything is stored only in this browser (localStorage). Export regularly — clearing site data erases it. Import replaces the current data after validation.</p>
+  <div class="row"><button data-act="export-json">Export JSON backup</button>
+  ${typeof csvRows==='function'?'<button data-act="export-csv">Export CSV</button>':''}
+  <label class="btn" style="cursor:pointer">Import JSON<input type="file" accept="application/json,.json" data-file="import-json" style="position:absolute;opacity:0;width:1px;height:1px" aria-label="Import JSON backup"></label></div>
+  <hr style="border:none;border-top:1px solid var(--line);margin:1rem 0">
+  <div class="row"><button data-act="reseed">Restore demo data</button><button class="ghost-danger" data-act="wipe">Erase all data</button></div>
+  <p class="small muted">Keyboard: <span class="kbd">/</span> search · <span class="kbd">n</span> new item form · <span class="kbd">e</span> export JSON · <span class="kbd">?</span> help</p>
+  </section></div>`;
+}
+function helpHTML(){
+  return `<div class="stack">
+  <section class="card"><h2>What works here, honestly</h2>
+  <div class="table-wrap"><table><thead><tr><th>Capability</th><th>Status</th><th>Note</th></tr></thead><tbody>
+  ${PARITY.map(([f,s,n])=>`<tr><td><strong>${esc(f)}</strong></td><td>${pill(s,s==='Works locally'?'ok':s==='Simulated'?'warn':'accent')}</td><td>${esc(n)}</td></tr>`).join('')}
+  </tbody></table></div></section>
+  <section class="card"><h2>Connect a real backend later (optional, your account)</h2>${BACKEND_HTML}</section>
+  <section class="card"><h2>Shortcuts &amp; accessibility</h2><p><span class="kbd">/</span> focus search · <span class="kbd">n</span> jump to the first creation form · <span class="kbd">e</span> export JSON · <span class="kbd">?</span> this help. All controls are reachable by keyboard, touch targets are at least 44px, focus is visible, and motion respects your system reduced-motion setting.</p>
+  <p class="muted">${esc(LIMITS)}</p></section></div>`;
+}
+
+/* ================= app ================= */
+/* DigitalShelf — original local-first digital products store. MIT. */
+const SLUG='digitalshelf';
+function seed(){
+  const t=todayISO();
+  const products=[
+    {id:'p1',name:'Creator OS Template Pack',slug:'creator-os-template-pack',desc:'Planning templates for creators: content calendar, sponsor tracker, launch checklist. Delivered as files you own.',
+      priceCents:2900,currency:'EUR',type:'template',status:'published',tags:['templates','creator'],downloadName:'creator-os-pack.zip',downloadLimit:5,expiryDays:365,
+      variants:[{id:'v1',name:'Standard',priceCents:2900,sku:'COS-STD'},{id:'v2',name:'Pro + updates',priceCents:4900,sku:'COS-PRO'}]},
+    {id:'p2',name:'Local-First Apps Field Guide (ebook)',slug:'local-first-field-guide',desc:'A practical 140-page guide to building offline-capable web apps with localStorage, IndexedDB and honest sync.',
+      priceCents:1900,currency:'EUR',type:'ebook',status:'published',tags:['ebook','dev'],downloadName:'local-first-field-guide.pdf',downloadLimit:10,expiryDays:730,
+      variants:[{id:'v3',name:'PDF',priceCents:1900,sku:'LFG-PDF'},{id:'v4',name:'PDF + EPUB',priceCents:2400,sku:'LFG-ALL'}]},
+    {id:'p3',name:'Icon Set: 240 Outline Icons',slug:'outline-icons-240',desc:'Hand-drawn outline icons in SVG and PNG, MIT-style licence for your own projects.',
+      priceCents:1500,currency:'EUR',type:'assets',status:'published',tags:['icons','design'],downloadName:'outline-icons-240.zip',downloadLimit:5,expiryDays:365,
+      variants:[{id:'v5',name:'Personal licence',priceCents:1500,sku:'ICO-P'},{id:'v6',name:'Team licence',priceCents:5900,sku:'ICO-T'}]},
+    {id:'p4',name:'Spreadsheet Finance Kit',slug:'spreadsheet-finance-kit',desc:'Budget, invoice and tax-estimate spreadsheets with formulas explained in plain language.',
+      priceCents:1200,currency:'EUR',type:'template',status:'draft',tags:['finance','templates'],downloadName:'finance-kit.xlsx',downloadLimit:5,expiryDays:365,
+      variants:[{id:'v7',name:'Standard',priceCents:1200,sku:'FIN-STD'}]},
+  ];
+  const orders=[
+    {id:'ord_1001',customer:'Ana Martin',email:'ana@example.com',items:[{productId:'p1',variantId:'v2',name:'Creator OS Template Pack — Pro',priceCents:4900,qty:1}],
+      totalCents:4900,discountCode:'',affiliate:'MIA10',status:'simulated-paid',at:addDays(t,-9)},
+    {id:'ord_1002',customer:'Ben Osei',email:'ben@example.com',items:[{productId:'p2',variantId:'v3',name:'Local-First Field Guide — PDF',priceCents:1900,qty:1}],
+      totalCents:1710,discountCode:'LAUNCH10',affiliate:'',status:'simulated-paid',at:addDays(t,-5)},
+    {id:'ord_1003',customer:'Cleo Dubois',email:'cleo@example.com',items:[{productId:'p3',variantId:'v5',name:'Outline Icons — Personal',priceCents:1500,qty:1},{productId:'p2',variantId:'v4',name:'Field Guide — PDF + EPUB',priceCents:2400,qty:1}],
+      totalCents:3900,discountCode:'',affiliate:'MIA10',status:'simulated-paid',at:addDays(t,-2)},
+    {id:'ord_1004',customer:'Dev Patel',email:'dev@example.com',items:[{productId:'p1',variantId:'v1',name:'Creator OS Template Pack — Standard',priceCents:2900,qty:1}],
+      totalCents:2900,discountCode:'',affiliate:'',status:'refunded',at:addDays(t,-12)},
+  ];
+  const licenses=[
+    {id:'lic1',orderId:'ord_1001',productId:'p1',key:'DS-7K2P-9QX4-M1',downloadsUsed:2,limit:5,expiresAt:addDays(t,356)},
+    {id:'lic2',orderId:'ord_1002',productId:'p2',key:'DS-3AB8-ZK71-P9',downloadsUsed:1,limit:10,expiresAt:addDays(t,725)},
+    {id:'lic3',orderId:'ord_1003',productId:'p3',key:'DS-9M4C-T2WD-8R',downloadsUsed:0,limit:5,expiresAt:addDays(t,363)},
+    {id:'lic4',orderId:'ord_1003',productId:'p2',key:'DS-5GH6-NB30-L2',downloadsUsed:3,limit:10,expiresAt:addDays(t,728)},
+  ];
+  return {products,orders,licenses,
+    discounts:[{id:'d1',code:'LAUNCH10',percent:10,active:true,expires:addDays(t,30)},
+               {id:'d2',code:'STUDENT25',percent:25,active:true,expires:addDays(t,90)},
+               {id:'d3',code:'OLD5',percent:5,active:false,expires:addDays(t,-10)}],
+    affiliates:[{id:'af1',name:'Mia Chen',code:'MIA10',rate:20,clicks:132},
+                {id:'af2',name:'Sam Ortiz',code:'SAM15',rate:15,clicks:48}],
+    cart:[],visits:214,
+    settings:{workspace:'My shelf',density:'comfortable',confirmDelete:true,storeName:'The Digital Shelf',supportEmail:'support@example.com',currency:'EUR'},
+    ui:{view:'store',search:'',tag:'all',sort:'featured',editingProduct:'',orderStatus:'all',checkoutDone:''}};
+}
+function blankState(){const s=seed();s.products=[];s.orders=[];s.licenses=[];s.discounts=[];s.affiliates=[];s.cart=[];s.visits=0;return s}
+const validateImport=p=>Array.isArray(p.products)&&Array.isArray(p.orders);
+/* pure core */
+const core={
+  slugify,
+  cartTotals(cart,discount){
+    const subtotal=cart.reduce((s,i)=>s+i.priceCents*i.qty,0);
+    const discountCents=discount?Math.round(subtotal*discount.percent/100):0;
+    return{subtotal,discountCents,total:subtotal-discountCents}},
+  findDiscount(discounts,code,today){
+    const d=discounts.find(x=>x.code.toUpperCase()===String(code||'').trim().toUpperCase());
+    if(!d)return{discount:null,error:'That code does not exist.'};
+    if(!d.active)return{discount:null,error:'That code is inactive.'};
+    if(d.expires&&d.expires<today)return{discount:null,error:'That code expired on '+d.expires+'.'};
+    return{discount:d,error:''}},
+  licenseKey(seedText){let h=2166136261;const s=String(seedText);
+    for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+    const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let out='DS-';let x=h>>>0;
+    for(let i=0;i<12;i++){if(i&&i%4===0)out+='-';x=(Math.imul(x,1103515245)+12345)>>>0;out+=chars[x%chars.length]}
+    return out},
+  canDownload(license,order,today){
+    if(!license)return{ok:false,reason:'Licence not found.'};
+    if(!order||order.status==='refunded')return{ok:false,reason:'The order was refunded, so downloads are revoked.'};
+    if(license.expiresAt&&license.expiresAt<today)return{ok:false,reason:'This download link expired on '+license.expiresAt+'.'};
+    if(license.downloadsUsed>=license.limit)return{ok:false,reason:'Download limit reached ('+license.limit+'). Contact support to reset it.'};
+    return{ok:true,reason:''}},
+  affiliateStats(affiliates,orders){
+    return affiliates.map(a=>{const sales=orders.filter(o=>o.affiliate===a.code&&o.status!=='refunded');
+      const revenue=sales.reduce((s,o)=>s+o.totalCents,0);
+      return{...a,sales:sales.length,revenue,commission:Math.round(revenue*a.rate/100),
+        conversion:a.clicks?sales.length/a.clicks:0}})},
+  revenueStats(orders){
+    const paid=orders.filter(o=>o.status!=='refunded');
+    const byProduct={};paid.forEach(o=>o.items.forEach(i=>{byProduct[i.name]=(byProduct[i.name]||0)+i.priceCents*i.qty}));
+    return{revenue:paid.reduce((s,o)=>s+o.totalCents,0),orders:paid.length,
+      average:paid.length?Math.round(paid.reduce((s,o)=>s+o.totalCents,0)/paid.length):0,byProduct}},
+  customers(orders){const map={};
+    orders.forEach(o=>{const c=map[o.email]||(map[o.email]={name:o.customer,email:o.email,orders:0,spent:0,last:o.at});
+      c.orders++;if(o.status!=='refunded')c.spent+=o.totalCents;if(o.at>c.last)c.last=o.at});
+    return Object.values(map).sort((a,b)=>b.spent-a.spent)},
+};
+window.__APP_TEST__={slug:SLUG,features:['storefront','products-variants-pricing','discounts','checkout-simulation-labelled','orders','customers','license-tokens-expiry-limits','affiliates','analytics','webhook-backend-guide','csv-export','import-export-json','settings','keyboard-shortcuts'],core};
+const PARITY=[
+ ['Storefront, variants, discounts','Works locally','Search, filter, sort, cart and discount validation run on-device.'],
+ ['Checkout','Simulated','Clearly labelled simulation: no card is charged, no money moves. Orders are marked “simulated-paid”.'],
+ ['Licence & download tokens','Works locally','Expiry and download limits are enforced; the download is a generated licence file, not your real product file.'],
+ ['Orders, customers, affiliates','Works locally','Commission maths, refunds revoking downloads, customer totals.'],
+ ['Real payments & file delivery','Needs backend','Payment provider + signed file URLs + webhook, per the guide below.'],
+ ['Taxes / VAT','Not calculated','You are responsible for tax rules where you sell; a provider can handle this.'],
+];
+const BACKEND_HTML=`<p>To sell for real, keep this file as the storefront/admin and add three pieces you own:</p>
+<ol><li><strong>Checkout:</strong> create a checkout session with your payment provider (for example Stripe Checkout) from a serverless function; never embed secret keys in HTML.</li>
+<li><strong>Webhook:</strong> the provider calls your endpoint on <code>checkout.session.completed</code>; verify the signature, then create the order + licence token in your database (Supabase works). Example payload your endpoint receives:
+<pre>{
+  "type": "checkout.session.completed",
+  "data": { "object": {
+    "id": "cs_test_...",
+    "customer_email": "buyer@example.com",
+    "amount_total": 4900,
+    "currency": "eur",
+    "metadata": { "product_id": "p1", "variant_id": "v2", "affiliate": "MIA10" }
+  } }
+}</pre></li>
+<li><strong>Delivery:</strong> store product files in private object storage; the licence page checks token, expiry and download count server-side, then returns a short-lived signed URL.</li>
+<li><strong>Email:</strong> send the licence key via your email provider from the webhook handler.</li></ol>
+<p class="muted">Until then, checkout here is a labelled simulation for testing your catalogue and pricing.</p>`;
+const LIMITS='Local-first limit: checkout is simulated, product files are not hosted here, and orders live in one browser. Do not take real payments through this file alone.';
+const product=id=>state.products.find(p=>p.id===id);
+const allTags=()=>[...new Set(state.products.flatMap(p=>p.tags||[]))].sort();
+function visibleProducts(publishedOnly){
+  const q=(state.ui.search||'').toLowerCase();
+  let list=state.products.filter(p=>(!publishedOnly||p.status==='published')&&
+    (!q||(p.name+' '+p.desc+' '+(p.tags||[]).join(' ')).toLowerCase().includes(q))&&
+    (state.ui.tag==='all'||(p.tags||[]).includes(state.ui.tag)));
+  if(state.ui.sort==='price-asc')list.sort((a,b)=>a.priceCents-b.priceCents);
+  else if(state.ui.sort==='price-desc')list.sort((a,b)=>b.priceCents-a.priceCents);
+  else if(state.ui.sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
+  return list;
+}
+function storeView(){
+  const list=visibleProducts(true);
+  const totals=core.cartTotals(state.cart,state._discount||null);
+  return `<div class="notice" style="margin-bottom:1rem"><strong>Demo storefront.</strong> Checkout is a simulation — no card is charged and no money moves. Use it to test your catalogue, pricing and licence flow.</div>
+  <div class="toolbar">${searchBox('Search products…')}
+  ${selectUI('tag','Tag',[['all','All tags'],...allTags().map(t=>[t,t])])}
+  ${selectUI('sort','Sort',[['featured','Featured'],['price-asc','Price: low to high'],['price-desc','Price: high to low'],['name','Name']])}
+  <div><label>Cart</label><button style="width:100%" data-act="goto-cart">Cart · ${state.cart.reduce((s,i)=>s+i.qty,0)} items · ${money(totals.total,state.settings.currency)}</button></div></div>
+  <div class="grid">${list.map(p=>`<article class="card"><div class="row">${pill(p.type,'accent')}${(p.tags||[]).map(t=>pill(t)).join('')}</div>
+    <h3>${esc(p.name)}</h3><p class="muted small">${esc(p.desc)}</p>
+    <p><strong style="font-size:1.25rem">${money(Math.min(...p.variants.map(v=>v.priceCents)),p.currency)}</strong>
+    ${p.variants.length>1?`<span class="muted small"> and up · ${p.variants.length} variants</span>`:''}</p>
+    <p class="small muted">Instant download (${esc(p.downloadName)}) · ${p.downloadLimit} downloads · licence valid ${p.expiryDays} days</p>
+    <form data-form="add-to-cart" data-id="${p.id}" class="row">
+      <label style="flex:1">Variant<select name="variantId" aria-label="Variant for ${esc(p.name)}">
+      ${p.variants.map(v=>`<option value="${v.id}">${esc(v.name)} — ${money(v.priceCents,p.currency)}</option>`).join('')}</select></label>
+      <button class="primary" type="submit">Add to cart</button></form></article>`).join('')||emptyState('No products match','Publish a product in the Products tab, or loosen filters.')}
+  </div>
+  <section class="card" id="cart" style="margin-top:1rem"><h2>Cart &amp; simulated checkout</h2>
+  ${state.cart.length?`<div class="list">${state.cart.map((i,idx)=>`<div class="item row spread"><span><strong>${esc(i.name)}</strong>
+    <span class="muted small">× ${i.qty}</span></span><span class="row"><strong>${money(i.priceCents*i.qty,state.settings.currency)}</strong>
+    <button class="small-btn ghost-danger" data-act="remove-cart" data-idx="${idx}" aria-label="Remove ${esc(i.name)} from cart">Remove</button></span></div>`).join('')}</div>
+  <form data-form="apply-discount" class="row" style="margin-top:.8rem"><label style="flex:1">Discount code<input name="code" placeholder="LAUNCH10" value="${esc(state._discount?state._discount.code:'')}"></label>
+  <button type="submit">Apply code</button>${state._discount?pill(state._discount.code+' −'+state._discount.percent+'%','ok'):''}</form>
+  <p style="margin:.8rem 0">Subtotal ${money(totals.subtotal,state.settings.currency)}${totals.discountCents?' · discount −'+money(totals.discountCents,state.settings.currency):''} · <strong>Total ${money(totals.total,state.settings.currency)}</strong></p>
+  <form data-form="checkout" class="stack" data-new-form>
+    <div class="form-grid">${field('Your name','customer','required placeholder="Ana Martin"')}
+    ${field('Email for delivery','email','type="email" required placeholder="ana@example.com"')}
+    ${field('Affiliate code (optional)','affiliate','placeholder="MIA10"')}</div>
+    <label class="inline"><input type="checkbox" name="confirm" required> I understand this is a <strong>simulation</strong>: no payment will be taken and no real product file will be delivered.</label>
+    <button class="primary" type="submit">Simulate checkout — pay ${money(totals.total,state.settings.currency)}</button></form>`
+  :emptyState('Your cart is empty','Add a product above to test the checkout simulation.')}
+  ${state.ui.checkoutDone?`<div class="notice" style="margin-top:1rem" role="status">${state.ui.checkoutDone}</div>`:''}
+  </section>`;
+}
+function productForm(p){
+  const variantsText=p?p.variants.map(v=>v.name+':'+(v.priceCents/100).toFixed(2)+':'+v.sku).join('\n'):'Standard:19.00:SKU-1';
+  return `<form data-form="${p?'edit-product':'add-product'}" ${p?`data-id="${p.id}"`:'data-new-form'} class="stack">
+  <div class="form-grid">
+  ${field('Product name','name',`required value="${esc(p?p.name:'')}" placeholder="My ebook"`)}
+  ${field('Price ('+state.settings.currency+')','price',`type="number" step="0.01" min="0" required value="${p?(p.priceCents/100).toFixed(2):''}"`)}
+  ${selectField('Type','type',[['ebook','Ebook'],['template','Template'],['assets','Design assets'],['course','Course'],['software','Software'],['other','Other']],p?p.type:'ebook')}
+  ${selectField('Status','status',[['published','Published'],['draft','Draft']],p?p.status:'draft')}
+  ${field('Tags (space separated)','tags',`value="${esc(p?(p.tags||[]).join(' '):'')}"`)}
+  ${field('Download file name','downloadName',`value="${esc(p?p.downloadName:'product.zip')}"`)}
+  ${field('Download limit per licence','downloadLimit',`type="number" min="1" value="${p?p.downloadLimit:5}"`)}
+  ${field('Licence expiry (days)','expiryDays',`type="number" min="1" value="${p?p.expiryDays:365}"`)}
+  </div>
+  <label>Description<textarea name="desc">${esc(p?p.desc:'')}</textarea></label>
+  <label>Variants — one per line, <code>Name:price:SKU</code><textarea name="variants" aria-label="Variants, one per line">${esc(variantsText)}</textarea></label>
+  <div class="row"><button class="primary" type="submit">${p?'Save product':'Create product'}</button>
+  ${p?'<button type="button" data-act="cancel-edit">Cancel</button>':''}</div></form>`;
+}
+function productsView(){
+  const editing=state.ui.editingProduct?product(state.ui.editingProduct):null;
+  return `<div class="grid2">
+  <section class="card"><h2>${editing?'Edit product':'New product'}</h2>${productForm(editing)}
+  <h3 style="margin-top:1.2rem">Discount codes</h3><div class="list">
+  ${state.discounts.map(d=>`<div class="item row spread"><span><strong>${esc(d.code)}</strong> −${d.percent}% <span class="muted small">until ${fmtDate(d.expires)}</span></span>
+  <span class="row">${pill(d.active?'active':'inactive',d.active?'ok':'')}
+  <button class="small-btn" data-act="toggle-discount" data-id="${d.id}">${d.active?'Deactivate':'Activate'}</button>
+  <button class="small-btn ghost-danger" data-act="delete-discount" data-id="${d.id}">Delete</button></span></div>`).join('')||'<p class="muted small">No codes yet. Try LAUNCH10 in the demo.</p>'}</div>
+  <form data-form="add-discount" class="form-grid" style="margin-top:.7rem">
+    ${field('Code','code','required placeholder="SPRING20"')}
+    ${field('Percent off','percent','type="number" min="1" max="100" required value="10"')}
+    ${field('Expires','expires',`type="date" value="${addDays(todayISO(),30)}"`)}
+    <button type="submit">Create code</button></form></section>
+  <section class="card"><h2>Catalogue (${state.products.length})</h2>
+  <div class="toolbar" style="grid-template-columns:2fr 1fr">${searchBox('Search catalogue…')}
+  ${selectUI('sort','Sort',[['featured','Featured'],['price-asc','Price ↑'],['price-desc','Price ↓'],['name','Name']])}</div>
+  <div class="list">${visibleProducts(false).map(p=>`<div class="item"><div class="row spread"><strong>${esc(p.name)}</strong>
+    ${pill(p.status,p.status==='published'?'ok':'warn')}</div>
+    <p class="small muted" style="margin:.3rem 0">/${esc(p.slug)} · ${p.variants.map(v=>esc(v.name)+' '+money(v.priceCents,p.currency)).join(' · ')}</p>
+    <div class="row"><button class="small-btn" data-act="edit-product" data-id="${p.id}">Edit</button>
+    <button class="small-btn" data-act="toggle-product" data-id="${p.id}">${p.status==='published'?'Unpublish':'Publish'}</button>
+    <button class="small-btn ghost-danger" data-act="delete-product" data-id="${p.id}">Delete</button></div></div>`).join('')||emptyState('No products','Create your first product on the left.')}</div></section></div>`;
+}
+function ordersView(){
+  const list=state.orders.filter(o=>state.ui.orderStatus==='all'||o.status===state.ui.orderStatus)
+    .filter(o=>{const q=(state.ui.search||'').toLowerCase();return !q||(o.customer+' '+o.email+' '+o.id).toLowerCase().includes(q)})
+    .slice().sort((a,b)=>b.at.localeCompare(a.at));
+  const customers=core.customers(state.orders);
+  return `<div class="toolbar">${searchBox('Search orders, customers…')}
+  ${selectUI('orderStatus','Status',[['all','All statuses'],['simulated-paid','Simulated-paid'],['refunded','Refunded']])}
+  <div><label>Export</label><button style="width:100%" data-act="export-orders">Orders CSV</button></div><div></div></div>
+  <div class="grid2"><section class="card"><h2>Orders (${list.length})</h2><div class="list">
+  ${list.map(o=>`<div class="item"><div class="row spread"><strong>${esc(o.id)}</strong>${pill(o.status,o.status==='refunded'?'bad':'warn')}</div>
+    <p class="small" style="margin:.3rem 0">${esc(o.customer)} &lt;${esc(o.email)}&gt; · ${fmtDate(o.at)} · <strong>${money(o.totalCents,state.settings.currency)}</strong>
+    ${o.discountCode?' · code '+esc(o.discountCode):''}${o.affiliate?' · affiliate '+esc(o.affiliate):''}</p>
+    <p class="small muted">${o.items.map(i=>esc(i.name)).join(', ')}</p>
+    ${o.status!=='refunded'?`<button class="small-btn ghost-danger" data-act="refund-order" data-id="${o.id}">Refund (simulation)</button>`:''}
+    </div>`).join('')||emptyState('No orders match','Simulated checkouts will appear here.')}</div></section>
+  <section class="card"><h2>Customers (${customers.length})</h2><div class="list">
+  ${customers.map(c=>`<div class="item row spread"><span><span class="avatar" aria-hidden="true">${esc(initials(c.name))}</span> <strong>${esc(c.name)}</strong>
+    <span class="muted small">${esc(c.email)}</span></span><span class="small">${c.orders} orders · ${money(c.spent,state.settings.currency)} · last ${fmtDate(c.last)}</span></div>`).join('')||'<p class="muted">No customers yet.</p>'}
+  </div></section></div>`;
+}
+function licensesView(){
+  return `<section class="card"><h2>Licences &amp; download tokens</h2>
+  <p class="muted">Each licence enforces expiry and a download limit. Downloading here produces a generated licence file (proof the token works) — your real product file must be delivered by your backend with signed URLs.</p>
+  <div class="list">${state.licenses.map(l=>{const p=product(l.productId);const o=state.orders.find(x=>x.id===l.orderId);
+    const check=core.canDownload(l,o,todayISO());
+    return `<div class="item"><div class="row spread"><strong>${esc(p?p.name:'Deleted product')}</strong>
+    ${check.ok?pill('active','ok'):pill('blocked','bad')}</div>
+    <p class="small" style="margin:.3rem 0">Key <code>${esc(l.key)}</code> · order ${esc(l.orderId)}${o?' · '+esc(o.email):''}<br>
+    Downloads ${l.downloadsUsed}/${l.limit} · expires ${fmtDate(l.expiresAt)}${check.ok?'':' · <span style="color:var(--danger)">'+esc(check.reason)+'</span>'}</p>
+    <div class="row"><button class="small-btn primary" data-act="download-license" data-id="${l.id}" ${check.ok?'':'disabled'}>Download licence file</button>
+    <button class="small-btn" data-act="reset-downloads" data-id="${l.id}">Reset download count</button>
+    <button class="small-btn" data-act="extend-license" data-id="${l.id}">Extend 1 year</button></div></div>`}).join('')||emptyState('No licences yet','They are created by simulated checkout.')}</div>
+  <form data-form="verify-license" class="row" style="margin-top:1rem" data-new-form>
+  <label style="flex:1">Verify a licence key<input name="key" required placeholder="DS-XXXX-XXXX-XX"></label>
+  <button type="submit">Verify</button></form><div id="verify-result" class="small" role="status" style="margin-top:.5rem"></div></section>`;
+}
+function affiliatesView(){
+  const stats=core.affiliateStats(state.affiliates,state.orders);
+  return `<div class="grid2"><section class="card"><h2>Affiliates</h2><div class="list">
+  ${stats.map(a=>`<div class="item"><div class="row spread"><strong>${esc(a.name)}</strong>${pill(a.code,'accent')}</div>
+    <p class="small" style="margin:.3rem 0">${a.rate}% commission · ${a.clicks} clicks (recorded locally) · ${a.sales} sales · conversion ${Math.round(a.conversion*100)}%<br>
+    Revenue ${money(a.revenue,state.settings.currency)} · <strong>commission owed ${money(a.commission,state.settings.currency)}</strong></p>
+    <div class="row"><button class="small-btn" data-act="affiliate-click" data-id="${a.id}">Record a click</button>
+    <button class="small-btn ghost-danger" data-act="delete-affiliate" data-id="${a.id}">Delete</button></div></div>`).join('')||emptyState('No affiliates','Add one on the right.')}</div>
+  <p class="small muted">Share links like <code>?ref=CODE</code> on your real site; here, enter the code at simulated checkout to attribute a sale. Payouts happen outside this app.</p></section>
+  <section class="card"><h2>New affiliate</h2><form data-form="add-affiliate" class="stack" data-new-form>
+    ${field('Name','name','required placeholder="Mia Chen"')}
+    ${field('Code','code','required placeholder="MIA10"')}
+    ${field('Commission rate (%)','rate','type="number" min="1" max="90" value="20" required')}
+    <button class="primary" type="submit">Add affiliate</button></form></section></div>`;
+}
+function analyticsView(){
+  const s=core.revenueStats(state.orders);
+  const max=Math.max(1,...Object.values(s.byProduct));
+  const conversion=state.visits?Math.round(s.orders/state.visits*1000)/10:0;
+  return `<div class="grid2"><section class="card"><h2>Revenue (simulated orders)</h2>
+  <p class="muted small">All figures come from simulated checkouts in this browser — they are for testing your catalogue, not real income.</p>
+  ${barRow('Revenue',s.revenue,Math.max(1,s.revenue),money(s.revenue,state.settings.currency))}
+  ${barRow('Orders',s.orders,Math.max(1,s.orders),String(s.orders))}
+  ${barRow('Average order',s.average,Math.max(1,s.average),money(s.average,state.settings.currency))}
+  ${barRow('Store visits (local counter)',state.visits,Math.max(1,state.visits),String(state.visits))}
+  <p class="small muted">Visit-to-order conversion: <strong>${conversion}%</strong> (local counter only).</p>
+  <button data-act="record-visit">Record a store visit</button></section>
+  <section class="card"><h2>Revenue by product</h2>
+  ${Object.entries(s.byProduct).sort((a,b)=>b[1]-a[1]).map(([n,v])=>barRow(n,v,max,money(v,state.settings.currency))).join('')||'<p class="muted">No sales yet.</p>'}
+  <h3 style="margin-top:1rem">Discount usage</h3>
+  ${state.discounts.map(d=>{const used=state.orders.filter(o=>o.discountCode===d.code).length;
+    return barRow(d.code,used,Math.max(1,state.orders.length),used+' orders')}).join('')||'<p class="muted small">No codes.</p>'}
+  </section></div>`;
+}
+function viewHTML(){
+  const s=core.revenueStats(state.orders);
+  const v=state.ui.view;
+  const body=v==='products'?productsView():v==='orders'?ordersView():v==='licenses'?licensesView():
+    v==='affiliates'?affiliatesView():v==='analytics'?analyticsView():
+    v==='settings'?settingsHTML(field('Store name','storeName',`value="${esc(state.settings.storeName||'')}" required`)+
+      field('Support email','supportEmail',`type="email" value="${esc(state.settings.supportEmail||'')}"`)+
+      selectField('Store currency','currency',['EUR','USD','GBP','CHF','CAD','AUD'].map(c=>[c,c]),state.settings.currency)):
+    v==='help'?helpHTML():storeView();
+  return shell({mark:'DS',title:'DigitalShelf',eyebrow:'Digital products, local-first',heading:state.settings.storeName||'Sell digital products from one file.',
+    lede:'Storefront, variants, discounts, licence tokens with expiry and limits — checkout is an honest, labelled simulation until you connect a payment backend.',
+    stats:[[String(state.products.filter(p=>p.status==='published').length),'published products'],[money(s.revenue,state.settings.currency),'simulated revenue'],
+      [String(s.orders),'orders'],[String(state.licenses.length),'licences issued'],[String(state.affiliates.length),'affiliates']],
+    tabs:[['store','Storefront'],['products','Products'],['orders','Orders & customers'],['licenses','Licences'],['affiliates','Affiliates'],['analytics','Analytics'],['settings','Settings'],['help','Help & backend']],
+    body});
+}
+function onSettings(d){state.settings.storeName=d.storeName;state.settings.supportEmail=d.supportEmail;state.settings.currency=d.currency}
+const csvRows=()=>[['order','date','customer','email','total','currency','status','discount','affiliate','items'],
+  ...state.orders.map(o=>[o.id,o.at,o.customer,o.email,(o.totalCents/100).toFixed(2),state.settings.currency,o.status,o.discountCode,o.affiliate,o.items.map(i=>i.name).join(' | ')])];
+function parseVariants(text,fallbackPrice){
+  const variants=String(text||'').split('\n').map(s=>s.trim()).filter(Boolean).map((line,i)=>{
+    const [name,price,sku]=line.split(':').map(x=>(x||'').trim());
+    return{id:uid('v'),name:name||'Variant '+(i+1),priceCents:Math.round((parseFloat(price)||fallbackPrice)*100),sku:sku||'SKU-'+(i+1)}});
+  return variants.length?variants:[{id:uid('v'),name:'Standard',priceCents:Math.round(fallbackPrice*100),sku:'SKU-1'}];
+}
+const actions={
+  'goto-cart':()=>{const el=$('#cart');if(el)el.scrollIntoView({block:'start'})},
+  'remove-cart':d=>update(()=>{state.cart.splice(Number(d.idx),1)},'Removed from cart.'),
+  'edit-product':d=>{state.ui.editingProduct=d.id;saveState();render()},
+  'cancel-edit':()=>{state.ui.editingProduct='';saveState();render()},
+  'toggle-product':d=>update(()=>{const p=product(d.id);p.status=p.status==='published'?'draft':'published'},'Product visibility updated.'),
+  'delete-product':d=>{if(confirmAction('Delete this product? Existing orders keep their history.'))update(()=>{state.products=state.products.filter(p=>p.id!==d.id)},'Product deleted.')},
+  'toggle-discount':d=>update(()=>{const x=state.discounts.find(y=>y.id===d.id);x.active=!x.active},'Code updated.'),
+  'delete-discount':d=>{if(confirmAction('Delete this code?'))update(()=>{state.discounts=state.discounts.filter(x=>x.id!==d.id)},'Code deleted.')},
+  'export-orders':()=>{download('digitalshelf-orders.csv',toCSV(csvRows()),'text/csv');toast('Orders CSV downloaded.')},
+  'refund-order':d=>{if(confirmAction('Refund this simulated order? Its licences will be blocked.'))update(()=>{
+    state.orders.find(o=>o.id===d.id).status='refunded'},'Order refunded (simulation). Licences blocked.')},
+  'download-license':d=>{const l=state.licenses.find(x=>x.id===d.id);const p=product(l.productId);
+    const o=state.orders.find(x=>x.id===l.orderId);const check=core.canDownload(l,o,todayISO());
+    if(!check.ok){toast(check.reason);return}
+    l.downloadsUsed++;saveState();
+    download((p?p.downloadName:'licence')+'.licence.txt',
+      `DigitalShelf licence\nProduct: ${p?p.name:'—'}\nLicence key: ${l.key}\nOrder: ${l.orderId}\nLicensed to: ${o?o.email:'—'}\nDownloads used: ${l.downloadsUsed}/${l.limit}\nExpires: ${l.expiresAt}\n\nThis generated file proves the token works. Your real product file is delivered by your backend with a signed URL.\n`,'text/plain');
+    render();toast('Licence file downloaded ('+l.downloadsUsed+'/'+l.limit+').')},
+  'reset-downloads':d=>update(()=>{state.licenses.find(x=>x.id===d.id).downloadsUsed=0},'Download count reset.'),
+  'extend-license':d=>update(()=>{const l=state.licenses.find(x=>x.id===d.id);l.expiresAt=addDays(l.expiresAt>todayISO()?l.expiresAt:todayISO(),365)},'Licence extended by one year.'),
+  'affiliate-click':d=>update(()=>{state.affiliates.find(a=>a.id===d.id).clicks++},'Click recorded locally.'),
+  'delete-affiliate':d=>{if(confirmAction('Delete this affiliate?'))update(()=>{state.affiliates=state.affiliates.filter(a=>a.id!==d.id)},'Affiliate deleted.')},
+  'record-visit':()=>update(()=>{state.visits++},'Visit recorded in the local counter.'),
+};
+const forms={
+  'add-to-cart':(d,f)=>update(()=>{const p=product(f.dataset.id);const v=p.variants.find(x=>x.id===d.variantId)||p.variants[0];
+    const existing=state.cart.find(i=>i.productId===p.id&&i.variantId===v.id);
+    if(existing)existing.qty++;else state.cart.push({productId:p.id,variantId:v.id,name:p.name+' — '+v.name,priceCents:v.priceCents,qty:1})},'Added to cart.'),
+  'apply-discount':d=>{const {discount,error}=core.findDiscount(state.discounts,d.code,todayISO());
+    if(error){toast(error);return}state._discount=discount;saveState();render();toast('Code applied: −'+discount.percent+'%.')},
+  checkout:d=>{const totals=core.cartTotals(state.cart,state._discount||null);
+    const orderId='ord_'+(1000+state.orders.length+1)+'_'+Math.random().toString(36).slice(2,6);
+    const items=clone(state.cart);
+    state.orders.push({id:orderId,customer:d.customer.trim(),email:d.email.trim().toLowerCase(),items,
+      totalCents:totals.total,discountCode:state._discount?state._discount.code:'',
+      affiliate:d.affiliate.trim().toUpperCase(),status:'simulated-paid',at:todayISO()});
+    const keys=[];
+    items.forEach(i=>{const p=product(i.productId);const key=core.licenseKey(orderId+i.productId+Date.now());
+      state.licenses.push({id:uid('lic'),orderId,productId:i.productId,key,downloadsUsed:0,
+        limit:p?p.downloadLimit:5,expiresAt:addDays(todayISO(),p?p.expiryDays:365)});keys.push(key)});
+    state.cart=[];state._discount=null;
+    state.ui.checkoutDone=`<strong>Simulation complete.</strong> Order ${esc(orderId)} for ${money(totals.total,state.settings.currency)} was recorded as simulated-paid. No payment was taken. Licence key${keys.length>1?'s':''}: ${keys.map(k=>'<code>'+esc(k)+'</code>').join(' ')} — find them in the Licences tab.`;
+    saveState();render();toast('Simulated checkout complete. No money moved.')},
+  'add-product':d=>update(()=>{const price=parseFloat(d.price)||0;
+    state.products.push({id:uid('p'),name:d.name.trim(),slug:slugify(d.name),desc:d.desc.trim(),
+      priceCents:Math.round(price*100),currency:state.settings.currency,type:d.type,status:d.status,
+      tags:d.tags.split(/\s+/).filter(Boolean),downloadName:d.downloadName.trim()||'product.zip',
+      downloadLimit:Math.max(1,parseInt(d.downloadLimit)||5),expiryDays:Math.max(1,parseInt(d.expiryDays)||365),
+      variants:parseVariants(d.variants,price)})},'Product created.'),
+  'edit-product':(d,f)=>update(()=>{const p=product(f.dataset.id);const price=parseFloat(d.price)||0;
+    Object.assign(p,{name:d.name.trim(),slug:slugify(d.name),desc:d.desc.trim(),priceCents:Math.round(price*100),
+      type:d.type,status:d.status,tags:d.tags.split(/\s+/).filter(Boolean),
+      downloadName:d.downloadName.trim()||'product.zip',downloadLimit:Math.max(1,parseInt(d.downloadLimit)||5),
+      expiryDays:Math.max(1,parseInt(d.expiryDays)||365),variants:parseVariants(d.variants,price)});
+    state.ui.editingProduct=''},'Product saved.'),
+  'add-discount':d=>update(()=>{const code=d.code.trim().toUpperCase();
+    if(state.discounts.some(x=>x.code===code)){toast('That code already exists.');return}
+    state.discounts.push({id:uid('d'),code,percent:Math.min(100,Math.max(1,parseInt(d.percent)||10)),active:true,expires:d.expires})},'Discount code created.'),
+  'add-affiliate':d=>update(()=>{const code=d.code.trim().toUpperCase();
+    if(state.affiliates.some(a=>a.code===code)){toast('That affiliate code already exists.');return}
+    state.affiliates.push({id:uid('af'),name:d.name.trim(),code,rate:Math.min(90,Math.max(1,parseInt(d.rate)||20)),clicks:0})},'Affiliate added.'),
+  'verify-license':d=>{const l=state.licenses.find(x=>x.key.toUpperCase()===d.key.trim().toUpperCase());
+    const el=$('#verify-result');
+    if(!l){el.innerHTML='<strong style="color:var(--danger)">Key not found.</strong> Check for typos.';return}
+    const o=state.orders.find(x=>x.id===l.orderId);const check=core.canDownload(l,o,todayISO());
+    el.innerHTML=check.ok?`<strong style="color:var(--ok)">Valid licence</strong> for ${esc((product(l.productId)||{}).name||'product')} — ${l.limit-l.downloadsUsed} downloads left, expires ${fmtDate(l.expiresAt)}.`
+      :`<strong style="color:var(--danger)">Blocked:</strong> ${esc(check.reason)}`},
+};
+
+/* ================= runtime ================= */
+
+function render(){
+  $('#app').innerHTML=viewHTML();
+  if(typeof afterRender==='function')afterRender();
+  if(focusRestore){const el=document.getElementById(focusRestore.id);if(el){el.focus();try{el.setSelectionRange(focusRestore.pos,focusRestore.pos)}catch(e){}}focusRestore=null}
+}
+function update(fn,msg){fn();saveState();render();if(msg)toast(msg)}
+const genericActions={
+  tab:d=>{state.ui.view=d.view;saveState();render();window.scrollTo({top:0})},
+  'export-json':()=>{const copy=clone(state);delete copy.ui;download(SLUG+'-backup.json',JSON.stringify(copy,null,2));toast('JSON backup downloaded.')},
+  'export-csv':()=>{if(typeof csvRows==='function'){download(SLUG+'.csv',toCSV(csvRows()),'text/csv');toast('CSV downloaded.')}},
+  reseed:()=>{if(confirmAction('Replace current data with the demo data?')){const ui=state.ui;state=seed();state.ui={...state.ui,...ui};saveState();render();toast('Demo data restored.')}},
+  wipe:()=>{if(window.confirm('Erase ALL data in this app? This cannot be undone.')){localStorage.removeItem(storeKey());state=seed();state=(typeof blankState==="function")?blankState():state;saveState();render();toast('Data erased.')}},
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const act=el.dataset.act;
+  if(actions[act])actions[act](el.dataset,el,e);
+  else if(genericActions[act])genericActions[act](el.dataset,el,e);
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+  const data=Object.fromEntries(new FormData(f).entries());
+  if(forms[f.dataset.form])forms[f.dataset.form](data,f);
+  else if(f.dataset.form==='settings'){state.settings.workspace=data.workspace;state.settings.density=data.density;state.settings.confirmDelete=!!data.confirmDelete;if(typeof onSettings==='function')onSettings(data);saveState();render();toast('Settings saved.')}
+});
+document.addEventListener('input',e=>{
+  const el=e.target.closest('[data-ui]');if(!el||el.tagName==='SELECT')return;
+  state.ui[el.dataset.ui]=el.type==='checkbox'?el.checked:el.value;
+  if(el.id)focusRestore={id:el.id,pos:el.selectionStart};
+  saveState();render();
+});
+document.addEventListener('change',async e=>{
+  const el=e.target.closest('[data-ui]');
+  if(el&&el.tagName==='SELECT'){state.ui[el.dataset.ui]=el.value;saveState();render();return}
+  const file=e.target.closest('[data-file]');
+  if(file&&file.files&&file.files[0]){
+    const f=file.files[0];
+    if(file.dataset.file==='import-json'){
+      try{const p=JSON.parse(await f.text());if(!p||typeof p!=='object'||!validateImport(p))throw new Error('shape');
+        if(!window.confirm('Import this backup? It replaces current data.'))return;
+        const s=seed();state={...s,...p,settings:{...s.settings,...(p.settings||{})},ui:{...s.ui,...state.ui}};saveState();render();toast('Backup imported.')}
+      catch(err){toast('That file is not a valid backup for this app. Nothing changed.')}
+    }else if(typeof fileHandlers==='object'&&fileHandlers[file.dataset.file]){fileHandlers[file.dataset.file](f)}
+    file.value='';
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const t=e.target;if(t.matches('input,textarea,select,[contenteditable]'))return;
+  if(e.key==='/'){e.preventDefault();const s=$('#search');if(s)s.focus()}
+  else if(e.key==='?'){state.ui.view='help';saveState();render()}
+  else if(e.key==='e'){genericActions['export-json']()}
+  else if(e.key==='n'){const f=$('[data-new-form] input,[data-new-form] textarea,[data-new-form] select');if(f){f.focus();f.scrollIntoView({block:'center'})}}
+});
+loadState();render();
+
+</script>
+
+<script id="appforge-v3-script">
+(()=>{const APP="11-digitalshelf-products",PARITY=["Storefront", "Products variants", "Discounts", "Checkout simulation", "Licences", "Affiliates analytics"],K='appforge-v3:'+APP+':';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},set(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+let panel;
+function close(){panel?.remove();panel=null}
+function show(title,html){close();panel=document.createElement('section');panel.className='v3panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title);panel.innerHTML=`<button class="v3close" aria-label="Close">×</button><h2>${title}</h2>${html}`;document.body.append(panel);panel.querySelector('.v3close').onclick=close;panel.querySelector('input,button:not(.v3close)')?.focus()}
+function log(action){const a=store.get('activity',[]);a.unshift({at:new Date().toISOString(),action});store.set('activity',a.slice(0,100))}
+function snapshot(label){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(K+'snap'))data[k]=localStorage.getItem(k)}const snaps=store.get('snapshots',[]);snaps.unshift({label,at:new Date().toISOString(),data});store.set('snapshots',snaps.slice(0,10));log('Snapshot '+label);alert('Snapshot saved. Restore from Parity → Snapshots.')}
+function restore(i){const s=store.get('snapshots',[])[i];if(!s||!confirm('Restore snapshot from '+s.at+'? Current local data will be replaced.'))return;const keep=localStorage.getItem(K+'snapshots');Object.keys(localStorage).forEach(k=>{if(!k.startsWith(K))localStorage.removeItem(k)});Object.entries(s.data).forEach(([k,v])=>localStorage.setItem(k,v));if(keep)localStorage.setItem(K+'snapshots',keep);location.reload()}
+function commands(){const q=prompt('Command palette — type part of a button or heading');if(q===null)return;const items=$$('button,a,h1,h2,h3').filter(e=>e.offsetParent&&e.textContent.trim().toLowerCase().includes(q.toLowerCase())).slice(0,30);show('Command palette',items.length?'<div class="v3list">'+items.map((e,i)=>`<button data-i="${i}">${e.textContent.trim().slice(0,100)}</button>`).join('')+'</div>':'<p>No matching visible command.</p>');panel?.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();const e=items[+b.dataset.i];e.scrollIntoView({behavior:'smooth',block:'center'});if(e.matches('button,a'))e.click()})}
+function tour(){const secs=$$('main section,main article,main .card,section').filter(e=>e.offsetParent).slice(0,8);if(!secs.length)return alert('No sections found.');let i=0;const step=()=>{secs.forEach(e=>e.classList.remove('v3tour'));if(i>=secs.length)return close();const e=secs[i];e.classList.add('v3tour');e.scrollIntoView({behavior:'smooth',block:'center'});show('Guided tour '+(i+1)+'/'+secs.length,`<p>${(e.querySelector('h1,h2,h3')?.textContent||'Workspace section').trim()}</p><button id="v3next">${i===secs.length-1?'Finish':'Next'}</button>`);$('#v3next').onclick=()=>{i++;step()}};step()}
+function parity(){const done=store.get('parity',{}),snaps=store.get('snapshots',[]),acts=store.get('activity',[]);
+show('Exact workflow parity',`<p class="v3muted">Original implementation. Check each screen/flow after testing it. Hosted-only layers remain documented in the suite parity guide.</p>`+PARITY.map((x,i)=>`<label class="v3check"><input type="checkbox" data-p="${i}" ${done[i]?'checked':''}> ${x}</label>`).join('')+`<h3>Snapshots</h3><div class="v3list">${snaps.map((s,i)=>`<button data-r="${i}">Restore ${new Date(s.at).toLocaleString()} — ${s.label}</button>`).join('')||'<span class="v3muted">None yet</span>'}</div><h3>Recent activity</h3><ul>${acts.slice(0,8).map(a=>`<li>${new Date(a.at).toLocaleTimeString()} — ${a.action}</li>`).join('')||'<li>No activity yet</li>'}</ul>`);
+panel.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{done[c.dataset.p]=c.checked;store.set('parity',done);log('Parity '+(c.checked?'checked ':'unchecked ')+PARITY[c.dataset.p])});
+panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restore(+b.dataset.r))}
+function access(){show('Accessibility & display',`<div class="v3list"><button data-a="large">Toggle larger text</button><button data-a="contrast">Toggle higher contrast</button><button data-a="motion">Toggle reduced motion</button><button data-a="print">Print / save PDF</button></div><p class="v3muted">Shortcuts: Ctrl/Cmd+K command palette · Ctrl/Cmd+Shift+S snapshot · ? this help</p>`);
+panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='print')return print();document.documentElement.classList.toggle('v3-'+b.dataset.a);store.set('display',document.documentElement.className);log('Display '+b.dataset.a)})}
+function backup(){const blob=new Blob([JSON.stringify({app:APP,exportedAt:new Date().toISOString(),localStorage:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP+'-backup.json';a.click();URL.revokeObjectURL(a.href);log('Backup exported')}
+const bar=document.createElement('nav');bar.className='v3bar';bar.setAttribute('aria-label','AppForge v3 tools');
+[['Tour',tour],['⌘K Commands',commands],['Parity',parity],['Snapshot',()=>snapshot('manual')],['Backup',backup],['Access',access]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b)});
+document.body.append(bar);
+const saved=store.get('display','');['v3-large','v3-contrast','v3-motion'].forEach(c=>{if(saved.includes(c))document.documentElement.classList.add(c)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commands()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshot('shortcut')}if(e.key==='?'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))access();if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.v3bar,.v3panel'))log(b.textContent.trim().slice(0,80)||'Button')},true);
+window.AppForgeV3={app:APP,parity:PARITY,snapshot,commands,tour,backup};
+})();
+</script>
+<style id="appforge-v4-style">
+#v4-launcher{position:fixed;left:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--ink,#191c22);background:var(--accent,#0f766e);color:#fff;font:800 15px system-ui;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+#v4-launcher:focus-visible,#v4-panel button:focus-visible,#v4-panel input:focus-visible,#v4-panel select:focus-visible,#v4-panel textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#v4-panel{position:fixed;left:14px;bottom:74px;z-index:9998;width:min(96vw,760px);max-height:84vh;display:none;flex-direction:column;background:#fffdf8;color:#191c22;border:1px solid #ddd5c3;border-radius:20px;box-shadow:0 24px 60px rgba(25,28,34,.28);font:15px/1.5 system-ui}
+#v4-panel.open{display:flex}
+.v4head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:14px 16px 8px}
+.v4head strong{font-size:1.15rem;letter-spacing:-.02em;display:block}
+.v4head span{color:#5d6470;font-size:.83rem}
+.v4tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 14px 10px;border-bottom:1px solid #efe9db;scrollbar-width:none}
+.v4tabs button{min-height:44px;white-space:nowrap;border:1px solid #ddd5c3;background:#f6f3ec;border-radius:999px;padding:8px 14px;font:700 13.5px system-ui;cursor:pointer;color:#191c22}
+.v4tabs button.on{background:var(--accent,#0f766e);color:#fff;border-color:transparent}
+.v4kbd{opacity:.65;font-size:11px;font-weight:600}
+.v4body{overflow:auto;padding:6px 16px 20px}
+.v4sec{border:1px solid #efe9db;background:#fff;border-radius:14px;padding:14px;margin:12px 0}
+.v4sec h3{margin:0 0 10px;font-size:1rem;letter-spacing:-.01em}
+.v4mut{color:#5d6470;font-size:.9rem}
+.v4grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}
+.v4f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:650}
+.v4f input,.v4f select,.v4f textarea,#v4-panel textarea{width:100%;min-height:44px;border:1px solid #ddd5c3;border-radius:10px;padding:9px 11px;font:inherit;background:#fffdf8;color:#191c22}
+#v4-panel textarea{margin-top:8px}
+.v4row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.v4btn{min-height:44px;border:1px solid #191c22;border-radius:999px;background:#fffdf7;color:#191c22;padding:9px 15px;font:700 13.5px system-ui;cursor:pointer;display:inline-flex;align-items:center}
+.v4btn.primary{background:var(--accent,#0f766e);color:#fff;border-color:transparent}
+.v4btn.danger{border-color:#b42318;color:#b42318}
+.v4list{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.v4list li{border:1px solid #efe9db;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fffdf8}
+.v4list li .grow{flex:1;min-width:160px}
+.v4tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:750;background:#efe9db}
+.v4tips{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:8px}
+.v4bar-row{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}
+.v4bar-row i{display:block;height:14px;background:#efe9db;border-radius:99px;overflow:hidden}
+.v4bar-row i b{display:block;height:100%;background:var(--accent,#0f766e);border-radius:99px}
+.v4canvas{width:100%;height:180px;display:block}
+.v4keys{margin:0;padding-left:1.1rem}
+.v4keys kbd,.v4sec kbd{background:#efe9db;border:1px solid #ddd5c3;border-bottom-width:2px;border-radius:6px;padding:1px 6px;font:700 12px system-ui}
+.v4out{white-space:pre-wrap;background:#f6f3ec;border-radius:12px;padding:10px 12px;margin-top:8px;min-height:20px}
+.v4gauge{height:20px;background:#efe9db;border-radius:99px;overflow:hidden}
+.v4gauge b{display:block;height:100%;background:var(--accent,#0f766e)}
+.v4cover{height:54px;border-radius:10px;margin-bottom:8px}
+.v4cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.v4card{border:1px solid #efe9db;border-radius:14px;padding:10px;background:#fff}
+.v4table{width:100%;border-collapse:collapse;font-size:.92rem}
+.v4table th,.v4table td{text-align:left;padding:8px 6px;border-bottom:1px solid #efe9db}
+.v4sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#v4-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);z-index:9999;background:#191c22;color:#f7f3e9;border-radius:999px;padding:10px 18px;font:650 14px system-ui;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+#v4-toast.show{opacity:1;transform:translateX(-50%)}
+body.v4-contrast{--bg:#fff;--panel:#fff;--ink:#000;--muted:#222;--line:#555}
+body.v4-contrast #v4-panel{border:2px solid #000}
+body.v4-bigtext{font-size:18px}
+body.v4-bigtext #v4-panel{font-size:17px}
+@media(max-width:640px){#v4-panel{left:8px;right:8px;width:auto;bottom:70px;max-height:86vh}.v4bar-row{grid-template-columns:84px 1fr 38px}}
+@media print{body>*{display:none!important}#v4-print{display:block!important}}
+#v4-print{display:none}
+
+</style>
+<script id="appforge-v4-script">
+window.__V4_APP__="11-digitalshelf-products";window.__V4_SLUG__="digitalshelf";window.__V4_FEATURES__=["product-bundles", "upsell-order-bump-checkout", "pay-what-you-want-minimum", "preorders", "licence-activation-simulator", "customer-library", "refund-workflow", "affiliate-payout-ledger", "local-assistant-heuristics", "optional-free-ai-endpoint-session-key", "local-automations", "advanced-analytics-canvas", "accessibility-shortcuts-aria-live", "offline-install-export-autobackup"];
+window.__V4_MODULE__=function(H){
+var S=H.S,esc=H.esc;
+S.bundles=S.bundles||[];S.purchases=S.purchases||[];S.licences=S.licences||[];S.refunds=S.refunds||[];S.payouts=S.payouts||[];S.auto=S.auto||[];S.preorders=S.preorders||{};
+function M(){var m=H.main();m.products=m.products||[];m.orders=m.orders||[];m.affiliates=m.affiliates||[];return m}
+function prodOpts(m){return m.products.map(function(p){return[p.id,p.name+' — '+H.money(p.priceCents,p.currency)]})}
+function genKey(){var a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='DS';for(var g=0;g<3;g++){s+='-';for(var i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)]}return s}
+var tabs=[
+{id:'bundles',label:'Bundles & checkout',html:function(){var m=M();
+ var h=H.sec('Product bundles','<div class="v4grid">'+H.field('Bundle name',H.inp('bd-name','','e.g. Creator Starter Bundle'))
+  +H.field('Products (Ctrl/Cmd-click for several)','<select id="bd-products" multiple size="4">'+m.products.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+' — '+H.money(p.priceCents,p.currency)+'</option>'}).join('')+'</select>')
+  +H.field('Bundle discount %',H.inp('bd-disc',20,'','number'))+'</div><div class="v4row">'+H.btn('bd-add','Create bundle','primary')+'</div>'
+  +'<ul class="v4list">'+S.bundles.map(function(b){var full=b.productIds.reduce(function(a,id){var p=m.products.filter(function(x){return x.id===id})[0];return a+(p?p.priceCents:0)},0);
+    var price=Math.round(full*(1-b.discount/100));
+    return '<li><span class="grow"><strong>'+esc(b.name)+'</strong> · '+b.productIds.length+' products<br><span class="v4mut">Separately '+H.money(full)+' → bundle '+H.money(price)+' (save '+b.discount+'%)</span></span>'+H.btn('bd-buy:'+b.id,'Buy bundle','primary')+H.btn('bd-del:'+b.id,'Delete','danger')+'</li>'}).join('')+'</ul>');
+ h+=H.sec('Checkout simulator — upsell, order bump, pay-what-you-want, pre-order',
+  '<div class="v4grid">'+H.field('Main product',H.sel('co-product',prodOpts(m)))
+  +H.field('Pricing',H.sel('co-mode',[['fixed','Fixed price'],['pwyw','Pay what you want']]))
+  +H.field('Your price (PWYW)',H.inp('co-pwyw','','','number'))
+  +H.field('PWYW minimum',H.inp('co-min',5,'','number'))
+  +H.field('Buyer email',H.inp('co-email','buyer@example.com','','email'))+'</div>'
+  +'<label class="v4f"><span><input type="checkbox" id="co-bump" style="width:auto;min-height:auto"> Order bump: add the next product at 50% off</span></label>'
+  +'<label class="v4f"><span><input type="checkbox" id="co-pre" style="width:auto;min-height:auto"> This is a pre-order (deliver on release date)</span></label>'
+  +'<div class="v4grid">'+H.field('Release date (pre-order)',H.inp('co-release',H.today(),'','date'))+'</div>'
+  +'<div class="v4row">'+H.btn('co-quote','Quote total')+H.btn('co-buy','Simulate purchase','primary')+'</div><div class="v4out" id="co-out">—</div>'
+  +'<p class="v4mut">Simulation only — no real payment is taken in this file. Connect your own payment provider to sell for real.</p>');
+ return h},
+ bind:function(root){function quote(){var m=M();var p=m.products.filter(function(x){return x.id===H.val('co-product')})[0];if(!p)return null;
+   var price=p.priceCents;
+   if(H.val('co-mode')==='pwyw'){var want=Math.round(H.num('co-pwyw')*100),min=Math.round(H.num('co-min')*100);
+    if(want<min)return{error:'Pay-what-you-want minimum is '+H.money(min)+' — your price is below it.'};price=want}
+   var items=[{name:p.name,cents:price}];
+   if(root.querySelector('#co-bump').checked){var others=m.products.filter(function(x){return x.id!==p.id});
+    if(others.length)items.push({name:others[0].name+' (order bump −50%)',cents:Math.round(others[0].priceCents/2)})}
+   var upsell=m.products.filter(function(x){return x.id!==p.id})[1];
+   return{items:items,total:items.reduce(function(a,i){return a+i.cents},0),upsell:upsell,product:p}}
+  root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4,m=M();
+   if(a==='bd-add'){var sel=root.querySelector('#bd-products');var ids=Array.prototype.map.call(sel.selectedOptions,function(o){return o.value});
+    if(!H.val('bd-name')||ids.length<2)return H.say('Name the bundle and pick at least 2 products.');
+    S.bundles.push({id:H.uid('bundle'),name:H.val('bd-name'),productIds:ids,discount:Math.min(90,Math.max(0,H.num('bd-disc')))});H.save();H.render()}
+   if(a.indexOf('bd-del:')===0){S.bundles=S.bundles.filter(function(x){return x.id!==a.slice(7)});H.save();H.render()}
+   if(a.indexOf('bd-buy:')===0){var bd=S.bundles.filter(function(x){return x.id===a.slice(7)})[0];
+    var full=bd.productIds.reduce(function(s,id){var p=m.products.filter(function(x){return x.id===id})[0];return s+(p?p.priceCents:0)},0);
+    S.purchases.push({id:H.uid('ord'),email:'buyer@example.com',items:[bd.name],totalCents:Math.round(full*(1-bd.discount/100)),at:H.today(),status:'simulated-paid'});
+    H.save();H.say('Bundle purchased (simulated) — see it in the customer library.')}
+   if(a==='co-quote'){var q=quote();root.querySelector('#co-out').textContent=q?(q.error||(q.items.map(function(i){return i.name+': '+H.money(i.cents)}).join('\n')+'\nTotal: '+H.money(q.total)+(q.upsell?'\n💡 Upsell suggestion: add “'+q.upsell.name+'” for '+H.money(q.upsell.priceCents):''))):'Pick a product.'}
+   if(a==='co-buy'){var q2=quote();if(!q2||q2.error)return H.say(q2?q2.error:'Pick a product.');
+    var email=H.val('co-email')||'buyer@example.com';var pre=root.querySelector('#co-pre').checked;
+    var order={id:H.uid('ord'),email:email,items:q2.items.map(function(i){return i.name}),totalCents:q2.total,at:H.today(),status:pre?'pre-order':'simulated-paid',release:pre?H.val('co-release'):''};
+    S.purchases.push(order);
+    var key=genKey();S.licences.push({id:H.uid('lic'),key:key,product:q2.product.name,email:email,devices:[],maxDevices:3,revoked:false});
+    H.save();root.querySelector('#co-out').textContent='✓ '+(pre?'Pre-order placed — delivery on '+order.release:'Purchase simulated')+'.\nTotal '+H.money(q2.total)+' · Licence key: '+key+'\nFind it in the customer library tab.';H.say('Purchase simulated, licence issued.')}
+  })}}
+,{id:'licences',label:'Licences & library',html:function(){var m=M();
+ var emails=[];m.orders.forEach(function(o){if(emails.indexOf(o.email)<0)emails.push(o.email)});S.purchases.forEach(function(o){if(emails.indexOf(o.email)<0)emails.push(o.email)});
+ var h=H.sec('Licence activation simulator','<div class="v4grid">'+H.field('Licence key',H.inp('lic-key','','DS-XXXX-XXXX-XXXX'))+H.field('Device name',H.inp('lic-device','','e.g. My laptop'))+'</div>'
+  +'<div class="v4row">'+H.btn('lic-activate','Activate on this device','primary')+H.btn('lic-check','Check licence')+'</div><div class="v4out" id="lic-out">—</div>'
+  +'<ul class="v4list">'+S.licences.map(function(l){return '<li><span class="grow"><strong>'+esc(l.key)+'</strong> · '+esc(l.product)+'<br><span class="v4mut">'+esc(l.email)+' · devices '+l.devices.length+'/'+l.maxDevices+(l.devices.length?': '+esc(l.devices.join(', ')):'')+(l.revoked?' · ⛔ revoked':'')+'</span></span>'
+   +l.devices.map(function(d){return H.btn('lic-deact:'+l.id+':'+encodeURIComponent(d),'Deactivate '+d)}).join('')+'</li>'}).join('')+'</ul>');
+ h+=H.sec('Customer library','<div class="v4grid">'+H.field('Customer email',H.sel('lib-email',emails.length?emails:['buyer@example.com']))+'</div><div id="lib-out"></div>');
+ return h},
+ bind:function(root){function findLic(){return S.licences.filter(function(l){return l.key===H.val('lic-key').toUpperCase()})[0]}
+  function drawLib(){var email=H.val('lib-email'),m=M();var box=root.querySelector('#lib-out');if(!box)return;
+   var mine=S.purchases.filter(function(o){return o.email===email});
+   var theirs=m.orders.filter(function(o){return o.email===email});
+   box.innerHTML='<ul class="v4list">'
+    +mine.map(function(o){return '<li><span class="grow">🛒 <strong>'+esc(o.items.join(' + '))+'</strong><br><span class="v4mut">'+esc(o.at)+' · '+H.money(o.totalCents)+' · '+esc(o.status)+(o.release?' · releases '+esc(o.release):'')+'</span></span>'+H.btn('lib-refund:'+o.id,'Request refund')+'</li>'}).join('')
+    +theirs.map(function(o){return '<li><span class="grow">📦 <strong>'+esc((o.items||[]).map(function(i){return i.name}).join(' + '))+'</strong><br><span class="v4mut">'+H.money(o.totalCents)+' · '+esc(o.status||'')+'</span></span></li>'}).join('')
+    +'</ul>'+(mine.length||theirs.length?'':'<p class="v4mut">No purchases for this email yet — simulate one in the checkout tab.</p>')}
+  drawLib();var le=root.querySelector('#lib-email');if(le)le.addEventListener('change',drawLib);
+  root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;var out=root.querySelector('#lic-out');
+   if(a==='lic-check'){var l=findLic();out.textContent=l?(l.revoked?'⛔ This licence was revoked (refund).':'✓ Valid licence for '+l.product+' — '+l.devices.length+'/'+l.maxDevices+' devices used.'):'✗ Unknown key.'}
+   if(a==='lic-activate'){var l2=findLic(),dev=H.val('lic-device')||'This device';
+    if(!l2){out.textContent='✗ Unknown key.';return}
+    if(l2.revoked){out.textContent='⛔ Revoked licence cannot activate.';return}
+    if(l2.devices.indexOf(dev)>=0){out.textContent='Already active on '+dev+'.';return}
+    if(l2.devices.length>=l2.maxDevices){out.textContent='✗ Device limit reached ('+l2.maxDevices+'). Deactivate a device first.';return}
+    l2.devices.push(dev);H.save();out.textContent='✓ Activated on '+dev+' ('+l2.devices.length+'/'+l2.maxDevices+').';setTimeout(function(){H.render()},900)}
+   if(a.indexOf('lic-deact:')===0){var p=a.split(':');S.licences.forEach(function(l){if(l.id===p[1])l.devices=l.devices.filter(function(d){return d!==decodeURIComponent(p[2])})});H.save();H.render()}
+   if(a.indexOf('lib-refund:')===0){var o=S.purchases.filter(function(x){return x.id===a.slice(11)})[0];
+    if(o&&!S.refunds.some(function(r){return r.orderId===o.id&&r.status!=='rejected'})){
+     S.refunds.push({id:H.uid('ref'),orderId:o.id,email:o.email,items:o.items,totalCents:o.totalCents,status:'requested',at:H.today()});H.save();H.say('Refund requested — process it in the refunds tab.')}
+    else H.say('A refund for this order already exists.')}
+  })}}
+,{id:'refunds',label:'Refunds & affiliates',html:function(){var m=M();
+ var h=H.sec('Refund workflow (request → approve → refunded, licence revoked)',
+  '<ul class="v4list">'+S.refunds.map(function(r){return '<li><span class="grow"><strong>'+esc(r.items.join(' + '))+'</strong> · '+H.money(r.totalCents)+'<br><span class="v4mut">'+esc(r.email)+' · '+esc(r.at)+'</span> <span class="v4tag">'+esc(r.status)+'</span></span>'
+   +(r.status==='requested'?H.btn('rf-approve:'+r.id,'Approve','primary')+H.btn('rf-reject:'+r.id,'Reject','danger'):'')
+   +(r.status==='approved'?H.btn('rf-done:'+r.id,'Mark refunded + revoke licence','primary'):'')+'</li>'}).join('')+'</ul>'
+  +(S.refunds.length?'':'<p class="v4mut">No refund requests. Customers request from their library tab.</p>'));
+ var owed={};m.affiliates.forEach(function(af){owed[af.code]={name:af.name,rate:af.rate,cents:0,orders:0}});
+ m.orders.forEach(function(o){if(o.affiliate&&owed[o.affiliate]){owed[o.affiliate].cents+=Math.round(o.totalCents*owed[o.affiliate].rate/100);owed[o.affiliate].orders++}});
+ h+=H.sec('Affiliate payout ledger','<table class="v4table"><tr><th>Affiliate</th><th>Code</th><th>Rate</th><th>Orders</th><th>Earned</th><th>Paid</th><th>Due</th><th></th></tr>'
+  +Object.keys(owed).map(function(code){var o=owed[code];var paid=S.payouts.filter(function(p){return p.code===code}).reduce(function(a,p){return a+p.cents},0);
+   return '<tr><td>'+esc(o.name)+'</td><td>'+esc(code)+'</td><td>'+o.rate+'%</td><td>'+o.orders+'</td><td>'+H.money(o.cents)+'</td><td>'+H.money(paid)+'</td><td><strong>'+H.money(o.cents-paid)+'</strong></td><td>'+(o.cents-paid>0?H.btn('af-pay:'+code+':'+(o.cents-paid),'Mark paid','primary'):'✓')+'</td></tr>'}).join('')+'</table>'
+  +'<h4>Payout history</h4><ul class="v4list">'+S.payouts.slice().reverse().map(function(p){return '<li><span class="grow">'+esc(p.at)+' · '+esc(p.code)+' · '+H.money(p.cents)+' · <span class="v4tag">paid (recorded locally)</span></span></li>'}).join('')+'</ul>'
+  +'<p class="v4mut">Recording a payout here is bookkeeping only — send the money through your own payment provider.</p>');
+ return h},
+ bind:function(root){root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+  function setStatus(id,st){S.refunds.forEach(function(r){if(r.id===id)r.status=st})}
+  if(a.indexOf('rf-approve:')===0){setStatus(a.slice(11),'approved');H.save();H.render()}
+  if(a.indexOf('rf-reject:')===0){setStatus(a.slice(10),'rejected');H.save();H.render()}
+  if(a.indexOf('rf-done:')===0){var id=a.slice(8);setStatus(id,'refunded');
+   var r=S.refunds.filter(function(x){return x.id===id})[0];
+   if(r)S.licences.forEach(function(l){if(l.email===r.email)l.revoked=true});
+   H.save();H.say('Refunded and licence(s) revoked.');H.render()}
+  if(a.indexOf('af-pay:')===0){var p=a.split(':');S.payouts.push({code:p[1],cents:parseInt(p[2]),at:H.today()});H.save();H.render()}
+ })}}
+];
+function runAutos(quiet){var fired=0;
+ S.auto.filter(function(r){return r.enabled}).forEach(function(r){
+  if(r.when==='refund-pending'){var n=S.refunds.filter(function(x){return x.status==='requested'}).length;
+   if(n){fired++;if(!quiet)H.say('↩ '+n+' refund request(s) waiting for your decision.')}}
+  if(r.when==='preorder-due'){var n2=S.purchases.filter(function(o){return o.status==='pre-order'&&o.release<=H.today()}).length;
+   if(n2){fired++;if(!quiet)H.say('🚀 '+n2+' pre-order(s) reached release date — deliver now.')}}
+  if(r.when==='licence-full'){var n3=S.licences.filter(function(l){return l.devices.length>=l.maxDevices}).length;
+   if(n3){fired++;if(!quiet)H.say('🔑 '+n3+' licence(s) at device limit — upsell a seat?')}}
+ });
+ if(!quiet&&!fired)H.say('Automations ran: nothing triggered.');return fired}
+return{title:'DigitalShelf',tabs:tabs,
+ assistant:function(){var m=M(),tips=[];
+  var rev=m.orders.reduce(function(a,o){return a+o.totalCents},0)+S.purchases.reduce(function(a,o){return a+o.totalCents},0);
+  tips.push({title:'Recorded revenue: '+H.money(rev)+' across '+(m.orders.length+S.purchases.length)+' orders.',body:'Bundles and order bumps typically lift average order value 10–30% — both are ready in the checkout tab.'});
+  if(m.products.length>=2&&!S.bundles.length)tips.push({title:'No bundle yet.',body:'Bundle “'+m.products[0].name+'” + “'+m.products[1].name+'” at −20%: buyers love a obvious deal.'});
+  var pend=S.refunds.filter(function(r){return r.status==='requested'}).length;
+  if(pend)tips.push({title:pend+' refund(s) pending.',body:'Fast, kind refunds protect reputation and future sales.'});
+  var cheapest=m.products.slice().sort(function(a,b){return a.priceCents-b.priceCents})[0];
+  if(cheapest)tips.push({title:'Pricing hint.',body:'“'+cheapest.name+'” at '+H.money(cheapest.priceCents)+' is your entry product — pay-what-you-want with a minimum often beats a fixed low price.'});
+  return tips},
+ summary:function(){var m=M();return['DigitalShelf — '+H.today(),
+  'Products: '+m.products.length+' · Bundles: '+S.bundles.length,
+  'Orders recorded: '+(m.orders.length+S.purchases.length)+' · Licences: '+S.licences.length,
+  'Refunds: '+S.refunds.filter(function(r){return r.status==='requested'}).length+' pending, '+S.refunds.filter(function(r){return r.status==='refunded'}).length+' completed',
+  'Affiliate payouts recorded: '+S.payouts.length].join('\n')},
+ analytics:function(){var m=M();var per={};m.orders.forEach(function(o){(o.items||[]).forEach(function(i){per[i.name]=(per[i.name]||0)+i.priceCents/100})});
+  S.purchases.forEach(function(o){o.items.forEach(function(n){per[n]=(per[n]||0)+o.totalCents/100})});
+  var ks=Object.keys(per).slice(0,8);return{title:'Revenue by product',labels:ks.map(function(k){return k.slice(0,16)}),values:ks.map(function(k){return Math.round(per[k])})}},
+ automations:{
+  html:function(){return '<div class="v4grid">'+H.field('When',H.sel('au-when',[['refund-pending','A refund request is pending'],['preorder-due','A pre-order reaches its release date'],['licence-full','A licence hits its device limit']]))
+   +H.field('Then',H.sel('au-then',[['notify','Notify me in the app'],['queue','Queue for my review']]))+'</div>'
+   +'<div class="v4row">'+H.btn('au-add','Add automation','primary')+H.btn('au-run','Run automations now')+'</div>'
+   +'<ul class="v4list">'+S.auto.map(function(r){return '<li><span class="grow">When <strong>'+esc(r.when)+'</strong> → '+esc(r.then)+'</span>'+H.btn('au-toggle:'+r.id,r.enabled?'Enabled':'Disabled')+H.btn('au-del:'+r.id,'Delete','danger')+'</li>'}).join('')+'</ul>'},
+  bind:function(root){root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+   if(a==='au-add'){S.auto.push({id:H.uid('au'),when:H.val('au-when'),then:H.val('au-then'),enabled:true});H.save();H.render()}
+   if(a==='au-run')runAutos(false);
+   if(a.indexOf('au-toggle:')===0){S.auto.forEach(function(r){if(r.id===a.slice(10))r.enabled=!r.enabled});H.save();H.render()}
+   if(a.indexOf('au-del:')===0){S.auto=S.auto.filter(function(r){return r.id!==a.slice(7)});H.save();H.render()}
+  })},
+  run:function(){runAutos(true)}
+ }};
+};
+
+/* AppForge v4 Pro+ module — original code, MIT, local-first, no external requests except an optional user-configured AI endpoint. */
+(function(){
+'use strict';
+var APP=window.__V4_APP__, SLUG=window.__V4_SLUG__, FEATURES=window.__V4_FEATURES__;
+var KEY='appforge-v4:'+APP, BKEY=KEY+':backups';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+var S=load(); S._v=4;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say('Storage full or blocked — export a backup.')} snapshot();}
+var snapT=0;
+function snapshot(){var now=Date.now(); if(now-snapT<4000)return; snapT=now;
+ try{var b=JSON.parse(localStorage.getItem(BKEY))||[]; b.unshift({at:new Date().toISOString(),data:JSON.stringify(S)}); localStorage.setItem(BKEY,JSON.stringify(b.slice(0,5)))}catch(e){}}
+function main(){try{return JSON.parse(localStorage.getItem('appforge-v2-'+SLUG))||{}}catch(e){return{}}}
+function saveMain(m){try{localStorage.setItem('appforge-v2-'+SLUG,JSON.stringify(m));return true}catch(e){return false}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(p){return p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function today(){return new Date().toISOString().slice(0,10)}
+function money(c,cur){return (c/100).toFixed(2)+' '+(cur||'EUR')}
+function dl(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+var live;
+function say(msg){if(live)live.textContent=msg; var t=document.getElementById('v4-toast'); if(t){t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},3200)}}
+function chart(cv,labels,values,color){if(!cv)return;var dpr=window.devicePixelRatio||1,w=cv.clientWidth||520,h=180;cv.width=w*dpr;cv.height=h*dpr;var x=cv.getContext('2d');x.scale(dpr,dpr);
+ var max=Math.max.apply(null,values.concat([1])),bw=Math.min(56,(w-30)/Math.max(labels.length,1)-10);
+ x.strokeStyle='#ddd5c3';x.beginPath();x.moveTo(24,h-28);x.lineTo(w-8,h-28);x.stroke();
+ labels.forEach(function(l,i){var bh=(h-58)*values[i]/max,bx=30+i*((w-40)/Math.max(labels.length,1));
+  x.fillStyle=color||getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#0f766e';
+  x.beginPath();if(x.roundRect)x.roundRect(bx,h-28-bh,bw,bh,5);else x.rect(bx,h-28-bh,bw,bh);x.fill();
+  x.fillStyle='#191c22';x.font='700 12px system-ui';x.textAlign='center';x.fillText(String(values[i]),bx+bw/2,h-34-bh);
+  x.fillStyle='#5d6470';x.font='11px system-ui';x.fillText(String(l).slice(0,12),bx+bw/2,h-12);});}
+function bars(pairs){var max=Math.max.apply(null,pairs.map(function(p){return p[1]}).concat([1]));
+ return pairs.map(function(p){return '<div class="v4bar-row"><span>'+esc(p[0])+'</span><i><b style="width:'+Math.round(100*p[1]/max)+'%"></b></i><strong>'+esc(p[1])+'</strong></div>'}).join('')||'<p class="v4mut">No data yet.</p>'}
+function field(label,inner){return '<label class="v4f"><span>'+esc(label)+'</span>'+inner+'</label>'}
+function inp(id,val,ph,type){return '<input id="'+id+'" type="'+(type||'text')+'" value="'+esc(val==null?'':val)+'" placeholder="'+esc(ph||'')+'">'}
+function sel(id,opts,val){return '<select id="'+id+'">'+opts.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'}
+function btn(act,label,cls){return '<button type="button" class="v4btn '+(cls||'')+'" data-v4="'+act+'">'+esc(label)+'</button>'}
+function sec(title,body){return '<section class="v4sec"><h3>'+esc(title)+'</h3>'+body+'</section>'}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():''}
+function num(id){return parseFloat(val(id))||0}
+var H={S:S,save:save,main:main,saveMain:saveMain,esc:esc,uid:uid,today:today,money:money,dl:dl,say:say,chart:chart,bars:bars,field:field,inp:inp,sel:sel,btn:btn,sec:sec,val:val,num:num,render:function(){render()}};
+var MOD=window.__V4_MODULE__(H);
+var tabs=MOD.tabs.concat([{id:'boost',label:'★ Boost'}]);
+var cur=tabs[0].id, open=false, lastFocus=null, deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
+/* ---- Boost tab: assistant, AI endpoint, automations, analytics, a11y, offline ---- */
+function boostHTML(){
+ var tips=MOD.assistant?MOD.assistant():[];
+ var series=MOD.analytics?MOD.analytics():{labels:[],values:[],title:'Analytics'};
+ var aiUrl=sessionStorage.getItem(KEY+':ai-url')||'', aiModel=sessionStorage.getItem(KEY+':ai-model')||'';
+ var backups=[];try{backups=JSON.parse(localStorage.getItem(BKEY))||[]}catch(e){}
+ var h='';
+ h+=sec('Local assistant (heuristics, runs in this file)',
+   (tips.length?'<ul class="v4tips">'+tips.map(function(t){return '<li><strong>'+esc(t.title)+'</strong> '+esc(t.body)+(t.action?' '+btn('tip:'+t.action,t.actionLabel||'Apply'):'')+'</li>'}).join('')+'</ul>':'<p class="v4mut">Nothing to flag right now — your data looks healthy.</p>')
+   +'<div class="v4row">'+btn('gen','Generate local summary')+btn('copygen','Copy summary')+'</div><textarea id="v4-gen" rows="5" readonly placeholder="Generated summary appears here"></textarea>');
+ h+=sec('Optional free AI endpoint (your choice, session only)',
+   '<p class="v4mut">Point this at any OpenAI-compatible chat endpoint you already have access to (for example a free tier you signed up for). The key is kept in <strong>sessionStorage only</strong>, never exported, never in backups, and cleared when the tab closes. Nothing is sent until you press Ask.</p>'
+   +'<div class="v4grid">'+field('Endpoint URL',inp('v4-ai-url',aiUrl,'https://…/v1/chat/completions'))+field('Model',inp('v4-ai-model',aiModel,'model name'))+field('API key (session only)','<input id="v4-ai-key" type="password" autocomplete="off" placeholder="••••••••">')+'</div>'
+   +'<div class="v4row">'+btn('aisave','Save for this session')+btn('aiask','Ask AI with local summary')+btn('aiclear','Forget key')+'</div><div id="v4-ai-out" class="v4out" aria-live="polite"></div>');
+ h+=sec('Automations (trigger → action, executed locally)',
+   (MOD.automations?MOD.automations.html():'<p class="v4mut">No automations.</p>'));
+ h+=sec('Advanced analytics — '+series.title,
+   '<canvas id="v4-chart" class="v4canvas" role="img" aria-label="Bar chart: '+esc(series.title)+'"></canvas>'
+   +bars(series.labels.map(function(l,i){return[l,series.values[i]]})));
+ h+=sec('Accessibility',
+   '<ul class="v4keys"><li><kbd>Alt</kbd>+<kbd>P</kbd> open/close Pro+</li><li><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>'+tabs.length+'</kbd> switch tab</li><li><kbd>Esc</kbd> close panel</li><li>Full keyboard navigation: every control is a real button/input with a visible focus ring; results are announced via an aria-live region.</li></ul>'
+   +'<div class="v4row">'+btn('contrast',S.contrast?'High contrast: on':'High contrast: off')+btn('bigtext',S.bigtext?'Large text: on':'Large text: off')+'</div>');
+ h+=sec('Offline / install / backup',
+   '<p class="v4mut">Status: <strong id="v4-net">'+(navigator.onLine?'online':'offline — everything here still works')+'</strong>. This single file is the whole app: save it and it runs offline forever. Auto-backups of the Pro+ data are kept locally (last 5).</p>'
+   +'<div class="v4row">'+btn('install','Install app (if offered)')+btn('exportfile','Download standalone copy')+btn('exportjson','Export Pro+ data (JSON)')+'<label class="v4btn file">Import JSON<input id="v4-import" type="file" accept=".json,application/json" hidden></label></div>'
+   +(backups.length?'<div class="v4row">'+sel('v4-backup',backups.map(function(b,i){return[i,b.at.replace('T',' ').slice(0,16)]}),0)+btn('restore','Restore selected auto-backup')+'</div>':'<p class="v4mut">No auto-backup yet — make a change first.</p>'));
+ return h;
+}
+function boostBind(root){
+ var series=MOD.analytics?MOD.analytics():{labels:[],values:[]};
+ chart(root.querySelector('#v4-chart'),series.labels,series.values);
+ if(MOD.automations&&MOD.automations.bind)MOD.automations.bind(root);
+ root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+  if(a.indexOf('tip:')===0){if(MOD.onTip)MOD.onTip(a.slice(4));return}
+  if(a==='gen'){document.getElementById('v4-gen').value=MOD.summary?MOD.summary():'';say('Summary generated locally.')}
+  if(a==='copygen'){var t=document.getElementById('v4-gen');if(!t.value)t.value=MOD.summary?MOD.summary():'';navigator.clipboard&&navigator.clipboard.writeText(t.value);say('Summary copied.')}
+  if(a==='aisave'){sessionStorage.setItem(KEY+':ai-url',val('v4-ai-url'));sessionStorage.setItem(KEY+':ai-model',val('v4-ai-model'));var k=val('v4-ai-key');if(k)sessionStorage.setItem(KEY+':ai-key',k);say('AI settings kept for this session only.')}
+  if(a==='aiclear'){sessionStorage.removeItem(KEY+':ai-key');say('Key forgotten.')}
+  if(a==='aiask'){askAI()}
+  if(a==='contrast'){S.contrast=!S.contrast;save();applyPrefs();render()}
+  if(a==='bigtext'){S.bigtext=!S.bigtext;save();applyPrefs();render()}
+  if(a==='install'){if(deferredInstall){deferredInstall.prompt()}else say('No install prompt from this browser — use “Download standalone copy” or Add to Home Screen.')}
+  if(a==='exportfile'){dl(APP+'.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML,'text/html');say('Standalone copy downloaded — it works offline.')}
+  if(a==='exportjson'){var copy=JSON.parse(JSON.stringify(S));dl(APP+'-pro-data.json',JSON.stringify(copy,null,2),'application/json')}
+  if(a==='restore'){var b=[];try{b=JSON.parse(localStorage.getItem(BKEY))||[]}catch(e){}var i=parseInt(val('v4-backup'))||0;if(b[i]){localStorage.setItem(KEY,b[i].data);say('Backup restored — reloading.');setTimeout(function(){location.reload()},600)}}
+ });
+ var imp=root.querySelector('#v4-import');
+ if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;f.text().then(function(t){try{var d=JSON.parse(t);localStorage.setItem(KEY,JSON.stringify(d));say('Imported — reloading.');setTimeout(function(){location.reload()},600)}catch(e){say('That file is not valid Pro+ JSON.')}})});
+}
+function askAI(){
+ var url=sessionStorage.getItem(KEY+':ai-url'),model=sessionStorage.getItem(KEY+':ai-model'),key=sessionStorage.getItem(KEY+':ai-key');
+ var out=document.getElementById('v4-ai-out');
+ if(!url||!model){out.textContent='Save an endpoint URL and model first.';return}
+ out.textContent='Asking…';
+ fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(key||'')},
+  body:JSON.stringify({model:model,messages:[{role:'system',content:'You are a concise assistant inside a local-first app. Give practical next steps.'},{role:'user',content:(MOD.summary?MOD.summary():'')+'\n\nSuggest the 3 most useful next actions.'}]})})
+ .then(function(r){return r.json()}).then(function(j){var t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;out.textContent=t||JSON.stringify(j).slice(0,600)})
+ .catch(function(e){out.textContent='Request failed ('+e.message+'). Check the endpoint, model and key — or keep using the local assistant, which needs no network.'});
+}
+function applyPrefs(){document.body.classList.toggle('v4-contrast',!!S.contrast);document.body.classList.toggle('v4-bigtext',!!S.bigtext)}
+/* ---- Panel shell ---- */
+var panel,launcher;
+function render(){
+ if(!panel)return;
+ panel.querySelector('.v4tabs').innerHTML=tabs.map(function(t,i){return '<button type="button" role="tab" aria-selected="'+(t.id===cur)+'" class="'+(t.id===cur?'on':'')+'" data-tab="'+t.id+'">'+esc(t.label)+' <span class="v4kbd">Alt+'+(i+1)+'</span></button>'}).join('');
+ var body=panel.querySelector('.v4body');
+ var tab=tabs.filter(function(t){return t.id===cur})[0];
+ body.innerHTML=cur==='boost'?boostHTML():tab.html();
+ body.scrollTop=0;
+ if(cur==='boost')boostBind(body);else if(tab.bind)tab.bind(body);
+}
+function toggle(force){
+ open=force!=null?force:!open;
+ panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',open);
+ if(open){lastFocus=document.activeElement;render();var f=panel.querySelector('.v4tabs button.on')||panel.querySelector('button');f&&f.focus()}
+ else if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function mount(){
+ launcher=document.createElement('button');launcher.id='v4-launcher';launcher.type='button';
+ launcher.innerHTML='★ Pro+';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-haspopup','dialog');
+ launcher.title='Open the Pro+ module (Alt+P)';
+ launcher.addEventListener('click',function(){toggle()});
+ panel=document.createElement('section');panel.id='v4-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',MOD.title+' Pro+ module');
+ panel.innerHTML='<div class="v4head"><div><strong>'+esc(MOD.title)+' Pro+</strong><span>Local-first · offline · your data never leaves this file</span></div>'
+  +'<button type="button" class="v4btn" id="v4-close" aria-label="Close Pro+ panel">✕</button></div>'
+  +'<nav class="v4tabs" role="tablist" aria-label="Pro+ sections"></nav><div class="v4body"></div>';
+ live=document.createElement('div');live.className='v4sr';live.setAttribute('aria-live','polite');
+ var toast=document.createElement('div');toast.id='v4-toast';toast.setAttribute('role','status');
+ document.body.appendChild(launcher);document.body.appendChild(panel);document.body.appendChild(live);document.body.appendChild(toast);
+ panel.querySelector('#v4-close').addEventListener('click',function(){toggle(false)});
+ panel.querySelector('.v4tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b){cur=b.dataset.tab;render()}});
+ applyPrefs();
+ if(MOD.automations&&MOD.automations.run)try{MOD.automations.run(true)}catch(e){}
+}
+document.addEventListener('keydown',function(e){
+ if(e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();toggle();return}
+ if(e.altKey&&/^[1-9]$/.test(e.key)){var t=tabs[parseInt(e.key)-1];if(t){e.preventDefault();cur=t.id;if(!open)toggle(true);else render()}return}
+ if(e.key==='Escape'&&open)toggle(false);
+});
+window.addEventListener('online',function(){say('Back online — nothing to sync, everything is local.');var n=document.getElementById('v4-net');if(n)n.textContent='online'});
+window.addEventListener('offline',function(){say('Offline — Pro+ keeps working.');var n=document.getElementById('v4-net');if(n)n.textContent='offline — everything here still works'});
+window.__APP_V4__={app:APP,features:FEATURES,open:function(){toggle(true)},store:function(){return S}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+
+</script>
+
+<!-- AppForge v5 module: complaint fixes, original, MIT, autonomous, offline -->
+<style id="appforge-v5-style">
+#v5-launcher{position:fixed;right:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid #191c22;background:#191c22;color:#fff;font:800 15px system-ui;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+#v5-panel{position:fixed;right:14px;bottom:74px;z-index:9998;width:min(96vw,720px);max-height:86vh;display:none;flex-direction:column;background:#fffdf8;color:#191c22;border:1px solid #ddd5c3;border-radius:20px;box-shadow:0 24px 60px rgba(25,28,34,.3);font:15px/1.5 system-ui}
+#v5-panel.open{display:flex}
+.v5head{display:flex;justify-content:space-between;gap:1rem;align-items:start;padding:1rem 1.1rem;border-bottom:1px solid #e5ddcb}
+.v5head span{display:block;color:#5d6470;font-size:.85rem}
+.v5body{overflow:auto;padding:1rem 1.1rem 1.4rem}
+.v5body section{border:1px solid #e5ddcb;border-radius:14px;padding:.9rem 1rem;margin:0 0 .8rem;background:#fff}
+.v5body h3{margin:.1rem 0 .4rem;font-size:1rem}
+.v5body p{margin:.3rem 0;color:#3c424c}
+.v5row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+.v5btn{border:1px solid #cfc6ae;background:#fffdf8;color:#191c22;border-radius:10px;padding:.5rem .8rem;cursor:pointer;font:inherit;min-height:44px}
+.v5btn.primary{background:var(--accent,#0f766e);color:#fff;border-color:transparent;font-weight:700}
+.v5body input,.v5body select,.v5body textarea{border:1px solid #cfc6ae;border-radius:10px;padding:.55rem .7rem;font:inherit;min-height:44px;background:#fff;color:#191c22;max-width:100%}
+.v5body textarea{width:100%;min-height:84px}
+.v5out{white-space:pre-wrap;word-break:break-word;background:#f6f3ec;border:1px solid #e5ddcb;border-radius:10px;padding:.7rem .8rem;font:13px/1.5 ui-monospace,monospace;max-height:300px;overflow:auto}
+.v5tag{display:inline-block;background:#eef6f3;border:1px solid #bcd8cd;border-radius:999px;padding:.15rem .6rem;font-size:.82rem;margin:.15rem .2rem .15rem 0}
+.v5sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.v5-big{font-size:18px}body.v5-contrast{--bg:#fff;--panel:#fff;--ink:#000;--muted:#222;--line:#555}
+body.v5-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media print{#v5-launcher,#v5-panel{display:none!important}}
+@media(max-width:640px){#v5-panel{left:8px;right:8px;width:auto;bottom:70px}}
+</style>
+<script id="appforge-v5-script">
+
+function bindDigitalShelf(root,api){
+ var $=api.$;
+ function fees(price){var pct=+$('#ds-pct',root).value||0,fix=+$('#ds-fix',root).value||0,
+  card=+$('#ds-card',root).value||0,tax=+$('#ds-tax',root).value||0;
+  var platform=price*pct/100+fix,cardFee=price*card/100+0.30;
+  var net=price-platform-cardFee,taxPart=price-price/(1+tax/100);
+  return{platform:platform,card:cardFee,net:net,tax:taxPart,preTax:price-taxPart}}
+ $('#ds-calc',root).onclick=function(){var price=+$('#ds-price',root).value||0,cur=$('#ds-cur',root).value.toUpperCase()||'EUR';
+  var f=fees(price);
+  $('#ds-out',root).textContent='Buyer pays: '+api.money(price,cur)+' (incl. '+api.money(f.tax,cur)+' tax, pre-tax '+api.money(f.preTax,cur)+')'
+   +'\nPlatform fee: −'+api.money(f.platform,cur)+'\nCard fee: −'+api.money(f.card,cur)
+   +'\nYou keep: '+api.money(f.net,cur)+' ('+(price?(f.net/price*100).toFixed(1):0)+'% of the price)'
+   +'\nIf refunded, card fees are often kept by processors — budget for losing ~'+api.money(f.card,cur)+' per refund.'
+   +'\nSelling from your own file/checkout at 0% platform fee would keep '+api.money(price-f.card,cur)+'.'};
+ $('#ds-scen',root).onclick=function(){var price=+$('#ds-price',root).value||0,cur=$('#ds-cur',root).value.toUpperCase()||'EUR';
+  var n=+$('#ds-sales',root).value||0,f=fees(price);
+  $('#ds-out',root).textContent=[0.5,1,2].map(function(m){var s=Math.round(n*m);
+   return s+' sales/month → gross '+api.money(price*s,cur)+', fees −'+api.money((f.platform+f.card)*s,cur)+', net '+api.money(f.net*s,cur)}).join('\n')
+   +'\nNo payout threshold or hold is applied by this file — money timing depends only on the checkout you connect.'};
+ $('#ds-pwyw',root).onclick=function(){var min=+$('#ds-min',root).value||0,cur=$('#ds-cur',root).value.toUpperCase()||'EUR';
+  var lo=0,hi=10000;for(var i=0;i<60;i++){var mid=(lo+hi)/2;if(fees(mid).net<min)lo=mid;else hi=mid}
+  $('#ds-out',root).textContent='To keep at least '+api.money(min,cur)+' after the fees above, set the pay-what-you-want floor to '+api.money(Math.ceil(hi*100)/100,cur)+'.'};
+ function makeKey(){var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789',groups=[];
+  var buf=new Uint32Array(16);crypto.getRandomValues(buf);
+  var raw=[...buf].map(function(n){return chars[n%chars.length]}).join('');
+  for(var i=0;i<16;i+=4)groups.push(raw.slice(i,i+4));
+  return groups.join('-')+'-'+api.hash(raw).slice(0,4).toUpperCase()}
+ var lastKeys=[];
+ $('#ds-keys',root).onclick=function(){var n=Math.min(500,Math.max(1,+$('#ds-n',root).value||10));
+  lastKeys=Array.from({length:n},makeKey);
+  var saved=api.store('keys',[]).concat(lastKeys.map(function(k){return{key:k,at:new Date().toISOString(),used:false}}));
+  api.save('keys',saved);
+  $('#ds-kout',root).textContent=lastKeys.join('\n')+'\n('+saved.length+' keys stored locally in total; last group is a checksum to catch typos.)'};
+ $('#ds-keycsv',root).onclick=function(){var saved=api.store('keys',[]);
+  api.download('digitalshelf-licence-keys.csv',api.toCSV([['key','issued_at','used']]
+   .concat(saved.map(function(k){return[k.key,k.at,k.used?'yes':'no']}))),'text/csv')};
+ $('#ds-token',root).onclick=function(){var buyer=$('#ds-buyer',root).value.trim()||'buyer';
+  var days=+$('#ds-days',root).value||30,dl=+$('#ds-dl',root).value||5;
+  var token=api.hash(buyer+Date.now()+Math.random())+api.hash(Math.random()+'');
+  var list=api.store('tokens',[]);
+  var rec={token:token,buyer:buyer,expires:new Date(Date.now()+days*864e5).toISOString(),downloadsLeft:dl};
+  list.push(rec);api.save('tokens',list);
+  $('#ds-kout',root).textContent='Token for '+buyer+': '+token+'\nExpires '+rec.expires.slice(0,10)+' · '+dl+' download(s) allowed.\nShare it with the buyer; re-issue free any time a download fails — no library lock-in.'};
+ $('#ds-tokens',root).onclick=function(){var list=api.store('tokens',[]);
+  $('#ds-kout',root).textContent=list.length?list.map(function(t){
+   return t.buyer+' · '+t.token.slice(0,8)+'… · expires '+t.expires.slice(0,10)+' · '+t.downloadsLeft+' left'+(new Date(t.expires)<new Date()?' · EXPIRED':'')}).join('\n'):'No tokens issued yet.'};
+ var lastPolicy='';
+ $('#ds-policy',root).onclick=function(){var d=+$('#ds-rw',root).value||30;
+  lastPolicy='Refund policy\n\nIf the product is not as described, does not work, or you cannot download it, contact us within '+d+' days of purchase for a full refund or a working replacement — your choice.\nDownloads can be re-issued free of charge at any time; a failed download is never a reason to lose your purchase.\nLicence keys remain valid for the version purchased. Refunds are returned to the original payment method.';
+  $('#ds-pout',root).textContent=lastPolicy};
+ $('#ds-copy',root).onclick=function(){if(!lastPolicy)$('#ds-policy',root).click();
+  api.copy(lastPolicy).then(function(){api.say('Policy copied.')})};
+ $('#ds-orders',root).onclick=function(){var rows=[['email_or_id','product','amount','date']],seen={};
+  api.allObjects().forEach(function(e){var o=e.obj;
+   if((o.email||o.buyer||o.customer)&&(o.amount!=null||o.price!=null||o.product||o.productId)){
+    var r=[o.email||o.buyer||o.customer,o.product||o.productId||'',o.amount!=null?o.amount:o.price,o.date||o.createdAt||''];
+    var k=r.join('|');if(!seen[k]){seen[k]=1;rows.push(r)}}});
+  api.download('digitalshelf-orders.csv',api.toCSV(rows),'text/csv');
+  api.say((rows.length-1)+' order/customer row(s) exported. Your list, your file.')};
+}
+
+
+(function(){
+'use strict';
+var APP="11-digitalshelf-products", TITLE="DigitalShelf";
+var V5_FEATURES=["transparent fee and payout calculator", "tax-inclusive price breakdown", "licence key generator with checksum", "download token expiry and limits", "refund policy generator", "customer and order CSV export", "pay-what-you-want floor calculator", "revenue scenarios, no held balance", "your list stays yours: full export", "offline, accessible, no account"];
+var K='appforge-v5:'+APP+':';
+function $(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function store(k,d){try{var v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch(e){say('Storage full or blocked: export a backup now.');return false}}
+function download(name,content,type){var b=new Blob([content],{type:type||'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();return Promise.resolve()}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(16).padStart(8,'0')}
+function csvCell(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(rows){return rows.map(function(r){return r.map(csvCell).join(',')}).join('\n')}
+function scanData(){var out={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||k.indexOf('appforge')!==0)continue;var raw=localStorage.getItem(k);try{out[k]=JSON.parse(raw)}catch(e){out[k]=raw}}return out}
+function flatten(v,path,acc){acc=acc||[];path=path||'';if(Array.isArray(v)){v.forEach(function(x,i){flatten(x,path+'['+i+']',acc)})}
+ else if(v&&typeof v==='object'){acc.push({path:path,obj:v});Object.keys(v).forEach(function(k){flatten(v[k],path?path+'.'+k:k,acc)})}return acc}
+function allObjects(){var data=scanData(),acc=[];Object.keys(data).forEach(function(k){flatten(data[k],k,acc)});return acc}
+function money(n,c){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c||'EUR'}).format(n)}catch(e){return n.toFixed(2)+' '+(c||'EUR')}}
+var live;
+function say(m){if(live)live.textContent=m;var o=$('#v5-status');if(o)o.textContent=m}
+var api={$:$,esc:esc,store:store,save:save,download:download,copy:copyText,hash:hash,toCSV:toCSV,scanData:scanData,allObjects:allObjects,money:money,say:say,APP:APP};
+function snapshot(label){var data=scanData();var snap={at:new Date().toISOString(),label:label||'manual',checksum:hash(JSON.stringify(data)),data:data};
+ var list=store('snapshots',[]);list.unshift(snap);list=list.slice(0,5);save('snapshots',list);return snap}
+function storageBytes(){var n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);n+=(k.length+(localStorage.getItem(k)||'').length)*2}return n}
+function coreHTML(){
+ var snaps=store('snapshots',[]);
+ return '<section><h3>Free forever, no paywall, no account</h3><p>Every v5 tool below is included. Nothing is metered: no daily cap, no seat, no contact tier, no watermark, no ads. Your data stays in this browser profile and exports in open formats.</p>'
+ +V5_FEATURES.map(function(f){return '<span class="v5tag">'+esc(f)+'</span>'}).join('')
+ +'<p id="v5-status" role="status"></p></section>'
+ +'<section><h3>Data safety: backup, export, restore, undo</h3>'
+ +'<p>Local storage used: <b>'+(storageBytes()/1024).toFixed(1)+' KB</b> · status: <b id="v5-net">'+(navigator.onLine?'online':'offline — everything here still works')+'</b></p>'
+ +'<div class="v5row"><button class="v5btn primary" id="v5-export">Export everything (JSON + checksum)</button>'
+ +'<button class="v5btn" id="v5-snap">Take snapshot</button>'
+ +'<label class="v5btn">Import JSON<input type="file" id="v5-import" accept=".json,application/json" class="v5sr"></label>'
+ +'<button class="v5btn" id="v5-undo">Undo last import</button></div>'
+ +'<div class="v5out" id="v5-snaps">'+(snaps.length?snaps.map(function(s,i){return (i+1)+'. '+s.at+' · '+esc(s.label)+' · checksum '+s.checksum}).join('\n'):'No snapshot yet. One is taken automatically before every import.')+'</div>'
+ +'<div class="v5row"><button class="v5btn" id="v5-restore">Restore newest snapshot</button>'
+ +'<button class="v5btn" id="v5-erase">Erase v5 data only</button></div></section>'
+ +'<section><h3>Accessibility &amp; performance</h3><div class="v5row">'
+ +'<button class="v5btn" data-v5pref="big">Larger text</button><button class="v5btn" data-v5pref="contrast">High contrast</button>'
+ +'<button class="v5btn" data-v5pref="motion">Reduce motion</button><button class="v5btn" id="v5-perf">Measure this page</button></div>'
+ +'<p>Keyboard: <b>Alt+5</b> opens/closes this panel, <b>Esc</b> closes it, Tab reaches every control, focus is always visible. All results are announced to screen readers.</p>'
+ +'<div class="v5out" id="v5-perfout" aria-live="polite"></div></section>';
+}
+function bindCore(root){
+ $('#v5-export',root).onclick=function(){var data=scanData();var payload={app:APP,exportedAt:new Date().toISOString(),checksum:hash(JSON.stringify(data)),data:data};
+  download(APP+'-full-export.json',JSON.stringify(payload,null,2),'application/json');say('Full export downloaded. Checksum '+payload.checksum)};
+ $('#v5-snap',root).onclick=function(){var s=snapshot('manual');say('Snapshot saved, checksum '+s.checksum);render()};
+ $('#v5-import',root).onchange=function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(t){
+   var parsed;try{parsed=JSON.parse(t)}catch(err){say('Import refused: not valid JSON. Nothing changed.');return}
+   var data=parsed&&parsed.data?parsed.data:parsed;
+   if(parsed&&parsed.checksum&&parsed.checksum!==hash(JSON.stringify(data))){say('Import refused: checksum mismatch, file may be corrupted. Nothing changed.');return}
+   snapshot('before-import');
+   Object.keys(data).forEach(function(k){if(k.indexOf('appforge')===0)localStorage.setItem(k,typeof data[k]==='string'?data[k]:JSON.stringify(data[k]))});
+   say('Import complete. Reload the page to see it; Undo restores the pre-import snapshot.');render()})};
+ $('#v5-undo',root).onclick=function(){restoreSnap(0)};
+ function restoreSnap(i){var list=store('snapshots',[]);if(!list[i]){say('No snapshot to restore.');return}
+   Object.keys(list[i].data).forEach(function(k){var v=list[i].data[k];localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))});
+   say('Snapshot from '+list[i].at+' restored. Reload to apply everywhere.')}
+ $('#v5-restore',root).onclick=function(){restoreSnap(0)};
+ $('#v5-erase',root).onclick=function(){if(!confirm('Erase only the v5 module data for '+TITLE+'? Core app data is kept.'))return;
+   Object.keys(localStorage).filter(function(k){return k.indexOf(K)===0}).forEach(function(k){localStorage.removeItem(k)});say('v5 data erased.');render()};
+ root.querySelectorAll('[data-v5pref]').forEach(function(b){b.onclick=function(){var p=store('prefs',{});var key=b.dataset.v5pref;p[key]=!p[key];save('prefs',p);applyPrefs();say(key+(p[key]?' on':' off'))}});
+ $('#v5-perf',root).onclick=function(){var t0=performance.now();var nodes=document.getElementsByTagName('*').length;
+   var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+   $('#v5-perfout',root).textContent='DOM nodes: '+nodes+'\nLocal storage: '+(storageBytes()/1024).toFixed(1)+' KB\nPage load (navigation): '+(nav?Math.round(nav.duration)+' ms':'n/a')+'\nMeasure time: '+(performance.now()-t0).toFixed(1)+' ms\nTip: export + snapshot before clearing browser data; this file itself needs no network.'};
+}
+function applyPrefs(){var p=store('prefs',{});document.body.classList.toggle('v5-big',!!p.big);document.body.classList.toggle('v5-contrast',!!p.contrast);document.body.classList.toggle('v5-motion',!!p.motion)}
+var panel,launcher,open=false,lastFocus=null;
+function render(){var body=$('.v5body',panel);body.innerHTML="\n<section><h3>What you actually keep (transparent fees)</h3>\n<div class=\"v5row\"><label>Price <input id=\"ds-price\" type=\"number\" step=\"0.01\" value=\"29\" style=\"width:7rem\"></label>\n<label>Currency <input id=\"ds-cur\" value=\"EUR\" maxlength=\"3\" style=\"width:4.5rem\"></label>\n<label>Platform % <input id=\"ds-pct\" type=\"number\" step=\"0.1\" value=\"10\" style=\"width:5rem\"></label>\n<label>Fixed fee <input id=\"ds-fix\" type=\"number\" step=\"0.01\" value=\"0.50\" style=\"width:5.5rem\"></label>\n<label>Card % <input id=\"ds-card\" type=\"number\" step=\"0.1\" value=\"2.9\" style=\"width:5rem\"></label>\n<label>Tax % incl. <input id=\"ds-tax\" type=\"number\" step=\"0.1\" value=\"20\" style=\"width:5rem\"></label>\n<button class=\"v5btn primary\" id=\"ds-calc\">Calculate net</button></div>\n<div class=\"v5row\"><label>Sales / month <input id=\"ds-sales\" type=\"number\" value=\"100\" style=\"width:6rem\"></label>\n<button class=\"v5btn\" id=\"ds-scen\">Monthly scenarios</button>\n<label>Minimum acceptable net <input id=\"ds-min\" type=\"number\" step=\"0.01\" value=\"5\" style=\"width:6rem\"></label>\n<button class=\"v5btn\" id=\"ds-pwyw\">Pay-what-you-want floor</button></div>\n<div class=\"v5out\" id=\"ds-out\" aria-live=\"polite\"></div></section>\n<section><h3>Licence keys &amp; download tokens</h3>\n<div class=\"v5row\"><label>Keys <input id=\"ds-n\" type=\"number\" value=\"10\" min=\"1\" max=\"500\" style=\"width:5rem\"></label>\n<button class=\"v5btn primary\" id=\"ds-keys\">Generate keys</button>\n<button class=\"v5btn\" id=\"ds-keycsv\">Download keys CSV</button></div>\n<div class=\"v5row\"><input id=\"ds-buyer\" placeholder=\"Buyer email / order id\" aria-label=\"Buyer\" style=\"flex:1\">\n<label>days <input id=\"ds-days\" type=\"number\" value=\"30\" min=\"1\" style=\"width:4.5rem\"></label>\n<label>downloads <input id=\"ds-dl\" type=\"number\" value=\"5\" min=\"1\" style=\"width:4.5rem\"></label>\n<button class=\"v5btn\" id=\"ds-token\">Issue download token</button>\n<button class=\"v5btn\" id=\"ds-tokens\">List tokens</button></div>\n<div class=\"v5out\" id=\"ds-kout\"></div></section>\n<section><h3>Refund policy &amp; your data</h3>\n<div class=\"v5row\"><label>Refund window (days) <input id=\"ds-rw\" type=\"number\" value=\"30\" style=\"width:5rem\"></label>\n<button class=\"v5btn\" id=\"ds-policy\">Generate policy text</button>\n<button class=\"v5btn\" id=\"ds-copy\">Copy policy</button>\n<button class=\"v5btn\" id=\"ds-orders\">Export orders/customers found (CSV)</button></div>\n<p>Your customer list is your business: export it regularly (button above + full JSON export below) so no platform can hold it \u2014 or your balance \u2014 hostage.</p>\n<div class=\"v5out\" id=\"ds-pout\"></div></section>\n"+coreHTML();bindCore(body);bindDigitalShelf(body,api)}
+function toggle(force){open=force!=null?force:!open;panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));
+ if(open){lastFocus=document.activeElement;render();var f=panel.querySelector('button,input,textarea,select');f&&f.focus()}else if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function mount(){
+ launcher=document.createElement('button');launcher.id='v5-launcher';launcher.type='button';launcher.textContent='v5 ✦ Fixes';
+ launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-haspopup','dialog');launcher.title='Open the v5 complaint-fix module (Alt+5)';
+ launcher.addEventListener('click',function(){toggle()});
+ panel=document.createElement('section');panel.id='v5-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',TITLE+' v5 module');
+ panel.innerHTML='<div class="v5head"><div><strong>'+esc(TITLE)+' v5</strong><span>Complaint fixes · free · offline · exportable · no account</span></div>'
+  +'<button type="button" class="v5btn" id="v5-close" aria-label="Close v5 panel">✕</button></div><div class="v5body"></div>';
+ live=document.createElement('div');live.className='v5sr';live.setAttribute('aria-live','polite');
+ document.body.appendChild(launcher);document.body.appendChild(panel);document.body.appendChild(live);
+ $('#v5-close',panel).addEventListener('click',function(){toggle(false)});
+ applyPrefs();
+ if(!store('snapshots',[]).length)snapshot('first-v5-open');
+}
+document.addEventListener('keydown',function(e){
+ if(e.altKey&&e.key==='5'){e.preventDefault();toggle();return}
+ if(e.key==='Escape'&&open)toggle(false)});
+window.addEventListener('online',function(){say('Back online — nothing to sync, everything is local.');var n=$('#v5-net');if(n)n.textContent='online'});
+window.addEventListener('offline',function(){say('Offline — v5 keeps working.');var n=$('#v5-net');if(n)n.textContent='offline — everything here still works'});
+window.__APP_V5__={app:APP,features:V5_FEATURES,open:function(){toggle(true)},api:api};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+
+</script>
+</body>
+</html>

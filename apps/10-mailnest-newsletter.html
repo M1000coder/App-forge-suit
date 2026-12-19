@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MailNest — Newsletter Studio</title>
+<meta name="description" content="Audiences, segments, campaign builder with validation before any send. Free, MIT, works offline in one file.">
+<meta name="theme-color" content="#9d2c4a">
+<!-- Original work, MIT licence. One autonomous file: no external assets, no CDN, no tracking. Works offline. -->
+<style>
+:root{--accent:#9d2c4a}
+:root{--bg:#f6f3ec;--panel:#fffdf8;--inset:#efe9db;--ink:#191c22;--muted:#5d6470;--line:#ddd5c3;--danger:#b42318;--ok:#127a52;--warn:#9a5b00;--radius:16px;--shadow:0 1px 2px rgba(25,28,34,.05),0 14px 34px rgba(25,28,34,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body[data-density="compact"]{font-size:14px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:99}
+.wrap{max-width:1240px;margin:auto;padding:1rem 1rem 3rem}
+.topbar{display:flex;align-items:center;gap:.8rem;padding:.7rem 0}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:850;letter-spacing:.03em;flex:none}
+.topbar strong{font-size:1.05rem;letter-spacing:-.02em}.topbar .sub{color:var(--muted);font-size:.83rem}
+.top-actions{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.hero{background:var(--ink);color:#f7f3e9;border-radius:22px;padding:1.5rem 1.6rem;box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:1rem}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--accent) 26%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 26%,transparent) 1px,transparent 1px);background-size:44px 44px;opacity:.32;pointer-events:none}
+.hero>*{position:relative}.eyebrow{margin:0 0 .35rem;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:800;color:color-mix(in srgb,var(--accent) 45%,#fff)}
+.hero h1{margin:0 0 .4rem;font-size:clamp(1.65rem,3.6vw,2.45rem);letter-spacing:-.035em;line-height:1.1}
+.hero p{margin:0;color:#d9dbe0;max-width:860px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:.9rem 1rem}
+.stat b{display:block;font-size:1.55rem;letter-spacing:-.03em;line-height:1.1}.stat span{color:var(--muted);font-size:.85rem}
+.tabs{display:flex;gap:.45rem;overflow-x:auto;padding:.35rem 0 .8rem;scrollbar-width:none}
+.tabs button{white-space:nowrap;border-radius:999px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem;box-shadow:0 1px 2px rgba(25,28,34,.04)}
+.card h2,.card h3{margin:.1rem 0 .6rem;letter-spacing:-.025em}
+.muted{color:var(--muted)}.small{font-size:.87rem}.row{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.stack{display:grid;gap:.7rem}
+button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;padding:.52rem .85rem;cursor:pointer;font:inherit;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;transition:border-color .15s,background .15s,transform .15s}
+button:hover,.btn:hover{border-color:var(--accent)}button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:750}
+button.dark{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+button.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+button.ghost-danger{color:var(--danger)}button.small-btn{min-height:44px;padding:.35rem .65rem;font-size:.9rem}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:.6rem .7rem;font:inherit;background:#fff;color:var(--ink);min-height:44px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:3px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+textarea{min-height:88px;resize:vertical}label{display:grid;gap:.28rem;font-weight:620;font-size:.9rem}
+label.inline{display:flex;align-items:center;gap:.5rem;font-weight:550}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--accent);flex:none}
+input[type=range]{accent-color:var(--accent)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:.6rem;margin-bottom:1rem}
+.pill{display:inline-block;padding:.14rem .55rem;border-radius:999px;background:var(--inset);font-size:.78rem;font-weight:720}
+.pill.ok{background:#dcf2e6;color:#075e43}.pill.warn{background:#fdeeda;color:#8a4b00}.pill.bad{background:#fde3e0;color:#8f1d14}.pill.accent{background:color-mix(in srgb,var(--accent) 15%,#fff);color:var(--accent)}
+.item{border:1px solid var(--line);border-radius:13px;padding:.85rem;background:#fff}
+.list{display:grid;gap:.6rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+.table-wrap{overflow-x:auto}
+.bar{height:10px;background:var(--inset);border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:.7rem;align-items:center;margin:.45rem 0}
+.kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(262px,300px);gap:1rem;overflow-x:auto;padding-bottom:.8rem;scroll-snap-type:x proximity}
+.column{background:var(--inset);border:1px dashed #c9bfa6;border-radius:16px;padding:.85rem;min-height:280px;scroll-snap-align:start}
+.column.dragover{outline:3px solid var(--accent);outline-offset:-3px}
+.column.over-wip{border-color:var(--danger);background:#fbeae7}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:.8rem;margin:.6rem 0;box-shadow:0 2px 8px rgba(25,28,34,.06);cursor:grab}
+.kcard h4{margin:.25rem 0}.kcard.overdue{border-left:4px solid var(--danger)}
+.heat{display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:16px;gap:3px;overflow-x:auto;padding:.4rem 0}
+.heat i{width:16px;height:16px;border-radius:4px;background:var(--inset);display:block}
+.heat i.l1{background:color-mix(in srgb,var(--accent) 35%,#fff)}.heat i.l2{background:color-mix(in srgb,var(--accent) 65%,#fff)}.heat i.l3{background:var(--accent)}.heat i.freeze{background:repeating-linear-gradient(45deg,#bcd6e8 0 3px,#e7f0f7 3px 6px)}
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+video{width:100%;max-height:540px;background:#101216;border-radius:16px}
+pre{overflow:auto;background:var(--inset);padding:.85rem;border-radius:12px;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
+.kbd{font-family:ui-monospace,monospace;background:var(--inset);padding:.08rem .38rem;border-radius:6px;border:1px solid var(--line)}
+details{margin-top:.7rem}summary{cursor:pointer;font-weight:720;min-height:44px;display:flex;align-items:center}
+.notice{border:1px solid color-mix(in srgb,var(--accent) 45%,#fff);background:color-mix(in srgb,var(--accent) 9%,#fff);border-radius:13px;padding:.85rem 1rem}
+.notice.warn{border-color:#e5c07b;background:#fdf3df}
+#toast{position:fixed;right:1rem;bottom:1rem;background:var(--ink);color:#fff;padding:.85rem 1.05rem;border-radius:13px;opacity:0;pointer-events:none;transition:opacity .18s;z-index:60;max-width:min(440px,92vw);box-shadow:var(--shadow)}
+#toast.show{opacity:1}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:1.4rem;text-align:center;color:var(--muted)}
+.avatar{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,#fff);color:var(--accent);font-weight:800;font-size:.75rem;border:1px solid color-mix(in srgb,var(--accent) 35%,#fff)}
+.progress-ring{font-variant-numeric:tabular-nums}
+.footer{margin-top:2rem;color:var(--muted);font-size:.85rem;text-align:center}
+@media(max-width:760px){.wrap{padding:.7rem .7rem 2.5rem}.toolbar{grid-template-columns:1fr 1fr}.hero{padding:1.15rem}.top-actions .hide-sm{display:none}.bar-row{grid-template-columns:90px 1fr auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+
+<style id="appforge-v3-style">
+.v3bar{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,720px)}
+.v3bar button,.v3panel button{min-height:44px;border:1px solid #1c1917;border-radius:999px;background:#fffdf7;color:#1c1917;padding:9px 13px;font:700 13px system-ui;box-shadow:0 8px 24px #0002;cursor:pointer}
+.v3bar button:focus-visible,.v3panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v3panel{position:fixed;inset:auto 14px 70px auto;z-index:9999;width:min(94vw,520px);max-height:78vh;overflow:auto;background:#fffdf7;color:#1c1917;border:1px solid #1c1917;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0004;font:15px/1.5 system-ui}
+.v3panel h2{margin:0 40px 8px 0;font-size:22px}.v3panel input{width:100%;min-height:44px;border:1px solid #78716c;border-radius:12px;padding:10px;margin:8px 0}
+.v3close{position:absolute;right:12px;top:12px}.v3list{display:grid;gap:7px}.v3list button{text-align:left;border-radius:12px;box-shadow:none}
+.v3check{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #e7e5e4}.v3muted{color:#57534e}
+.v3tour{outline:4px solid #f59e0b!important;outline-offset:4px!important;scroll-margin:90px}
+html.v3-large{font-size:18px}html.v3-contrast body{filter:contrast(1.18)}html.v3-motion *{transition:none!important;animation:none!important}
+@media print{.v3bar,.v3panel{display:none!important}body{background:#fff!important}}
+@media(max-width:640px){.v3bar{left:8px;right:8px;bottom:8px}.v3bar button{padding:8px 10px}.v3panel{right:8px;left:8px;width:auto;bottom:118px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:2rem;font-family:system-ui">This app needs JavaScript. All data stays in your browser.</p></noscript>
+<script>
+'use strict';
+/* Shared local-first runtime (inlined in every standalone file). */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const todayISO=(d=new Date())=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtDate=iso=>iso?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(new Date(iso.length<=10?iso+'T12:00:00':iso)):'—';
+const money=(cents,cur='EUR')=>{try{return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur}).format((Number(cents)||0)/100)}catch{return ((Number(cents)||0)/100).toFixed(2)+' '+cur}};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';
+const slugify=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'item';
+let state=null, focusRestore=null;
+const storeKey=()=> 'appforge-v2-'+SLUG;
+function loadState(){
+  let raw=null; try{raw=localStorage.getItem(storeKey())}catch(e){}
+  if(raw){try{const p=JSON.parse(raw);const s=seed();state={...s,...p,settings:{...s.settings,...(p.settings||{})},ui:{...s.ui,...(p.ui||{})}};return}catch(e){}}
+  state=seed(); saveState();
+}
+function saveState(){try{localStorage.setItem(storeKey(),JSON.stringify(state))}catch(e){toast('Storage is full or blocked — export a JSON backup now.')}}
+function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)}
+function download(name,content,type='application/json'){const b=content instanceof Blob?content:new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400)}
+const csvCell=v=>{const s=String(v??'');return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCSV=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\n');
+function parseCSV(text){
+  const rows=[];let row=[],cur='',q=false;const s=String(text||'').replace(/\r\n?/g,'\n');
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){if(c==='"'&&s[i+1]==='"'){cur+='"';i++}else if(c==='"')q=false;else cur+=c}
+    else if(c==='"')q=true;
+    else if(c===','||c===';'||c==='\t'){row.push(cur.trim());cur=''}
+    else if(c==='\n'){row.push(cur.trim());cur='';if(row.some(x=>x!==''))rows.push(row);row=[]}
+    else cur+=c;}
+  row.push(cur.trim());if(row.some(x=>x!==''))rows.push(row);return rows;
+}
+function confirmAction(msg){return !state.settings.confirmDelete||window.confirm(msg)}
+/* ---- view helpers ---- */
+function shell(o){
+  document.body.dataset.density=state.settings.density||'comfortable';
+  const tabs=o.tabs.map(([v,label])=>`<button role="tab" aria-selected="${state.ui.view===v}" data-act="tab" data-view="${v}">${esc(label)}</button>`).join('');
+  return `<div class="wrap">
+  <header class="topbar"><div class="mark" aria-hidden="true">${esc(o.mark)}</div>
+    <div><strong>${esc(o.title)}</strong><div class="sub">${esc(state.settings.workspace||'Local workspace')} · saved in this browser only</div></div>
+    <div class="top-actions">
+      <button class="hide-sm" data-act="export-json">Export JSON</button>
+      <label class="btn hide-sm" style="cursor:pointer">Import JSON<input type="file" accept="application/json,.json" data-file="import-json" class="sr" style="position:absolute;opacity:0;width:1px;height:1px" aria-label="Import JSON backup"></label>
+      <button data-act="tab" data-view="help" aria-label="Open help">Help</button>
+    </div></header>
+  <section class="hero"><p class="eyebrow">${esc(o.eyebrow)}</p><h1>${esc(o.heading)}</h1><p>${esc(o.lede)}</p></section>
+  <section class="stats" aria-label="Key numbers">${o.stats.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</section>
+  <nav class="tabs" role="tablist" aria-label="Views">${tabs}</nav>
+  <main id="main">${o.body}</main>
+  <p class="footer">${esc(o.title)} is an original, free, MIT-licensed local-first app. No account, no tracking, no external requests. Data lives in localStorage key <code>${esc(storeKey())}</code>.</p>
+  </div>`;
+}
+const searchBox=(ph='Search…')=>`<label>Search<input id="search" type="search" data-ui="search" value="${esc(state.ui.search||'')}" placeholder="${esc(ph)}" aria-label="Search"></label>`;
+function selectUI(name,label,options){return `<label>${esc(label)}<select data-ui="${name}" aria-label="${esc(label)}">${options.map(([v,l])=>`<option value="${esc(v)}" ${String(state.ui[name])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
+function field(label,name,attrs=''){return `<label>${esc(label)}<input name="${name}" ${attrs}></label>`}
+function selectField(label,name,options,value){return `<label>${esc(label)}<select name="${name}">${options.map(([v,l])=>`<option value="${esc(v)}" ${String(value)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
+const pill=(t,cls='')=>`<span class="pill ${cls}">${esc(t)}</span>`;
+const barRow=(label,val,max,display)=>`<div class="bar-row"><span>${esc(label)}</span><div class="bar" role="img" aria-label="${esc(label)}: ${esc(display)}"><i style="width:${max?Math.min(100,Math.round(val/max*100)):0}%"></i></div><strong>${esc(display)}</strong></div>`;
+const emptyState=(t,hint)=>`<div class="empty"><strong>${esc(t)}</strong><p>${esc(hint)}</p></div>`;
+function settingsHTML(extra=''){
+  const s=state.settings;
+  return `<div class="grid2"><section class="card"><h2>Workspace settings</h2>
+  <form data-form="settings" class="stack">
+    ${field('Workspace name','workspace',`value="${esc(s.workspace||'')}" required`)}
+    ${selectField('Density','density',[['comfortable','Comfortable'],['compact','Compact']],s.density)}
+    <label class="inline"><input type="checkbox" name="confirmDelete" ${s.confirmDelete?'checked':''}> Ask before deleting</label>
+    ${extra}
+    <div class="row"><button class="primary" type="submit">Save settings</button></div>
+  </form></section>
+  <section class="card"><h2>Your data</h2><p class="muted">Everything is stored only in this browser (localStorage). Export regularly — clearing site data erases it. Import replaces the current data after validation.</p>
+  <div class="row"><button data-act="export-json">Export JSON backup</button>
+  ${typeof csvRows==='function'?'<button data-act="export-csv">Export CSV</button>':''}
+  <label class="btn" style="cursor:pointer">Import JSON<input type="file" accept="application/json,.json" data-file="import-json" style="position:absolute;opacity:0;width:1px;height:1px" aria-label="Import JSON backup"></label></div>
+  <hr style="border:none;border-top:1px solid var(--line);margin:1rem 0">
+  <div class="row"><button data-act="reseed">Restore demo data</button><button class="ghost-danger" data-act="wipe">Erase all data</button></div>
+  <p class="small muted">Keyboard: <span class="kbd">/</span> search · <span class="kbd">n</span> new item form · <span class="kbd">e</span> export JSON · <span class="kbd">?</span> help</p>
+  </section></div>`;
+}
+function helpHTML(){
+  return `<div class="stack">
+  <section class="card"><h2>What works here, honestly</h2>
+  <div class="table-wrap"><table><thead><tr><th>Capability</th><th>Status</th><th>Note</th></tr></thead><tbody>
+  ${PARITY.map(([f,s,n])=>`<tr><td><strong>${esc(f)}</strong></td><td>${pill(s,s==='Works locally'?'ok':s==='Simulated'?'warn':'accent')}</td><td>${esc(n)}</td></tr>`).join('')}
+  </tbody></table></div></section>
+  <section class="card"><h2>Connect a real backend later (optional, your account)</h2>${BACKEND_HTML}</section>
+  <section class="card"><h2>Shortcuts &amp; accessibility</h2><p><span class="kbd">/</span> focus search · <span class="kbd">n</span> jump to the first creation form · <span class="kbd">e</span> export JSON · <span class="kbd">?</span> this help. All controls are reachable by keyboard, touch targets are at least 44px, focus is visible, and motion respects your system reduced-motion setting.</p>
+  <p class="muted">${esc(LIMITS)}</p></section></div>`;
+}
+
+/* ================= app ================= */
+/* MailNest — original local-first newsletter studio. MIT. */
+const SLUG='mailnest';
+function seed(){
+  const t=todayISO();
+  const aud=[{id:'au_main',name:'Main list'},{id:'au_beta',name:'Beta testers'}];
+  const people=[['Ana Martin','ana@example.com',['reader','early']],['Ben Osei','ben@example.com',['reader']],
+    ['Cleo Dubois','cleo@example.com',['early','vip']],['Dev Patel','dev@example.com',['reader']],
+    ['Eve Laurent','eve@example.com',['vip']],['Finn Weber','finn@example.com',['reader']],
+    ['Gia Rossi','gia@example.com',['early']],['Hugo Silva','hugo@example.com',['reader']],
+    ['Ines Moreau','ines@example.com',['vip','early']],['Jonas Berg','jonas@example.com',['reader']],
+    ['Kira Novak','kira@example.com',['reader']],['Liam Doyle','liam@example.com',['early']]];
+  const contacts=people.map(([name,email,tags],i)=>({id:'ct'+i,audienceId:i<9?'au_main':'au_beta',name,email,tags,
+    status:i===10?'unsubscribed':'subscribed',subscribedAt:addDays(t,-30+i*2),source:i%3?'import':'signup form'}));
+  return {audiences:aud,contacts,
+    segments:[{id:'sg_vip',name:'VIP readers',audienceId:'au_main',tag:'vip',status:'subscribed'},
+              {id:'sg_early',name:'Early supporters',audienceId:'au_main',tag:'early',status:'subscribed'}],
+    campaigns:[
+      {id:'cp1',name:'March update',audienceId:'au_main',segmentId:'',subjectA:'What we shipped in March',subjectB:'March: faster exports, calmer inbox',
+       preheader:'Three improvements and one honest roadmap note.',status:'sent-demo',scheduledAt:'',sentAt:addDays(t,-6),
+       blocks:[{type:'heading',text:'Hi {{first_name}}, here is March.'},{type:'text',text:'We shipped faster exports and a calmer inbox. Thanks for reading — you are one of {{audience_size}} subscribers.'},
+         {type:'button',text:'Read the full update'},{type:'divider',text:''},{type:'text',text:'You receive this because you subscribed to {{list_name}}. Unsubscribe any time: {{unsubscribe_url}}'}]},
+      {id:'cp2',name:'Spring workshop invite',audienceId:'au_main',segmentId:'sg_vip',subjectA:'You are invited: spring workshop',subjectB:'VIP seats open for the spring workshop',
+       preheader:'Small group, hands-on, bring a project.',status:'draft',scheduledAt:'',sentAt:'',
+       blocks:[{type:'heading',text:'{{first_name}}, save your seat'},{type:'text',text:'A small hands-on workshop for our VIP readers.'},
+         {type:'button',text:'Reserve a seat'},{type:'text',text:'Unsubscribe: {{unsubscribe_url}}'}]},
+    ],
+    suppressions:[{email:'kira@example.com',reason:'unsubscribed',at:addDays(t,-3)}],
+    events:[
+      ...Array.from({length:8},(_,i)=>({id:uid('ev'),campaignId:'cp1',type:'delivered',email:people[i][1],at:addDays(t,-6),source:'demo'})),
+      ...Array.from({length:5},(_,i)=>({id:uid('ev'),campaignId:'cp1',type:'open',email:people[i][1],at:addDays(t,-6),source:'demo'})),
+      ...Array.from({length:2},(_,i)=>({id:uid('ev'),campaignId:'cp1',type:'click',email:people[i][1],at:addDays(t,-5),source:'demo'})),
+      {id:uid('ev'),campaignId:'cp1',type:'unsubscribe',email:'kira@example.com',at:addDays(t,-3),source:'demo'},
+    ],
+    settings:{workspace:'My newsletter',density:'comfortable',confirmDelete:true,fromName:'The MailNest Team',fromEmail:'hello@example.com',physicalAddress:'1 Demo Street, Example Town'},
+    ui:{view:'dashboard',search:'',audienceId:'au_main',tag:'all',status:'all',sort:'name',selectedCampaign:'cp2',previewContact:''}};
+}
+function blankState(){const s=seed();s.audiences=[{id:'au1',name:'Main list'}];s.contacts=[];s.segments=[];s.campaigns=[];s.suppressions=[];s.events=[];s.ui.audienceId='au1';s.ui.selectedCampaign='';return s}
+const validateImport=p=>Array.isArray(p.audiences)&&Array.isArray(p.contacts)&&Array.isArray(p.campaigns);
+/* pure core */
+const core={
+  validEmail:e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e||'').trim()),
+  parseContactsCSV(text){
+    const rows=parseCSV(text);if(!rows.length)return{contacts:[],invalid:0};
+    const head=rows[0].map(x=>x.toLowerCase());
+    const hasHeader=head.some(x=>x.includes('mail')||x.includes('name')||x.includes('tag'));
+    const body=hasHeader?rows.slice(1):rows;
+    const emailIdx=head.findIndex(x=>x.includes('mail'));
+    const nameIdx=head.findIndex(x=>x.includes('name'));
+    const tagIdx=head.findIndex(x=>x.includes('tag'));
+    let invalid=0;const contacts=[];
+    body.forEach(cells=>{
+      const email=(emailIdx>=0?cells[emailIdx]:cells.find(x=>core.validEmail(x))||'').trim().toLowerCase();
+      if(!core.validEmail(email)){invalid++;return}
+      const name=(nameIdx>=0?cells[nameIdx]:cells.find(x=>x&&x!==email)||email.split('@')[0]).trim();
+      const tags=tagIdx>=0&&cells[tagIdx]?cells[tagIdx].split(/[| ]+/).map(s=>s.trim()).filter(Boolean):[];
+      contacts.push({name:name||email.split('@')[0],email,tags})});
+    return{contacts,invalid}},
+  dedupeContacts(existing,incoming,audienceId){
+    const seen=new Set(existing.filter(c=>c.audienceId===audienceId).map(c=>c.email.toLowerCase()));
+    const added=[],duplicates=[];
+    incoming.forEach(c=>{const e=c.email.toLowerCase();if(seen.has(e))duplicates.push(e);else{seen.add(e);added.push(c)}});
+    return{added,duplicates}},
+  segmentMembers(contacts,segment,suppressions){
+    const suppressed=new Set((suppressions||[]).map(s=>s.email.toLowerCase()));
+    return contacts.filter(c=>c.audienceId===segment.audienceId&&c.status===(segment.status||'subscribed')&&
+      (!segment.tag||(c.tags||[]).includes(segment.tag))&&!suppressed.has(c.email.toLowerCase()))},
+  recipientsFor(campaign,contacts,segments,suppressions){
+    const suppressed=new Set((suppressions||[]).map(s=>s.email.toLowerCase()));
+    let list=contacts.filter(c=>c.audienceId===campaign.audienceId&&c.status==='subscribed'&&!suppressed.has(c.email.toLowerCase()));
+    if(campaign.segmentId){const seg=segments.find(s=>s.id===campaign.segmentId);
+      if(seg)list=list.filter(c=>!seg.tag||(c.tags||[]).includes(seg.tag))}
+    return list},
+  personalize(text,contact,ctx={}){
+    const first=(contact.name||'').split(/\s+/)[0]||'there';
+    return String(text||'').replaceAll('{{first_name}}',first).replaceAll('{{name}}',contact.name||'')
+      .replaceAll('{{email}}',contact.email||'').replaceAll('{{list_name}}',ctx.listName||'this list')
+      .replaceAll('{{audience_size}}',String(ctx.audienceSize??''))
+      .replaceAll('{{unsubscribe_url}}',ctx.unsubscribeUrl||'(unsubscribe link added by your sending provider)')},
+  validateCampaign(campaign,recipients,settings){
+    const checks=[];
+    checks.push({label:'Subject line A is set',ok:!!(campaign.subjectA||'').trim()});
+    checks.push({label:'From name and a valid from email',ok:!!settings.fromName&&core.validEmail(settings.fromEmail)});
+    checks.push({label:'At least one eligible recipient',ok:recipients.length>0});
+    const body=campaign.blocks.map(b=>b.text).join('\n');
+    checks.push({label:'Unsubscribe token {{unsubscribe_url}} present',ok:body.includes('{{unsubscribe_url}}')});
+    checks.push({label:'Physical address set in Settings (required by anti-spam law in many countries)',ok:!!(settings.physicalAddress||'').trim()});
+    checks.push({label:'Suppressed and unsubscribed contacts excluded',ok:true,note:recipients.length+' eligible recipients after exclusions'});
+    checks.push({label:'Content blocks are not empty',ok:campaign.blocks.some(b=>b.text.trim())});
+    return{checks,ok:checks.every(c=>c.ok)}},
+  analyticsSummary(events,campaignId){
+    const ev=events.filter(e=>!campaignId||e.campaignId===campaignId);
+    const count=t=>new Set(ev.filter(e=>e.type===t).map(e=>e.email)).size;
+    const delivered=count('delivered'),opens=count('open'),clicks=count('click');
+    return{delivered,opens,clicks,unsubscribes:count('unsubscribe'),bounces:count('bounce'),
+      openRate:delivered?opens/delivered:0,clickRate:delivered?clicks/delivered:0,
+      demo:ev.some(e=>e.source==='demo')}},
+};
+window.__APP_TEST__={slug:SLUG,features:['audiences','tags','segments','csv-import-dedupe','campaign-builder-blocks','personalization-tokens','ab-subject','scheduling-queue','send-validation','unsubscribe-suppression','analytics-demo-labelled','import-events','export-send-package','settings','keyboard-shortcuts'],core};
+const PARITY=[
+ ['Audiences, tags, segments','Works locally','Segment = audience + tag + status, suppression always excluded.'],
+ ['CSV import with dedupe','Works locally','Invalid rows counted, duplicates skipped, report shown.'],
+ ['Campaign builder & tokens','Works locally','Blocks, A/B subjects, personalised preview per contact.'],
+ ['Scheduling queue','Local queue only','A scheduled campaign is queued here; nothing sends while the file is closed.'],
+ ['Actually sending email','Needs provider','MailNest never fakes a send. Export the validated send package and send via your provider, or deploy the backend below.'],
+ ['Analytics','Demo or imported','Seed numbers are labelled DEMO. Import real events CSV from your provider to replace them.'],
+ ['Unsubscribe handling','Suppression list','Record unsubscribes here; a public unsubscribe page needs hosting.'],
+];
+const BACKEND_HTML=`<p>Real sending needs a provider account (free tiers exist; check current terms yourself) plus compliance:</p>
+<ol><li>Verify a sending domain (SPF, DKIM, DMARC) with your provider — this is what keeps mail out of spam.</li>
+<li>Deploy a small serverless endpoint that receives the exported send package, re-checks suppression, and calls the provider API. Never put the provider API key in this HTML file.</li>
+<li>Host a public unsubscribe page that writes to the suppression list, and honour it immediately.</li>
+<li>Import the provider's event export (delivered/open/click/bounce/unsubscribe) in Analytics to see real numbers.</li>
+<li>Only email people who consented; keep proof of consent and a physical address in every footer.</li></ol>`;
+const LIMITS='Local-first limit: no email is sent by this file, scheduled campaigns do not fire in the background, and analytics are demo data until you import real events.';
+const audience=()=>state.audiences.find(a=>a.id===state.ui.audienceId)||state.audiences[0];
+const campaign=()=>state.campaigns.find(c=>c.id===state.ui.selectedCampaign)||state.campaigns[0];
+const allTags=()=>[...new Set(state.contacts.flatMap(c=>c.tags||[]))].sort();
+function visibleContacts(){
+  const q=(state.ui.search||'').toLowerCase();
+  let list=state.contacts.filter(c=>c.audienceId===audience().id&&
+    (!q||(c.name+' '+c.email+' '+(c.tags||[]).join(' ')).toLowerCase().includes(q))&&
+    (state.ui.tag==='all'||(c.tags||[]).includes(state.ui.tag))&&
+    (state.ui.status==='all'||c.status===state.ui.status));
+  if(state.ui.sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(state.ui.sort==='newest')list.sort((a,b)=>b.subscribedAt.localeCompare(a.subscribedAt));
+  else if(state.ui.sort==='email')list.sort((a,b)=>a.email.localeCompare(b.email));
+  return list;
+}
+function dashboardView(){
+  const subs=state.contacts.filter(c=>c.status==='subscribed').length;
+  const summary=core.analyticsSummary(state.events,'');
+  return `<div class="grid2">
+  <section class="card"><h2>Audiences</h2><div class="list">
+  ${state.audiences.map(a=>{const n=state.contacts.filter(c=>c.audienceId===a.id&&c.status==='subscribed').length;
+    return `<div class="item row spread"><span><strong>${esc(a.name)}</strong> <span class="muted small">${n} subscribed</span></span>
+    <button class="small-btn" data-act="open-audience" data-id="${a.id}">Open</button></div>`}).join('')}</div>
+  <form data-form="add-audience" class="row" style="margin-top:.7rem" data-new-form><label style="flex:1">New audience<input name="name" required placeholder="Audience name"></label><button class="primary" type="submit">Create</button></form>
+  <h3 style="margin-top:1.1rem">Segments</h3><div class="list">
+  ${state.segments.map(s=>`<div class="item row spread"><span><strong>${esc(s.name)}</strong> <span class="muted small">tag “${esc(s.tag)}” · ${core.segmentMembers(state.contacts,s,state.suppressions).length} people</span></span>
+  <button class="small-btn ghost-danger" data-act="delete-segment" data-id="${s.id}">Delete</button></div>`).join('')||'<p class="muted small">No segments yet.</p>'}</div>
+  <form data-form="add-segment" class="form-grid" style="margin-top:.7rem">
+    ${field('Segment name','name','required placeholder="VIP readers"')}
+    ${selectField('Audience','audienceId',state.audiences.map(a=>[a.id,a.name]),audience().id)}
+    ${field('Tag','tag','required placeholder="vip"')}
+    <button type="submit">Create segment</button></form></section>
+  <section class="card"><h2>Campaigns</h2><div class="list">
+  ${state.campaigns.map(c=>{const r=core.recipientsFor(c,state.contacts,state.segments,state.suppressions);
+    return `<div class="item"><div class="row spread"><strong>${esc(c.name)}</strong>${pill(c.status,c.status==='queued-local'?'warn':c.status==='draft'?'':'ok')}</div>
+    <p class="small muted" style="margin:.3rem 0">“${esc(c.subjectA)}” · ${r.length} eligible recipients${c.scheduledAt?' · scheduled '+esc(c.scheduledAt.replace('T',' ')):''}</p>
+    <div class="row"><button class="small-btn primary" data-act="open-campaign" data-id="${c.id}">Open in builder</button>
+    <button class="small-btn ghost-danger" data-act="delete-campaign" data-id="${c.id}">Delete</button></div></div>`}).join('')||emptyState('No campaigns','Create one below.')}</div>
+  <form data-form="add-campaign" class="row" style="margin-top:.7rem"><label style="flex:1">New campaign<input name="name" required placeholder="Campaign name"></label><button class="primary" type="submit">Create</button></form>
+  <h3 style="margin-top:1.1rem">Queue</h3>
+  ${state.campaigns.filter(c=>c.status==='queued-local').map(c=>`<p class="small">${pill('queued locally','warn')} <strong>${esc(c.name)}</strong> for ${esc((c.scheduledAt||'').replace('T',' '))} — export the send package when ready; nothing sends automatically.</p>`).join('')||'<p class="muted small">Nothing queued.</p>'}
+  <h3 style="margin-top:1.1rem">Suppression list (${state.suppressions.length})</h3>
+  <div class="list">${state.suppressions.map(s=>`<div class="item row spread"><span>${esc(s.email)} <span class="muted small">${esc(s.reason)} · ${fmtDate(s.at)}</span></span>
+  <button class="small-btn" data-act="unsuppress" data-id="${esc(s.email)}">Remove</button></div>`).join('')||'<p class="muted small">Empty.</p>'}</div>
+  </section></div>
+  <p class="small muted" style="margin-top:1rem">${subs} subscribed contacts across ${state.audiences.length} audiences. ${summary.demo?'Analytics currently include clearly-labelled demo events — see the Analytics tab.':''}</p>`;
+}
+function audienceView(){
+  const list=visibleContacts();
+  return `<div class="toolbar">${searchBox('Search name, email, tag…')}
+  ${selectUI('tag','Tag',[['all','All tags'],...allTags().map(t=>[t,t])])}
+  ${selectUI('status','Status',[['all','All statuses'],['subscribed','Subscribed'],['unsubscribed','Unsubscribed']])}
+  ${selectUI('sort','Sort',[['name','Name'],['newest','Newest'],['email','Email']])}</div>
+  <section class="card" style="margin-bottom:1rem"><div class="row spread">
+  <label style="min-width:220px">Audience<select data-ui="audienceId" aria-label="Choose audience">${state.audiences.map(a=>`<option value="${a.id}" ${a.id===audience().id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
+  <span class="muted small">${list.length} shown · ${state.contacts.filter(c=>c.audienceId===audience().id).length} total in this audience</span>
+  <button data-act="export-contacts">Export contacts CSV</button></div></section>
+  <div class="grid2">
+  <section class="card"><h2>Contacts</h2><div class="list">
+  ${list.map(c=>`<div class="item"><div class="row spread"><span><strong>${esc(c.name)}</strong> <span class="muted small">${esc(c.email)}</span></span>
+    ${pill(c.status,c.status==='subscribed'?'ok':'warn')}</div>
+    <p class="small muted" style="margin:.3rem 0">${(c.tags||[]).map(t=>pill(t,'accent')).join(' ')} · since ${fmtDate(c.subscribedAt)} · ${esc(c.source)}</p>
+    <form data-form="edit-tags" data-id="${c.id}" class="row"><label style="flex:1">Tags<input name="tags" value="${esc((c.tags||[]).join(' '))}" aria-label="Tags for ${esc(c.email)}"></label><button class="small-btn" type="submit">Save tags</button></form>
+    <div class="row" style="margin-top:.4rem">
+    ${c.status==='subscribed'?`<button class="small-btn" data-act="unsubscribe" data-id="${c.id}">Unsubscribe</button>`:`<button class="small-btn" data-act="resubscribe" data-id="${c.id}">Resubscribe</button>`}
+    <button class="small-btn" data-act="suppress" data-id="${c.id}">Suppress</button>
+    <button class="small-btn ghost-danger" data-act="delete-contact" data-id="${c.id}">Delete</button></div></div>`).join('')||emptyState('No contacts match','Import a CSV or add someone manually.')}
+  </div></section>
+  <div class="stack">
+  <section class="card"><h2>Add a contact</h2><form data-form="add-contact" class="stack" data-new-form>
+    ${field('Name','name','required placeholder="Ana Martin"')}
+    ${field('Email','email','type="email" required placeholder="ana@example.com"')}
+    ${field('Tags (space separated)','tags','placeholder="reader vip"')}
+    <label class="inline"><input type="checkbox" name="consent" required> This person consented to receive email</label>
+    <button class="primary" type="submit">Add contact</button></form></section>
+  <section class="card"><h2>Import contacts (CSV)</h2>
+    <p class="small muted">Columns <code>name,email,tags</code> (tags space-separated). Duplicates in this audience and invalid emails are skipped and reported. Only import people who consented.</p>
+    <form data-form="import-csv" class="stack">
+    <label>Paste CSV<textarea name="csv" placeholder="name,email,tags&#10;Ana Martin,ana@example.com,reader vip" aria-label="Paste contacts CSV"></textarea></label>
+    <div class="row"><button class="primary" type="submit">Import pasted CSV</button>
+    <label class="btn" style="cursor:pointer">Import CSV file<input type="file" accept=".csv,text/csv,text/plain" data-file="contacts-csv" style="position:absolute;opacity:0;width:1px;height:1px" aria-label="Import contacts CSV file"></label></div>
+    </form><div id="import-report" class="small" role="status"></div></section>
+  </div></div>`;
+}
+function builderView(){
+  const c=campaign();if(!c)return emptyState('No campaign yet','Create one on the dashboard.');
+  const recipients=core.recipientsFor(c,state.contacts,state.segments,state.suppressions);
+  const validation=core.validateCampaign(c,recipients,state.settings);
+  const previewContact=state.contacts.find(x=>x.id===state.ui.previewContact)||recipients[0]||state.contacts[0]||{name:'Ana Martin',email:'ana@example.com'};
+  const ctx={listName:(state.audiences.find(a=>a.id===c.audienceId)||{}).name||'',audienceSize:recipients.length};
+  const renderBlock=b=>{
+    const text=esc(core.personalize(b.text,previewContact,ctx));
+    if(b.type==='heading')return `<h3 style="margin:.6rem 0">${text}</h3>`;
+    if(b.type==='button')return `<p><span class="btn primary" aria-hidden="true">${text}</span></p>`;
+    if(b.type==='divider')return '<hr style="border:none;border-top:1px solid var(--line)">';
+    return `<p>${text}</p>`};
+  return `<section class="card" style="margin-bottom:1rem"><div class="row spread">
+  <label style="min-width:240px">Campaign<select data-ui="selectedCampaign" aria-label="Choose campaign">${state.campaigns.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.name)} (${esc(x.status)})</option>`).join('')}</select></label>
+  ${pill(c.status,c.status==='queued-local'?'warn':'accent')}<span class="muted small">${recipients.length} eligible recipients</span></div></section>
+  <div class="grid2">
+  <section class="card"><h2>Campaign settings</h2>
+  <form data-form="edit-campaign" data-id="${c.id}" class="stack">
+    ${field('Campaign name','name',`required value="${esc(c.name)}"`)}
+    ${selectField('Audience','audienceId',state.audiences.map(a=>[a.id,a.name]),c.audienceId)}
+    ${selectField('Segment (optional)','segmentId',[['','Whole audience'],...state.segments.map(s=>[s.id,s.name])],c.segmentId||'')}
+    ${field('Subject A','subjectA',`required value="${esc(c.subjectA)}"`)}
+    ${field('Subject B (A/B test)','subjectB',`value="${esc(c.subjectB||'')}" placeholder="Alternative subject"`)}
+    ${field('Preheader','preheader',`value="${esc(c.preheader||'')}"`)}
+    <button class="primary" type="submit">Save campaign</button></form>
+  <p class="small muted">A/B subjects: split your list in your sending provider, or send A to half the exported recipients and B to the rest. MailNest records both subjects in the send package.</p>
+  <h3>Content blocks</h3>
+  <div class="row"><span class="small muted">Insert token into last block:</span>
+  ${['{{first_name}}','{{list_name}}','{{audience_size}}','{{unsubscribe_url}}'].map(tok=>`<button class="small-btn" data-act="insert-token" data-token="${tok}"><code>${tok}</code></button>`).join('')}</div>
+  <div class="list" style="margin-top:.7rem">
+  ${c.blocks.map((b,i)=>`<div class="item"><div class="row spread">${pill(b.type,'accent')}
+    <span class="row"><button class="small-btn" data-act="move-block" data-idx="${i}" data-dir="-1" ${i===0?'disabled':''} aria-label="Move block up">↑</button>
+    <button class="small-btn" data-act="move-block" data-idx="${i}" data-dir="1" ${i===c.blocks.length-1?'disabled':''} aria-label="Move block down">↓</button>
+    <button class="small-btn ghost-danger" data-act="delete-block" data-idx="${i}">Delete</button></span></div>
+    <form data-form="edit-block" data-idx="${i}" class="row" style="margin-top:.5rem">
+    <label style="flex:1">Block text<input name="text" value="${esc(b.text)}" aria-label="${esc(b.type)} block text"></label>
+    <button class="small-btn" type="submit">Save</button></form></div>`).join('')}
+  </div>
+  <form data-form="add-block" class="form-grid" style="margin-top:.7rem">
+    ${selectField('Block type','type',[['heading','Heading'],['text','Text'],['button','Button'],['divider','Divider']])}
+    ${field('Text','text','placeholder="Write something…"')}
+    <button type="submit">Add block</button></form></section>
+  <div class="stack">
+  <section class="card"><h2>Preview</h2>
+    <label>Preview as<select data-ui="previewContact" aria-label="Preview as contact">
+    ${state.contacts.slice(0,30).map(x=>`<option value="${x.id}" ${x.id===previewContact.id?'selected':''}>${esc(x.name)} &lt;${esc(x.email)}&gt;</option>`).join('')}</select></label>
+    <div class="item" style="margin-top:.8rem;background:#fff">
+      <p class="small muted" style="margin:0">From ${esc(state.settings.fromName)} &lt;${esc(state.settings.fromEmail)}&gt;</p>
+      <p style="margin:.3rem 0"><strong>${esc(core.personalize(c.subjectA,previewContact,ctx))}</strong><br><span class="muted small">${esc(c.preheader||'')}</span></p>
+      <hr style="border:none;border-top:1px solid var(--line)">
+      ${c.blocks.map(renderBlock).join('')}
+      <p class="small muted">${esc(state.settings.physicalAddress||'')}</p>
+    </div></section>
+  <section class="card"><h2>Validation before any send</h2>
+    <div class="list">${validation.checks.map(ch=>`<div class="item row spread"><span>${esc(ch.label)}${ch.note?` <span class="muted small">(${esc(ch.note)})</span>`:''}</span>${pill(ch.ok?'OK':'Fix this',ch.ok?'ok':'bad')}</div>`).join('')}</div>
+    <form data-form="queue-campaign" class="stack" style="margin-top:1rem">
+      ${field('Schedule for (local queue)','scheduledAt',`type="datetime-local" value="${esc(c.scheduledAt||'')}"`)}
+      <label class="inline"><input type="checkbox" name="confirm" required> I confirm these recipients consented, and I understand MailNest does not send email — I will send the exported package via my own provider.</label>
+      <div class="row"><button class="primary" type="submit" ${validation.ok?'':'disabled'}>Validate &amp; queue locally</button>
+      <button type="button" data-act="export-package" ${validation.ok?'':'disabled'}>Export send package (JSON)</button>
+      <button type="button" data-act="export-recipients" ${validation.ok?'':'disabled'}>Export recipients (CSV)</button></div>
+      ${validation.ok?'':'<p class="small" style="color:var(--danger)">Fix the checks above before queueing or exporting.</p>'}
+    </form></section>
+  </div></div>`;
+}
+function analyticsView(){
+  const rows=state.campaigns.map(c=>({c,s:core.analyticsSummary(state.events,c.id)}));
+  const anyDemo=state.events.some(e=>e.source==='demo');
+  return `<div class="stack">
+  ${anyDemo?`<div class="notice warn"><strong>Demo data:</strong> the seed events below are invented for illustration and labelled DEMO. Import your provider's real event export to replace them, or clear demo events.</div>`:''}
+  <section class="card"><h2>Campaign analytics</h2>
+  ${rows.map(({c,s})=>`<div class="item" style="margin-bottom:.7rem"><div class="row spread"><strong>${esc(c.name)}</strong>
+    <span>${s.demo?pill('DEMO','warn'):pill('imported','ok')} ${pill(c.status)}</span></div>
+    ${barRow('Delivered',s.delivered,Math.max(1,s.delivered),String(s.delivered))}
+    ${barRow('Opens',s.opens,Math.max(1,s.delivered),s.opens+' ('+Math.round(s.openRate*100)+'%)')}
+    ${barRow('Clicks',s.clicks,Math.max(1,s.delivered),s.clicks+' ('+Math.round(s.clickRate*100)+'%)')}
+    <p class="small muted">Unsubscribes ${s.unsubscribes} · bounces ${s.bounces}</p></div>`).join('')||emptyState('No campaigns','Create a campaign first.')}
+  </section>
+  <section class="card"><h2>Import real events (CSV)</h2>
+  <p class="small muted">Columns: <code>campaign,type,email</code> where type is delivered, open, click, bounce or unsubscribe. Campaign is matched by name. Imported unsubscribes are added to the suppression list.</p>
+  <form data-form="import-events" class="stack">
+  <label>Paste events CSV<textarea name="csv" placeholder="campaign,type,email&#10;March update,open,ana@example.com" aria-label="Paste events CSV"></textarea></label>
+  <div class="row"><button class="primary" type="submit">Import events</button>
+  <button type="button" data-act="clear-demo">Clear demo events</button></div></form>
+  <div id="events-report" class="small" role="status"></div></section></div>`;
+}
+function viewHTML(){
+  const subs=state.contacts.filter(c=>c.status==='subscribed').length;
+  const queued=state.campaigns.filter(c=>c.status==='queued-local').length;
+  const v=state.ui.view;
+  const body=v==='audience'?audienceView():v==='builder'?builderView():v==='analytics'?analyticsView():
+    v==='settings'?settingsHTML(field('From name','fromName',`value="${esc(state.settings.fromName||'')}" required`)+
+      field('From email','fromEmail',`type="email" value="${esc(state.settings.fromEmail||'')}" required`)+
+      field('Physical address (footer)','physicalAddress',`value="${esc(state.settings.physicalAddress||'')}"`)):
+    v==='help'?helpHTML():dashboardView();
+  return shell({mark:'MN',title:'MailNest',eyebrow:'Newsletter studio, local-first',heading:'Build the list. Validate. Then send with your provider.',
+    lede:'Audiences, segments, a block builder with personalisation, and a hard validation gate — MailNest never fakes a send.',
+    stats:[[String(subs),'subscribed contacts'],[String(state.audiences.length),'audiences'],[String(state.campaigns.length),'campaigns'],
+      [String(queued),'queued locally'],[String(state.suppressions.length),'suppressed addresses']],
+    tabs:[['dashboard','Dashboard'],['audience','Audience'],['builder','Campaign builder'],['analytics','Analytics'],['settings','Settings'],['help','Help & limits']],
+    body});
+}
+function onSettings(d){state.settings.fromName=d.fromName;state.settings.fromEmail=d.fromEmail;state.settings.physicalAddress=d.physicalAddress}
+function importContactsText(text){
+  const {contacts,invalid}=core.parseContactsCSV(text);
+  const {added,duplicates}=core.dedupeContacts(state.contacts,contacts,audience().id);
+  added.forEach(c=>state.contacts.push({id:uid('ct'),audienceId:audience().id,name:c.name,email:c.email,tags:c.tags,
+    status:'subscribed',subscribedAt:todayISO(),source:'CSV import'}));
+  saveState();render();
+  toast(`Import done: ${added.length} added, ${duplicates.length} duplicates skipped, ${invalid} invalid rows.`);
+}
+const fileHandlers={'contacts-csv':async f=>importContactsText(await f.text())};
+const csvRows=()=>[['audience','name','email','tags','status','subscribed_at','source'],
+  ...state.contacts.map(c=>[(state.audiences.find(a=>a.id===c.audienceId)||{}).name||'',c.name,c.email,(c.tags||[]).join(' '),c.status,c.subscribedAt,c.source])];
+const actions={
+  'open-audience':d=>{state.ui.audienceId=d.id;state.ui.view='audience';saveState();render()},
+  'open-campaign':d=>{state.ui.selectedCampaign=d.id;state.ui.view='builder';saveState();render()},
+  'delete-segment':d=>{if(confirmAction('Delete this segment?'))update(()=>{state.segments=state.segments.filter(s=>s.id!==d.id)},'Segment deleted.')},
+  'delete-campaign':d=>{if(confirmAction('Delete this campaign?'))update(()=>{state.campaigns=state.campaigns.filter(c=>c.id!==d.id);state.ui.selectedCampaign=state.campaigns[0]?state.campaigns[0].id:''},'Campaign deleted.')},
+  unsuppress:d=>update(()=>{state.suppressions=state.suppressions.filter(s=>s.email!==d.id)},'Removed from suppression. Only re-add with fresh consent.'),
+  unsubscribe:d=>update(()=>{const c=state.contacts.find(x=>x.id===d.id);c.status='unsubscribed';
+    if(!state.suppressions.some(s=>s.email===c.email))state.suppressions.push({email:c.email,reason:'unsubscribed',at:todayISO()})},'Unsubscribed and suppressed.'),
+  resubscribe:d=>update(()=>{const c=state.contacts.find(x=>x.id===d.id);c.status='subscribed';
+    state.suppressions=state.suppressions.filter(s=>s.email!==c.email)},'Resubscribed.'),
+  suppress:d=>update(()=>{const c=state.contacts.find(x=>x.id===d.id);
+    if(!state.suppressions.some(s=>s.email===c.email))state.suppressions.push({email:c.email,reason:'manual',at:todayISO()})},'Suppressed — excluded from every send.'),
+  'delete-contact':d=>{if(confirmAction('Delete this contact permanently?'))update(()=>{state.contacts=state.contacts.filter(c=>c.id!==d.id)},'Contact deleted.')},
+  'export-contacts':()=>{download('mailnest-contacts.csv',toCSV(csvRows()),'text/csv');toast('Contacts CSV downloaded.')},
+  'insert-token':d=>update(()=>{const c=campaign();if(c.blocks.length)c.blocks[c.blocks.length-1].text+=(c.blocks[c.blocks.length-1].text?' ':'')+d.token},'Token inserted into the last block.'),
+  'move-block':d=>update(()=>{const c=campaign();const i=Number(d.idx),j=i+Number(d.dir);
+    if(j>=0&&j<c.blocks.length)[c.blocks[i],c.blocks[j]]=[c.blocks[j],c.blocks[i]]}),
+  'delete-block':d=>update(()=>{campaign().blocks.splice(Number(d.idx),1)},'Block deleted.'),
+  'export-package':()=>{const c=campaign();const recipients=core.recipientsFor(c,state.contacts,state.segments,state.suppressions);
+    const pkg={campaign:c.name,from:{name:state.settings.fromName,email:state.settings.fromEmail},
+      subjectA:c.subjectA,subjectB:c.subjectB,preheader:c.preheader,scheduledAt:c.scheduledAt||null,
+      physicalAddress:state.settings.physicalAddress,blocks:c.blocks,
+      recipients:recipients.map(r=>({name:r.name,email:r.email,
+        subject:core.personalize(c.subjectA,r,{}),
+        body:c.blocks.map(b=>({type:b.type,text:core.personalize(b.text,r,{listName:(state.audiences.find(a=>a.id===c.audienceId)||{}).name,audienceSize:recipients.length})}))})),
+      note:'Send via your own email provider. Replace the unsubscribe placeholder with a working unsubscribe link. MailNest did not send anything.'};
+    download(slugify(c.name)+'-send-package.json',JSON.stringify(pkg,null,2));toast('Send package exported. Nothing was sent.')},
+  'export-recipients':()=>{const c=campaign();const recipients=core.recipientsFor(c,state.contacts,state.segments,state.suppressions);
+    download(slugify(c.name)+'-recipients.csv',toCSV([['name','email','tags'],...recipients.map(r=>[r.name,r.email,(r.tags||[]).join(' ')])]),'text/csv');
+    toast(recipients.length+' eligible recipients exported.')},
+  'clear-demo':()=>update(()=>{state.events=state.events.filter(e=>e.source!=='demo');
+    state.campaigns.forEach(c=>{if(c.status==='sent-demo')c.status='draft'})},'Demo events cleared.'),
+};
+const forms={
+  'add-audience':d=>update(()=>{const id=uid('au');state.audiences.push({id,name:d.name.trim()});state.ui.audienceId=id},'Audience created.'),
+  'add-segment':d=>update(()=>{state.segments.push({id:uid('sg'),name:d.name.trim(),audienceId:d.audienceId,tag:d.tag.trim(),status:'subscribed'})},'Segment created.'),
+  'add-campaign':d=>update(()=>{const id=uid('cp');
+    state.campaigns.push({id,name:d.name.trim(),audienceId:audience().id,segmentId:'',subjectA:'',subjectB:'',preheader:'',
+      status:'draft',scheduledAt:'',sentAt:'',blocks:[{type:'heading',text:'Hi {{first_name}},'},{type:'text',text:'Write your update here.'},
+      {type:'text',text:'Unsubscribe any time: {{unsubscribe_url}}'}]});
+    state.ui.selectedCampaign=id;state.ui.view='builder'},'Campaign created — open the builder.'),
+  'add-contact':d=>{if(!core.validEmail(d.email)){toast('That email looks invalid.');return}
+    const {added,duplicates}=core.dedupeContacts(state.contacts,[{name:d.name.trim(),email:d.email.trim().toLowerCase(),tags:d.tags.split(/\s+/).filter(Boolean)}],audience().id);
+    if(!added.length){toast('That email is already in this audience.');return}
+    update(()=>{state.contacts.push({id:uid('ct'),audienceId:audience().id,name:added[0].name,email:added[0].email,tags:added[0].tags,status:'subscribed',subscribedAt:todayISO(),source:'manual'})},'Contact added.')},
+  'import-csv':d=>importContactsText(d.csv),
+  'edit-tags':(d,f)=>update(()=>{state.contacts.find(c=>c.id===f.dataset.id).tags=d.tags.split(/\s+/).filter(Boolean)},'Tags saved.'),
+  'edit-campaign':(d,f)=>update(()=>{const c=state.campaigns.find(x=>x.id===f.dataset.id);
+    Object.assign(c,{name:d.name.trim(),audienceId:d.audienceId,segmentId:d.segmentId,subjectA:d.subjectA.trim(),subjectB:d.subjectB.trim(),preheader:d.preheader.trim()});
+    if(c.status==='queued-local')c.status='draft'},'Campaign saved.'),
+  'edit-block':(d,f)=>update(()=>{campaign().blocks[Number(f.dataset.idx)].text=d.text},'Block saved.'),
+  'add-block':d=>update(()=>{campaign().blocks.push({type:d.type,text:d.text})},'Block added.'),
+  'queue-campaign':d=>{const c=campaign();const recipients=core.recipientsFor(c,state.contacts,state.segments,state.suppressions);
+    const v=core.validateCampaign(c,recipients,state.settings);
+    if(!v.ok){toast('Validation failed — fix the checks first.');return}
+    update(()=>{c.status='queued-local';c.scheduledAt=d.scheduledAt||''},
+      'Queued locally for '+(d.scheduledAt?d.scheduledAt.replace('T',' '):'whenever you export')+'. Nothing was sent — export the send package to your provider.')},
+  'import-events':d=>{const rows=parseCSV(d.csv);let added=0,skipped=0;
+    const head=(rows[0]||[]).map(x=>x.toLowerCase());const hasHeader=head.some(x=>x.includes('campaign')||x.includes('type'));
+    (hasHeader?rows.slice(1):rows).forEach(cells=>{
+      const [campName,type,email]=cells.map(x=>(x||'').trim());
+      const c=state.campaigns.find(x=>x.name.toLowerCase()===campName.toLowerCase());
+      if(!c||!['delivered','open','click','bounce','unsubscribe'].includes(type.toLowerCase())||!core.validEmail(email)){skipped++;return}
+      state.events.push({id:uid('ev'),campaignId:c.id,type:type.toLowerCase(),email:email.toLowerCase(),at:todayISO(),source:'import'});
+      if(type.toLowerCase()==='unsubscribe'&&!state.suppressions.some(s=>s.email===email.toLowerCase()))
+        state.suppressions.push({email:email.toLowerCase(),reason:'unsubscribed (imported)',at:todayISO()});
+      added++});
+    saveState();render();toast(`Events imported: ${added} added, ${skipped} skipped.`)},
+};
+
+/* ================= runtime ================= */
+
+function render(){
+  $('#app').innerHTML=viewHTML();
+  if(typeof afterRender==='function')afterRender();
+  if(focusRestore){const el=document.getElementById(focusRestore.id);if(el){el.focus();try{el.setSelectionRange(focusRestore.pos,focusRestore.pos)}catch(e){}}focusRestore=null}
+}
+function update(fn,msg){fn();saveState();render();if(msg)toast(msg)}
+const genericActions={
+  tab:d=>{state.ui.view=d.view;saveState();render();window.scrollTo({top:0})},
+  'export-json':()=>{const copy=clone(state);delete copy.ui;download(SLUG+'-backup.json',JSON.stringify(copy,null,2));toast('JSON backup downloaded.')},
+  'export-csv':()=>{if(typeof csvRows==='function'){download(SLUG+'.csv',toCSV(csvRows()),'text/csv');toast('CSV downloaded.')}},
+  reseed:()=>{if(confirmAction('Replace current data with the demo data?')){const ui=state.ui;state=seed();state.ui={...state.ui,...ui};saveState();render();toast('Demo data restored.')}},
+  wipe:()=>{if(window.confirm('Erase ALL data in this app? This cannot be undone.')){localStorage.removeItem(storeKey());state=seed();state=(typeof blankState==="function")?blankState():state;saveState();render();toast('Data erased.')}},
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const act=el.dataset.act;
+  if(actions[act])actions[act](el.dataset,el,e);
+  else if(genericActions[act])genericActions[act](el.dataset,el,e);
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+  const data=Object.fromEntries(new FormData(f).entries());
+  if(forms[f.dataset.form])forms[f.dataset.form](data,f);
+  else if(f.dataset.form==='settings'){state.settings.workspace=data.workspace;state.settings.density=data.density;state.settings.confirmDelete=!!data.confirmDelete;if(typeof onSettings==='function')onSettings(data);saveState();render();toast('Settings saved.')}
+});
+document.addEventListener('input',e=>{
+  const el=e.target.closest('[data-ui]');if(!el||el.tagName==='SELECT')return;
+  state.ui[el.dataset.ui]=el.type==='checkbox'?el.checked:el.value;
+  if(el.id)focusRestore={id:el.id,pos:el.selectionStart};
+  saveState();render();
+});
+document.addEventListener('change',async e=>{
+  const el=e.target.closest('[data-ui]');
+  if(el&&el.tagName==='SELECT'){state.ui[el.dataset.ui]=el.value;saveState();render();return}
+  const file=e.target.closest('[data-file]');
+  if(file&&file.files&&file.files[0]){
+    const f=file.files[0];
+    if(file.dataset.file==='import-json'){
+      try{const p=JSON.parse(await f.text());if(!p||typeof p!=='object'||!validateImport(p))throw new Error('shape');
+        if(!window.confirm('Import this backup? It replaces current data.'))return;
+        const s=seed();state={...s,...p,settings:{...s.settings,...(p.settings||{})},ui:{...s.ui,...state.ui}};saveState();render();toast('Backup imported.')}
+      catch(err){toast('That file is not a valid backup for this app. Nothing changed.')}
+    }else if(typeof fileHandlers==='object'&&fileHandlers[file.dataset.file]){fileHandlers[file.dataset.file](f)}
+    file.value='';
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const t=e.target;if(t.matches('input,textarea,select,[contenteditable]'))return;
+  if(e.key==='/'){e.preventDefault();const s=$('#search');if(s)s.focus()}
+  else if(e.key==='?'){state.ui.view='help';saveState();render()}
+  else if(e.key==='e'){genericActions['export-json']()}
+  else if(e.key==='n'){const f=$('[data-new-form] input,[data-new-form] textarea,[data-new-form] select');if(f){f.focus();f.scrollIntoView({block:'center'})}}
+});
+loadState();render();
+
+</script>
+
+<script id="appforge-v3-script">
+(()=>{const APP="10-mailnest-newsletter",PARITY=["Audience segments", "Campaign builder", "A/B subject", "Schedule queue", "Unsubscribe suppression", "Analytics import"],K='appforge-v3:'+APP+':';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},set(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+let panel;
+function close(){panel?.remove();panel=null}
+function show(title,html){close();panel=document.createElement('section');panel.className='v3panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title);panel.innerHTML=`<button class="v3close" aria-label="Close">×</button><h2>${title}</h2>${html}`;document.body.append(panel);panel.querySelector('.v3close').onclick=close;panel.querySelector('input,button:not(.v3close)')?.focus()}
+function log(action){const a=store.get('activity',[]);a.unshift({at:new Date().toISOString(),action});store.set('activity',a.slice(0,100))}
+function snapshot(label){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(K+'snap'))data[k]=localStorage.getItem(k)}const snaps=store.get('snapshots',[]);snaps.unshift({label,at:new Date().toISOString(),data});store.set('snapshots',snaps.slice(0,10));log('Snapshot '+label);alert('Snapshot saved. Restore from Parity → Snapshots.')}
+function restore(i){const s=store.get('snapshots',[])[i];if(!s||!confirm('Restore snapshot from '+s.at+'? Current local data will be replaced.'))return;const keep=localStorage.getItem(K+'snapshots');Object.keys(localStorage).forEach(k=>{if(!k.startsWith(K))localStorage.removeItem(k)});Object.entries(s.data).forEach(([k,v])=>localStorage.setItem(k,v));if(keep)localStorage.setItem(K+'snapshots',keep);location.reload()}
+function commands(){const q=prompt('Command palette — type part of a button or heading');if(q===null)return;const items=$$('button,a,h1,h2,h3').filter(e=>e.offsetParent&&e.textContent.trim().toLowerCase().includes(q.toLowerCase())).slice(0,30);show('Command palette',items.length?'<div class="v3list">'+items.map((e,i)=>`<button data-i="${i}">${e.textContent.trim().slice(0,100)}</button>`).join('')+'</div>':'<p>No matching visible command.</p>');panel?.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();const e=items[+b.dataset.i];e.scrollIntoView({behavior:'smooth',block:'center'});if(e.matches('button,a'))e.click()})}
+function tour(){const secs=$$('main section,main article,main .card,section').filter(e=>e.offsetParent).slice(0,8);if(!secs.length)return alert('No sections found.');let i=0;const step=()=>{secs.forEach(e=>e.classList.remove('v3tour'));if(i>=secs.length)return close();const e=secs[i];e.classList.add('v3tour');e.scrollIntoView({behavior:'smooth',block:'center'});show('Guided tour '+(i+1)+'/'+secs.length,`<p>${(e.querySelector('h1,h2,h3')?.textContent||'Workspace section').trim()}</p><button id="v3next">${i===secs.length-1?'Finish':'Next'}</button>`);$('#v3next').onclick=()=>{i++;step()}};step()}
+function parity(){const done=store.get('parity',{}),snaps=store.get('snapshots',[]),acts=store.get('activity',[]);
+show('Exact workflow parity',`<p class="v3muted">Original implementation. Check each screen/flow after testing it. Hosted-only layers remain documented in the suite parity guide.</p>`+PARITY.map((x,i)=>`<label class="v3check"><input type="checkbox" data-p="${i}" ${done[i]?'checked':''}> ${x}</label>`).join('')+`<h3>Snapshots</h3><div class="v3list">${snaps.map((s,i)=>`<button data-r="${i}">Restore ${new Date(s.at).toLocaleString()} — ${s.label}</button>`).join('')||'<span class="v3muted">None yet</span>'}</div><h3>Recent activity</h3><ul>${acts.slice(0,8).map(a=>`<li>${new Date(a.at).toLocaleTimeString()} — ${a.action}</li>`).join('')||'<li>No activity yet</li>'}</ul>`);
+panel.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{done[c.dataset.p]=c.checked;store.set('parity',done);log('Parity '+(c.checked?'checked ':'unchecked ')+PARITY[c.dataset.p])});
+panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restore(+b.dataset.r))}
+function access(){show('Accessibility & display',`<div class="v3list"><button data-a="large">Toggle larger text</button><button data-a="contrast">Toggle higher contrast</button><button data-a="motion">Toggle reduced motion</button><button data-a="print">Print / save PDF</button></div><p class="v3muted">Shortcuts: Ctrl/Cmd+K command palette · Ctrl/Cmd+Shift+S snapshot · ? this help</p>`);
+panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='print')return print();document.documentElement.classList.toggle('v3-'+b.dataset.a);store.set('display',document.documentElement.className);log('Display '+b.dataset.a)})}
+function backup(){const blob=new Blob([JSON.stringify({app:APP,exportedAt:new Date().toISOString(),localStorage:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP+'-backup.json';a.click();URL.revokeObjectURL(a.href);log('Backup exported')}
+const bar=document.createElement('nav');bar.className='v3bar';bar.setAttribute('aria-label','AppForge v3 tools');
+[['Tour',tour],['⌘K Commands',commands],['Parity',parity],['Snapshot',()=>snapshot('manual')],['Backup',backup],['Access',access]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b)});
+document.body.append(bar);
+const saved=store.get('display','');['v3-large','v3-contrast','v3-motion'].forEach(c=>{if(saved.includes(c))document.documentElement.classList.add(c)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commands()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshot('shortcut')}if(e.key==='?'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))access();if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.v3bar,.v3panel'))log(b.textContent.trim().slice(0,80)||'Button')},true);
+window.AppForgeV3={app:APP,parity:PARITY,snapshot,commands,tour,backup};
+})();
+</script>
+<style id="appforge-v4-style">
+#v4-launcher{position:fixed;left:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--ink,#191c22);background:var(--accent,#0f766e);color:#fff;font:800 15px system-ui;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+#v4-launcher:focus-visible,#v4-panel button:focus-visible,#v4-panel input:focus-visible,#v4-panel select:focus-visible,#v4-panel textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#v4-panel{position:fixed;left:14px;bottom:74px;z-index:9998;width:min(96vw,760px);max-height:84vh;display:none;flex-direction:column;background:#fffdf8;color:#191c22;border:1px solid #ddd5c3;border-radius:20px;box-shadow:0 24px 60px rgba(25,28,34,.28);font:15px/1.5 system-ui}
+#v4-panel.open{display:flex}
+.v4head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:14px 16px 8px}
+.v4head strong{font-size:1.15rem;letter-spacing:-.02em;display:block}
+.v4head span{color:#5d6470;font-size:.83rem}
+.v4tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 14px 10px;border-bottom:1px solid #efe9db;scrollbar-width:none}
+.v4tabs button{min-height:44px;white-space:nowrap;border:1px solid #ddd5c3;background:#f6f3ec;border-radius:999px;padding:8px 14px;font:700 13.5px system-ui;cursor:pointer;color:#191c22}
+.v4tabs button.on{background:var(--accent,#0f766e);color:#fff;border-color:transparent}
+.v4kbd{opacity:.65;font-size:11px;font-weight:600}
+.v4body{overflow:auto;padding:6px 16px 20px}
+.v4sec{border:1px solid #efe9db;background:#fff;border-radius:14px;padding:14px;margin:12px 0}
+.v4sec h3{margin:0 0 10px;font-size:1rem;letter-spacing:-.01em}
+.v4mut{color:#5d6470;font-size:.9rem}
+.v4grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}
+.v4f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:650}
+.v4f input,.v4f select,.v4f textarea,#v4-panel textarea{width:100%;min-height:44px;border:1px solid #ddd5c3;border-radius:10px;padding:9px 11px;font:inherit;background:#fffdf8;color:#191c22}
+#v4-panel textarea{margin-top:8px}
+.v4row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.v4btn{min-height:44px;border:1px solid #191c22;border-radius:999px;background:#fffdf7;color:#191c22;padding:9px 15px;font:700 13.5px system-ui;cursor:pointer;display:inline-flex;align-items:center}
+.v4btn.primary{background:var(--accent,#0f766e);color:#fff;border-color:transparent}
+.v4btn.danger{border-color:#b42318;color:#b42318}
+.v4list{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.v4list li{border:1px solid #efe9db;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fffdf8}
+.v4list li .grow{flex:1;min-width:160px}
+.v4tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:750;background:#efe9db}
+.v4tips{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:8px}
+.v4bar-row{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}
+.v4bar-row i{display:block;height:14px;background:#efe9db;border-radius:99px;overflow:hidden}
+.v4bar-row i b{display:block;height:100%;background:var(--accent,#0f766e);border-radius:99px}
+.v4canvas{width:100%;height:180px;display:block}
+.v4keys{margin:0;padding-left:1.1rem}
+.v4keys kbd,.v4sec kbd{background:#efe9db;border:1px solid #ddd5c3;border-bottom-width:2px;border-radius:6px;padding:1px 6px;font:700 12px system-ui}
+.v4out{white-space:pre-wrap;background:#f6f3ec;border-radius:12px;padding:10px 12px;margin-top:8px;min-height:20px}
+.v4gauge{height:20px;background:#efe9db;border-radius:99px;overflow:hidden}
+.v4gauge b{display:block;height:100%;background:var(--accent,#0f766e)}
+.v4cover{height:54px;border-radius:10px;margin-bottom:8px}
+.v4cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.v4card{border:1px solid #efe9db;border-radius:14px;padding:10px;background:#fff}
+.v4table{width:100%;border-collapse:collapse;font-size:.92rem}
+.v4table th,.v4table td{text-align:left;padding:8px 6px;border-bottom:1px solid #efe9db}
+.v4sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#v4-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);z-index:9999;background:#191c22;color:#f7f3e9;border-radius:999px;padding:10px 18px;font:650 14px system-ui;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+#v4-toast.show{opacity:1;transform:translateX(-50%)}
+body.v4-contrast{--bg:#fff;--panel:#fff;--ink:#000;--muted:#222;--line:#555}
+body.v4-contrast #v4-panel{border:2px solid #000}
+body.v4-bigtext{font-size:18px}
+body.v4-bigtext #v4-panel{font-size:17px}
+@media(max-width:640px){#v4-panel{left:8px;right:8px;width:auto;bottom:70px;max-height:86vh}.v4bar-row{grid-template-columns:84px 1fr 38px}}
+@media print{body>*{display:none!important}#v4-print{display:block!important}}
+#v4-print{display:none}
+
+</style>
+<script id="appforge-v4-script">
+window.__V4_APP__="10-mailnest-newsletter";window.__V4_SLUG__="mailnest";window.__V4_FEATURES__=["welcome-journey-queue", "landing-page-builder-export", "embed-signup-form-generator", "segment-builder-conditions", "anti-spam-score", "mobile-desktop-preview", "campaign-comparison", "local-assistant-heuristics", "optional-free-ai-endpoint-session-key", "local-automations", "advanced-analytics-canvas", "accessibility-shortcuts-aria-live", "offline-install-export-autobackup"];
+window.__V4_MODULE__=function(H){
+var S=H.S,esc=H.esc;
+S.journey=S.journey||{steps:[{id:'s1',delay:0,subject:'Welcome aboard 👋',body:'Thanks for joining. Here is what to expect…'},{id:'s2',delay:2,subject:'Your first win',body:'One small thing to try today…'},{id:'s3',delay:5,subject:'How is it going?',body:'Reply and tell us what you need.'}],queue:[],log:[]};
+S.landing=S.landing||{headline:'Notes worth opening',sub:'One thoughtful email a week. No noise, unsubscribe anytime.',cta:'Join free',color:'#9d2c4a'};
+S.segments=S.segments||[];S.auto=S.auto||[];
+function M(){var m=H.main();m.contacts=m.contacts||[];m.campaigns=m.campaigns||[];m.audiences=m.audiences||[];return m}
+function spamScore(subject,body){var issues=[],score=0;var text=(subject+' '+body);
+ var checks=[[/\bfree\b/i,8,'“free”'],[/\bwin(ner)?\b/i,10,'prize language'],[/!!!/,8,'triple exclamation'],[/\$\$\$/,10,'$$$'],[/\bguarantee/i,8,'guarantee claim'],[/\bact now\b/i,8,'“act now”'],[/\bclick here\b/i,6,'“click here”'],[/100%/,6,'100% claim'],[/\bno risk\b/i,8,'“no risk”'],[/\bdear friend\b/i,6,'generic greeting']];
+ checks.forEach(function(c){if(c[0].test(text)){score+=c[1];issues.push(c[2]+' (+'+c[1]+')')}});
+ var caps=(subject.match(/[A-Z]/g)||[]).length;if(subject.length&&caps/subject.length>0.6){score+=15;issues.push('subject mostly CAPS (+15)')}
+ if(subject.length>70){score+=8;issues.push('subject over 70 chars (+8)')}
+ if(!subject){score+=20;issues.push('empty subject (+20)')}
+ var links=(body.match(/https?:\/\//g)||[]).length;if(links>5){score+=10;issues.push(links+' links (+10)')}
+ if(body&&body.length<80){score+=8;issues.push('very short body (+8)')}
+ if(!/unsubscribe/i.test(body)){score+=12;issues.push('no unsubscribe mention (+12)')}
+ return{score:Math.min(100,score),issues:issues}}
+function segMatch(c,cond){return cond.every(function(k){
+ if(k.field==='tag')return(c.tags||[]).indexOf(k.value)>=0;
+ if(k.field==='status')return c.status===k.value;
+ if(k.field==='source')return(c.source||'')===k.value;
+ if(k.field==='domain')return(c.email||'').split('@')[1]===k.value;
+ return true})}
+function landingHTML(L){return '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(L.headline)+'</title>'
+ +'<body style="margin:0;font:17px/1.6 system-ui;background:#f6f3ec;color:#191c22"><main style="max-width:640px;margin:8vh auto;padding:32px;background:#fffdf8;border:1px solid #ddd5c3;border-radius:22px;text-align:center">'
+ +'<h1 style="letter-spacing:-.03em">'+esc(L.headline)+'</h1><p style="color:#5d6470">'+esc(L.sub)+'</p>'
+ +'<form onsubmit="event.preventDefault();this.innerHTML=\'<p><strong>You are in.</strong> Check your inbox to confirm.</p>\';try{var k=\'mailnest-landing-signups\';var a=JSON.parse(localStorage.getItem(k))||[];a.push({email:this.email.value,at:new Date().toISOString()});localStorage.setItem(k,JSON.stringify(a))}catch(e){}">'
+ +'<input name="email" type="email" required placeholder="you@example.com" style="min-height:48px;padding:10px 14px;border:1px solid #ddd5c3;border-radius:12px;width:min(320px,80%)"> '
+ +'<button style="min-height:48px;padding:10px 22px;border:0;border-radius:999px;background:'+esc(L.color)+';color:#fff;font-weight:800;cursor:pointer">'+esc(L.cta)+'</button></form>'
+ +'<p style="color:#5d6470;font-size:13px">Stored locally in this page demo. Connect your own form endpoint before publishing.</p></main></body></html>'}
+var tabs=[
+{id:'journey',label:'Welcome journey',html:function(){var m=M();
+ return H.sec('Welcome automation (local queue — you send, nothing auto-sends)',
+  '<h4>Steps</h4><ul class="v4list">'+S.journey.steps.map(function(s,i){return '<li><span class="grow"><strong>Day '+s.delay+'</strong> · '+esc(s.subject)+'<br><span class="v4mut">'+esc(s.body)+'</span></span>'+H.btn('j-delstep:'+i,'Delete','danger')+'</li>'}).join('')+'</ul>'
+  +'<div class="v4grid">'+H.field('Delay (days)',H.inp('j-delay',7,'','number'))+H.field('Subject',H.inp('j-subject','',''))+H.field('Body',H.inp('j-body','',''))+'</div><div class="v4row">'+H.btn('j-addstep','Add step','primary')+'</div>'
+  +'<h4>Enrol a contact</h4><div class="v4grid">'+H.field('Contact',H.sel('j-contact',m.contacts.filter(function(c){return c.status==='subscribed'}).map(function(c){return[c.email,c.name+' <'+c.email+'>']})))+'</div>'
+  +'<div class="v4row">'+H.btn('j-enrol','Enrol in journey','primary')+H.btn('j-advance','Simulate +1 day & process due steps')+'</div>'
+  +'<h4>Queue</h4><ul class="v4list">'+S.journey.queue.map(function(q,i){return '<li><span class="grow">'+esc(q.email)+' · step '+(q.step+1)+' · due '+esc(q.due)+'</span>'+H.btn('j-send:'+i,'Mark sent (copy text)')+'</li>'}).join('')+'</ul>'
+  +'<h4>Sent log</h4><ul class="v4list">'+S.journey.log.slice(-6).reverse().map(function(l){return '<li><span class="grow">'+esc(l.at)+' · '+esc(l.email)+' · '+esc(l.subject)+'</span></li>'}).join('')+'</ul>')},
+ bind:function(root){function dueIn(days){var d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)}
+  root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+   if(a==='j-addstep'){if(!H.val('j-subject'))return H.say('Subject needed.');S.journey.steps.push({id:H.uid('step'),delay:H.num('j-delay'),subject:H.val('j-subject'),body:H.val('j-body')});S.journey.steps.sort(function(x,y){return x.delay-y.delay});H.save();H.render()}
+   if(a.indexOf('j-delstep:')===0){S.journey.steps.splice(parseInt(a.slice(10)),1);H.save();H.render()}
+   if(a==='j-enrol'){var email=H.val('j-contact');if(!email)return;S.journey.queue.push({email:email,step:0,due:dueIn(S.journey.steps[0]?S.journey.steps[0].delay:0),enrolled:H.today()});H.save();H.say(email+' enrolled.');H.render()}
+   if(a==='j-advance'){var n=0;S.journey.queue.forEach(function(q){q.due=dueIn(-1);n++});H.say(n+' queued step(s) are now due — mark them sent when you have sent them.');H.render()}
+   if(a.indexOf('j-send:')===0){var i=parseInt(a.slice(7)),q=S.journey.queue[i],step=S.journey.steps[q.step];
+    if(step){navigator.clipboard&&navigator.clipboard.writeText(step.subject+'\n\n'+step.body);S.journey.log.push({at:H.today(),email:q.email,subject:step.subject})}
+    q.step++;if(q.step>=S.journey.steps.length)S.journey.queue.splice(i,1);else q.due=dueIn(S.journey.steps[q.step].delay-(S.journey.steps[q.step-1]?S.journey.steps[q.step-1].delay:0));
+    H.save();H.say('Step text copied — paste into your mail tool and send.');H.render()}
+  })}}
+,{id:'grow',label:'Landing & embed form',html:function(){var L=S.landing;
+ return H.sec('Landing page builder','<div class="v4grid">'+H.field('Headline',H.inp('l-head',L.headline))+H.field('Sub-headline',H.inp('l-sub',L.sub))+H.field('Button text',H.inp('l-cta',L.cta))+H.field('Accent colour',H.inp('l-color',L.color,'','color'))+'</div>'
+  +'<div class="v4row">'+H.btn('l-preview','Preview','primary')+H.btn('l-export','Export landing HTML')+'</div><iframe id="l-frame" title="Landing preview" style="width:100%;height:340px;border:1px solid #ddd5c3;border-radius:14px;background:#fff"></iframe>')
+ +H.sec('Embed signup form generator','<div class="v4grid">'+H.field('Form title',H.inp('e-title','Join the newsletter'))+H.field('Button text',H.inp('e-btn','Subscribe'))+H.field('Your form endpoint (optional)',H.inp('e-action','','https://your-endpoint.example/subscribe'))+'</div>'
+  +'<div class="v4row">'+H.btn('e-gen','Generate embed code','primary')+H.btn('e-copy','Copy code')+'</div><textarea id="e-code" rows="7" readonly placeholder="Generated HTML appears here"></textarea>')},
+ bind:function(root){function readL(){S.landing={headline:H.val('l-head'),sub:H.val('l-sub'),cta:H.val('l-cta'),color:H.val('l-color')};H.save();return S.landing}
+  root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+   if(a==='l-preview'){root.querySelector('#l-frame').srcdoc=landingHTML(readL())}
+   if(a==='l-export'){H.dl('landing.html',landingHTML(readL()),'text/html');H.say('Landing page exported — host it anywhere, it is one file.')}
+   if(a==='e-gen'){var action=H.val('e-action');
+    var code='<form '+(action?'action="'+esc(action)+'" method="post" ':'onsubmit="event.preventDefault();this.querySelector(\'p\').textContent=\'Thanks — you are on the list.\'" ')+'style="font:16px system-ui;max-width:420px">\n<label><strong>'+esc(H.val('e-title'))+'</strong><br>\n<input type="email" name="email" required placeholder="you@example.com" style="min-height:48px;padding:10px 14px;border:1px solid #ccc;border-radius:12px;width:100%"></label>\n<button style="min-height:48px;margin-top:8px;padding:10px 22px;border:0;border-radius:999px;background:#9d2c4a;color:#fff;font-weight:800;cursor:pointer">'+esc(H.val('e-btn'))+'</button>\n<p role="status"></p>\n</form>';
+    root.querySelector('#e-code').value=code}
+   if(a==='e-copy'){var t=root.querySelector('#e-code');if(t.value){navigator.clipboard&&navigator.clipboard.writeText(t.value);H.say('Embed code copied.')}}
+  })}}
+,{id:'segments',label:'Segments & spam score',html:function(){var m=M();
+ var tags=[];m.contacts.forEach(function(c){(c.tags||[]).forEach(function(t){if(tags.indexOf(t)<0)tags.push(t)})});
+ return H.sec('Segment builder (conditions AND together)','<div class="v4grid">'
+  +H.field('Has tag',H.sel('sg-tag',[['','— any —']].concat(tags)))
+  +H.field('Status',H.sel('sg-status',[['','— any —'],'subscribed','unsubscribed']))
+  +H.field('Email domain',H.inp('sg-domain','','example.com'))
+  +H.field('Segment name',H.inp('sg-name','','e.g. VIP readers'))+'</div>'
+  +'<div class="v4row">'+H.btn('sg-eval','Evaluate','primary')+H.btn('sg-save','Save segment')+'</div><div class="v4out" id="sg-out">—</div>'
+  +'<ul class="v4list">'+S.segments.map(function(s,i){var n=m.contacts.filter(function(c){return segMatch(c,s.cond)}).length;
+    return '<li><span class="grow"><strong>'+esc(s.name)+'</strong> · '+n+' contact(s) · '+esc(s.cond.map(function(k){return k.field+'='+k.value}).join(' AND ')||'everyone')+'</span>'+H.btn('sg-export:'+i,'Export CSV')+H.btn('sg-del:'+i,'Delete','danger')+'</li>'}).join('')+'</ul>')
+ +H.sec('Anti-spam content score (local heuristics)','<div class="v4grid">'+H.field('Subject',H.inp('sp-subject','',''))+'</div>'
+  +H.field('Body','<textarea id="sp-body" rows="5" placeholder="Paste campaign text… include an unsubscribe line"></textarea>')
+  +'<div class="v4row">'+H.btn('sp-go','Score my content','primary')+'</div><div class="v4out" id="sp-out">—</div>')},
+ bind:function(root){function cond(){var c=[];if(H.val('sg-tag'))c.push({field:'tag',value:H.val('sg-tag')});
+   if(H.val('sg-status'))c.push({field:'status',value:H.val('sg-status')});
+   if(H.val('sg-domain'))c.push({field:'domain',value:H.val('sg-domain')});return c}
+  root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4,m=M();
+   if(a==='sg-eval'){var hits=m.contacts.filter(function(c){return segMatch(c,cond())});
+    root.querySelector('#sg-out').textContent=hits.length+' contact(s) match: '+hits.map(function(c){return c.email}).join(', ')}
+   if(a==='sg-save'){var n=H.val('sg-name');if(!n)return H.say('Name the segment.');S.segments.push({name:n,cond:cond()});H.save();H.render()}
+   if(a.indexOf('sg-export:')===0){var s=S.segments[parseInt(a.slice(10))];var hits=m.contacts.filter(function(c){return segMatch(c,s.cond)});
+    H.dl('segment-'+s.name.replace(/\W+/g,'-')+'.csv','name,email,status,tags\n'+hits.map(function(c){return '"'+c.name+'","'+c.email+'",'+c.status+',"'+(c.tags||[]).join(' ')+'"'}).join('\n'),'text/csv')}
+   if(a.indexOf('sg-del:')===0){S.segments.splice(parseInt(a.slice(7)),1);H.save();H.render()}
+   if(a==='sp-go'){var r=spamScore(H.val('sp-subject'),H.val('sp-body'));
+    root.querySelector('#sp-out').textContent='Spam risk score: '+r.score+'/100 — '+(r.score<20?'looks clean.':r.score<45?'some risk, review the flags.':'high risk, rewrite before sending.')+(r.issues.length?'\nFlags: '+r.issues.join(' · '):'\nNo flags.')}
+  })}}
+,{id:'campaigns',label:'Preview & compare',html:function(){var m=M();
+ return H.sec('Campaign preview (mobile / desktop)','<div class="v4grid">'+H.field('Campaign',H.sel('cp-sel',m.campaigns.map(function(c){return[c.id,(c.subjectA||c.name||c.id)]})))+'</div>'
+  +'<div class="v4row">'+H.btn('cp-mobile','📱 Mobile 375px')+H.btn('cp-desktop','🖥 Desktop 680px','primary')+'</div>'
+  +'<div id="cp-frame" style="margin:auto;max-width:680px;border:1px solid #ddd5c3;border-radius:16px;padding:20px;background:#fff;transition:max-width .25s"></div>')
+ +H.sec('Campaign comparison','<canvas id="cp-chart" class="v4canvas" role="img" aria-label="Campaign comparison chart"></canvas>'
+  +'<table class="v4table"><tr><th>Campaign</th><th>Status</th><th>Opens</th><th>Clicks</th><th>CTR</th></tr>'
+  +m.campaigns.map(function(c){var o=c.opens||c.opened||0,k=c.clicks||c.clicked||0;
+    return '<tr><td>'+esc(c.name||c.subjectA||c.id)+'</td><td>'+esc(c.status||'')+'</td><td>'+o+'</td><td>'+k+'</td><td>'+(o?Math.round(100*k/o)+'%':'—')+'</td></tr>'}).join('')+'</table>'
+  +'<p class="v4mut">Opens/clicks come from the campaign data in this file (demo/imported). Real sending needs your own mail provider.</p>')},
+ bind:function(root){var m=M();
+  function draw(){var c=m.campaigns.filter(function(x){return x.id===H.val('cp-sel')})[0]||m.campaigns[0];if(!c)return;
+   root.querySelector('#cp-frame').innerHTML='<p class="v4mut" style="margin:0">Subject</p><h3 style="margin:2px 0">'+esc(c.subjectA||c.name||'')+'</h3>'
+   +(c.subjectB?'<p class="v4mut">B variant: '+esc(c.subjectB)+'</p>':'')
+   +'<p class="v4mut">'+esc(c.preheader||'')+'</p><hr style="border:0;border-top:1px solid #efe9db"><p>'+esc(c.body||'Your campaign body preview. Write benefit-first, one clear call to action, and always an unsubscribe link.')+'</p>'
+   +'<p><span class="v4tag">Unsubscribe</span></p>'}
+  draw();var sel=root.querySelector('#cp-sel');if(sel)sel.addEventListener('change',draw);
+  H.chart(root.querySelector('#cp-chart'),m.campaigns.map(function(c){return(c.name||c.id).slice(0,14)}),m.campaigns.map(function(c){return c.opens||c.opened||0}));
+  root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;
+   if(b.dataset.v4==='cp-mobile')root.querySelector('#cp-frame').style.maxWidth='375px';
+   if(b.dataset.v4==='cp-desktop')root.querySelector('#cp-frame').style.maxWidth='680px';
+  })}}
+];
+function runAutos(quiet){var m=M(),fired=0,t=H.today();
+ S.auto.filter(function(r){return r.enabled}).forEach(function(r){
+  if(r.when==='journey-due'){var due=S.journey.queue.filter(function(q){return q.due<=t}).length;
+   if(due){fired++;if(!quiet)H.say('📬 '+due+' welcome-journey step(s) are due to send.')}}
+  if(r.when==='unsub-spike'){var un=m.contacts.filter(function(c){return c.status==='unsubscribed'}).length;
+   if(m.contacts.length&&un/m.contacts.length>0.1){fired++;if(!quiet)H.say('⚠ Unsubscribes are '+Math.round(100*un/m.contacts.length)+'% of the list — check content fit.')}}
+  if(r.when==='spam-check'){m.campaigns.forEach(function(c){var r2=spamScore(c.subjectA||'',c.body||'');
+   if(r2.score>=45){fired++;if(!quiet)H.say('🚩 “'+(c.name||c.id)+'” scores '+r2.score+'/100 spam risk.')}})}
+ });
+ if(!quiet&&!fired)H.say('Automations ran: nothing triggered.');return fired}
+return{title:'MailNest',tabs:tabs,
+ assistant:function(){var m=M(),tips=[];
+  var un=m.contacts.filter(function(c){return c.status==='unsubscribed'}).length;
+  tips.push({title:m.contacts.filter(function(c){return c.status==='subscribed'}).length+' subscribed, '+un+' unsubscribed.',body:'List hygiene: never mail unsubscribed contacts; a small clean list beats a big stale one.'});
+  m.campaigns.forEach(function(c){var r=spamScore(c.subjectA||'',c.body||'');
+   if(r.score>=30)tips.push({title:'“'+(c.name||c.id)+'” spam risk '+r.score+'/100.',body:r.issues.join(' · ')})});
+  var due=S.journey.queue.filter(function(q){return q.due<=H.today()}).length;
+  if(due)tips.push({title:due+' welcome step(s) due.',body:'New subscribers are warmest in week one — send today.'});
+  tips.push({title:'Subject-line generator.',body:'Try: “'+(function(){var t=['One small win for your week','What changed, honestly','3 ideas, 2 minutes','You asked, we built it','The calm way to grow'];return t[new Date().getDate()%t.length]})()+'” — specific + honest beats hype, and scores better above.'});
+  return tips},
+ summary:function(){var m=M();return['MailNest — '+H.today(),
+  'Contacts: '+m.contacts.length+' ('+m.contacts.filter(function(c){return c.status==='subscribed'}).length+' subscribed)',
+  'Campaigns: '+m.campaigns.length+' · Segments saved: '+S.segments.length,
+  'Welcome journey: '+S.journey.steps.length+' steps, '+S.journey.queue.length+' in queue, '+S.journey.log.length+' sent',
+  'Landing headline: '+S.landing.headline].join('\n')},
+ analytics:function(){var m=M();return{title:'Campaign opens',labels:m.campaigns.map(function(c){return(c.name||c.id).slice(0,14)}),values:m.campaigns.map(function(c){return c.opens||c.opened||0})}},
+ automations:{
+  html:function(){return '<div class="v4grid">'+H.field('When',H.sel('au-when',[['journey-due','A welcome-journey step is due'],['unsub-spike','Unsubscribes exceed 10% of list'],['spam-check','A campaign scores 45+ spam risk']]))
+   +H.field('Then',H.sel('au-then',[['notify','Notify me in the app'],['queue','Queue it for my review']]))+'</div>'
+   +'<div class="v4row">'+H.btn('au-add','Add automation','primary')+H.btn('au-run','Run automations now')+'</div>'
+   +'<ul class="v4list">'+S.auto.map(function(r){return '<li><span class="grow">When <strong>'+esc(r.when)+'</strong> → '+esc(r.then)+'</span>'+H.btn('au-toggle:'+r.id,r.enabled?'Enabled':'Disabled')+H.btn('au-del:'+r.id,'Delete','danger')+'</li>'}).join('')+'</ul>'},
+  bind:function(root){root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+   if(a==='au-add'){S.auto.push({id:H.uid('au'),when:H.val('au-when'),then:H.val('au-then'),enabled:true});H.save();H.render()}
+   if(a==='au-run')runAutos(false);
+   if(a.indexOf('au-toggle:')===0){S.auto.forEach(function(r){if(r.id===a.slice(10))r.enabled=!r.enabled});H.save();H.render()}
+   if(a.indexOf('au-del:')===0){S.auto=S.auto.filter(function(r){return r.id!==a.slice(7)});H.save();H.render()}
+  })},
+  run:function(){runAutos(true)}
+ }};
+};
+
+/* AppForge v4 Pro+ module — original code, MIT, local-first, no external requests except an optional user-configured AI endpoint. */
+(function(){
+'use strict';
+var APP=window.__V4_APP__, SLUG=window.__V4_SLUG__, FEATURES=window.__V4_FEATURES__;
+var KEY='appforge-v4:'+APP, BKEY=KEY+':backups';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+var S=load(); S._v=4;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say('Storage full or blocked — export a backup.')} snapshot();}
+var snapT=0;
+function snapshot(){var now=Date.now(); if(now-snapT<4000)return; snapT=now;
+ try{var b=JSON.parse(localStorage.getItem(BKEY))||[]; b.unshift({at:new Date().toISOString(),data:JSON.stringify(S)}); localStorage.setItem(BKEY,JSON.stringify(b.slice(0,5)))}catch(e){}}
+function main(){try{return JSON.parse(localStorage.getItem('appforge-v2-'+SLUG))||{}}catch(e){return{}}}
+function saveMain(m){try{localStorage.setItem('appforge-v2-'+SLUG,JSON.stringify(m));return true}catch(e){return false}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(p){return p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function today(){return new Date().toISOString().slice(0,10)}
+function money(c,cur){return (c/100).toFixed(2)+' '+(cur||'EUR')}
+function dl(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+var live;
+function say(msg){if(live)live.textContent=msg; var t=document.getElementById('v4-toast'); if(t){t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},3200)}}
+function chart(cv,labels,values,color){if(!cv)return;var dpr=window.devicePixelRatio||1,w=cv.clientWidth||520,h=180;cv.width=w*dpr;cv.height=h*dpr;var x=cv.getContext('2d');x.scale(dpr,dpr);
+ var max=Math.max.apply(null,values.concat([1])),bw=Math.min(56,(w-30)/Math.max(labels.length,1)-10);
+ x.strokeStyle='#ddd5c3';x.beginPath();x.moveTo(24,h-28);x.lineTo(w-8,h-28);x.stroke();
+ labels.forEach(function(l,i){var bh=(h-58)*values[i]/max,bx=30+i*((w-40)/Math.max(labels.length,1));
+  x.fillStyle=color||getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#0f766e';
+  x.beginPath();if(x.roundRect)x.roundRect(bx,h-28-bh,bw,bh,5);else x.rect(bx,h-28-bh,bw,bh);x.fill();
+  x.fillStyle='#191c22';x.font='700 12px system-ui';x.textAlign='center';x.fillText(String(values[i]),bx+bw/2,h-34-bh);
+  x.fillStyle='#5d6470';x.font='11px system-ui';x.fillText(String(l).slice(0,12),bx+bw/2,h-12);});}
+function bars(pairs){var max=Math.max.apply(null,pairs.map(function(p){return p[1]}).concat([1]));
+ return pairs.map(function(p){return '<div class="v4bar-row"><span>'+esc(p[0])+'</span><i><b style="width:'+Math.round(100*p[1]/max)+'%"></b></i><strong>'+esc(p[1])+'</strong></div>'}).join('')||'<p class="v4mut">No data yet.</p>'}
+function field(label,inner){return '<label class="v4f"><span>'+esc(label)+'</span>'+inner+'</label>'}
+function inp(id,val,ph,type){return '<input id="'+id+'" type="'+(type||'text')+'" value="'+esc(val==null?'':val)+'" placeholder="'+esc(ph||'')+'">'}
+function sel(id,opts,val){return '<select id="'+id+'">'+opts.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'}
+function btn(act,label,cls){return '<button type="button" class="v4btn '+(cls||'')+'" data-v4="'+act+'">'+esc(label)+'</button>'}
+function sec(title,body){return '<section class="v4sec"><h3>'+esc(title)+'</h3>'+body+'</section>'}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():''}
+function num(id){return parseFloat(val(id))||0}
+var H={S:S,save:save,main:main,saveMain:saveMain,esc:esc,uid:uid,today:today,money:money,dl:dl,say:say,chart:chart,bars:bars,field:field,inp:inp,sel:sel,btn:btn,sec:sec,val:val,num:num,render:function(){render()}};
+var MOD=window.__V4_MODULE__(H);
+var tabs=MOD.tabs.concat([{id:'boost',label:'★ Boost'}]);
+var cur=tabs[0].id, open=false, lastFocus=null, deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
+/* ---- Boost tab: assistant, AI endpoint, automations, analytics, a11y, offline ---- */
+function boostHTML(){
+ var tips=MOD.assistant?MOD.assistant():[];
+ var series=MOD.analytics?MOD.analytics():{labels:[],values:[],title:'Analytics'};
+ var aiUrl=sessionStorage.getItem(KEY+':ai-url')||'', aiModel=sessionStorage.getItem(KEY+':ai-model')||'';
+ var backups=[];try{backups=JSON.parse(localStorage.getItem(BKEY))||[]}catch(e){}
+ var h='';
+ h+=sec('Local assistant (heuristics, runs in this file)',
+   (tips.length?'<ul class="v4tips">'+tips.map(function(t){return '<li><strong>'+esc(t.title)+'</strong> '+esc(t.body)+(t.action?' '+btn('tip:'+t.action,t.actionLabel||'Apply'):'')+'</li>'}).join('')+'</ul>':'<p class="v4mut">Nothing to flag right now — your data looks healthy.</p>')
+   +'<div class="v4row">'+btn('gen','Generate local summary')+btn('copygen','Copy summary')+'</div><textarea id="v4-gen" rows="5" readonly placeholder="Generated summary appears here"></textarea>');
+ h+=sec('Optional free AI endpoint (your choice, session only)',
+   '<p class="v4mut">Point this at any OpenAI-compatible chat endpoint you already have access to (for example a free tier you signed up for). The key is kept in <strong>sessionStorage only</strong>, never exported, never in backups, and cleared when the tab closes. Nothing is sent until you press Ask.</p>'
+   +'<div class="v4grid">'+field('Endpoint URL',inp('v4-ai-url',aiUrl,'https://…/v1/chat/completions'))+field('Model',inp('v4-ai-model',aiModel,'model name'))+field('API key (session only)','<input id="v4-ai-key" type="password" autocomplete="off" placeholder="••••••••">')+'</div>'
+   +'<div class="v4row">'+btn('aisave','Save for this session')+btn('aiask','Ask AI with local summary')+btn('aiclear','Forget key')+'</div><div id="v4-ai-out" class="v4out" aria-live="polite"></div>');
+ h+=sec('Automations (trigger → action, executed locally)',
+   (MOD.automations?MOD.automations.html():'<p class="v4mut">No automations.</p>'));
+ h+=sec('Advanced analytics — '+series.title,
+   '<canvas id="v4-chart" class="v4canvas" role="img" aria-label="Bar chart: '+esc(series.title)+'"></canvas>'
+   +bars(series.labels.map(function(l,i){return[l,series.values[i]]})));
+ h+=sec('Accessibility',
+   '<ul class="v4keys"><li><kbd>Alt</kbd>+<kbd>P</kbd> open/close Pro+</li><li><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>'+tabs.length+'</kbd> switch tab</li><li><kbd>Esc</kbd> close panel</li><li>Full keyboard navigation: every control is a real button/input with a visible focus ring; results are announced via an aria-live region.</li></ul>'
+   +'<div class="v4row">'+btn('contrast',S.contrast?'High contrast: on':'High contrast: off')+btn('bigtext',S.bigtext?'Large text: on':'Large text: off')+'</div>');
+ h+=sec('Offline / install / backup',
+   '<p class="v4mut">Status: <strong id="v4-net">'+(navigator.onLine?'online':'offline — everything here still works')+'</strong>. This single file is the whole app: save it and it runs offline forever. Auto-backups of the Pro+ data are kept locally (last 5).</p>'
+   +'<div class="v4row">'+btn('install','Install app (if offered)')+btn('exportfile','Download standalone copy')+btn('exportjson','Export Pro+ data (JSON)')+'<label class="v4btn file">Import JSON<input id="v4-import" type="file" accept=".json,application/json" hidden></label></div>'
+   +(backups.length?'<div class="v4row">'+sel('v4-backup',backups.map(function(b,i){return[i,b.at.replace('T',' ').slice(0,16)]}),0)+btn('restore','Restore selected auto-backup')+'</div>':'<p class="v4mut">No auto-backup yet — make a change first.</p>'));
+ return h;
+}
+function boostBind(root){
+ var series=MOD.analytics?MOD.analytics():{labels:[],values:[]};
+ chart(root.querySelector('#v4-chart'),series.labels,series.values);
+ if(MOD.automations&&MOD.automations.bind)MOD.automations.bind(root);
+ root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+  if(a.indexOf('tip:')===0){if(MOD.onTip)MOD.onTip(a.slice(4));return}
+  if(a==='gen'){document.getElementById('v4-gen').value=MOD.summary?MOD.summary():'';say('Summary generated locally.')}
+  if(a==='copygen'){var t=document.getElementById('v4-gen');if(!t.value)t.value=MOD.summary?MOD.summary():'';navigator.clipboard&&navigator.clipboard.writeText(t.value);say('Summary copied.')}
+  if(a==='aisave'){sessionStorage.setItem(KEY+':ai-url',val('v4-ai-url'));sessionStorage.setItem(KEY+':ai-model',val('v4-ai-model'));var k=val('v4-ai-key');if(k)sessionStorage.setItem(KEY+':ai-key',k);say('AI settings kept for this session only.')}
+  if(a==='aiclear'){sessionStorage.removeItem(KEY+':ai-key');say('Key forgotten.')}
+  if(a==='aiask'){askAI()}
+  if(a==='contrast'){S.contrast=!S.contrast;save();applyPrefs();render()}
+  if(a==='bigtext'){S.bigtext=!S.bigtext;save();applyPrefs();render()}
+  if(a==='install'){if(deferredInstall){deferredInstall.prompt()}else say('No install prompt from this browser — use “Download standalone copy” or Add to Home Screen.')}
+  if(a==='exportfile'){dl(APP+'.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML,'text/html');say('Standalone copy downloaded — it works offline.')}
+  if(a==='exportjson'){var copy=JSON.parse(JSON.stringify(S));dl(APP+'-pro-data.json',JSON.stringify(copy,null,2),'application/json')}
+  if(a==='restore'){var b=[];try{b=JSON.parse(localStorage.getItem(BKEY))||[]}catch(e){}var i=parseInt(val('v4-backup'))||0;if(b[i]){localStorage.setItem(KEY,b[i].data);say('Backup restored — reloading.');setTimeout(function(){location.reload()},600)}}
+ });
+ var imp=root.querySelector('#v4-import');
+ if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;f.text().then(function(t){try{var d=JSON.parse(t);localStorage.setItem(KEY,JSON.stringify(d));say('Imported — reloading.');setTimeout(function(){location.reload()},600)}catch(e){say('That file is not valid Pro+ JSON.')}})});
+}
+function askAI(){
+ var url=sessionStorage.getItem(KEY+':ai-url'),model=sessionStorage.getItem(KEY+':ai-model'),key=sessionStorage.getItem(KEY+':ai-key');
+ var out=document.getElementById('v4-ai-out');
+ if(!url||!model){out.textContent='Save an endpoint URL and model first.';return}
+ out.textContent='Asking…';
+ fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(key||'')},
+  body:JSON.stringify({model:model,messages:[{role:'system',content:'You are a concise assistant inside a local-first app. Give practical next steps.'},{role:'user',content:(MOD.summary?MOD.summary():'')+'\n\nSuggest the 3 most useful next actions.'}]})})
+ .then(function(r){return r.json()}).then(function(j){var t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;out.textContent=t||JSON.stringify(j).slice(0,600)})
+ .catch(function(e){out.textContent='Request failed ('+e.message+'). Check the endpoint, model and key — or keep using the local assistant, which needs no network.'});
+}
+function applyPrefs(){document.body.classList.toggle('v4-contrast',!!S.contrast);document.body.classList.toggle('v4-bigtext',!!S.bigtext)}
+/* ---- Panel shell ---- */
+var panel,launcher;
+function render(){
+ if(!panel)return;
+ panel.querySelector('.v4tabs').innerHTML=tabs.map(function(t,i){return '<button type="button" role="tab" aria-selected="'+(t.id===cur)+'" class="'+(t.id===cur?'on':'')+'" data-tab="'+t.id+'">'+esc(t.label)+' <span class="v4kbd">Alt+'+(i+1)+'</span></button>'}).join('');
+ var body=panel.querySelector('.v4body');
+ var tab=tabs.filter(function(t){return t.id===cur})[0];
+ body.innerHTML=cur==='boost'?boostHTML():tab.html();
+ body.scrollTop=0;
+ if(cur==='boost')boostBind(body);else if(tab.bind)tab.bind(body);
+}
+function toggle(force){
+ open=force!=null?force:!open;
+ panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',open);
+ if(open){lastFocus=document.activeElement;render();var f=panel.querySelector('.v4tabs button.on')||panel.querySelector('button');f&&f.focus()}
+ else if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function mount(){
+ launcher=document.createElement('button');launcher.id='v4-launcher';launcher.type='button';
+ launcher.innerHTML='★ Pro+';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-haspopup','dialog');
+ launcher.title='Open the Pro+ module (Alt+P)';
+ launcher.addEventListener('click',function(){toggle()});
+ panel=document.createElement('section');panel.id='v4-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',MOD.title+' Pro+ module');
+ panel.innerHTML='<div class="v4head"><div><strong>'+esc(MOD.title)+' Pro+</strong><span>Local-first · offline · your data never leaves this file</span></div>'
+  +'<button type="button" class="v4btn" id="v4-close" aria-label="Close Pro+ panel">✕</button></div>'
+  +'<nav class="v4tabs" role="tablist" aria-label="Pro+ sections"></nav><div class="v4body"></div>';
+ live=document.createElement('div');live.className='v4sr';live.setAttribute('aria-live','polite');
+ var toast=document.createElement('div');toast.id='v4-toast';toast.setAttribute('role','status');
+ document.body.appendChild(launcher);document.body.appendChild(panel);document.body.appendChild(live);document.body.appendChild(toast);
+ panel.querySelector('#v4-close').addEventListener('click',function(){toggle(false)});
+ panel.querySelector('.v4tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b){cur=b.dataset.tab;render()}});
+ applyPrefs();
+ if(MOD.automations&&MOD.automations.run)try{MOD.automations.run(true)}catch(e){}
+}
+document.addEventListener('keydown',function(e){
+ if(e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();toggle();return}
+ if(e.altKey&&/^[1-9]$/.test(e.key)){var t=tabs[parseInt(e.key)-1];if(t){e.preventDefault();cur=t.id;if(!open)toggle(true);else render()}return}
+ if(e.key==='Escape'&&open)toggle(false);
+});
+window.addEventListener('online',function(){say('Back online — nothing to sync, everything is local.');var n=document.getElementById('v4-net');if(n)n.textContent='online'});
+window.addEventListener('offline',function(){say('Offline — Pro+ keeps working.');var n=document.getElementById('v4-net');if(n)n.textContent='offline — everything here still works'});
+window.__APP_V4__={app:APP,features:FEATURES,open:function(){toggle(true)},store:function(){return S}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+
+</script>
+
+<!-- AppForge v5 module: complaint fixes, original, MIT, autonomous, offline -->
+<style id="appforge-v5-style">
+#v5-launcher{position:fixed;right:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid #191c22;background:#191c22;color:#fff;font:800 15px system-ui;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+#v5-panel{position:fixed;right:14px;bottom:74px;z-index:9998;width:min(96vw,720px);max-height:86vh;display:none;flex-direction:column;background:#fffdf8;color:#191c22;border:1px solid #ddd5c3;border-radius:20px;box-shadow:0 24px 60px rgba(25,28,34,.3);font:15px/1.5 system-ui}
+#v5-panel.open{display:flex}
+.v5head{display:flex;justify-content:space-between;gap:1rem;align-items:start;padding:1rem 1.1rem;border-bottom:1px solid #e5ddcb}
+.v5head span{display:block;color:#5d6470;font-size:.85rem}
+.v5body{overflow:auto;padding:1rem 1.1rem 1.4rem}
+.v5body section{border:1px solid #e5ddcb;border-radius:14px;padding:.9rem 1rem;margin:0 0 .8rem;background:#fff}
+.v5body h3{margin:.1rem 0 .4rem;font-size:1rem}
+.v5body p{margin:.3rem 0;color:#3c424c}
+.v5row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+.v5btn{border:1px solid #cfc6ae;background:#fffdf8;color:#191c22;border-radius:10px;padding:.5rem .8rem;cursor:pointer;font:inherit;min-height:44px}
+.v5btn.primary{background:var(--accent,#0f766e);color:#fff;border-color:transparent;font-weight:700}
+.v5body input,.v5body select,.v5body textarea{border:1px solid #cfc6ae;border-radius:10px;padding:.55rem .7rem;font:inherit;min-height:44px;background:#fff;color:#191c22;max-width:100%}
+.v5body textarea{width:100%;min-height:84px}
+.v5out{white-space:pre-wrap;word-break:break-word;background:#f6f3ec;border:1px solid #e5ddcb;border-radius:10px;padding:.7rem .8rem;font:13px/1.5 ui-monospace,monospace;max-height:300px;overflow:auto}
+.v5tag{display:inline-block;background:#eef6f3;border:1px solid #bcd8cd;border-radius:999px;padding:.15rem .6rem;font-size:.82rem;margin:.15rem .2rem .15rem 0}
+.v5sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.v5-big{font-size:18px}body.v5-contrast{--bg:#fff;--panel:#fff;--ink:#000;--muted:#222;--line:#555}
+body.v5-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media print{#v5-launcher,#v5-panel{display:none!important}}
+@media(max-width:640px){#v5-panel{left:8px;right:8px;width:auto;bottom:70px}}
+</style>
+<script id="appforge-v5-script">
+
+function bindMailNest(root,api){
+ var $=api.$;
+ function suppression(){return api.store('suppression',[])}
+ function parseList(){var sup=suppression().map(function(s){return s.email});
+  var seen={},valid=[],invalid=[],dup=[],suppressed=[],role=[];
+  $('#mn-list',root).value.split('\n').forEach(function(line){line=line.trim();if(!line)return;
+   var p=line.split(/[,;\t]/).map(function(x){return x.trim()});
+   var email=(p[0]||'').toLowerCase();
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){invalid.push(line);return}
+   if(sup.indexOf(email)>-1){suppressed.push(email);return}
+   if(seen[email]){dup.push(email);return}
+   seen[email]=1;
+   if(/^(info|admin|support|sales|noreply|no-reply|postmaster|abuse)@/.test(email))role.push(email);
+   valid.push({email:email,name:p[1]||'',tag:p[2]||'',consent:p[3]||'',source:p[4]||''})});
+  return{valid:valid,invalid:invalid,dup:dup,suppressed:suppressed,role:role}}
+ $('#mn-clean',root).onclick=function(){var r=parseList();
+  $('#mn-out',root).textContent='Clean contacts: '+r.valid.length+'\nDuplicates removed: '+r.dup.length+(r.dup.length?' ('+r.dup.slice(0,5).join(', ')+')':'')
+   +'\nInvalid: '+r.invalid.length+(r.invalid.length?' ('+r.invalid.slice(0,5).join(' · ')+')':'')
+   +'\nSuppressed (never resubscribed): '+r.suppressed.length
+   +'\nRole addresses (deliverability risk): '+r.role.length+(r.role.length?' ('+r.role.join(', ')+')':'')
+   +'\nNo per-contact bill here: keeping unsubscribed records costs nothing and protects you from re-mailing them.';
+  api.say(r.valid.length+' clean contacts.')};
+ $('#mn-csv',root).onclick=function(){var r=parseList();
+  api.download('mailnest-clean-list.csv',api.toCSV([['email','name','tag','consent_at','source']]
+   .concat(r.valid.map(function(c){return[c.email,c.name,c.tag,c.consent,c.source]}))),'text/csv')};
+ $('#mn-seg',root).onclick=function(){var tag=$('#mn-tag',root).value.trim().toLowerCase();var r=parseList();
+  var seg=r.valid.filter(function(c){return c.tag.toLowerCase()===tag});
+  $('#mn-out',root).textContent='Segment “'+tag+'”: '+seg.length+' contact(s)\n'+seg.map(function(c){return c.email}).join('\n')};
+ $('#mn-supbtn',root).onclick=function(){var e=$('#mn-sup',root).value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){api.say('Enter a valid address to suppress.');return}
+  var s=suppression();if(!s.some(function(x){return x.email===e}))s.push({email:e,at:new Date().toISOString()});
+  api.save('suppression',s);api.say(e+' suppressed permanently in this file.');$('#mn-clean',root).click()};
+ $('#mn-supcsv',root).onclick=function(){api.download('mailnest-suppression.csv',
+  api.toCSV([['email','suppressed_at']].concat(suppression().map(function(s){return[s.email,s.at]}))),'text/csv')};
+ $('#mn-check',root).onclick=function(){var subj=$('#mn-subj',root).value,body=$('#mn-body',root).value;
+  var kb=new Blob([body]).size/1024,links=(body.match(/https?:\/\//g)||[]).length;
+  var spam=['free money','act now','guaranteed','winner','risk-free','urgent','buy now','$$$'].filter(function(w){return (subj+' '+body).toLowerCase().indexOf(w)>-1});
+  var checks=[
+   [subj.length>=10&&subj.length<=60,'Subject length '+subj.length+' chars (aim 10–60, mobile-safe)'],
+   [!/[A-Z]{6,}/.test(subj),'No shouting in subject'],
+   [/unsubscribe|désinscrire|se désabonner/i.test(body),'Unsubscribe link/text present'],
+   [/\d{1,5}\s+\w+\s+(street|st|avenue|ave|road|rd|rue|boulevard)/i.test(body)||/postal|address/i.test(body),'Postal address in footer'],
+   [kb<102,'Size '+kb.toFixed(1)+' KB (over ~102 KB risks clipping in some inboxes)'],
+   [links<=20,links+' link(s) (very link-heavy mail looks spammy)'],
+   [spam.length===0,spam.length?'Spam-trigger words: '+spam.join(', '):'No classic spam-trigger words'],
+   [/<img/i.test(body)?/alt=/i.test(body):true,'Images carry alt text (accessibility + image-off reading)']];
+  $('#mn-cout',root).textContent=checks.map(function(c){return(c[0]?'✓ ':'✗ ')+c[1]}).join('\n')
+   +'\nScore: '+checks.filter(function(c){return c[0]}).length+'/'+checks.length};
+ $('#mn-ab',root).onclick=function(){var as=+$('#mn-as',root).value,ao=+$('#mn-ao',root).value,bs=+$('#mn-bs',root).value,bo=+$('#mn-bo',root).value;
+  if(!as||!bs){api.say('Enter sent counts.');return}
+  var pa=ao/as,pb=bo/bs,p=(ao+bo)/(as+bs);
+  var se=Math.sqrt(p*(1-p)*(1/as+1/bs)),z=se?Math.abs(pa-pb)/se:0;
+  $('#mn-dout',root).textContent='A open rate: '+(pa*100).toFixed(1)+'% · B open rate: '+(pb*100).toFixed(1)+'%'
+   +'\nWinner so far: '+(pa===pb?'tie':pa>pb?'A':'B')+' · confidence ≈ '+(z>=1.96?'95%+ (significant)':z>=1.64?'90% (promising)':'not significant yet — send more before deciding')
+   +'\nNote: privacy prefetching inflates opens; clicks are the truer signal.'};
+ var lastDns='';
+ $('#mn-dns',root).onclick=function(){var d=$('#mn-domain',root).value.trim().toLowerCase()||'yourdomain.com';
+  lastDns=['Publish these DNS TXT records for '+d+' (replace the DKIM key with the one your sender gives you):','',
+   'SPF   @              v=spf1 include:_spf.'+d+' -all',
+   'DKIM  mail._domainkey  v=DKIM1; k=rsa; p=YOUR_PUBLIC_KEY',
+   'DMARC _dmarc         v=DMARC1; p=quarantine; rua=mailto:dmarc@'+d+'; adkim=s; aspf=s','',
+   'Start DMARC at p=none for a week, read the reports, then move to quarantine/reject.',
+   'One-click unsubscribe headers (List-Unsubscribe + List-Unsubscribe-Post) are required by major mailbox providers for bulk senders.'].join('\n');
+  $('#mn-dout',root).textContent=lastDns};
+ $('#mn-copy',root).onclick=function(){if(!lastDns)$('#mn-dns',root).click();
+  api.copy(lastDns).then(function(){api.say('DNS records copied.')})};
+}
+
+
+(function(){
+'use strict';
+var APP="10-mailnest-newsletter", TITLE="MailNest";
+var V5_FEATURES=["no per-contact pricing, unlimited list", "list hygiene: dedupe and validation", "suppression list that never resubscribes", "pre-send checklist with size warning", "subject-line A/B winner calculator", "SPF DKIM DMARC record generator", "segment builder by tag", "consent record fields", "cleaned list and suppression CSV export", "offline, accessible, no account"];
+var K='appforge-v5:'+APP+':';
+function $(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function store(k,d){try{var v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch(e){say('Storage full or blocked: export a backup now.');return false}}
+function download(name,content,type){var b=new Blob([content],{type:type||'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();return Promise.resolve()}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(16).padStart(8,'0')}
+function csvCell(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(rows){return rows.map(function(r){return r.map(csvCell).join(',')}).join('\n')}
+function scanData(){var out={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||k.indexOf('appforge')!==0)continue;var raw=localStorage.getItem(k);try{out[k]=JSON.parse(raw)}catch(e){out[k]=raw}}return out}
+function flatten(v,path,acc){acc=acc||[];path=path||'';if(Array.isArray(v)){v.forEach(function(x,i){flatten(x,path+'['+i+']',acc)})}
+ else if(v&&typeof v==='object'){acc.push({path:path,obj:v});Object.keys(v).forEach(function(k){flatten(v[k],path?path+'.'+k:k,acc)})}return acc}
+function allObjects(){var data=scanData(),acc=[];Object.keys(data).forEach(function(k){flatten(data[k],k,acc)});return acc}
+function money(n,c){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c||'EUR'}).format(n)}catch(e){return n.toFixed(2)+' '+(c||'EUR')}}
+var live;
+function say(m){if(live)live.textContent=m;var o=$('#v5-status');if(o)o.textContent=m}
+var api={$:$,esc:esc,store:store,save:save,download:download,copy:copyText,hash:hash,toCSV:toCSV,scanData:scanData,allObjects:allObjects,money:money,say:say,APP:APP};
+function snapshot(label){var data=scanData();var snap={at:new Date().toISOString(),label:label||'manual',checksum:hash(JSON.stringify(data)),data:data};
+ var list=store('snapshots',[]);list.unshift(snap);list=list.slice(0,5);save('snapshots',list);return snap}
+function storageBytes(){var n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);n+=(k.length+(localStorage.getItem(k)||'').length)*2}return n}
+function coreHTML(){
+ var snaps=store('snapshots',[]);
+ return '<section><h3>Free forever, no paywall, no account</h3><p>Every v5 tool below is included. Nothing is metered: no daily cap, no seat, no contact tier, no watermark, no ads. Your data stays in this browser profile and exports in open formats.</p>'
+ +V5_FEATURES.map(function(f){return '<span class="v5tag">'+esc(f)+'</span>'}).join('')
+ +'<p id="v5-status" role="status"></p></section>'
+ +'<section><h3>Data safety: backup, export, restore, undo</h3>'
+ +'<p>Local storage used: <b>'+(storageBytes()/1024).toFixed(1)+' KB</b> · status: <b id="v5-net">'+(navigator.onLine?'online':'offline — everything here still works')+'</b></p>'
+ +'<div class="v5row"><button class="v5btn primary" id="v5-export">Export everything (JSON + checksum)</button>'
+ +'<button class="v5btn" id="v5-snap">Take snapshot</button>'
+ +'<label class="v5btn">Import JSON<input type="file" id="v5-import" accept=".json,application/json" class="v5sr"></label>'
+ +'<button class="v5btn" id="v5-undo">Undo last import</button></div>'
+ +'<div class="v5out" id="v5-snaps">'+(snaps.length?snaps.map(function(s,i){return (i+1)+'. '+s.at+' · '+esc(s.label)+' · checksum '+s.checksum}).join('\n'):'No snapshot yet. One is taken automatically before every import.')+'</div>'
+ +'<div class="v5row"><button class="v5btn" id="v5-restore">Restore newest snapshot</button>'
+ +'<button class="v5btn" id="v5-erase">Erase v5 data only</button></div></section>'
+ +'<section><h3>Accessibility &amp; performance</h3><div class="v5row">'
+ +'<button class="v5btn" data-v5pref="big">Larger text</button><button class="v5btn" data-v5pref="contrast">High contrast</button>'
+ +'<button class="v5btn" data-v5pref="motion">Reduce motion</button><button class="v5btn" id="v5-perf">Measure this page</button></div>'
+ +'<p>Keyboard: <b>Alt+5</b> opens/closes this panel, <b>Esc</b> closes it, Tab reaches every control, focus is always visible. All results are announced to screen readers.</p>'
+ +'<div class="v5out" id="v5-perfout" aria-live="polite"></div></section>';
+}
+function bindCore(root){
+ $('#v5-export',root).onclick=function(){var data=scanData();var payload={app:APP,exportedAt:new Date().toISOString(),checksum:hash(JSON.stringify(data)),data:data};
+  download(APP+'-full-export.json',JSON.stringify(payload,null,2),'application/json');say('Full export downloaded. Checksum '+payload.checksum)};
+ $('#v5-snap',root).onclick=function(){var s=snapshot('manual');say('Snapshot saved, checksum '+s.checksum);render()};
+ $('#v5-import',root).onchange=function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(t){
+   var parsed;try{parsed=JSON.parse(t)}catch(err){say('Import refused: not valid JSON. Nothing changed.');return}
+   var data=parsed&&parsed.data?parsed.data:parsed;
+   if(parsed&&parsed.checksum&&parsed.checksum!==hash(JSON.stringify(data))){say('Import refused: checksum mismatch, file may be corrupted. Nothing changed.');return}
+   snapshot('before-import');
+   Object.keys(data).forEach(function(k){if(k.indexOf('appforge')===0)localStorage.setItem(k,typeof data[k]==='string'?data[k]:JSON.stringify(data[k]))});
+   say('Import complete. Reload the page to see it; Undo restores the pre-import snapshot.');render()})};
+ $('#v5-undo',root).onclick=function(){restoreSnap(0)};
+ function restoreSnap(i){var list=store('snapshots',[]);if(!list[i]){say('No snapshot to restore.');return}
+   Object.keys(list[i].data).forEach(function(k){var v=list[i].data[k];localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))});
+   say('Snapshot from '+list[i].at+' restored. Reload to apply everywhere.')}
+ $('#v5-restore',root).onclick=function(){restoreSnap(0)};
+ $('#v5-erase',root).onclick=function(){if(!confirm('Erase only the v5 module data for '+TITLE+'? Core app data is kept.'))return;
+   Object.keys(localStorage).filter(function(k){return k.indexOf(K)===0}).forEach(function(k){localStorage.removeItem(k)});say('v5 data erased.');render()};
+ root.querySelectorAll('[data-v5pref]').forEach(function(b){b.onclick=function(){var p=store('prefs',{});var key=b.dataset.v5pref;p[key]=!p[key];save('prefs',p);applyPrefs();say(key+(p[key]?' on':' off'))}});
+ $('#v5-perf',root).onclick=function(){var t0=performance.now();var nodes=document.getElementsByTagName('*').length;
+   var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+   $('#v5-perfout',root).textContent='DOM nodes: '+nodes+'\nLocal storage: '+(storageBytes()/1024).toFixed(1)+' KB\nPage load (navigation): '+(nav?Math.round(nav.duration)+' ms':'n/a')+'\nMeasure time: '+(performance.now()-t0).toFixed(1)+' ms\nTip: export + snapshot before clearing browser data; this file itself needs no network.'};
+}
+function applyPrefs(){var p=store('prefs',{});document.body.classList.toggle('v5-big',!!p.big);document.body.classList.toggle('v5-contrast',!!p.contrast);document.body.classList.toggle('v5-motion',!!p.motion)}
+var panel,launcher,open=false,lastFocus=null;
+function render(){var body=$('.v5body',panel);body.innerHTML="\n<section><h3>List hygiene (free, unlimited contacts)</h3>\n<p>Paste addresses or CSV lines (<i>email, name, tag</i>). Duplicates, invalid and role addresses are flagged; suppressed addresses are never resubscribed.</p>\n<textarea id=\"mn-list\" aria-label=\"Contact list\" placeholder=\"ana@example.com, Ana, vip&#10;ben@example.com, Ben, free\"></textarea>\n<div class=\"v5row\"><button class=\"v5btn primary\" id=\"mn-clean\">Clean list</button>\n<button class=\"v5btn\" id=\"mn-csv\">Export cleaned CSV</button>\n<input id=\"mn-tag\" placeholder=\"Segment by tag\u2026\" aria-label=\"Segment tag\">\n<button class=\"v5btn\" id=\"mn-seg\">Build segment</button></div>\n<div class=\"v5row\"><input id=\"mn-sup\" placeholder=\"Suppress an address (unsubscribe/bounce)\" aria-label=\"Suppress address\" style=\"flex:1\">\n<button class=\"v5btn\" id=\"mn-supbtn\">Add to suppression</button>\n<button class=\"v5btn\" id=\"mn-supcsv\">Export suppression CSV</button></div>\n<div class=\"v5out\" id=\"mn-out\" aria-live=\"polite\"></div></section>\n<section><h3>Pre-send checklist</h3>\n<div class=\"v5row\"><input id=\"mn-subj\" placeholder=\"Subject line\" aria-label=\"Subject line\" style=\"flex:1\"></div>\n<textarea id=\"mn-body\" aria-label=\"Email body\" placeholder=\"Paste the email HTML or text here\u2026\"></textarea>\n<div class=\"v5row\"><button class=\"v5btn primary\" id=\"mn-check\">Run pre-send check</button></div>\n<div class=\"v5out\" id=\"mn-cout\"></div></section>\n<section><h3>Subject A/B test &amp; sender authentication</h3>\n<div class=\"v5row\"><label>A sent <input id=\"mn-as\" type=\"number\" value=\"500\" style=\"width:6rem\"></label>\n<label>A opens <input id=\"mn-ao\" type=\"number\" value=\"140\" style=\"width:6rem\"></label>\n<label>B sent <input id=\"mn-bs\" type=\"number\" value=\"500\" style=\"width:6rem\"></label>\n<label>B opens <input id=\"mn-bo\" type=\"number\" value=\"165\" style=\"width:6rem\"></label>\n<button class=\"v5btn\" id=\"mn-ab\">Who won?</button></div>\n<div class=\"v5row\"><input id=\"mn-domain\" placeholder=\"yourdomain.com\" aria-label=\"Sending domain\">\n<button class=\"v5btn\" id=\"mn-dns\">Generate SPF / DKIM / DMARC records</button>\n<button class=\"v5btn\" id=\"mn-copy\">Copy records</button></div>\n<div class=\"v5out\" id=\"mn-dout\"></div></section>\n"+coreHTML();bindCore(body);bindMailNest(body,api)}
+function toggle(force){open=force!=null?force:!open;panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));
+ if(open){lastFocus=document.activeElement;render();var f=panel.querySelector('button,input,textarea,select');f&&f.focus()}else if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function mount(){
+ launcher=document.createElement('button');launcher.id='v5-launcher';launcher.type='button';launcher.textContent='v5 ✦ Fixes';
+ launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-haspopup','dialog');launcher.title='Open the v5 complaint-fix module (Alt+5)';
+ launcher.addEventListener('click',function(){toggle()});
+ panel=document.createElement('section');panel.id='v5-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',TITLE+' v5 module');
+ panel.innerHTML='<div class="v5head"><div><strong>'+esc(TITLE)+' v5</strong><span>Complaint fixes · free · offline · exportable · no account</span></div>'
+  +'<button type="button" class="v5btn" id="v5-close" aria-label="Close v5 panel">✕</button></div><div class="v5body"></div>';
+ live=document.createElement('div');live.className='v5sr';live.setAttribute('aria-live','polite');
+ document.body.appendChild(launcher);document.body.appendChild(panel);document.body.appendChild(live);
+ $('#v5-close',panel).addEventListener('click',function(){toggle(false)});
+ applyPrefs();
+ if(!store('snapshots',[]).length)snapshot('first-v5-open');
+}
+document.addEventListener('keydown',function(e){
+ if(e.altKey&&e.key==='5'){e.preventDefault();toggle();return}
+ if(e.key==='Escape'&&open)toggle(false)});
+window.addEventListener('online',function(){say('Back online — nothing to sync, everything is local.');var n=$('#v5-net');if(n)n.textContent='online'});
+window.addEventListener('offline',function(){say('Offline — v5 keeps working.');var n=$('#v5-net');if(n)n.textContent='offline — everything here still works'});
+window.__APP_V5__={app:APP,features:V5_FEATURES,open:function(){toggle(true)},api:api};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+
+</script>
+</body>
+</html>

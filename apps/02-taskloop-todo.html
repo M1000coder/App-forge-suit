@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskLoop — Tasks that loop back, offline</title>
+<meta name="description" content="TaskLoop: Tasks that loop back, offline. A single self-contained HTML file (MIT). Works offline, data stays in your browser.">
+<style>:root{--accent:#c2410c;--accent-ink:#9a3412}</style>
+<style>
+:root{--paper:#f6f1e7;--paper2:#efe8da;--card:#fffdf8;--ink:#1a1d24;--ink2:#3c4250;--muted:#6b7280;--line:#ddd3bf;--line2:#e9e1cf;--danger:#b42318;--ok:#12734a;--warn:#b45309;--r:14px;--shadow:0 1px 2px rgba(26,29,36,.05),0 12px 32px rgba(26,29,36,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3,h4{letter-spacing:-.025em;line-height:1.15;margin:0 0 .5rem}
+h1{font-size:clamp(1.55rem,3vw,2.15rem)}h2{font-size:1.25rem}h3{font-size:1.02rem}
+p{margin:0 0 .7rem}.muted{color:var(--muted)}.small{font-size:.85rem}.tiny{font-size:.76rem}
+a{color:var(--accent-ink)}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:99}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.8rem;padding:.55rem 1rem;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:.65rem;align-items:center;min-width:0}
+.mark{width:40px;height:40px;flex:none;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:.02em;box-shadow:var(--shadow)}
+.brand strong{display:block;letter-spacing:-.02em;line-height:1.1}.brand span{display:block;color:var(--muted);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{margin-left:auto;display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 58px)}
+#sidebar{padding:1rem .7rem;border-right:1px solid var(--line);background:var(--paper2);position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto}
+#sidebar h2{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:1rem .5rem .35rem}
+.nav-item{display:flex;width:100%;gap:.55rem;align-items:center;text-align:left;border:1px solid transparent;background:transparent;padding:.5rem .55rem;border-radius:10px;cursor:pointer;min-height:44px}
+.nav-item:hover{background:var(--card);border-color:var(--line)}
+.nav-item.active{background:var(--ink);color:#fff;font-weight:650}
+.nav-item .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.nav-item.active .dot{background:#fff}.nav-item .count{margin-left:auto;font-size:.75rem;color:var(--muted)}
+.nav-item.active .count{color:#d6d9e0}
+main{padding:1.4rem;max-width:1240px;width:100%;margin:0 auto;min-width:0}
+.hero{background:var(--ink);color:#f7f3ea;border-radius:18px;padding:1.5rem 1.6rem;margin-bottom:1rem;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;border:34px solid color-mix(in srgb,var(--accent) 55%,transparent);opacity:.5}
+.hero>*{position:relative;z-index:1}.hero .eyebrow{margin:0 0 .35rem;text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:750;color:color-mix(in srgb,var(--accent) 45%,#fff)}
+.hero p{color:#d9dce3;max-width:820px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.05rem;box-shadow:0 1px 2px rgba(26,29,36,.04);min-width:0}
+.card.flat{box-shadow:none}.stack{display:grid;gap:1rem}.stack-s{display:grid;gap:.55rem}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem .95rem;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;text-decoration:none}
+.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink)}.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,#fff)}
+.btn.small{min-height:36px;padding:.3rem .65rem;font-size:.86rem}.btn.icon{min-width:44px;padding:.4rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=search],input[type=email],input[type=url],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=password],input[type=tel],select,textarea{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:84px;resize:vertical}input[type=color]{width:56px;height:44px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+label.f{display:grid;gap:.3rem;font-weight:600;font-size:.9rem}label.f>span{color:var(--ink2)}
+label.check{display:flex;gap:.55rem;align-items:center;min-height:44px;cursor:pointer}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.8rem}
+.chip{display:inline-flex;align-items:center;gap:.3rem;padding:.14rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,#fff);border:1px solid color-mix(in srgb,var(--accent) 35%,#fff);color:var(--accent-ink);font-size:.78rem;font-weight:650}
+.chip.gray{background:var(--paper2);border-color:var(--line);color:var(--ink2)}
+.chip.red{background:#fdf0ee;border-color:#f2c6c0;color:var(--danger)}.chip.green{background:#e9f6ef;border-color:#bfe3d2;color:var(--ok)}
+.chip.amber{background:#fdf3e3;border-color:#f0d9ae;color:var(--warn)}
+.stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r);padding:.95rem 1rem}
+.stat b{display:block;font-size:1.65rem;letter-spacing:-.03em;line-height:1.1}.stat span{color:var(--muted);font-size:.83rem}
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.toolbar .search{flex:1;min-width:min(260px,100%)}.toolbar select{width:auto;min-width:150px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.table-wrap table{min-width:560px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr 44px;gap:.6rem;align-items:center;padding:.28rem 0;font-size:.9rem}
+.bar-track{height:12px;background:var(--paper2);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:999px;min-width:2px}
+.progress{height:10px;background:var(--paper2);border-radius:999px;overflow:hidden}
+.progress>div{height:100%;background:var(--accent);transition:width .3s}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:1.6rem;text-align:center;color:var(--muted);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.list-item{display:flex;gap:.7rem;align-items:flex-start;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.list-item:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.drag{cursor:grab;color:var(--muted);padding:.4rem .2rem;user-select:none;touch-action:none}
+.dragging{opacity:.45}.drop-hint{outline:2px dashed var(--accent);outline-offset:2px}
+kbd{background:var(--ink);color:#fff;border-radius:5px;padding:.05rem .4rem;font-size:.78rem;font-family:ui-monospace,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--paper2);padding:.08rem .35rem;border-radius:5px;word-break:break-all}
+pre{background:var(--ink);color:#e8e6df;border-radius:12px;padding:1rem;overflow:auto;font-size:.85rem;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(92vw,560px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.notice{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,#fff);padding:.8rem 1rem;border-radius:0 12px 12px 0}
+.notice.warn{border-color:var(--warn);background:#fdf6e9}
+.phone{width:min(340px,100%);margin:0 auto;border:10px solid var(--ink);border-radius:38px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
+.phone-inner{padding:1.4rem 1.1rem 1.8rem;min-height:480px}
+.avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;font-weight:800;color:#fff;margin:0 auto .7rem}
+.public-link{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:54px;padding:.7rem 1rem;margin:.6rem 0;text-decoration:none;font-weight:650;text-align:center;border:1.5px solid}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:center;padding:.3rem 0}
+.cal .day{min-height:76px;border:1px solid var(--line2);border-radius:10px;padding:.4rem;background:var(--card);font-size:.85rem;overflow:hidden}
+.cal .day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cal .day.off{opacity:.45;background:var(--paper2)}
+.cal .ev{display:block;background:color-mix(in srgb,var(--accent) 14%,#fff);color:var(--accent-ink);border-radius:5px;padding:.05rem .35rem;margin-top:.25rem;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:1rem;align-items:start}
+.board-col{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);padding:.8rem;display:grid;gap:.6rem}
+details.card summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.block-row{display:flex;gap:.45rem;align-items:flex-start;padding:.35rem;border-radius:10px}
+.block-row:hover{background:var(--paper2)}
+.block-row textarea,.block-row input{border-color:transparent;background:transparent;min-height:44px}
+.block-row textarea:focus,.block-row input:focus{border-color:var(--line);background:#fff}
+.slash-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.45rem;padding:.7rem;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+.slash-menu button{text-align:left;min-height:44px;border:1px solid var(--line2);background:#fff;border-radius:9px;padding:.45rem .6rem;cursor:pointer}
+.slash-menu button:hover{border-color:var(--accent)}
+.tree-item{display:flex;align-items:center;gap:.3rem;width:100%;text-align:left;border:0;background:transparent;padding:.35rem .45rem;border-radius:8px;cursor:pointer;min-height:40px}
+.tree-item:hover{background:var(--card)}.tree-item.active{background:var(--ink);color:#fff}
+.footer{padding:1.4rem;text-align:center;color:var(--muted);font-size:.82rem}
+@media(max-width:860px){
+ .layout{grid-template-columns:1fr}
+ #sidebar{position:sticky;top:58px;height:auto;z-index:25;border-right:0;border-bottom:1px solid var(--line);padding:.45rem .6rem;overflow-x:auto}
+ #sidebar nav{display:flex;gap:.35rem}#sidebar h2{display:none}
+ .nav-item{width:auto;white-space:nowrap;padding:.45rem .7rem}.nav-item .count{display:none}
+ main{padding:1rem .8rem}.brand span{display:none}
+ .cal .day{min-height:56px;font-size:.78rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+
+<style id="appforge-v3-style">
+.v3bar{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,720px)}
+.v3bar button,.v3panel button{min-height:44px;border:1px solid #1c1917;border-radius:999px;background:#fffdf7;color:#1c1917;padding:9px 13px;font:700 13px system-ui;box-shadow:0 8px 24px #0002;cursor:pointer}
+.v3bar button:focus-visible,.v3panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v3panel{position:fixed;inset:auto 14px 70px auto;z-index:9999;width:min(94vw,520px);max-height:78vh;overflow:auto;background:#fffdf7;color:#1c1917;border:1px solid #1c1917;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0004;font:15px/1.5 system-ui}
+.v3panel h2{margin:0 40px 8px 0;font-size:22px}.v3panel input{width:100%;min-height:44px;border:1px solid #78716c;border-radius:12px;padding:10px;margin:8px 0}
+.v3close{position:absolute;right:12px;top:12px}.v3list{display:grid;gap:7px}.v3list button{text-align:left;border-radius:12px;box-shadow:none}
+.v3check{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #e7e5e4}.v3muted{color:#57534e}
+.v3tour{outline:4px solid #f59e0b!important;outline-offset:4px!important;scroll-margin:90px}
+html.v3-large{font-size:18px}html.v3-contrast body{filter:contrast(1.18)}html.v3-motion *{transition:none!important;animation:none!important}
+@media print{.v3bar,.v3panel{display:none!important}body{background:#fff!important}}
+@media(max-width:640px){.v3bar{left:8px;right:8px;bottom:8px}.v3bar button{padding:8px 10px}.v3panel{right:8px;left:8px;width:auto;bottom:118px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="topbar">
+  <div class="brand" id="brand"></div>
+  <div class="top-actions" id="top-actions"></div>
+</header>
+<div class="layout">
+  <aside id="sidebar" aria-label="Navigation"></aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+<footer class="footer">TaskLoop · AppForge Suite · MIT licence · Single file, works offline · Your data never leaves this browser</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+var UI={view:'home',query:'',sort:'recent',filter:'all'};
+
+/* ===== AppForge common runtime (embedded, works offline) ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const clean=v=>String(v??'').trim();
+const slugify=v=>clean(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'item';
+const todayISO=(d=new Date())=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtDate=iso=>{if(!iso)return '—';const d=new Date(String(iso).length<=10?iso+'T12:00:00':iso);return isNaN(d)?String(iso):d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const fmtDT=iso=>{if(!iso)return '—';const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const initials=n=>clean(n).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+function toCSV(rows){return rows.map(r=>r.map(c=>{const s=String(c??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n')}
+function parseCSV(text){const rows=[];let row=[],cur='',q=false;const s=String(text||'');for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===','){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x!==''))rows.push(row);row=[]}else cur+=c}row.push(cur);if(row.some(x=>x!==''))rows.push(row);return rows}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function bars(obj,empty='No data yet'){const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]);if(!e.length)return '<p class="muted">'+esc(empty)+'</p>';const max=Math.max(...e.map(x=>x[1]),1);return e.map(([k,v])=>'<div class="bar-row"><span>'+esc(k)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(v/max*100)+'%"></div></div><b>'+esc(v)+'</b></div>').join('')}
+function stat(label,value,sub=''){return '<div class="stat"><span>'+esc(label)+'</span><b>'+esc(value)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'}
+function chip(t,cls=''){return '<span class="chip '+cls+'">'+esc(t)+'</span>'}
+function btn(act,label,cls='',data=''){return '<button type="button" class="btn '+cls+'" data-act="'+act+'" '+data+'>'+esc(label)+'</button>'}
+function field(label,inner){return '<label class="f"><span>'+esc(label)+'</span>'+inner+'</label>'}
+function opts(list,val){return list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'}).join('')}
+function deviceOf(ua=navigator.userAgent){return /iPad|Tablet/i.test(ua)?'Tablet':/Mobi|Android|iPhone/i.test(ua)?'Mobile':'Desktop'}
+function referrerOf(ref=document.referrer){if(!ref)return 'Direct';try{const h=new URL(ref).hostname;if(/google/.test(h))return 'Google';if(/instagram/.test(h))return 'Instagram';if(/tiktok/.test(h))return 'TikTok';if(/youtube/.test(h))return 'YouTube';if(/twitter|x\.com/.test(h))return 'X';return h}catch(e){return 'Direct'}}
+
+
+/* ===== TaskLoop — tasks, projects, recurrence ===== */
+const CONFIG={slug:'taskloop',name:'TaskLoop',mark:'TL',tagline:'Tasks that loop back, offline',csv:true,topAction:'+ New task',
+ views:[['home','Today'],['tasks','All tasks'],['board','Board'],['calendar','Calendar'],['projects','Projects'],['stats','Productivity']],
+ features:['Projects, sections, labels, priorities','Due dates, times & reminders UI','Recurrence (RRULE subset incl. weekdays)','Subtasks, comments & activity log','List / board / calendar views','Natural-language quick add','Filters, search & sorting','Productivity stats','Import/export JSON + CSV'],
+ limits:['Reminders fire only while this file is open in a tab (browser notifications need your permission).','Sync, sharing and assigning to teammates need a server.','Email-to-task and calendar two-way sync need a backend; CSV/JSON export is provided instead.']};
+const DAYS=['SU','MO','TU','WE','TH','FR','SA'];
+function seedData(){const now=new Date().toISOString(),t=todayISO();
+ const task=(id,title,projectId,section,priority,due,labels,recurrence,extra={})=>Object.assign({id,title,desc:'',projectId,section,labels:labels||[],priority,due,time:'',reminder:'',recurrence:recurrence||'',parentId:null,completed:false,completedAt:null,created:now,comments:[],activity:[{at:now,text:'Created'}]},extra);
+ return {settings:{workspace:'My tasks',owner:'You',confirmDelete:true},savedAt:now,
+ projects:[{id:'pr_inbox',name:'Inbox',color:'#6b7280',sections:['To sort']},{id:'pr_work',name:'Work',color:'#c2410c',sections:['Backlog','Doing','Review']},{id:'pr_home',name:'Home',color:'#12734a',sections:['Errands','Chores']}],
+ labels:['urgent','errand','deep-work','waiting'],
+ tasks:[
+  task('tk1','Prepare launch checklist','pr_work','Doing',1,t,['deep-work'],'',{desc:'Final pass before shipping.',comments:[{at:now,text:'Draft shared with the team.'}]}),
+  task('tk2','Review design mockups','pr_work','Review',2,t,['waiting']),
+  task('tk3','Weekly team standup','pr_work','Doing',3,addDays(t,1),[],'FREQ=WEEKLY;BYDAY=MO,WE,FR'),
+  task('tk4','Water the plants','pr_home','Chores',4,t,[],'FREQ=DAILY;INTERVAL=2'),
+  task('tk5','Buy groceries','pr_home','Errands',2,addDays(t,1),['errand']),
+  task('tk6','Pay rent','pr_home','Errands',1,addDays(t,3),['urgent'],'FREQ=MONTHLY'),
+  task('tk7','Plan next sprint','pr_work','Backlog',3,addDays(t,5),['deep-work']),
+  task('tk8','Book dentist appointment','pr_inbox','To sort',3,addDays(t,-1),['errand']),
+  task('tk9','Write project summary','pr_work','Doing',2,t,['deep-work'],'',{completed:true,completedAt:now}),
+  task('tk10','Draft outline','pr_work','Doing',3,t,[],'',{parentId:'tk1',completed:true,completedAt:now}),
+  task('tk11','Check links','pr_work','Doing',3,t,[],'',{parentId:'tk1'}),
+ ]}}
+/* pure core */
+function parseRRule(rule){const out={freq:'DAILY',interval:1,count:null,until:null,byday:null};clean(rule).split(';').forEach(part=>{const[k,v]=part.split('=');if(k==='FREQ')out.freq=v;if(k==='INTERVAL')out.interval=Math.max(1,parseInt(v)||1);if(k==='COUNT')out.count=parseInt(v)||null;if(k==='UNTIL')out.until=v;if(k==='BYDAY')out.byday=v.split(',')});return out}
+function nextOccurrence(dateISO,rule){const r=parseRRule(rule);let d=new Date(dateISO+'T12:00:00Z');
+ if(r.freq==='WEEKLY'&&r.byday&&r.byday.length){for(let i=1;i<=14;i++){const c=new Date(d);c.setUTCDate(c.getUTCDate()+i);if(r.byday.includes(DAYS[c.getUTCDay()])){if(r.interval>1&&i<=7){/* same week ok */}return c.toISOString().slice(0,10)}}}
+ if(r.freq==='WEEKLY')d.setUTCDate(d.getUTCDate()+7*r.interval);
+ else if(r.freq==='MONTHLY')d.setUTCMonth(d.getUTCMonth()+r.interval);
+ else if(r.freq==='YEARLY')d.setUTCFullYear(d.getUTCFullYear()+r.interval);
+ else d.setUTCDate(d.getUTCDate()+r.interval);
+ const out=d.toISOString().slice(0,10);if(r.until&&out>r.until)return null;return out}
+function parseQuickAdd(text,projects,labels,today=todayISO()){
+ let s=' '+clean(text)+' ';const out={title:'',priority:4,due:'',time:'',projectId:(projects[0]||{}).id||'',labels:[],recurrence:''};
+ const pm=s.match(/\bp([1-4])\b/i);if(pm){out.priority=Number(pm[1]);s=s.replace(pm[0],' ')}
+ const tm=s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i)||s.match(/\b(\d{1,2}):(\d{2})\b/);
+ if(tm){let h=Number(tm[1]);const m=tm[2]?Number(tm[2]):0;if(/pm/i.test(tm[3]||'')&&h<12)h+=12;if(/am/i.test(tm[3]||'')&&h===12)h=0;out.time=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');s=s.replace(tm[0],' ')}
+ const dayNames={sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6};
+ const rec=s.match(/\bevery\s+(day|week|month|year|weekday|weekdays|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i);
+ if(rec){const w=rec[1].toLowerCase();out.recurrence=w==='day'?'FREQ=DAILY':w==='week'?'FREQ=WEEKLY':w==='month'?'FREQ=MONTHLY':w==='year'?'FREQ=YEARLY':(w==='weekday'||w==='weekdays')?'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR':'FREQ=WEEKLY;BYDAY='+DAYS[dayNames[w]];s=s.replace(rec[0],' ')}
+ if(/\btoday\b/i.test(s)){out.due=today;s=s.replace(/\btoday\b/i,' ')}
+ else if(/\btomorrow\b/i.test(s)){out.due=addDays(today,1);s=s.replace(/\btomorrow\b/i,' ')}
+ else{const nm=s.match(/\bnext\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i)||s.match(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i);
+  if(nm){const target=dayNames[nm[1].toLowerCase()];let d=new Date(today+'T12:00:00Z');let diff=(target-d.getUTCDay()+7)%7;if(diff===0)diff=7;out.due=addDays(today,diff);s=s.replace(nm[0],' ')}}
+ if(!out.due&&out.recurrence)out.due=today;
+ s=s.replace(/#([\w-]+)/g,(m,name)=>{const p=projects.find(x=>slugify(x.name)===slugify(name));if(p)out.projectId=p.id;return ' '});
+ s=s.replace(/@([\w-]+)/g,(m,name)=>{const l=labels.find(x=>slugify(x)===slugify(name));out.labels.push(l||name);return ' '});
+ out.title=clean(s.replace(/\s+/g,' '));return out}
+function filterTasks(tasks,f){let rows=tasks.filter(t=>!t.parentId);
+ if(f.query){const q=f.query.toLowerCase();rows=rows.filter(t=>(t.title+' '+t.desc+' '+t.labels.join(' ')).toLowerCase().includes(q))}
+ if(f.project&&f.project!=='all')rows=rows.filter(t=>t.projectId===f.project);
+ if(f.label&&f.label!=='all')rows=rows.filter(t=>t.labels.includes(f.label));
+ if(f.priority&&f.priority!=='all')rows=rows.filter(t=>t.priority===Number(f.priority));
+ if(f.status==='open')rows=rows.filter(t=>!t.completed);if(f.status==='done')rows=rows.filter(t=>t.completed);
+ if(f.due==='today')rows=rows.filter(t=>t.due===todayISO());if(f.due==='overdue')rows=rows.filter(t=>t.due&&t.due<todayISO()&&!t.completed);if(f.due==='upcoming')rows=rows.filter(t=>t.due&&t.due>todayISO());
+ rows=rows.slice().sort((a,b)=>f.sort==='priority'?a.priority-b.priority||String(a.due).localeCompare(String(b.due)):f.sort==='title'?a.title.localeCompare(b.title):f.sort==='created'?b.created.localeCompare(a.created):String(a.due||'9999').localeCompare(String(b.due||'9999'))||a.priority-b.priority);
+ return rows}
+function productivityStats(tasks,today=todayISO()){const done=tasks.filter(t=>t.completed);const byDay={};done.forEach(t=>{const d=String(t.completedAt||'').slice(0,10);if(d)byDay[d]=(byDay[d]||0)+1});
+ return{total:tasks.length,open:tasks.filter(t=>!t.completed).length,done:done.length,overdue:tasks.filter(t=>!t.completed&&t.due&&t.due<today).length,doneToday:byDay[today]||0,byDay,
+  byPriority:{P1:tasks.filter(t=>t.priority===1&&!t.completed).length,P2:tasks.filter(t=>t.priority===2&&!t.completed).length,P3:tasks.filter(t=>t.priority===3&&!t.completed).length,P4:tasks.filter(t=>t.priority===4&&!t.completed).length}}}
+const CORE={parseRRule,nextOccurrence,parseQuickAdd,filterTasks,productivityStats};
+/* ui */
+UI.sel=null;UI.calMonth=todayISO().slice(0,7);UI.fProject='all';UI.fLabel='all';UI.fPriority='all';UI.fStatus='open';UI.fDue='all';
+const proj=id=>S.projects.find(p=>p.id===id)||{name:'Inbox',color:'#888',sections:['To sort']};
+const subs=id=>S.tasks.filter(t=>t.parentId===id);
+function persist2(){S.savedAt=new Date().toISOString();persist()}
+function navCounts(){const st=productivityStats(S.tasks);return{home:S.tasks.filter(t=>!t.completed&&t.due<=todayISO()).length,tasks:st.open,projects:S.projects.length}}
+function taskRow(t){const p=proj(t.projectId),ss=subs(t.id),done=ss.filter(x=>x.completed).length;
+ const overdue=!t.completed&&t.due&&t.due<todayISO();
+ return '<div class="list-item"><input type="checkbox" data-task-done="'+t.id+'" '+(t.completed?'checked':'')+' aria-label="Complete '+esc(t.title)+'">'
+ +'<div class="grow"><button type="button" class="tree-item" data-act="open-task" data-id="'+t.id+'" style="padding:0;min-height:32px"><span style="'+(t.completed?'text-decoration:line-through;color:var(--muted)':'font-weight:600')+'">'+esc(t.title)+'</span></button>'
+ +'<div class="row small muted"><span style="color:'+esc(p.color)+'">●</span>'+esc(p.name)+' · '+esc(t.section)
+ +(t.due?' · <span'+(overdue?' style="color:var(--danger);font-weight:700"':'')+'>'+esc(fmtDate(t.due))+(t.time?' '+esc(t.time):'')+'</span>':'')
+ +(t.recurrence?' · ↻ '+esc(t.recurrence):'')+(ss.length?' · '+done+'/'+ss.length+' subtasks':'')+(t.comments.length?' · '+t.comments.length+' comments':'')+'</div>'
+ +'<div class="row" style="margin-top:.25rem">'+chip('P'+t.priority,t.priority===1?'red':t.priority===2?'amber':'gray')+t.labels.map(l=>chip('@'+l)).join('')+(overdue?chip('Overdue','red'):'')+'</div></div>'
+ +btn('open-task','Edit','small','data-id="'+t.id+'"')+'</div>'}
+function quickAddHtml(){return '<form id="quick-add" class="card"><h2>Quick add</h2><div class="row"><input class="grow" type="text" id="qa-text" placeholder="Pay rent tomorrow 9am p1 #home @errand every month" aria-label="Quick add task"><button class="btn primary" type="submit">Add task</button></div><p class="small muted">Understands: today / tomorrow / weekday, 9am / 14:30, p1–p4, #project, @label, every day/week/month/weekday/Monday.</p></form>'}
+function filterBar(){return toolbar('Search tasks…',
+ '<select data-ui="fProject" aria-label="Project filter">'+opts([['all','All projects']].concat(S.projects.map(p=>[p.id,p.name])),UI.fProject)+'</select>'
+ +'<select data-ui="fLabel" aria-label="Label filter">'+opts([['all','All labels']].concat(S.labels.map(l=>[l,'@'+l])),UI.fLabel)+'</select>'
+ +'<select data-ui="fPriority" aria-label="Priority filter">'+opts([['all','All priorities'],['1','P1'],['2','P2'],['3','P3'],['4','P4']],UI.fPriority)+'</select>'
+ +'<select data-ui="fStatus" aria-label="Status filter">'+opts([['open','Open'],['done','Completed'],['all','All']],UI.fStatus)+'</select>'
+ +'<select data-ui="sort" aria-label="Sort">'+opts([['due','Due date'],['priority','Priority'],['title','Title'],['created','Newest']],UI.sort)+'</select>')}
+function filtered(){return filterTasks(S.tasks,{query:UI.query,project:UI.fProject,label:UI.fLabel,priority:UI.fPriority,status:UI.fStatus,due:UI.fDue,sort:UI.sort})}
+function detailHtml(){const t=S.tasks.find(x=>x.id===UI.sel);if(!t)return '';
+ const p=proj(t.projectId);
+ return '<div class="card stack-s" id="task-detail"><div class="row between"><h2>Task details</h2>'+btn('close-task','Close','small')+'</div>'
+ +field('Title','<input type="text" data-t="title" value="'+esc(t.title)+'">')
+ +field('Description','<textarea data-t="desc">'+esc(t.desc)+'</textarea>')
+ +'<div class="form-grid">'+field('Project','<select data-t="projectId">'+opts(S.projects.map(x=>[x.id,x.name]),t.projectId)+'</select>')
+ +field('Section','<select data-t="section">'+opts(p.sections,t.section)+'</select>')
+ +field('Priority','<select data-t="priority">'+opts([['1','P1 — urgent'],['2','P2 — high'],['3','P3 — normal'],['4','P4 — low']],String(t.priority))+'</select>')
+ +field('Due date','<input type="date" data-t="due" value="'+esc(t.due||'')+'">')
+ +field('Time','<input type="time" data-t="time" value="'+esc(t.time||'')+'">')
+ +field('Reminder (date & time)','<input type="datetime-local" data-t="reminder" value="'+esc(t.reminder||'')+'">')
+ +field('Recurrence (RRULE subset)','<input type="text" data-t="recurrence" value="'+esc(t.recurrence||'')+'" placeholder="FREQ=WEEKLY;BYDAY=MO,WE,FR">')
+ +field('Labels (comma separated)','<input type="text" data-t="labels" value="'+esc(t.labels.join(', '))+'">')+'</div>'
+ +'<p class="small muted">RRULE examples: <code>FREQ=DAILY;INTERVAL=2</code> · <code>FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR</code> · <code>FREQ=MONTHLY</code> · <code>FREQ=YEARLY</code>. Completing a recurring task creates the next occurrence.</p>'
+ +'<div><h3>Subtasks</h3><div class="stack-s">'+subs(t.id).map(s=>'<div class="row"><input type="checkbox" data-task-done="'+s.id+'" '+(s.completed?'checked':'')+' aria-label="Complete subtask"><span class="grow" style="'+(s.completed?'text-decoration:line-through;color:var(--muted)':'')+'">'+esc(s.title)+'</span>'+btn('del-task','×','small danger','data-id="'+s.id+'" aria-label="Delete subtask"')+'</div>').join('')
+ +'</div><form id="sub-add" class="row" style="margin-top:.5rem"><input class="grow" type="text" id="sub-text" placeholder="Add a subtask…" aria-label="New subtask"><button class="btn" type="submit">Add</button></form></div>'
+ +'<div><h3>Comments</h3><div class="stack-s">'+(t.comments.map(c=>'<div class="notice"><div class="small muted">'+esc(fmtDT(c.at))+'</div>'+esc(c.text)+'</div>').join('')||'<p class="muted small">No comments yet.</p>')
+ +'</div><form id="comment-add" class="row" style="margin-top:.5rem"><input class="grow" type="text" id="comment-text" placeholder="Write a comment…" aria-label="New comment"><button class="btn" type="submit">Comment</button></form></div>'
+ +'<details><summary>Activity log ('+t.activity.length+')</summary><ul class="small">'+t.activity.slice().reverse().map(a=>'<li>'+esc(fmtDT(a.at))+' — '+esc(a.text)+'</li>').join('')+'</ul></details>'
+ +'<div class="row">'+btn('dup-task','Duplicate')+btn('del-task','Delete task','danger','data-id="'+t.id+'"')+'</div></div>'}
+const VIEWS={
+ home(){const st=productivityStats(S.tasks);const today=S.tasks.filter(t=>!t.parentId&&!t.completed&&t.due&&t.due<=todayISO()).sort((a,b)=>a.priority-b.priority);
+  const reminders=S.tasks.filter(t=>!t.completed&&t.reminder).sort((a,b)=>a.reminder.localeCompare(b.reminder));
+  return hero('TaskLoop','Today','What needs you now — overdue first, then priority.')
+  +'<div class="grid3" style="margin-bottom:1rem">'+stat('Due today / overdue',today.length)+stat('Completed today',st.doneToday)+stat('Open tasks',st.open)+stat('Overdue',st.overdue)+'</div>'
+  +quickAddHtml()+'<div class="stack" style="margin-top:1rem"><div class="stack-s">'+(today.map(taskRow).join('')||'<div class="empty">Nothing due. Enjoy the calm — or quick-add something.</div>')+'</div>'
+  +(reminders.length?'<div class="card"><h2>Reminders</h2>'+reminders.map(t=>'<div class="row between"><span>'+esc(t.title)+'</span><span class="muted small">'+esc(fmtDT(t.reminder))+'</span></div>').join('')+'<p class="small muted">Browser notifications only fire while this tab stays open.</p>'+btn('notify','Enable browser notifications')+'</div>':'')
+  +detailHtml()+'</div>'},
+ tasks(){const rows=filtered();return hero('TaskLoop','All tasks','Filter by project, label, priority and status. Click a task to edit everything.')
+  +quickAddHtml()+'<div style="margin-top:1rem">'+filterBar()+'</div><div class="stack-s">'+(rows.map(taskRow).join('')||'<div class="empty">No tasks match these filters.</div>')+'</div><div style="margin-top:1rem">'+detailHtml()+'</div>'},
+ board(){const cols=[];S.projects.forEach(p=>p.sections.forEach(s=>cols.push({p,s})));
+  return hero('TaskLoop','Board','Tasks grouped by project section. Drag a card to another column to move it.')
+  +toolbar('Search board…')
+  +'<div class="board">'+cols.map(({p,s})=>{const rows=S.tasks.filter(t=>!t.parentId&&!t.completed&&t.projectId===p.id&&t.section===s&&(!UI.query||t.title.toLowerCase().includes(UI.query.toLowerCase())));
+   return '<div class="board-col" data-col-project="'+p.id+'" data-col-section="'+esc(s)+'"><h3><span style="color:'+esc(p.color)+'">●</span> '+esc(p.name)+' · '+esc(s)+' <span class="muted">('+rows.length+')</span></h3>'
+   +rows.map(t=>'<div class="card flat" draggable="true" data-drag-task="'+t.id+'"><b>'+esc(t.title)+'</b><div class="row" style="margin-top:.35rem">'+chip('P'+t.priority,t.priority===1?'red':'gray')+(t.due?chip(fmtDate(t.due),'gray'):'')+'</div><div class="row" style="margin-top:.5rem"><input type="checkbox" data-task-done="'+t.id+'" aria-label="Complete '+esc(t.title)+'">'+btn('open-task','Edit','small','data-id="'+t.id+'"')+'</div></div>').join('')
+   +btn('new-in-col','+ Add','small','data-project="'+p.id+'" data-section="'+esc(s)+'"')+'</div>'}).join('')+'</div><div style="margin-top:1rem">'+detailHtml()+'</div>'},
+ calendar(){const[y,m]=UI.calMonth.split('-').map(Number);const first=new Date(Date.UTC(y,m-1,1));const startDow=(first.getUTCDay()+6)%7;const days=new Date(Date.UTC(y,m,0)).getUTCDate();
+  let cells=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<div class="dow">'+d+'</div>').join('');
+  for(let i=0;i<startDow;i++)cells+='<div class="day off"></div>';
+  for(let d=1;d<=days;d++){const iso=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');const evs=S.tasks.filter(t=>!t.parentId&&t.due===iso);
+   cells+='<div class="day'+(iso===todayISO()?' today':'')+'"><b>'+d+'</b>'+evs.map(t=>'<span class="ev" style="'+(t.completed?'text-decoration:line-through;opacity:.6':'')+'">'+esc(t.title)+'</span>').join('')+'</div>'}
+  return hero('TaskLoop','Calendar','Due dates at a glance.')
+  +'<div class="toolbar">'+btn('cal-prev','← Previous')+'<b>'+esc(first.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}))+'</b>'+btn('cal-next','Next →')+btn('cal-today','Today')+'</div>'
+  +'<div class="card"><div class="cal">'+cells+'</div></div>'},
+ projects(){return hero('TaskLoop','Projects','Projects hold sections (board columns). Labels cut across projects.')
+  +'<div class="grid">'+S.projects.map(p=>{const ts=S.tasks.filter(t=>t.projectId===p.id&&!t.parentId);const done=ts.filter(t=>t.completed).length;
+   return '<div class="card stack-s"><h3><span style="color:'+esc(p.color)+'">●</span> '+esc(p.name)+'</h3><div class="row">'+p.sections.map(s=>chip(s,'gray')).join('')+'</div>'
+   +'<div class="progress" role="progressbar" aria-valuenow="'+(ts.length?Math.round(done/ts.length*100):0)+'" aria-valuemin="0" aria-valuemax="100"><div style="width:'+(ts.length?done/ts.length*100:0)+'%"></div></div>'
+   +'<p class="small muted">'+done+'/'+ts.length+' completed</p><div class="row">'+btn('view-project','View tasks','small','data-id="'+p.id+'"')+btn('add-section','+ Section','small','data-id="'+p.id+'"')+(p.id!=='pr_inbox'?btn('del-project','Delete','small danger','data-id="'+p.id+'"'):'')+'</div></div>'}).join('')+'</div>'
+  +'<form id="project-add" class="card" style="margin-top:1rem"><h2>New project</h2><div class="form-grid">'+field('Name','<input type="text" id="np-name" required placeholder="e.g. Marketing">')+field('Colour','<input type="color" id="np-color" value="#c2410c">')+field('Sections (comma separated)','<input type="text" id="np-sections" value="Backlog, Doing, Done">')+'</div><button class="btn primary" type="submit" style="margin-top:.8rem">Create project</button></form>'
+  +'<div class="card" style="margin-top:1rem"><h2>Labels</h2><div class="row">'+S.labels.map(l=>chip('@'+l)).join('')+'</div><form id="label-add" class="row" style="margin-top:.6rem"><input class="grow" type="text" id="nl-name" placeholder="New label" aria-label="New label"><button class="btn" type="submit">Add label</button></form></div>'},
+ stats(){const st=productivityStats(S.tasks);const byProject={};S.projects.forEach(p=>byProject[p.name]=S.tasks.filter(t=>t.projectId===p.id&&!t.completed).length);
+  const last7={};for(let i=6;i>=0;i--){const d=addDays(todayISO(),-i);last7[fmtDate(d)]=st.byDay[d]||0}
+  return hero('TaskLoop','Productivity','Completion trends from your real task history in this browser.')
+  +'<div class="grid3" style="margin-bottom:1rem">'+stat('Open',st.open)+stat('Completed (all time)',st.done)+stat('Completed today',st.doneToday)+stat('Overdue',st.overdue)+'</div>'
+  +'<div class="grid2"><div class="card"><h2>Completed — last 7 days</h2>'+bars(last7)+'</div>'
+  +'<div class="card"><h2>Open by priority</h2>'+bars(st.byPriority)+'<h2 style="margin-top:1rem">Open by project</h2>'+bars(byProject)+'</div></div>'
+  +'<div class="card" style="margin-top:1rem"><h2>Export</h2><div class="row">'+btn('export-csv','Export tasks CSV','primary')+btn('export-json','Export JSON backup')+'</div></div>'}
+};
+function addTask(data){const t=Object.assign({id:uid('tk'),desc:'',section:(proj(data.projectId).sections||['To sort'])[0],labels:[],priority:4,due:'',time:'',reminder:'',recurrence:'',parentId:null,completed:false,completedAt:null,created:new Date().toISOString(),comments:[],activity:[{at:new Date().toISOString(),text:'Created'}]},data);
+ t.labels.forEach(l=>{if(!S.labels.includes(l))S.labels.push(l)});S.tasks.push(t);persist2();return t}
+function completeTask(t,done){t.completed=done;t.completedAt=done?new Date().toISOString():null;t.activity.push({at:new Date().toISOString(),text:done?'Completed':'Reopened'});
+ if(done&&t.recurrence&&t.due){const next=nextOccurrence(t.due,t.recurrence);if(next){const c=clone(t);c.id=uid('tk');c.completed=false;c.completedAt=null;c.due=next;c.comments=[];c.activity=[{at:new Date().toISOString(),text:'Created from recurrence '+t.recurrence}];c.created=new Date().toISOString();S.tasks.push(c);toast('Next occurrence: '+fmtDate(next))}}}
+const ACTIONS={
+ 'new-item':()=>{const t=addTask({title:'New task',projectId:S.projects[0].id,due:todayISO()});UI.sel=t.id;go('tasks')},
+ 'new-in-col':d=>{const t=addTask({title:'New task',projectId:d.project,section:d.section});UI.sel=t.id;render()},
+ 'open-task':d=>{UI.sel=d.id;if(UI.view==='calendar'||UI.view==='projects'||UI.view==='stats')UI.view='tasks';render();const el=$('#task-detail');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},
+ 'close-task':()=>{UI.sel=null;render()},
+ 'del-task':d=>{const t=S.tasks.find(x=>x.id===d.id);if(t&&confirmDo('Delete “'+t.title+'” and its subtasks?')){S.tasks=S.tasks.filter(x=>x.id!==d.id&&x.parentId!==d.id);if(UI.sel===d.id)UI.sel=null;persist2();render();toast('Task deleted')}},
+ 'dup-task':()=>{const t=S.tasks.find(x=>x.id===UI.sel);if(!t)return;const c=clone(t);c.id=uid('tk');c.title=t.title+' (copy)';c.completed=false;c.completedAt=null;c.created=new Date().toISOString();S.tasks.push(c);UI.sel=c.id;persist2();render();toast('Task duplicated')},
+ 'view-project':d=>{UI.fProject=d.id;UI.fStatus='all';go('tasks')},
+ 'add-section':d=>{const name=window.prompt('New section name:');if(name){proj(d.id).sections.push(clean(name));persist2();render()}},
+ 'del-project':d=>{const p=proj(d.id);if(confirmDo('Delete project “'+p.name+'”? Its tasks move to Inbox.')){S.tasks.forEach(t=>{if(t.projectId===d.id){t.projectId='pr_inbox';t.section='To sort'}});S.projects=S.projects.filter(x=>x.id!==d.id);persist2();render()}},
+ 'cal-prev':()=>{const[y,m]=UI.calMonth.split('-').map(Number);UI.calMonth=new Date(Date.UTC(y,m-2,1)).toISOString().slice(0,7);render()},
+ 'cal-next':()=>{const[y,m]=UI.calMonth.split('-').map(Number);UI.calMonth=new Date(Date.UTC(y,m,1)).toISOString().slice(0,7);render()},
+ 'cal-today':()=>{UI.calMonth=todayISO().slice(0,7);render()},
+ 'notify':()=>{if(!('Notification' in window)){toast('Notifications are not supported in this browser');return}Notification.requestPermission().then(p=>{toast(p==='granted'?'Notifications on — reminders fire while this tab is open':'Permission: '+p);if(p==='granted')scheduleReminders()})},
+};
+function scheduleReminders(){S.tasks.filter(t=>!t.completed&&t.reminder).forEach(t=>{const ms=new Date(t.reminder)-Date.now();if(ms>0&&ms<86400000)setTimeout(()=>{if(Notification.permission==='granted')new Notification('TaskLoop reminder',{body:t.title})},ms)})}
+function exportCSV(){const rows=[['title','project','section','priority','due','time','labels','recurrence','completed','completed_at']].concat(S.tasks.map(t=>[t.title,proj(t.projectId).name,t.section,'P'+t.priority,t.due,t.time,t.labels.join(';'),t.recurrence,t.completed?'yes':'no',t.completedAt||'']));download('taskloop-tasks.csv',toCSV(rows),'text/csv');toast('CSV downloaded')}
+function onChange(el){
+ if(el.dataset.ui){UI[el.dataset.ui]=el.value;render();return}
+ if(el.dataset.taskDone){const t=S.tasks.find(x=>x.id===el.dataset.taskDone);if(t){completeTask(t,el.checked);persist2();render()}return}
+ if(el.dataset.t){const t=S.tasks.find(x=>x.id===UI.sel);if(!t)return;const k=el.dataset.t;
+  if(k==='priority')t.priority=Number(el.value);else if(k==='labels'){t.labels=el.value.split(',').map(s=>s.trim()).filter(Boolean);t.labels.forEach(l=>{if(!S.labels.includes(l))S.labels.push(l)})}
+  else t[k]=el.value;
+  if(k==='projectId')t.section=(proj(t.projectId).sections||['To sort'])[0];
+  t.activity.push({at:new Date().toISOString(),text:'Edited '+k});persist2();render();return}
+}
+function onRender(){
+ const qa=$('#quick-add');if(qa)qa.addEventListener('submit',e=>{e.preventDefault();const text=$('#qa-text').value;if(!clean(text))return;const parsed=parseQuickAdd(text,S.projects,S.labels);if(!parsed.title){toast('Could not find a task title in that text');return}const t=addTask(parsed);toast('Added: '+t.title+(t.due?' · '+fmtDate(t.due):''));render()});
+ const sub=$('#sub-add');if(sub)sub.addEventListener('submit',e=>{e.preventDefault();const parent=S.tasks.find(x=>x.id===UI.sel);const title=clean($('#sub-text').value);if(!parent||!title)return;addTask({title,projectId:parent.projectId,section:parent.section,parentId:parent.id,due:parent.due});render()});
+ const com=$('#comment-add');if(com)com.addEventListener('submit',e=>{e.preventDefault();const t=S.tasks.find(x=>x.id===UI.sel);const text=clean($('#comment-text').value);if(!t||!text)return;t.comments.push({at:new Date().toISOString(),text});t.activity.push({at:new Date().toISOString(),text:'Comment added'});persist2();render()});
+ const pa=$('#project-add');if(pa)pa.addEventListener('submit',e=>{e.preventDefault();S.projects.push({id:uid('pr'),name:clean($('#np-name').value),color:$('#np-color').value,sections:$('#np-sections').value.split(',').map(s=>s.trim()).filter(Boolean)});persist2();render();toast('Project created')});
+ const la=$('#label-add');if(la)la.addEventListener('submit',e=>{e.preventDefault();const l=slugify($('#nl-name').value);if(l&&!S.labels.includes(l))S.labels.push(l);persist2();render()});
+ let dragId=null;
+ $$('[data-drag-task]').forEach(c=>c.addEventListener('dragstart',()=>{dragId=c.dataset.dragTask}));
+ $$('[data-col-project]').forEach(col=>{col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('drop-hint')});col.addEventListener('dragleave',()=>col.classList.remove('drop-hint'));
+  col.addEventListener('drop',e=>{e.preventDefault();col.classList.remove('drop-hint');const t=S.tasks.find(x=>x.id===dragId);if(t){t.projectId=col.dataset.colProject;t.section=col.dataset.colSection;t.activity.push({at:new Date().toISOString(),text:'Moved to '+proj(t.projectId).name+' · '+t.section});persist2();render()}})});
+ if('Notification' in window&&Notification.permission==='granted')scheduleReminders();
+}
+
+let S=null;
+const STORE_KEY='appforge-v2-'+CONFIG.slug;
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const raw=localStorage.getItem(STORE_KEY);if(raw){const p=JSON.parse(raw);if(p&&p.__app===CONFIG.slug&&p.data)return p.data}}catch(e){}return null}
+function persist(){S={__app:CONFIG.slug,version:2,savedAt:new Date().toISOString(),data:S};save();S=S.data}
+function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)}
+function go(view){UI.view=view;render();window.scrollTo({top:0})}
+function confirmDo(msg){return !S.settings||S.settings.confirmDelete===false?true:window.confirm(msg)}
+function genericSettings(){
+ const st=S.settings||{};
+ return '<div class="stack"><div class="card"><h2>Settings</h2><div class="form-grid">'
+ +field('Workspace name','<input type="text" data-bind="settings.workspace" value="'+esc(st.workspace||'')+'" aria-label="Workspace name">')
+ +field('Owner display name','<input type="text" data-bind="settings.owner" value="'+esc(st.owner||'')+'" aria-label="Owner display name">')
+ +'<label class="check"><input type="checkbox" data-bind="settings.confirmDelete" '+(st.confirmDelete!==false?'checked':'')+'> Ask before deleting</label>'
+ +'<label class="check"><input type="checkbox" data-bind="settings.compact" '+(st.compact?'checked':'')+'> Compact lists</label>'
+ +'</div><p class="small muted">Settings and all data are stored only in this browser (localStorage key <code>'+esc(STORE_KEY)+'</code>). Nothing is sent anywhere.</p></div>'
+ +'<div class="card"><h2>Import / export</h2><p class="muted">Export a full JSON backup, restore one, or reset to the demo seed data. Importing replaces current data.</p><div class="row">'
+ +btn('export-json','Export JSON backup','primary')+(CONFIG.csv?btn('export-csv','Export CSV'):'')
+ +'<label class="btn" for="import-file">Import JSON…</label><input id="import-file" type="file" accept="application/json,.json" hidden>'
+ +btn('reset-seed','Reset to demo data','danger')+btn('wipe','Erase all data','danger')+'</div>'
+ +'<p class="small muted" style="margin-top:.6rem">Last saved: '+esc(fmtDT(S.savedAt))+' · Storage used: ~'+Math.round(JSON.stringify(S).length/102.4)/10+' KB</p></div></div>';
+}
+function genericHelp(){
+ return '<div class="stack"><div class="card"><h2>What '+esc(CONFIG.name)+' does</h2><div class="grid2">'
+ +CONFIG.features.map(f=>'<div class="row"><span class="chip">✓</span><span>'+esc(f)+'</span></div>').join('')
+ +'</div></div><div class="grid2"><div class="card"><h2>Keyboard shortcuts</h2><table>'
+ +[['/','Focus search'],['n','New item (when not typing)'],['?','Open this help'],['Alt + 1…9','Switch view'],['Esc','Close / back']].concat(CONFIG.shortcuts||[]).map(r=>'<tr><td><kbd>'+esc(r[0])+'</kbd></td><td>'+esc(r[1])+'</td></tr>').join('')
+ +'</table></div><div class="card"><h2>Honest limits &amp; backend</h2><p class="muted">This is a single self-contained file (MIT, original code, no account, no tracking). It runs fully offline in your browser.</p><ul>'
+ +CONFIG.limits.map(l=>'<li>'+esc(l)+'</li>').join('')
+ +'</ul><p class="small muted">To go multi-device / multi-user you would add a backend (auth + database + API) and sync the same JSON model exported from Settings. The data shapes here are designed to map 1:1 to tables.</p></div></div></div>';
+}
+function hero(eyebrow,title,text){return '<section class="hero"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(title)+'</h1><p>'+esc(text)+'</p></section>'}
+function toolbar(ph,extra=''){return '<div class="toolbar"><input class="search" type="search" id="global-search" placeholder="'+esc(ph)+'" value="'+esc(UI.query)+'" aria-label="Search" data-search>'+extra+'</div>'}
+function render(){
+ const pub=typeof publicRoute==='function'?publicRoute():null;
+ const main=$('#view'),side=$('#sidebar');
+ if(pub!==null&&pub!==undefined){document.body.classList.add('public');side.style.display='none';$('.layout').style.gridTemplateColumns='1fr';main.innerHTML=pub;afterRender();return}
+ document.body.classList.remove('public');side.style.display='';$('.layout').style.gridTemplateColumns='';
+ const counts=typeof navCounts==='function'?navCounts():{};
+ side.innerHTML='<nav aria-label="Views"><h2>'+esc(CONFIG.name)+'</h2>'+CONFIG.views.map((v,i)=>'<button type="button" class="nav-item'+(UI.view===v[0]?' active':'')+'" data-act="go" data-view="'+v[0]+'"><span class="dot"></span>'+esc(v[1])+(counts[v[0]]!==undefined?'<span class="count">'+esc(counts[v[0]])+'</span>':'')+'</button>').join('')
+ +'<h2>Workspace</h2><button type="button" class="nav-item'+(UI.view==='settings'?' active':'')+'" data-act="go" data-view="settings"><span class="dot"></span>Settings &amp; data</button>'
+ +'<button type="button" class="nav-item'+(UI.view==='help'?' active':'')+'" data-act="go" data-view="help"><span class="dot"></span>Help &amp; limits</button></nav>';
+ let html='';
+ if(UI.view==='settings')html=hero(CONFIG.name,'Settings & data','Your data lives in this browser only. Back it up as JSON any time.')+genericSettings();
+ else if(UI.view==='help')html=hero(CONFIG.name,'Help, parity & honest limits','Everything this file can do — and the few things that genuinely need a server.')+genericHelp();
+ else html=VIEWS[UI.view]?VIEWS[UI.view]():VIEWS.home();
+ main.innerHTML=html;afterRender();
+}
+function afterRender(){if(typeof onRender==='function')onRender()}
+const COMMON_ACTIONS={
+ 'go':d=>go(d.view),
+ 'export-json':()=>{download(CONFIG.slug+'-backup.json',JSON.stringify({__app:CONFIG.slug,version:2,exportedAt:new Date().toISOString(),data:S},null,2),'application/json');toast('JSON backup downloaded')},
+ 'export-csv':()=>{if(typeof exportCSV==='function')exportCSV()},
+ 'reset-seed':()=>{if(confirmDo('Replace all data with the demo seed?')){S=seedData();persist();UI={view:'home',query:'',sort:'recent',filter:'all'};render();toast('Demo data restored')}},
+ 'wipe':()=>{if(window.confirm('Erase ALL data for '+CONFIG.name+' in this browser?')){try{localStorage.removeItem(STORE_KEY)}catch(e){}S=seedData();persist();go('home');toast('Data erased — fresh demo loaded')}},
+ 'copy':(d,el)=>{const t=d.copy||'';if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied to clipboard'));else toast(t)},
+};
+function setPath(obj,path,val){const parts=path.split('.');let o=obj;for(let i=0;i<parts.length-1;i++){if(o[parts[i]]===undefined)o[parts[i]]={};o=o[parts[i]]}o[parts[parts.length-1]]=val}
+function getPath(obj,path){return path.split('.').reduce((o,k)=>o==null?o:o[k],obj)}
+function initApp(){
+ const loaded=load();S=loaded||seedData(); if(!S.settings)S.settings={}; if(!loaded)persist(); S.savedAt=S.savedAt||new Date().toISOString();
+ document.title=CONFIG.name+' — '+CONFIG.tagline;
+ const b=$('#brand');if(b)b.innerHTML='<div class="mark" aria-hidden="true">'+esc(CONFIG.mark)+'</div><div><strong>'+esc(CONFIG.name)+'</strong><span>'+esc(CONFIG.tagline)+'</span></div>';
+ const ta=$('#top-actions');if(ta)ta.innerHTML=(CONFIG.topAction?btn('new-item',CONFIG.topAction,'primary'):'')+btn('go','Help','small','data-view="help"');
+ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const fn=(typeof ACTIONS!=='undefined'&&ACTIONS[el.dataset.act])||COMMON_ACTIONS[el.dataset.act];if(fn){fn(el.dataset,el,e)}});
+ document.addEventListener('change',e=>{
+   const el=e.target;
+   if(el.id==='import-file'&&el.files&&el.files[0]){const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);const data=p.data||p;if(!data||typeof data!=='object')throw new Error('bad');S=data;if(!S.settings)S.settings={};persist();go('home');toast('Import complete')}catch(err){toast('Import failed: not a valid '+CONFIG.name+' JSON backup')}};r.readAsText(el.files[0]);return}
+   if(el.dataset&&el.dataset.bind){let v=el.type==='checkbox'?el.checked:el.value;if(el.dataset.type==='number')v=Number(v);setPath(S,el.dataset.bind,v);S.savedAt=new Date().toISOString();persist();if(el.dataset.norender===undefined)render();return}
+   if(typeof onChange==='function')onChange(el,e);
+ });
+ document.addEventListener('input',e=>{const el=e.target;
+   if(el.dataset&&el.dataset.search!==undefined){UI.query=el.value;const pos=el.selectionStart;render();const n=$('#global-search');if(n){n.focus();n.setSelectionRange(pos,pos)}return}
+   if(typeof onInput==='function')onInput(el,e);
+ });
+ document.addEventListener('keydown',e=>{
+   const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||'');
+   if(e.key==='Escape'&&typeof onEscape==='function'){onEscape();return}
+   if(typing)return;
+   if(e.key==='/'){e.preventDefault();const s=$('#global-search');if(s)s.focus()}
+   else if(e.key==='?'){go('help')}
+   else if(e.key==='n'&&typeof ACTIONS!=='undefined'&&ACTIONS['new-item']){ACTIONS['new-item']({})}
+   else if(e.altKey&&/^[1-9]$/.test(e.key)){const v=CONFIG.views[Number(e.key)-1];if(v)go(v[0])}
+ });
+ window.addEventListener('hashchange',()=>render());
+ render();
+}
+
+globalThis.__APP_TEST__={slug:CONFIG.slug,features:CONFIG.features,core:CORE,seedData:seedData};
+if(typeof document!=="undefined"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initApp);else initApp();}
+</script>
+
+<script id="appforge-v3-script">
+(()=>{const APP="02-taskloop-todo",PARITY=["Inbox & projects", "Natural quick add", "Recurrence", "Board & calendar", "Labels priorities", "Activity & stats"],K='appforge-v3:'+APP+':';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},set(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+let panel;
+function close(){panel?.remove();panel=null}
+function show(title,html){close();panel=document.createElement('section');panel.className='v3panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title);panel.innerHTML=`<button class="v3close" aria-label="Close">×</button><h2>${title}</h2>${html}`;document.body.append(panel);panel.querySelector('.v3close').onclick=close;panel.querySelector('input,button:not(.v3close)')?.focus()}
+function log(action){const a=store.get('activity',[]);a.unshift({at:new Date().toISOString(),action});store.set('activity',a.slice(0,100))}
+function snapshot(label){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(K+'snap'))data[k]=localStorage.getItem(k)}const snaps=store.get('snapshots',[]);snaps.unshift({label,at:new Date().toISOString(),data});store.set('snapshots',snaps.slice(0,10));log('Snapshot '+label);alert('Snapshot saved. Restore from Parity → Snapshots.')}
+function restore(i){const s=store.get('snapshots',[])[i];if(!s||!confirm('Restore snapshot from '+s.at+'? Current local data will be replaced.'))return;const keep=localStorage.getItem(K+'snapshots');Object.keys(localStorage).forEach(k=>{if(!k.startsWith(K))localStorage.removeItem(k)});Object.entries(s.data).forEach(([k,v])=>localStorage.setItem(k,v));if(keep)localStorage.setItem(K+'snapshots',keep);location.reload()}
+function commands(){const q=prompt('Command palette — type part of a button or heading');if(q===null)return;const items=$$('button,a,h1,h2,h3').filter(e=>e.offsetParent&&e.textContent.trim().toLowerCase().includes(q.toLowerCase())).slice(0,30);show('Command palette',items.length?'<div class="v3list">'+items.map((e,i)=>`<button data-i="${i}">${e.textContent.trim().slice(0,100)}</button>`).join('')+'</div>':'<p>No matching visible command.</p>');panel?.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();const e=items[+b.dataset.i];e.scrollIntoView({behavior:'smooth',block:'center'});if(e.matches('button,a'))e.click()})}
+function tour(){const secs=$$('main section,main article,main .card,section').filter(e=>e.offsetParent).slice(0,8);if(!secs.length)return alert('No sections found.');let i=0;const step=()=>{secs.forEach(e=>e.classList.remove('v3tour'));if(i>=secs.length)return close();const e=secs[i];e.classList.add('v3tour');e.scrollIntoView({behavior:'smooth',block:'center'});show('Guided tour '+(i+1)+'/'+secs.length,`<p>${(e.querySelector('h1,h2,h3')?.textContent||'Workspace section').trim()}</p><button id="v3next">${i===secs.length-1?'Finish':'Next'}</button>`);$('#v3next').onclick=()=>{i++;step()}};step()}
+function parity(){const done=store.get('parity',{}),snaps=store.get('snapshots',[]),acts=store.get('activity',[]);
+show('Exact workflow parity',`<p class="v3muted">Original implementation. Check each screen/flow after testing it. Hosted-only layers remain documented in the suite parity guide.</p>`+PARITY.map((x,i)=>`<label class="v3check"><input type="checkbox" data-p="${i}" ${done[i]?'checked':''}> ${x}</label>`).join('')+`<h3>Snapshots</h3><div class="v3list">${snaps.map((s,i)=>`<button data-r="${i}">Restore ${new Date(s.at).toLocaleString()} — ${s.label}</button>`).join('')||'<span class="v3muted">None yet</span>'}</div><h3>Recent activity</h3><ul>${acts.slice(0,8).map(a=>`<li>${new Date(a.at).toLocaleTimeString()} — ${a.action}</li>`).join('')||'<li>No activity yet</li>'}</ul>`);
+panel.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{done[c.dataset.p]=c.checked;store.set('parity',done);log('Parity '+(c.checked?'checked ':'unchecked ')+PARITY[c.dataset.p])});
+panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restore(+b.dataset.r))}
+function access(){show('Accessibility & display',`<div class="v3list"><button data-a="large">Toggle larger text</button><button data-a="contrast">Toggle higher contrast</button><button data-a="motion">Toggle reduced motion</button><button data-a="print">Print / save PDF</button></div><p class="v3muted">Shortcuts: Ctrl/Cmd+K command palette · Ctrl/Cmd+Shift+S snapshot · ? this help</p>`);
+panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='print')return print();document.documentElement.classList.toggle('v3-'+b.dataset.a);store.set('display',document.documentElement.className);log('Display '+b.dataset.a)})}
+function backup(){const blob=new Blob([JSON.stringify({app:APP,exportedAt:new Date().toISOString(),localStorage:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP+'-backup.json';a.click();URL.revokeObjectURL(a.href);log('Backup exported')}
+const bar=document.createElement('nav');bar.className='v3bar';bar.setAttribute('aria-label','AppForge v3 tools');
+[['Tour',tour],['⌘K Commands',commands],['Parity',parity],['Snapshot',()=>snapshot('manual')],['Backup',backup],['Access',access]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b)});
+document.body.append(bar);
+const saved=store.get('display','');['v3-large','v3-contrast','v3-motion'].forEach(c=>{if(saved.includes(c))document.documentElement.classList.add(c)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commands()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshot('shortcut')}if(e.key==='?'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))access();if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.v3bar,.v3panel'))log(b.textContent.trim().slice(0,80)||'Button')},true);
+window.AppForgeV3={app:APP,parity:PARITY,snapshot,commands,tour,backup};
+})();
+</script>
+<style id="appforge-v4-style">
+/* ===== AppForge v4 Pro module (local-first, no external assets) ===== */
+.v4fab{position:fixed;left:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border:2px solid var(--ink,#1a1d24);border-radius:999px;background:var(--accent,#0f766e);color:#fff;font:700 15px system-ui,sans-serif;box-shadow:0 10px 28px #0003;cursor:pointer}
+.v4fab:hover{filter:brightness(1.08)}
+.v4fab .v4dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4ade80;margin-right:7px;vertical-align:1px}
+.v4fab.offline .v4dot{background:#f59e0b}
+.v4wrap{position:fixed;inset:0;z-index:10000;background:rgba(26,29,36,.55);display:flex;align-items:flex-start;justify-content:center;padding:18px 12px;overflow:auto}
+.v4panel{background:var(--paper,#f6f1e7);color:var(--ink,#1a1d24);width:min(1020px,100%);border:2px solid var(--ink,#1a1d24);border-radius:20px;box-shadow:0 30px 80px #0006;font:15px/1.5 system-ui,sans-serif;margin:auto 0}
+.v4head{display:flex;align-items:center;gap:12px;padding:16px 18px 10px;flex-wrap:wrap}
+.v4head h2{margin:0;font-size:23px;letter-spacing:-.02em}
+.v4head .v4sub{color:var(--muted,#6b7280);font-size:13px;width:100%}
+.v4close{margin-left:auto;min-width:48px;min-height:48px;border-radius:50%;border:2px solid var(--ink,#1a1d24);background:var(--card,#fffdf8);font-size:20px;cursor:pointer;color:inherit}
+.v4tabs{display:flex;gap:6px;flex-wrap:wrap;padding:4px 18px 12px;border-bottom:1px solid var(--line,#ddd3bf)}
+.v4tabs button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}
+.v4tabs button[aria-selected="true"]{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v4body{padding:16px 18px 22px}
+.v4body h3{margin:18px 0 8px;font-size:17px}
+.v4body h3:first-child{margin-top:0}
+.v4body p{margin:6px 0}
+.v4muted{color:var(--muted,#6b7280);font-size:13.5px}
+.v4grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.v4grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.v4card{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:14px}
+.v4card h4{margin:0 0 8px;font-size:15px}
+.v4row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v4row.between{justify-content:space-between}
+.v4stack{display:grid;gap:10px}
+.v4btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--ink,#1a1d24);background:var(--card,#fffdf8);color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}
+.v4btn.primary{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v4btn.danger{border-color:var(--danger,#b42318);color:var(--danger,#b42318)}
+.v4btn.small{min-height:44px;padding:6px 11px;font-size:13px}
+.v4btn:disabled{opacity:.45;cursor:not-allowed}
+.v4chip{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);font-size:13px;cursor:pointer;color:inherit}
+button.v4chip{min-height:44px}
+.v4badge{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--accent,#0f766e);color:#fff;font-size:12px;font-weight:700}
+.v4badge.warn{background:var(--warn,#b45309)}
+.v4badge.bad{background:var(--danger,#b42318)}
+.v4badge.ok{background:var(--ok,#12734a)}
+.v4badge.grey{background:var(--muted,#6b7280)}
+.v4body input[type="text"],.v4body input[type="url"],.v4body input[type="email"],.v4body input[type="number"],.v4body input[type="date"],.v4body input[type="time"],.v4body input[type="password"],.v4body select,.v4body textarea{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line,#ddd3bf);border-radius:12px;background:var(--card,#fffdf8);color:inherit;font:inherit;box-sizing:border-box}
+.v4body textarea{min-height:84px;resize:vertical}
+.v4body label.v4lab{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}
+.v4body input[type="checkbox"],.v4body input[type="radio"]{width:22px;height:22px;accent-color:var(--accent,#0f766e);vertical-align:-5px}
+.v4body input[type="file"]{min-height:44px;padding:8px 0}
+.v4table{width:100%;border-collapse:collapse;font-size:14px}
+.v4table th,.v4table td{border-bottom:1px solid var(--line,#ddd3bf);padding:8px 6px;text-align:left;vertical-align:top}
+.v4table th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#6b7280)}
+.v4scroll{overflow:auto;max-height:420px}
+.v4board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+.v4col{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:10px;min-height:140px}
+.v4col.dragover{outline:3px dashed var(--accent,#0f766e);outline-offset:-6px}
+.v4col h4{margin:2px 0 10px;display:flex;justify-content:space-between}
+.v4pcard{background:var(--paper,#f6f1e7);border:1px solid var(--line,#ddd3bf);border-radius:12px;padding:10px;margin-bottom:8px;cursor:grab}
+.v4pcard b{display:block}
+.v4cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.v4cal .v4dow{font-size:12px;font-weight:700;text-align:center;color:var(--muted,#6b7280);padding:4px 0}
+.v4day{min-height:74px;border:1px solid var(--line,#ddd3bf);border-radius:10px;padding:5px;background:var(--card,#fffdf8);font-size:12.5px;overflow:hidden}
+.v4day.today{outline:2.5px solid var(--accent,#0f766e)}
+.v4day.dim{opacity:.4}
+.v4day .v4ev{display:block;background:var(--accent,#0f766e);color:#fff;border-radius:6px;padding:1px 6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v4gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.v4gcard{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);overflow:hidden}
+.v4cover{height:96px;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;font-weight:800}
+.v4gcard .v4gbody{padding:10px 12px}
+.v4bar-row{display:grid;grid-template-columns:minmax(90px,160px) 1fr 44px;gap:8px;align-items:center;margin:5px 0;font-size:13.5px}
+.v4bar-track{height:16px;background:var(--line,#ddd3bf);border-radius:8px;overflow:hidden}
+.v4bar-fill{height:100%;background:var(--accent,#0f766e);border-radius:8px}
+.v4canvas{width:100%;max-width:640px;height:auto;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px)}
+.v4qr{background:#fff;border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:12px;display:inline-block}
+.v4code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:12px;padding:10px;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto}
+.v4kbd{display:inline-block;border:1.5px solid var(--muted,#6b7280);border-bottom-width:3px;border-radius:6px;padding:0 7px;font-family:ui-monospace,monospace;font-size:12.5px;background:var(--card,#fffdf8)}
+.v4alert{border:1.5px solid var(--warn,#b45309);background:#fff7e8;color:#5b3a08;border-radius:12px;padding:12px 14px}
+.v4alert.bad{border-color:var(--danger,#b42318);background:#fdf0ef;color:#5f130d}
+.v4alert.good{border-color:var(--ok,#12734a);background:#ecf7f0;color:#0b3d26}
+.v4stat{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.v4sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v4panel :focus-visible,.v4fab:focus-visible{outline:3px solid var(--accent,#0f766e);outline-offset:2px}
+html.v4-large{font-size:18px}
+html.v4-contrast{--paper:#ffffff;--card:#ffffff;--ink:#000000;--muted:#333333;--line:#555555}
+html.v4-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media(max-width:640px){.v4wrap{padding:8px 4px}.v4body{padding:12px}.v4head{padding:12px 12px 6px}.v4tabs{padding:4px 12px 10px}.v4fab{left:8px;bottom:8px}.v4day{min-height:56px}}
+@media print{.v4fab,.v4wrap{display:none!important}}
+</style>
+<script id="appforge-v4-script">
+/* ===== AppForge v4 core: Pro panel, QR encoder, charts, assistant, automations, a11y, offline ===== */
+const V4=(()=>{"use strict";
+const SLUG=(typeof CONFIG!=="undefined"&&CONFIG.slug)||"app";
+const APPNAME=(typeof CONFIG!=="undefined"&&CONFIG.name)||"App";
+const K="appforge-v4:"+SLUG+":";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=(p="id")=>p+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const todayISO=(d=new Date())=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtD=iso=>{if(!iso)return"—";const d=new Date(String(iso).length<=10?iso+"T12:00:00":iso);return isNaN(d)?String(iso):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+const fmtDT=iso=>{if(!iso)return"—";const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})};
+function download(name,text,type="text/plain"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function storeGet(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
+function storeSet(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
+let ST=storeGet("state",null);
+if(!ST||typeof ST!=="object")ST={rules:[],log:[],prefs:{},data:{}};
+ST.rules=ST.rules||[];ST.log=ST.log||[];ST.prefs=ST.prefs||{};ST.data=ST.data||{};
+function saveST(){storeSet("state",ST)}
+function def(key,dflt){if(ST.data[key]===undefined){ST.data[key]=clone(dflt);saveST()}return ST.data[key]}
+function logEvent(text){ST.log.unshift({at:new Date().toISOString(),text});ST.log=ST.log.slice(0,120);saveST()}
+let liveRegion=null;
+function announce(msg){if(liveRegion)liveRegion.textContent=msg}
+function toast4(msg){announce(msg);try{if(typeof toast==="function")toast(msg)}catch(e){}}
+function persistApp(){try{if(typeof persist==="function")persist()}catch(e){}}
+function renderApp(){try{if(typeof render==="function")render()}catch(e){}}
+function syncApp(msg){persistApp();renderApp();if(msg)toast4(msg)}
+/* ---------- CSV ---------- */
+function toCSV(rows){return rows.map(r=>r.map(c=>{const s=String(c??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")).join("\n")}
+function parseCSV(text){const rows=[];let row=[],cur="",q=false;const s=String(text||"");for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===","){row.push(cur);cur=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&s[i+1]==="\n")i++;row.push(cur);cur="";if(row.some(x=>x!==""))rows.push(row);row=[]}else cur+=c}row.push(cur);if(row.some(x=>x!==""))rows.push(row);return rows}
+/* ---------- ICS parsing ---------- */
+function parseICS(text){const lines=String(text||"").replace(/\r\n[ \t]/g,"").replace(/\n[ \t]/g,"").split(/\r?\n/);const events=[];let cur=null;
+ const parseDT=v=>{v=String(v||"").trim();let m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);if(!m)return null;if(!m[4])return{date:m[1]+"-"+m[2]+"-"+m[3],time:"",allDay:true};const d=m[7]?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))):new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));return{date:todayISO(d),time:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),allDay:false,iso:d.toISOString()}};
+ for(const line of lines){if(line==="BEGIN:VEVENT")cur={};else if(line==="END:VEVENT"){if(cur&&cur.start)events.push(cur);cur=null}else if(cur){const i=line.indexOf(":");if(i<0)continue;const key=line.slice(0,i).split(";")[0].toUpperCase(),val=line.slice(i+1).replace(/\\n/g," ").replace(/\\,/g,",");
+  if(key==="SUMMARY")cur.summary=val;else if(key==="DTSTART")cur.start=parseDT(val);else if(key==="DTEND")cur.end=parseDT(val);else if(key==="LOCATION")cur.location=val;else if(key==="UID")cur.uid=val}}
+ return events}
+/* ---------- CSS sanitiser (for user custom CSS) ---------- */
+function sanitizeCSS(css){const removed=[];let out=String(css||"");
+ const kill=(re,label)=>{if(re.test(out)){removed.push(label);out=out.replace(re,"")}};
+ kill(/@import[^;]+;/gi,"@import");kill(/@font-face\s*\{[^}]*\}/gi,"@font-face");
+ kill(/url\s*\([^)]*\)/gi,"url()");kill(/expression\s*\([^)]*\)/gi,"expression()");
+ kill(/javascript\s*:/gi,"javascript:");kill(/behavior\s*:[^;]+;?/gi,"behavior");
+ kill(/-moz-binding\s*:[^;]+;?/gi,"-moz-binding");kill(/<\/?\s*style[^>]*>/gi,"style tags");
+ kill(/position\s*:\s*fixed/gi,"position:fixed");
+ return{css:out.trim(),removed}}
+function scopeCSS(css,scope){return css.replace(/(^|\})\s*([^{}@]+)\{/g,(m,p1,sel)=>{const scoped=sel.split(",").map(s=>scope+" "+s.trim()).join(", ");return p1+"\n"+scoped+" {"})}
+/* ---------- QR Code encoder (byte mode, EC level L, versions 1-10, original implementation) ---------- */
+const GF_EXP=new Array(512),GF_LOG=new Array(256);
+(()=>{let x=1;for(let i=0;i<255;i++){GF_EXP[i]=x;GF_LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d}for(let i=255;i<512;i++)GF_EXP[i]=GF_EXP[i-255]})();
+const gfMul=(a,b)=>(a&&b)?GF_EXP[GF_LOG[a]+GF_LOG[b]]:0;
+function rsDivisor(deg){const res=new Array(deg).fill(0);res[deg-1]=1;let root=1;
+ for(let i=0;i<deg;i++){for(let j=0;j<res.length;j++){res[j]=gfMul(res[j],root);if(j+1<res.length)res[j]^=res[j+1]}root=gfMul(root,2)}return res}
+function rsRemainder(data,div){const res=new Array(div.length).fill(0);
+ for(const b of data){const factor=b^res.shift();res.push(0);for(let i=0;i<res.length;i++)res[i]^=gfMul(div[i],factor)}return res}
+function qrMatrix(text){
+ const bytes=typeof TextEncoder!=="undefined"?[...new TextEncoder().encode(String(text))]:[...unescape(encodeURIComponent(String(text)))].map(c=>c.charCodeAt(0));
+ const ECC=[0,7,10,15,20,26,18,20,24,30,18],BLK=[0,1,1,1,1,1,2,2,2,2,4],TOT=[0,26,44,70,100,134,172,196,242,292,346],REM=[0,0,7,7,7,7,7,0,0,0,0];
+ let ver=0;for(let v=1;v<=10;v++){const dcw=TOT[v]-ECC[v]*BLK[v];const cap=Math.floor((dcw*8-(v<10?12:20))/8);if(bytes.length<=cap){ver=v;break}}
+ if(!ver)throw new Error("Text too long for a QR code (max 271 bytes). Shorten the URL.");
+ const dataCw=TOT[ver]-ECC[ver]*BLK[ver];
+ const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+ push(0x4,4);push(bytes.length,ver<10?8:16);bytes.forEach(b=>push(b,8));
+ const capBits=dataCw*8;push(0,Math.min(4,capBits-bits.length));
+ while(bits.length%8)bits.push(0);
+ const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+ for(let pad=0xec;data.length<dataCw;pad^=0xec^0x11)data.push(pad);
+ const numBlocks=BLK[ver],eccLen=ECC[ver],div=rsDivisor(eccLen);
+ const shortLen=Math.floor(TOT[ver]/numBlocks)-eccLen,numShort=numBlocks-(TOT[ver]%numBlocks);
+ const blocks=[];let k=0;
+ for(let i=0;i<numBlocks;i++){const len=shortLen+(i<numShort?0:1);const block=data.slice(k,k+len);k+=len;blocks.push({data:block,ecc:rsRemainder(block,div)})}
+ const result=[];const maxData=Math.max(...blocks.map(b=>b.data.length));
+ for(let i=0;i<maxData;i++)for(const b of blocks)if(i<b.data.length)result.push(b.data[i]);
+ for(let i=0;i<eccLen;i++)for(const b of blocks)result.push(b.ecc[i]);
+ const finalBits=[];result.forEach(b=>{for(let i=7;i>=0;i--)finalBits.push((b>>>i)&1)});
+ for(let i=0;i<REM[ver];i++)finalBits.push(0);
+ const size=ver*4+17;
+ const base=Array.from({length:size},()=>new Array(size).fill(0));
+ const isFunc=Array.from({length:size},()=>new Array(size).fill(false));
+ const setF=(x,y,v)=>{if(x>=0&&x<size&&y>=0&&y<size){base[y][x]=v;isFunc[y][x]=true}};
+ for(let i=0;i<size;i++){setF(6,i,i%2===0?1:0);setF(i,6,i%2===0?1:0)}
+ const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const dist=Math.max(Math.abs(dx),Math.abs(dy));setF(cx+dx,cy+dy,(dist!==2&&dist!==4)?1:0)}};
+ finder(3,3);finder(size-4,3);finder(3,size-4);
+ let align=[];
+ if(ver>=2){const num=Math.floor(ver/7)+2;const step=Math.floor((ver*4+num*2+1)/(num*2-2))*2;align=[6];for(let pos=size-7;align.length<num;pos-=step)align.splice(1,0,pos)}
+ for(const ay of align)for(const ax of align){
+   if(!((ax===align[0]&&ay===align[0])||(ax===align[0]&&ay===align[align.length-1])||(ax===align[align.length-1]&&ay===align[0])))
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setF(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1?1:0)}
+ for(let i=0;i<6;i++){setF(8,i,0);setF(i,8,0)}
+ setF(8,7,0);setF(8,8,0);setF(7,8,0);
+ for(let i=0;i<8;i++){setF(size-1-i,8,0);setF(8,size-1-i,0)}
+ setF(8,size-8,1);
+ if(ver>=7){let rem=ver;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1f25);const vb=(ver<<12)|rem;
+  for(let i=0;i<18;i++){const bit=(vb>>>i)&1;setF(size-11+i%3,Math.floor(i/3),bit);setF(Math.floor(i/3),size-11+i%3,bit)}}
+ const drawData=(modules,mask)=>{let i=0;
+  for(let right=size-1;right>=1;right-=2){if(right===6)right=5;
+   for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j;const upward=((right+1)&2)===0;const y=upward?size-1-vert:vert;
+    if(!isFunc[y][x]){let bit=i<finalBits.length?finalBits[i++]:0;
+     const r=y,c=x;let invert=false;
+     switch(mask){case 0:invert=(r+c)%2===0;break;case 1:invert=r%2===0;break;case 2:invert=c%3===0;break;
+      case 3:invert=(r+c)%3===0;break;case 4:invert=(Math.floor(r/2)+Math.floor(c/3))%2===0;break;
+      case 5:invert=((r*c)%2+(r*c)%3)===0;break;case 6:invert=(((r*c)%2+(r*c)%3)%2)===0;break;
+      case 7:invert=(((r+c)%2+(r*c)%3)%2)===0;break}
+     modules[y][x]=invert?bit^1:bit}}}};
+ const drawFormat=(modules,mask)=>{const data=(1<<3)|mask;let rem=data;
+  for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+  const fb=((data<<10)|rem)^0x5412;const bit=i=>(fb>>>i)&1;
+  for(let i=0;i<6;i++)modules[i][8]=bit(i);
+  modules[7][8]=bit(6);modules[8][8]=bit(7);modules[8][7]=bit(8);
+  for(let i=9;i<15;i++)modules[8][14-i]=bit(i);
+  for(let i=0;i<8;i++)modules[8][size-1-i]=bit(i);
+  for(let i=8;i<15;i++)modules[size-15+i][8]=bit(i);
+  modules[size-8][8]=1};
+ const penalty=m=>{let p=0;
+  const lines=[];for(let y=0;y<size;y++)lines.push(m[y]);for(let x=0;x<size;x++)lines.push(m.map(r=>r[x]));
+  for(const line of lines){let run=1;for(let i=1;i<=size;i++){if(i<size&&line[i]===line[i-1])run++;else{if(run>=5)p+=3+(run-5);run=1}}
+   const s=line.join("");for(const pat of["10111010000","00001011101"]){let idx=0;while((idx=s.indexOf(pat,idx))>=0){p+=40;idx++}}}
+  for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)if(m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])p+=3;
+  let dark=0;m.forEach(r=>r.forEach(v=>dark+=v));const pct=dark*100/(size*size);
+  p+=Math.floor(Math.abs(pct-50)/5)*10;return p};
+ let best=null,bestP=Infinity,bestMask=0;
+ for(let mask=0;mask<8;mask++){const modules=base.map(r=>r.slice());drawData(modules,mask);drawFormat(modules,mask);
+  const p=penalty(modules);if(p<bestP){bestP=p;best=modules;bestMask=mask}}
+ return{size,version:ver,mask:bestMask,modules:best}}
+function drawQR(canvas,text,opts={}){const{size,modules,version}=qrMatrix(text);const scale=opts.scale||8,quiet=4;
+ const dim=(size+quiet*2)*scale;canvas.width=dim;canvas.height=dim;
+ const ctx=canvas.getContext("2d");ctx.fillStyle=opts.light||"#ffffff";ctx.fillRect(0,0,dim,dim);
+ ctx.fillStyle=opts.dark||"#1a1d24";
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(modules[y][x])ctx.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+ return{size,version}}
+/* ---------- charts (canvas, local) ---------- */
+function chart(canvas,labels,values,opts={}){if(!canvas||!canvas.getContext)return;
+ const W=canvas.width=opts.width||620,H=canvas.height=opts.height||260;const ctx=canvas.getContext("2d");
+ const accent=opts.color||getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#0f766e";
+ ctx.clearRect(0,0,W,H);ctx.font="12px system-ui";ctx.fillStyle="#6b7280";
+ const max=Math.max(...values,1),padL=38,padB=34,padT=14,iw=W-padL-12,ih=H-padT-padB;
+ ctx.strokeStyle="#ddd3bf";ctx.beginPath();ctx.moveTo(padL,padT);ctx.lineTo(padL,padT+ih);ctx.lineTo(padL+iw,padT+ih);ctx.stroke();
+ for(let g=0;g<=4;g++){const y=padT+ih-(ih*g/4);ctx.strokeStyle="#eee4d2";ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+iw,y);ctx.stroke();
+  ctx.fillStyle="#6b7280";ctx.textAlign="right";ctx.fillText(String(Math.round(max*g/4)),padL-5,y+4)}
+ const n=Math.max(labels.length,1),step=iw/n;
+ if(opts.type==="line"){ctx.strokeStyle=accent;ctx.lineWidth=2.5;ctx.beginPath();
+  values.forEach((v,i)=>{const x=padL+step*(i+.5),y=padT+ih-(v/max)*ih;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  ctx.stroke();ctx.fillStyle=accent;
+  values.forEach((v,i)=>{const x=padL+step*(i+.5),y=padT+ih-(v/max)*ih;ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill()});
+ }else{ctx.fillStyle=accent;const bw=Math.min(46,step*.62);
+  values.forEach((v,i)=>{const x=padL+step*(i+.5)-bw/2,h=(v/max)*ih;ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(x,padT+ih-h,bw,h,4);else ctx.rect(x,padT+ih-h,bw,h);ctx.fill();
+   ctx.fillStyle="#1a1d24";ctx.textAlign="center";ctx.fillText(String(v),padL+step*(i+.5),padT+ih-h-5);ctx.fillStyle=accent})}
+ ctx.fillStyle="#6b7280";ctx.textAlign="center";
+ labels.forEach((l,i)=>{if(n>14&&i%Math.ceil(n/14))return;ctx.fillText(String(l).slice(0,12),padL+step*(i+.5),H-12)})}
+function barsHtml(obj,empty){const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]);
+ if(!e.length)return'<p class="v4muted">'+esc(empty||"No data yet")+"</p>";
+ const max=Math.max(...e.map(x=>x[1]),1);
+ return e.map(([k,v])=>'<div class="v4bar-row"><span>'+esc(k)+'</span><div class="v4bar-track"><div class="v4bar-fill" style="width:'+Math.round(v/max*100)+'%"></div></div><b>'+v+"</b></div>").join("")}
+function countBy(items,fn){const o={};items.forEach(it=>{const k=fn(it);if(k!==null&&k!==undefined&&k!=="")o[k]=(o[k]||0)+1});return o}
+function lastDaysSeries(items,dateFn,days){const labels=[],values=[];const t=todayISO();
+ for(let i=days-1;i>=0;i--){const d=addDays(t,-i);labels.push(d.slice(5));values.push(items.filter(it=>String(dateFn(it)||"").slice(0,10)===d).length)}
+ return{labels,values}}
+/* ---------- optional AI endpoint (session-only key, never exported) ---------- */
+function aiConfig(){try{return JSON.parse(sessionStorage.getItem(K+"ai")||"null")}catch(e){return null}}
+function setAiConfig(cfg){try{if(cfg)sessionStorage.setItem(K+"ai",JSON.stringify(cfg));else sessionStorage.removeItem(K+"ai")}catch(e){}}
+async function aiAsk(prompt,context){const cfg=aiConfig();if(!cfg||!cfg.endpoint)throw new Error("No AI endpoint configured.");
+ const res=await fetch(cfg.endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(cfg.key?{"Authorization":"Bearer "+cfg.key}:{})},
+  body:JSON.stringify({model:cfg.model||"default",messages:[{role:"system",content:"You are a concise assistant inside "+APPNAME+", an offline local-first app. Context:\n"+(context||"")},{role:"user",content:prompt}]})});
+ if(!res.ok)throw new Error("Endpoint answered "+res.status);
+ const data=await res.json();
+ const text=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+ if(!text)throw new Error("Unexpected endpoint response shape (expected OpenAI-compatible chat completions).");
+ return text}
+/* ---------- backup / offline ---------- */
+function mainStoreKey(){return"appforge-v2-"+SLUG}
+function snapshotData(){return{app:SLUG,at:new Date().toISOString(),main:localStorage.getItem(mainStoreKey()),v4:clone(ST)}}
+function autoBackup(force){try{const snap=snapshotData();const hash=JSON.stringify(snap.main)+JSON.stringify(snap.v4.data);
+ if(!force&&storeGet("backupHash","")===hash)return false;
+ const backups=storeGet("backups",[]);backups.unshift(snap);storeSet("backups",backups.slice(0,5));storeSet("backupHash",hash);return true}catch(e){return false}}
+function restoreBackup(index){const b=storeGet("backups",[])[index];if(!b)return false;
+ if(b.main)localStorage.setItem(mainStoreKey(),b.main);if(b.v4)storeSet("state",b.v4);return true}
+function exportBackup(){download(SLUG+"-backup-"+todayISO()+".json",JSON.stringify(snapshotData(),null,2),"application/json");logEvent("Backup exported")}
+function exportStandalone(){const cloneDoc=document.documentElement.cloneNode(true);
+ cloneDoc.querySelectorAll(".v4wrap,.v4fab,.v3panel").forEach(el=>el.remove());
+ download(SLUG+".html","<!DOCTYPE html>\n"+cloneDoc.outerHTML,"text/html");logEvent("Standalone copy exported")}
+/* ---------- panel UI ---------- */
+let appDef=null,panelWrap=null,currentTab=null,lastFocus=null,deferredInstall=null;
+function allTabs(){if(!appDef)return[];
+ return[...appDef.tabs,
+  {id:"__assistant",label:"Assistant",html:assistantHtml,mount:mountAssistant},
+  {id:"__auto",label:"Automations",html:autoHtml,mount:mountAuto},
+  {id:"__analytics",label:"Analytics+",html:()=>'<div id="v4-analytics"></div>',mount:el=>{try{appDef.analytics(el.querySelector("#v4-analytics"))}catch(e){el.innerHTML='<div class="v4alert bad">Analytics error: '+esc(e.message)+"</div>"}}},
+  {id:"__access",label:"Access & offline",html:accessHtml,mount:mountAccess}]}
+function openPanel(tabId){if(!appDef)return;closePanel(true);
+ lastFocus=document.activeElement;
+ panelWrap=document.createElement("div");panelWrap.className="v4wrap";
+ panelWrap.innerHTML='<section class="v4panel" role="dialog" aria-modal="true" aria-label="'+esc(APPNAME)+' Pro module">'
+  +'<div class="v4head"><h2>✦ '+esc(APPNAME)+' Pro</h2><span class="v4badge">v4 · local-first</span>'
+  +'<span class="v4badge '+(navigator.onLine?"ok":"warn")+'" id="v4-net">'+(navigator.onLine?"Online":"Offline — fully usable")+"</span>"
+  +'<button class="v4close" id="v4-close" aria-label="Close Pro module">×</button>'
+  +'<div class="v4sub">Everything here runs in this file and stores data in this browser (localStorage). No account, no tracking, no external assets. Shortcut: <span class="v4kbd">Alt</span>+<span class="v4kbd">P</span></div></div>'
+  +'<div class="v4tabs" role="tablist" aria-label="Pro sections">'+allTabs().map(t=>'<button role="tab" data-tab="'+t.id+'" aria-selected="false">'+esc(t.label)+"</button>").join("")+"</div>"
+  +'<div class="v4body" role="tabpanel" id="v4-body"></div></section>';
+ document.body.append(panelWrap);
+ panelWrap.addEventListener("mousedown",e=>{if(e.target===panelWrap)closePanel()});
+ panelWrap.querySelector("#v4-close").onclick=()=>closePanel();
+ panelWrap.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+ panelWrap.addEventListener("keydown",trapKeys);
+ showTab(tabId||currentTab||allTabs()[0].id);
+ autoBackup(false);checkAutomations(false);
+ const first=panelWrap.querySelector('[data-tab][aria-selected="true"]');if(first)first.focus()}
+function closePanel(silent){if(panelWrap){panelWrap.remove();panelWrap=null}
+ if(!silent&&lastFocus&&lastFocus.focus)lastFocus.focus()}
+function isOpen(){return!!panelWrap}
+function showTab(id){if(!panelWrap)return;const tab=allTabs().find(t=>t.id===id)||allTabs()[0];currentTab=tab.id;
+ panelWrap.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab.id?"true":"false"));
+ const body=panelWrap.querySelector("#v4-body");body.innerHTML="";
+ const container=document.createElement("div");body.append(container);
+ try{container.innerHTML=tab.html()}catch(e){container.innerHTML='<div class="v4alert bad">This section hit an error: '+esc(e.message)+"</div>"}
+ if(tab.mount)try{tab.mount(container)}catch(e){container.insertAdjacentHTML("beforeend",'<div class="v4alert bad">Interactive error: '+esc(e.message)+"</div>")}
+ announce(tab.label+" section open")}
+function refresh(){if(panelWrap)showTab(currentTab)}
+function trapKeys(e){if(e.key==="Escape"){e.preventDefault();closePanel();return}
+ if(e.altKey&&(e.key===","||e.key===".")){e.preventDefault();const tabs=allTabs();let i=tabs.findIndex(t=>t.id===currentTab);
+  i=(i+(e.key==="."?1:-1)+tabs.length)%tabs.length;showTab(tabs[i].id);
+  const b=panelWrap.querySelector('[data-tab="'+currentTab+'"]');if(b)b.focus();return}
+ if(e.key!=="Tab")return;
+ const focusables=[...panelWrap.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
+ if(!focusables.length)return;const first=focusables[0],last=focusables[focusables.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+function on(el,selector,event,handler){el.addEventListener(event,e=>{const t=e.target.closest(selector);if(t&&el.contains(t))handler(t,e)})}
+function readFile(input){return new Promise((resolve,reject)=>{const f=input.files&&input.files[0];if(!f)return reject(new Error("No file chosen"));
+ const r=new FileReader();r.onload=()=>resolve({name:f.name,text:String(r.result||""),size:f.size,type:f.type});r.onerror=reject;r.readAsText(f)})}
+function copyText(text,msg){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast4(msg||"Copied"),()=>fallbackCopy(text,msg));
+ else fallbackCopy(text,msg)}
+function fallbackCopy(text,msg){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();
+ try{document.execCommand("copy");toast4(msg||"Copied")}catch(e){toast4("Copy failed — select and copy manually")}ta.remove()}
+/* ---------- Assistant tab ---------- */
+function assistantHtml(){const cfg=aiConfig();let suggestions=[];
+ try{suggestions=appDef.assistant.suggestions()||[]}catch(e){suggestions=[{title:"Assistant error",body:e.message}]}
+ return'<h3>Local assistant</h3><p class="v4muted">Real heuristics over your local data — no network, no account. Suggestions update every time you open this tab.</p>'
+ +'<div class="v4stack">'+(suggestions.length?suggestions.map((s,i)=>'<div class="v4card"><div class="v4row between"><b>'+esc(s.title)+"</b>"
+   +(s.action?'<button class="v4btn small primary" data-sugg="'+i+'">'+esc(s.action.label)+"</button>":"")+"</div><p>"+esc(s.body)+"</p></div>").join("")
+   :'<div class="v4alert good">Nothing needs attention right now. Your data looks healthy.</div>')+"</div>"
+ +'<h3>Ask the assistant</h3><div class="v4row"><input type="text" id="v4-ask" placeholder="e.g. what should I focus on?" aria-label="Ask the assistant" style="flex:1;min-width:220px">'
+ +'<button class="v4btn primary" id="v4-ask-btn">Ask locally</button>'
+ +(cfg?'<button class="v4btn" id="v4-ask-ai">Ask AI endpoint</button>':"")+'</div><div id="v4-answer" style="margin-top:10px"></div>'
+ +'<h3>Optional free AI endpoint</h3><p class="v4muted">Bring your own OpenAI-compatible endpoint (many providers have a free tier). The URL, model and key are kept in <b>sessionStorage only</b>: they vanish when the tab closes and are never written to localStorage, backups or exports. Requests go directly from your browser to that endpoint; the local assistant above never needs it.</p>'
+ +'<div class="v4grid"><div><label class="v4lab" for="v4-ai-url">Endpoint URL (chat completions)</label><input type="url" id="v4-ai-url" placeholder="https://…/v1/chat/completions" value="'+esc(cfg?cfg.endpoint:"")+'"></div>'
+ +'<div><label class="v4lab" for="v4-ai-model">Model</label><input type="text" id="v4-ai-model" placeholder="model name" value="'+esc(cfg?cfg.model:"")+'"></div>'
+ +'<div><label class="v4lab" for="v4-ai-key">API key (session only)</label><input type="password" id="v4-ai-key" placeholder="'+(cfg&&cfg.key?"•••••• saved for this session":"paste key")+'" autocomplete="off"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn" id="v4-ai-save">Save for this session</button>'
+ +(cfg?'<button class="v4btn danger" id="v4-ai-clear">Forget endpoint & key</button><span class="v4badge ok">Endpoint configured</span>':"")+"</div>"}
+function mountAssistant(el){let suggestions=[];try{suggestions=appDef.assistant.suggestions()||[]}catch(e){}
+ on(el,"[data-sugg]","click",b=>{const s=suggestions[+b.dataset.sugg];if(s&&s.action){try{const r=s.action.run();toast4(r||"Done");logEvent("Assistant: "+s.title)}catch(e){toast4("Error: "+e.message)}refresh()}});
+ const answer=html=>{el.querySelector("#v4-answer").innerHTML=html};
+ const askLocal=()=>{const q=el.querySelector("#v4-ask").value.trim();if(!q)return;
+  let a="";try{a=appDef.assistant.ask(q)||""}catch(e){a="Error: "+e.message}
+  answer('<div class="v4card"><b>Local answer</b><p style="white-space:pre-wrap">'+esc(a)+"</p></div>")};
+ el.querySelector("#v4-ask-btn").onclick=askLocal;
+ el.querySelector("#v4-ask").addEventListener("keydown",e=>{if(e.key==="Enter")askLocal()});
+ const aiBtn=el.querySelector("#v4-ask-ai");
+ if(aiBtn)aiBtn.onclick=async()=>{const q=el.querySelector("#v4-ask").value.trim();if(!q)return;
+  answer('<p class="v4muted">Asking your endpoint…</p>');
+  try{const ctx=appDef.assistant.context?appDef.assistant.context():"";const a=await aiAsk(q,ctx);
+   answer('<div class="v4card"><b>AI endpoint answer</b><p style="white-space:pre-wrap">'+esc(a)+"</p></div>")}
+  catch(e){answer('<div class="v4alert bad">Endpoint failed: '+esc(e.message)+". The local assistant still works offline.</div>")}};
+ el.querySelector("#v4-ai-save").onclick=()=>{const endpoint=el.querySelector("#v4-ai-url").value.trim();
+  const model=el.querySelector("#v4-ai-model").value.trim();const key=el.querySelector("#v4-ai-key").value.trim();
+  const old=aiConfig();if(!endpoint){toast4("Enter an endpoint URL first");return}
+  setAiConfig({endpoint,model,key:key||(old?old.key:"")});toast4("Endpoint saved for this session only");refresh()};
+ const clear=el.querySelector("#v4-ai-clear");if(clear)clear.onclick=()=>{setAiConfig(null);toast4("Endpoint and key forgotten");refresh()}}
+/* ---------- Automations tab ---------- */
+function autoHtml(){const triggers=appDef.automations.triggers,actions=appDef.automations.actions;
+ return'<h3>Local automations</h3><p class="v4muted">Trigger → action rules executed inside this file. They are checked when you open the Pro module and every minute while the tab is open (1-hour cooldown per rule so nothing loops). Every run is logged below.</p>'
+ +'<div class="v4card"><h4>New rule</h4><div class="v4grid">'
+ +'<div><label class="v4lab">When (trigger)</label><select id="v4-rule-trigger">'+triggers.map(t=>'<option value="'+t.id+'">'+esc(t.label)+"</option>").join("")+"</select></div>"
+ +'<div><label class="v4lab">Then (action)</label><select id="v4-rule-action">'+actions.map(a=>'<option value="'+a.id+'">'+esc(a.label)+"</option>").join("")+"</select></div>"
+ +'<div><label class="v4lab">Parameter (optional)</label><input type="text" id="v4-rule-param" placeholder="e.g. a tag, a number…"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn primary" id="v4-rule-add">Add rule</button>'
+ +'<button class="v4btn" id="v4-rule-check">Check all rules now</button></div></div>'
+ +'<h3>Your rules ('+ST.rules.length+")</h3>"
+ +(ST.rules.length?'<div class="v4stack">'+ST.rules.map(r=>{const t=triggers.find(x=>x.id===r.trigger),a=actions.find(x=>x.id===r.action);
+   let state="";try{state=t&&t.test(r.param)?'<span class="v4badge warn">trigger active now</span>':'<span class="v4badge grey">waiting</span>'}catch(e){state='<span class="v4badge bad">test error</span>'}
+   return'<div class="v4card"><div class="v4row between"><span><b>When</b> '+esc(t?t.label:r.trigger)+' <b>→</b> '+esc(a?a.label:r.action)+(r.param?' <span class="v4muted">('+esc(r.param)+")</span>":"")+"</span>"+state+"</div>"
+   +'<div class="v4row" style="margin-top:8px"><label><input type="checkbox" data-rule-toggle="'+r.id+'" '+(r.enabled?"checked":"")+"> Enabled</label>"
+   +'<button class="v4btn small" data-rule-run="'+r.id+'">Run now</button>'
+   +'<button class="v4btn small danger" data-rule-del="'+r.id+'">Delete</button>'
+   +'<span class="v4muted">'+(r.lastRun?"Last run "+fmtDT(r.lastRun):"Never run")+"</span></div></div>"}).join("")+"</div>"
+  :'<p class="v4muted">No rules yet. Add one above — for example a cleanup rule that runs itself.</p>')
+ +'<h3>Activity log</h3><div class="v4scroll">'+(ST.log.length?'<table class="v4table"><tr><th>When</th><th>What</th></tr>'
+   +ST.log.slice(0,40).map(l=>"<tr><td>"+fmtDT(l.at)+"</td><td>"+esc(l.text)+"</td></tr>").join("")+"</table>"
+  :'<p class="v4muted">Nothing logged yet.</p>')+"</div>"}
+function runRule(rule,manual){const action=appDef.automations.actions.find(a=>a.id===rule.action);if(!action)return"Unknown action";
+ const result=action.run(rule.param)||"Done";rule.lastRun=new Date().toISOString();saveST();
+ logEvent("Automation"+(manual?" (manual)":"")+": "+action.label+" → "+result);return result}
+function checkAutomations(manual){if(!appDef)return[];const fired=[];
+ for(const rule of ST.rules){if(!rule.enabled)continue;
+  if(!manual&&rule.lastRun&&Date.now()-new Date(rule.lastRun).getTime()<3600000)continue;
+  const trigger=appDef.automations.triggers.find(t=>t.id===rule.trigger);if(!trigger)continue;
+  try{if(trigger.test(rule.param)){const r=runRule(rule,manual);fired.push(r);toast4("Automation ran: "+r)}}catch(e){logEvent("Automation error: "+e.message)}}
+ return fired}
+function mountAuto(el){el.querySelector("#v4-rule-add").onclick=()=>{
+  ST.rules.push({id:uid("rule"),trigger:el.querySelector("#v4-rule-trigger").value,action:el.querySelector("#v4-rule-action").value,
+   param:el.querySelector("#v4-rule-param").value.trim(),enabled:true,lastRun:null});saveST();toast4("Rule added");refresh()};
+ el.querySelector("#v4-rule-check").onclick=()=>{const fired=checkAutomations(true);toast4(fired.length?fired.length+" rule(s) fired":"No trigger is active right now");refresh()};
+ on(el,"[data-rule-toggle]","change",c=>{const r=ST.rules.find(x=>x.id===c.dataset.ruleToggle);if(r){r.enabled=c.checked;saveST()}});
+ on(el,"[data-rule-run]","click",b=>{const r=ST.rules.find(x=>x.id===b.dataset.ruleRun);if(r){try{toast4(runRule(r,true))}catch(e){toast4("Error: "+e.message)}refresh()}});
+ on(el,"[data-rule-del]","click",b=>{ST.rules=ST.rules.filter(x=>x.id!==b.dataset.ruleDel);saveST();refresh()})}
+/* ---------- Access & offline tab ---------- */
+function storageBytes(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||"").length}}catch(e){}return n}
+function accessHtml(){const backups=storeGet("backups",[]);const p=ST.prefs;
+ return'<h3>Keyboard & accessibility</h3><table class="v4table"><tr><th>Shortcut</th><th>Action</th></tr>'
+ +[["Alt + P","Open / close the Pro module"],["Esc","Close the Pro module"],["Alt + , / Alt + .","Previous / next Pro tab (inside the module)"],
+   ["Tab / Shift + Tab","Move through every control (focus stays inside the module while it is open)"],
+   ["?","Open this Access & offline tab (when not typing in a field)"],
+   ["Alt + 1…9","Switch the main app views (built into the app)"]]
+  .map(r=>"<tr><td>"+r[0].split(" ").map(w=>w==="+"||w==="/"||w==="…"?w:'<span class="v4kbd">'+esc(w)+"</span>").join(" ")+"</td><td>"+esc(r[1])+"</td></tr>").join("")+"</table>"
+ +'<p class="v4muted">Screen-reader announcements use an aria-live region; every Pro control is a real button/input with a visible focus ring and a minimum 44px touch target.</p>'
+ +'<div class="v4row"><label><input type="checkbox" id="v4-pref-large" '+(p.large?"checked":"")+"> Large text</label>"
+ +'<label><input type="checkbox" id="v4-pref-contrast" '+(p.contrast?"checked":"")+"> High contrast</label>"
+ +'<label><input type="checkbox" id="v4-pref-motion" '+(p.motion?"checked":"")+"> Reduce motion</label></div>"
+ +'<h3>Offline & install</h3><p>Status: <b id="v4-net2">'+(navigator.onLine?"Online":"Offline")+'</b>. This app is a single HTML file: it keeps working with no connection, and your data stays in this browser.</p>'
+ +'<div class="v4row"><button class="v4btn primary" id="v4-install">Install / add to home screen</button>'
+ +'<button class="v4btn" id="v4-export-file">Export a standalone copy (.html)</button></div>'
+ +'<p class="v4muted">If the browser offers installation, the first button triggers it. Otherwise it explains the manual route. The standalone copy is this exact file — send it to another device and it runs there, offline.</p>'
+ +'<h3>Automatic backup & restore</h3><p class="v4muted">A rotating snapshot (last 5) of the app data + Pro data is saved automatically when the module opens, every 5 minutes while open, and when the tab is hidden. AI keys are never included. Local storage used: <b>'+Math.round(storageBytes()/102.4)/10+" KB</b>.</p>"
+ +'<div class="v4row"><button class="v4btn" id="v4-backup-now">Back up now</button><button class="v4btn" id="v4-backup-export">Export backup JSON</button>'
+ +'<label class="v4btn" style="display:inline-flex;align-items:center">Import backup JSON<input type="file" id="v4-backup-import" accept=".json,application/json" class="v4sr"></label></div>'
+ +(backups.length?'<table class="v4table" style="margin-top:10px"><tr><th>Snapshot</th><th></th></tr>'
+   +backups.map((b,i)=>"<tr><td>"+fmtDT(b.at)+'</td><td><button class="v4btn small" data-restore="'+i+'">Restore</button></td></tr>').join("")+"</table>"
+  :'<p class="v4muted">No snapshot yet — open the module once or press “Back up now”.</p>')}
+function applyPrefs(){const p=ST.prefs;const root=document.documentElement;
+ root.classList.toggle("v4-large",!!p.large);root.classList.toggle("v4-contrast",!!p.contrast);root.classList.toggle("v4-motion",!!p.motion)}
+function mountAccess(el){
+ const bind=(id,key)=>{const c=el.querySelector(id);if(c)c.onchange=()=>{ST.prefs[key]=c.checked;saveST();applyPrefs()}};
+ bind("#v4-pref-large","large");bind("#v4-pref-contrast","contrast");bind("#v4-pref-motion","motion");
+ el.querySelector("#v4-install").onclick=async()=>{
+  if(deferredInstall){deferredInstall.prompt();const choice=await deferredInstall.userChoice.catch(()=>null);
+   toast4(choice&&choice.outcome==="accepted"?"Installing…":"Install dismissed");deferredInstall=null}
+  else toast4("Use your browser menu: “Add to Home Screen” / “Install app”. Or export the standalone copy below.")};
+ el.querySelector("#v4-export-file").onclick=()=>exportStandalone();
+ el.querySelector("#v4-backup-now").onclick=()=>{autoBackup(true);toast4("Snapshot saved");refresh()};
+ el.querySelector("#v4-backup-export").onclick=()=>exportBackup();
+ el.querySelector("#v4-backup-import").onchange=async e=>{try{const f=await readFile(e.target);const data=JSON.parse(f.text);
+   if(data.app!==SLUG)throw new Error("This backup belongs to "+(data.app||"another app"));
+   if(!confirm("Replace current "+APPNAME+" data with this backup?"))return;
+   if(data.main)localStorage.setItem(mainStoreKey(),data.main);if(data.v4)storeSet("state",data.v4);
+   toast4("Backup imported — reloading");setTimeout(()=>location.reload(),600)}
+  catch(err){toast4("Import failed: "+err.message)}};
+ on(el,"[data-restore]","click",b=>{if(!confirm("Restore this snapshot? Current data will be replaced (a fresh snapshot is taken first)."))return;
+  autoBackup(true);if(restoreBackup(+b.dataset.restore)){toast4("Restored — reloading");setTimeout(()=>location.reload(),600)}})}
+/* ---------- registration & init ---------- */
+function register(definition){appDef=definition;
+ window.__APP_V4__={app:definition.app,features:definition.features,
+  api:{qrMatrix,drawQR,chart,barsHtml,countBy,lastDaysSeries,sanitizeCSS,scopeCSS,parseCSV,toCSV,parseICS,
+   state:ST,saveST,def,logEvent,tabs:allTabs,openPanel,closePanel,refresh,checkAutomations,autoBackup,aiConfig,appApi:definition.api||{}}};
+ if(typeof document==="undefined"||!document.body)return;
+ try{initUI()}catch(e){}}
+function initUI(){applyPrefs();
+ liveRegion=document.createElement("div");liveRegion.className="v4sr";liveRegion.setAttribute("aria-live","polite");liveRegion.setAttribute("role","status");
+ document.body.append(liveRegion);
+ const fab=document.createElement("button");fab.className="v4fab";fab.id="v4-fab";
+ fab.setAttribute("aria-label","Open "+APPNAME+" Pro module (Alt+P)");
+ const paintFab=()=>{fab.innerHTML='<span class="v4dot" aria-hidden="true"></span>✦ Pro'+(navigator.onLine?"":" · offline");
+  fab.classList.toggle("offline",!navigator.onLine)};
+ paintFab();fab.onclick=()=>isOpen()?closePanel():openPanel();document.body.append(fab);
+ window.addEventListener("online",()=>{paintFab();announce("Back online");const n=document.querySelector("#v4-net");if(n){n.textContent="Online";n.className="v4badge ok"}});
+ window.addEventListener("offline",()=>{paintFab();announce("Offline — everything keeps working locally");const n=document.querySelector("#v4-net");if(n){n.textContent="Offline — fully usable";n.className="v4badge warn"}});
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+ document.addEventListener("keydown",e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||"")||(document.activeElement&&document.activeElement.isContentEditable);
+  if(e.altKey&&(e.key==="p"||e.key==="P")){e.preventDefault();isOpen()?closePanel():openPanel()}
+  else if(e.key==="?"&&!typing&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();openPanel("__access")}});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)autoBackup(false)});
+ setInterval(()=>{if(!document.hidden){checkAutomations(false);autoBackup(false)}},60000);
+ autoBackup(false)}
+return{SLUG,APPNAME,K,esc,uid,clone,todayISO,addDays,fmtD,fmtDT,download,ST,saveST,def,logEvent,announce,toast4,
+ persistApp,renderApp,syncApp,toCSV,parseCSV,parseICS,sanitizeCSS,scopeCSS,qrMatrix,drawQR,chart,barsHtml,countBy,
+ lastDaysSeries,aiConfig,aiAsk,openPanel,closePanel,refresh,on,readFile,copyText,register,checkAutomations};
+})();
+
+/* ===== TaskLoop Pro v4 ===== */
+(function(V4){"use strict";
+const{esc,uid,clone,todayISO,addDays,fmtD,fmtDT,download,toast4,syncApp,refresh,on,readFile,copyText,chart,barsHtml,countBy,lastDaysSeries,toCSV,parseCSV}=V4;
+const D=V4.def("taskloop",{templates:[],members:[{id:"mb_you",name:"You",color:"#c2410c"}],assignments:{},deadlines:{},savedFilters:[],karmaLog:[]});
+const tasks=()=>S.tasks.filter(t=>!t.parentId);
+const allTasks=()=>S.tasks;
+const projectName=id=>{const p=S.projects.find(p=>p.id===id);return p?p.name:"Inbox"};
+const memberName=id=>{const m=D.members.find(m=>m.id===id);return m?m.name:""};
+/* ---- filter language: today & p1, #project, @label, overdue, !, |, parentheses ---- */
+function tokenizeFilter(src){const toks=[];let i=0;
+ while(i<src.length){const c=src[i];if(/\s/.test(c)){i++;continue}
+  if("&|!()".includes(c)){toks.push({t:c});i++;continue}
+  let j=i;while(j<src.length&&!/\s/.test(src[j])&&!"&|()".includes(src[j]))j++;
+  toks.push({t:"term",v:src.slice(i,j)});i=j}
+ return toks}
+function termMatches(term,task){const t=term.toLowerCase();const today=todayISO();
+ if(t==="today")return task.due===today&&!task.completed;
+ if(t==="overdue")return task.due&&task.due<today&&!task.completed;
+ if(t==="upcoming")return task.due&&task.due>today&&!task.completed;
+ if(t==="nodate"||t==="no-date")return!task.due;
+ if(t==="completed"||t==="done")return task.completed;
+ if(t==="open")return!task.completed;
+ if(/^p[1-4]$/.test(t))return task.priority===Number(t[1]);
+ if(t.startsWith("#"))return projectName(task.projectId).toLowerCase().replace(/\s+/g,"-").includes(t.slice(1))||projectName(task.projectId).toLowerCase().includes(t.slice(1));
+ if(t.startsWith("@"))return(task.labels||[]).some(l=>l.toLowerCase()===t.slice(1));
+ if(t.startsWith("assigned:")){const name=t.slice(9);return memberName(D.assignments[task.id]).toLowerCase()===name}
+ if(t==="unassigned")return!D.assignments[task.id];
+ if(t==="deadline-overdue"){const d=D.deadlines[task.id];return d&&d<today&&!task.completed}
+ if(t==="has-deadline")return!!D.deadlines[task.id];
+ if(t.startsWith("before:"))return task.due&&task.due<t.slice(7);
+ if(t.startsWith("after:"))return task.due&&task.due>t.slice(6);
+ if(t.startsWith("section:"))return(task.section||"").toLowerCase().includes(t.slice(8));
+ return task.title.toLowerCase().includes(t)||(task.desc||"").toLowerCase().includes(t)}
+function evalFilter(src,task){const toks=tokenizeFilter(src);let pos=0;
+ const peek=()=>toks[pos];
+ function parseOr(){let v=parseAnd();while(peek()&&peek().t==="|"){pos++;const r=parseAnd();v=v||r}return v}
+ function parseAnd(){let v=parseUnary();while(peek()&&(peek().t==="&"||peek().t==="term"||peek().t==="("||peek().t==="!")){
+   if(peek().t==="&")pos++;const r=parseUnary();v=v&&r}return v}
+ function parseUnary(){const t=peek();if(!t)throw new Error("Unexpected end of filter");
+  if(t.t==="!"){pos++;return!parseUnary()}
+  if(t.t==="("){pos++;const v=parseOr();if(!peek()||peek().t!==")")throw new Error("Missing closing )");pos++;return v}
+  if(t.t==="term"){pos++;return termMatches(t.v,task)}
+  throw new Error("Unexpected token: "+t.t)}
+ const result=parseOr();
+ if(pos<toks.length)throw new Error("Could not parse the whole filter");
+ return result}
+function runFilter(src){return tasks().filter(t=>evalFilter(src,t))}
+let filterQuery="today & p1";
+function taskLine(t){const dl=D.deadlines[t.id];const asg=D.assignments[t.id];
+ return'<div class="v4row between" style="border-bottom:1px solid var(--line);padding:7px 0"><span>'
+ +'<input type="checkbox" data-complete="'+t.id+'" '+(t.completed?"checked":"")+' aria-label="Complete '+esc(t.title)+'"> '
+ +"<b>"+esc(t.title)+'</b> <span class="v4badge '+(t.priority===1?"bad":t.priority===2?"warn":"grey")+'">P'+t.priority+"</span> "
+ +'<span class="v4muted">#'+esc(projectName(t.projectId))+(t.section?" / "+esc(t.section):"")
+ +(t.due?" · due "+fmtD(t.due):"")+(dl?' · <b>deadline '+fmtD(dl)+"</b>":"")
+ +(asg?" · "+esc(memberName(asg)):"")+(t.labels&&t.labels.length?" · "+t.labels.map(l=>"@"+esc(l)).join(" "):"")+"</span></span></div>"}
+function filtersHtml(){let results=[],error="";
+ try{results=runFilter(filterQuery)}catch(e){error=e.message}
+ const examples=["today & p1","overdue","#work & @deep-work","(today | overdue) & !completed","unassigned & p1","deadline-overdue","before:"+addDays(todayISO(),7)+" & open"];
+ return'<h3>Filter language</h3><p class="v4muted">Terms: <code>today overdue upcoming nodate open completed p1–p4 #project @label assigned:name unassigned has-deadline deadline-overdue before:YYYY-MM-DD after:YYYY-MM-DD section:name</code> or any word. Combine with <code>&amp;</code> (and), <code>|</code> (or), <code>!</code> (not) and parentheses. Juxtaposition means AND.</p>'
+ +'<div class="v4row"><input type="text" id="tl-f-q" value="'+esc(filterQuery)+'" aria-label="Filter query" style="flex:1;min-width:240px">'
+ +'<button class="v4btn primary" id="tl-f-run">Run filter</button><button class="v4btn" id="tl-f-save">Save filter</button></div>'
+ +'<div class="v4row" style="margin-top:8px">'+examples.map(e=>'<button class="v4chip" data-example="'+esc(e)+'">'+esc(e)+"</button>").join("")+"</div>"
+ +(D.savedFilters.length?'<div class="v4row" style="margin-top:8px"><span class="v4muted">Saved:</span>'
+   +D.savedFilters.map((f,i)=>'<span class="v4chip"><button class="v4chip" data-saved="'+i+'" style="border:0;min-height:36px">'+esc(f)+'</button><button class="v4btn small danger" data-saved-del="'+i+'" aria-label="Delete saved filter">×</button></span>').join("")+"</div>":"")
+ +(error?'<div class="v4alert bad" style="margin-top:12px">'+esc(error)+"</div>"
+   :'<h3>'+results.length+' result(s)</h3><div>'+(results.map(taskLine).join("")||'<p class="v4muted">No task matches this filter.</p>')+"</div>")}
+function mountFilters(el){const run=()=>{filterQuery=el.querySelector("#tl-f-q").value;refresh()};
+ el.querySelector("#tl-f-run").onclick=run;
+ el.querySelector("#tl-f-q").addEventListener("keydown",e=>{if(e.key==="Enter")run()});
+ el.querySelector("#tl-f-save").onclick=()=>{const q=el.querySelector("#tl-f-q").value.trim();
+  if(q&&!D.savedFilters.includes(q)){D.savedFilters.push(q);V4.saveST();toast4("Filter saved");filterQuery=q;refresh()}};
+ on(el,"[data-example]","click",b=>{filterQuery=b.dataset.example;refresh()});
+ on(el,"[data-saved]","click",b=>{filterQuery=D.savedFilters[+b.dataset.saved];refresh()});
+ on(el,"[data-saved-del]","click",b=>{D.savedFilters.splice(+b.dataset.savedDel,1);V4.saveST();refresh()});
+ on(el,"[data-complete]","change",c=>{const t=S.tasks.find(x=>x.id===c.dataset.complete);
+  if(t){t.completed=c.checked;t.completedAt=c.checked?new Date().toISOString():null;
+   t.activity=t.activity||[];t.activity.push({at:new Date().toISOString(),text:c.checked?"Completed (Pro filter)":"Reopened"});
+   syncApp(c.checked?"Completed “"+t.title+"”":"Reopened");refresh()}})}
+/* ---- project templates ---- */
+const BUILTIN_TEMPLATES=[
+ {name:"Product launch",sections:["Prepare","Announce","Follow-up"],tasks:[
+  {title:"Freeze scope and write launch notes",section:"Prepare",priority:1,offset:0,labels:["deep-work"]},
+  {title:"Prepare demo and screenshots",section:"Prepare",priority:2,offset:2,labels:[]},
+  {title:"Announce to mailing list",section:"Announce",priority:1,offset:5,labels:["urgent"]},
+  {title:"Post on social channels",section:"Announce",priority:2,offset:5,labels:[]},
+  {title:"Collect feedback and triage bugs",section:"Follow-up",priority:2,offset:8,labels:["waiting"]},
+  {title:"Retrospective",section:"Follow-up",priority:3,offset:14,labels:[]}]},
+ {name:"Weekly review",sections:["Review","Plan"],tasks:[
+  {title:"Empty inbox to zero",section:"Review",priority:2,offset:0,labels:[]},
+  {title:"Review completed tasks and wins",section:"Review",priority:3,offset:0,labels:[]},
+  {title:"Check calendar for next week",section:"Plan",priority:2,offset:1,labels:[]},
+  {title:"Pick top 3 priorities",section:"Plan",priority:1,offset:1,labels:["deep-work"]}]},
+ {name:"Move house",sections:["Before","Moving day","After"],tasks:[
+  {title:"Book movers or van",section:"Before",priority:1,offset:0,labels:["urgent"]},
+  {title:"Sort and donate unused items",section:"Before",priority:3,offset:7,labels:["errand"]},
+  {title:"Pack room by room, label boxes",section:"Before",priority:2,offset:14,labels:[]},
+  {title:"Meter readings and keys",section:"Moving day",priority:1,offset:21,labels:[]},
+  {title:"Update address everywhere",section:"After",priority:2,offset:24,labels:["errand"]}]}];
+function instantiateTemplate(tpl,projectNameInput){const project={id:uid("pr"),name:projectNameInput||tpl.name,
+  color:"#c2410c",sections:tpl.sections.slice()};S.projects.push(project);
+ tpl.tasks.forEach(t=>{S.tasks.push({id:uid("tk"),title:t.title,desc:"",projectId:project.id,section:t.section,
+  labels:(t.labels||[]).slice(),priority:t.priority||3,due:addDays(todayISO(),t.offset||0),time:"",reminder:"",
+  recurrence:"",parentId:null,completed:false,completedAt:null,created:new Date().toISOString(),comments:[],
+  activity:[{at:new Date().toISOString(),text:"Created from template "+tpl.name}]});
+  (t.labels||[]).forEach(l=>{if(!S.labels.includes(l))S.labels.push(l)})});
+ syncApp("Project “"+project.name+"” created with "+tpl.tasks.length+" tasks");return project}
+function templatesHtml(){const all=[...BUILTIN_TEMPLATES.map(t=>({...t,builtin:true})),...D.templates];
+ return'<h3>Project templates</h3><p class="v4muted">Reusable project blueprints. Task dates are offsets from today, so a template always lands in your current week.</p>'
+ +'<div class="v4grid">'+all.map((t,i)=>'<div class="v4card"><h4>'+esc(t.name)+(t.builtin?' <span class="v4badge grey">built-in</span>':"")+"</h4>"
+  +'<p class="v4muted">'+t.sections.join(" · ")+" — "+t.tasks.length+" tasks</p>"
+  +'<div class="v4row"><button class="v4btn small primary" data-tpl-use="'+i+'">Create project</button>'
+  +(t.builtin?"":'<button class="v4btn small danger" data-tpl-del="'+(i-BUILTIN_TEMPLATES.length)+'">Delete</button>')+"</div></div>").join("")+"</div>"
+ +'<h3>Save a project as template</h3><div class="v4row"><select id="tl-tpl-project" style="max-width:300px">'
+ +S.projects.map(p=>'<option value="'+p.id+'">'+esc(p.name)+"</option>").join("")
+ +'</select><button class="v4btn" id="tl-tpl-save">Save as template</button>'
+ +'<button class="v4btn" id="tl-tpl-export">Export my templates (JSON)</button>'
+ +'<label class="v4btn" style="display:inline-flex;align-items:center">Import templates<input type="file" id="tl-tpl-import" accept=".json" class="v4sr"></label></div>'}
+function mountTemplates(el){const all=[...BUILTIN_TEMPLATES,...D.templates];
+ on(el,"[data-tpl-use]","click",b=>{const tpl=all[+b.dataset.tplUse];
+  const name=prompt("Project name",tpl.name);if(name===null)return;instantiateTemplate(tpl,name.trim()||tpl.name);refresh()});
+ on(el,"[data-tpl-del]","click",b=>{D.templates.splice(+b.dataset.tplDel,1);V4.saveST();refresh()});
+ el.querySelector("#tl-tpl-save").onclick=()=>{const p=S.projects.find(x=>x.id===el.querySelector("#tl-tpl-project").value);
+  const ptasks=tasks().filter(t=>t.projectId===p.id);
+  const base=ptasks.map(t=>t.due).filter(Boolean).sort()[0]||todayISO();
+  D.templates.push({name:p.name+" template",sections:(p.sections||[]).slice(),
+   tasks:ptasks.map(t=>({title:t.title,section:t.section,priority:t.priority,labels:(t.labels||[]).slice(),
+    offset:t.due?Math.round((new Date(t.due)-new Date(base))/86400000):0}))});
+  V4.saveST();toast4("Template saved ("+ptasks.length+" tasks)");refresh()};
+ el.querySelector("#tl-tpl-export").onclick=()=>download("taskloop-templates.json",JSON.stringify(D.templates,null,2),"application/json");
+ el.querySelector("#tl-tpl-import").onchange=async e=>{try{const f=await readFile(e.target);const data=JSON.parse(f.text);
+   if(!Array.isArray(data))throw new Error("Expected a JSON array of templates");
+   data.forEach(t=>{if(t.name&&Array.isArray(t.tasks))D.templates.push(t)});V4.saveST();toast4("Templates imported");refresh()}
+  catch(err){toast4("Import failed: "+err.message)}}}
+/* ---- CSV import/export ---- */
+function exportTasksCSV(){const rows=[["title","project","section","priority","due","deadline","labels","assignee","completed","completedAt","recurrence","description"]];
+ allTasks().forEach(t=>rows.push([t.title,projectName(t.projectId),t.section||"",t.priority,t.due||"",D.deadlines[t.id]||"",
+  (t.labels||[]).join(";"),memberName(D.assignments[t.id]),t.completed?"yes":"no",t.completedAt||"",t.recurrence||"",t.desc||""]));
+ download("taskloop-tasks.csv",toCSV(rows),"text/csv")}
+function importTasksCSV(text){const rows=parseCSV(text);if(rows.length<2)throw new Error("CSV needs a header row plus data");
+ const head=rows[0].map(h=>h.trim().toLowerCase());const idx=name=>head.indexOf(name);
+ if(idx("title")<0)throw new Error("CSV must have a title column");
+ let created=0;
+ rows.slice(1).forEach(r=>{const title=(r[idx("title")]||"").trim();if(!title)return;
+  const projName=(idx("project")>=0?r[idx("project")]:"").trim()||"Inbox";
+  let project=S.projects.find(p=>p.name.toLowerCase()===projName.toLowerCase());
+  if(!project){project={id:uid("pr"),name:projName,color:"#6b7280",sections:["To sort"]};S.projects.push(project)}
+  const labels=idx("labels")>=0?r[idx("labels")].split(/[;|]/).map(s=>s.trim()).filter(Boolean):[];
+  labels.forEach(l=>{if(!S.labels.includes(l))S.labels.push(l)});
+  const task={id:uid("tk"),title,desc:idx("description")>=0?r[idx("description")]:"",projectId:project.id,
+   section:idx("section")>=0&&r[idx("section")]?r[idx("section")]:(project.sections[0]||""),
+   labels,priority:Math.min(4,Math.max(1,Number(idx("priority")>=0?r[idx("priority")]:3)||3)),
+   due:idx("due")>=0?r[idx("due")].trim():"",time:"",reminder:"",recurrence:idx("recurrence")>=0?r[idx("recurrence")]:"",
+   parentId:null,completed:idx("completed")>=0&&/^(yes|true|1)$/i.test(r[idx("completed")].trim()),
+   completedAt:null,created:new Date().toISOString(),comments:[],activity:[{at:new Date().toISOString(),text:"Imported from CSV"}]};
+  if(task.completed)task.completedAt=new Date().toISOString();
+  S.tasks.push(task);
+  if(idx("deadline")>=0&&r[idx("deadline")].trim())D.deadlines[task.id]=r[idx("deadline")].trim();
+  if(idx("assignee")>=0&&r[idx("assignee")].trim()){let m=D.members.find(x=>x.name.toLowerCase()===r[idx("assignee")].trim().toLowerCase());
+   if(!m){m={id:uid("mb"),name:r[idx("assignee")].trim(),color:"#6b7280"};D.members.push(m)}
+   D.assignments[task.id]=m.id}
+  created++});
+ V4.saveST();syncApp(created+" task(s) imported from CSV");return created}
+function csvHtml(){return'<h3>CSV import / export</h3><p class="v4muted">Export includes project, section, priority, due date, deadline, labels, assignee and completion. Import creates missing projects, labels and members automatically.</p>'
+ +'<div class="v4row"><button class="v4btn primary" id="tl-csv-export">Export tasks CSV ('+allTasks().length+' rows)</button>'
+ +'<input type="file" id="tl-csv-file" accept=".csv,text/csv" aria-label="CSV file"><button class="v4btn" id="tl-csv-import">Import CSV</button></div>'
+ +'<label class="v4lab">…or paste CSV</label><textarea id="tl-csv-paste" placeholder="title,project,priority,due,labels&#10;Write report,Work,1,'+todayISO()+',deep-work"></textarea>'
+ +'<div class="v4row" style="margin-top:8px"><button class="v4btn" id="tl-csv-paste-btn">Import pasted CSV</button>'
+ +'<button class="v4btn" id="tl-csv-template">Download CSV template</button></div><div id="tl-csv-out"></div>'}
+function mountCsv(el){el.querySelector("#tl-csv-export").onclick=()=>{exportTasksCSV();toast4("CSV downloaded")};
+ el.querySelector("#tl-csv-template").onclick=()=>download("taskloop-template.csv",
+  "title,project,section,priority,due,deadline,labels,assignee,completed,description\nExample task,Work,Doing,1,"+todayISO()+","+addDays(todayISO(),2)+",deep-work,You,no,Notes here","text/csv");
+ el.querySelector("#tl-csv-import").onclick=async()=>{try{const f=await readFile(el.querySelector("#tl-csv-file"));
+   importTasksCSV(f.text);refresh()}catch(e){toast4("Import failed: "+e.message)}};
+ el.querySelector("#tl-csv-paste-btn").onclick=()=>{try{importTasksCSV(el.querySelector("#tl-csv-paste").value);refresh()}
+  catch(e){toast4("Import failed: "+e.message)}}}
+/* ---- Karma / productivity score ---- */
+function karmaPoints(){const log=[];
+ allTasks().filter(t=>t.completed&&t.completedAt).forEach(t=>{let pts=10;const reasons=["completed"];
+  if(t.priority===1){pts+=5;reasons.push("P1 bonus")}
+  if(t.due&&t.completedAt.slice(0,10)<=t.due){pts+=5;reasons.push("on time")}
+  if(t.recurrence){pts+=2;reasons.push("recurring")}
+  log.push({date:t.completedAt.slice(0,10),task:t.title,points:pts,reason:reasons.join(" + ")})});
+ return log.sort((a,b)=>b.date.localeCompare(a.date))}
+function karmaLevel(total){const levels=[[0,"Getting started"],[100,"Steady"],[300,"Focused"],[700,"In flow"],[1500,"Task master"],[3000,"Legend"]];
+ let cur=levels[0],next=null;for(let i=0;i<levels.length;i++){if(total>=levels[i][0]){cur=levels[i];next=levels[i+1]||null}}
+ return{name:cur[1],next:next?{at:next[0],name:next[1]}:null}}
+function streakDays(){const days=new Set(allTasks().filter(t=>t.completedAt).map(t=>t.completedAt.slice(0,10)));
+ let streak=0;let d=todayISO();if(!days.has(d))d=addDays(d,-1);
+ while(days.has(d)){streak++;d=addDays(d,-1)}return streak}
+function karmaHtml(){const log=karmaPoints();const total=log.reduce((s,l)=>s+l.points,0);const level=karmaLevel(total);
+ const series=lastDaysSeries(log,l=>l.date,14);
+ const byDay={};log.forEach(l=>byDay[l.date]=(byDay[l.date]||0)+l.points);
+ return'<h3>Productivity score (local karma)</h3><p class="v4muted">+10 per completed task, +5 for P1, +5 on time, +2 recurring. Computed locally from your real completions — no leaderboard, no server.</p>'
+ +'<div class="v4grid"><div class="v4card"><div class="v4stat">'+total+'</div><p class="v4muted">Total points · '+esc(level.name)
+ +(level.next?" · next level “"+esc(level.next.name)+"” at "+level.next.at:" · top level")+'</p></div>'
+ +'<div class="v4card"><div class="v4stat">'+streakDays()+' day(s)</div><p class="v4muted">Completion streak</p></div>'
+ +'<div class="v4card"><div class="v4stat">'+(byDay[todayISO()]||0)+'</div><p class="v4muted">Points today</p></div></div>'
+ +'<h3>Points, last 14 days</h3><canvas class="v4canvas" id="tl-karma-chart" role="img" aria-label="Bar chart of karma points per day"></canvas>'
+ +'<h3>History</h3><div class="v4scroll"><table class="v4table"><tr><th>Date</th><th>Task</th><th>Points</th><th>Why</th></tr>'
+ +log.slice(0,40).map(l=>"<tr><td>"+fmtD(l.date)+"</td><td>"+esc(l.task)+"</td><td><b>+"+l.points+"</b></td><td>"+esc(l.reason)+"</td></tr>").join("")
+ +"</table></div>"+(log.length?"":'<p class="v4muted">Complete a task to start earning points.</p>')}
+function mountKarma(el){const log=karmaPoints();const byDay={};log.forEach(l=>byDay[l.date]=(byDay[l.date]||0)+l.points);
+ const labels=[],values=[];for(let i=13;i>=0;i--){const d=addDays(todayISO(),-i);labels.push(d.slice(5));values.push(byDay[d]||0)}
+ chart(el.querySelector("#tl-karma-chart"),labels,values)}
+/* ---- Team assignment & deadlines ---- */
+function teamHtml(){const open=tasks().filter(t=>!t.completed);
+ const workload=D.members.map(m=>({name:m.name,n:open.filter(t=>D.assignments[t.id]===m.id).length}));
+ const withDeadline=open.filter(t=>D.deadlines[t.id]).sort((a,b)=>D.deadlines[a.id].localeCompare(D.deadlines[b.id]));
+ return'<h3>Team members (local)</h3><p class="v4muted">Assign tasks to people on this device — handy for shared lists, family chores or planning who does what. Assignments are included in CSV export and the filter language (<code>assigned:name</code>).</p>'
+ +'<div class="v4row"><input type="text" id="tl-member-name" placeholder="Member name" style="max-width:240px">'
+ +'<button class="v4btn primary" id="tl-member-add">Add member</button></div>'
+ +'<div class="v4grid" style="margin-top:10px">'+D.members.map(m=>'<div class="v4card"><b><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+esc(m.color)+'"></span> '+esc(m.name)+"</b>"
+  +'<p class="v4muted">'+workload.find(w=>w.name===m.name).n+' open task(s) assigned</p>'
+  +(m.id!=="mb_you"?'<button class="v4btn small danger" data-member-del="'+m.id+'">Remove</button>':"")+"</div>").join("")+"</div>"
+ +'<h3>Assign open tasks & set deadlines</h3><p class="v4muted">A <b>deadline</b> is the hard limit; the <b>due date</b> is when you plan to do it. They can differ — the filter language and assistant watch both.</p>'
+ +'<div class="v4scroll"><table class="v4table"><tr><th>Task</th><th>Due</th><th>Assignee</th><th>Deadline</th></tr>'
+ +open.slice(0,60).map(t=>"<tr><td><b>"+esc(t.title)+'</b> <span class="v4muted">#'+esc(projectName(t.projectId))+"</span></td><td>"+(t.due?fmtD(t.due):"—")+"</td>"
+  +'<td><select data-assign="'+t.id+'" aria-label="Assignee for '+esc(t.title)+'"><option value="">— Unassigned —</option>'
+  +D.members.map(m=>'<option value="'+m.id+'"'+(D.assignments[t.id]===m.id?" selected":"")+">"+esc(m.name)+"</option>").join("")+"</select></td>"
+  +'<td><input type="date" data-deadline="'+t.id+'" value="'+esc(D.deadlines[t.id]||"")+'" aria-label="Deadline for '+esc(t.title)+'"></td></tr>').join("")
+ +"</table></div>"
+ +(withDeadline.length?'<h3>Upcoming deadlines</h3>'+withDeadline.map(t=>{const d=D.deadlines[t.id];
+   return'<div class="v4row between"><span>'+esc(t.title)+'</span><span class="v4badge '+(d<todayISO()?"bad":d<=addDays(todayISO(),2)?"warn":"grey")+'">'+fmtD(d)+"</span></div>"}).join(""):"")}
+function mountTeam(el){el.querySelector("#tl-member-add").onclick=()=>{const name=el.querySelector("#tl-member-name").value.trim();
+  if(!name)return;if(D.members.some(m=>m.name.toLowerCase()===name.toLowerCase()))return toast4("Member already exists");
+  const colors=["#1d4ed8","#12734a","#be123c","#b45309","#6d28d9","#155e75"];
+  D.members.push({id:uid("mb"),name,color:colors[D.members.length%colors.length]});V4.saveST();toast4(name+" added");refresh()};
+ on(el,"[data-member-del]","click",b=>{const id=b.dataset.memberDel;D.members=D.members.filter(m=>m.id!==id);
+  Object.keys(D.assignments).forEach(k=>{if(D.assignments[k]===id)delete D.assignments[k]});V4.saveST();refresh()});
+ on(el,"[data-assign]","change",s=>{if(s.value)D.assignments[s.dataset.assign]=s.value;else delete D.assignments[s.dataset.assign];
+  V4.saveST();toast4("Assignment saved")});
+ on(el,"[data-deadline]","change",inp=>{if(inp.value)D.deadlines[inp.dataset.deadline]=inp.value;else delete D.deadlines[inp.dataset.deadline];
+  V4.saveST();toast4("Deadline saved");refresh()})}
+/* ---- assistant / automations / analytics ---- */
+const assistant={
+ suggestions(){const out=[];const today=todayISO();const open=tasks().filter(t=>!t.completed);
+  const overdue=open.filter(t=>t.due&&t.due<today);
+  if(overdue.length)out.push({title:overdue.length+" overdue task(s)",body:overdue.slice(0,5).map(t=>t.title+" ("+fmtD(t.due)+")").join(", "),
+   action:{label:"Reschedule all to today",run:()=>{overdue.forEach(t=>t.due=today);syncApp();return overdue.length+" task(s) moved to today"}}});
+  const byDay=countBy(open.filter(t=>t.due),t=>t.due);
+  const overloaded=Object.entries(byDay).filter(([,n])=>n>6);
+  if(overloaded.length)out.push({title:"Overloaded day(s) ahead",body:overloaded.map(([d,n])=>fmtD(d)+": "+n+" tasks").join(", ")+". Consider spreading lower priorities.",
+   action:{label:"Spread lowest priorities +1 day",run:()=>{let moved=0;overloaded.forEach(([d])=>{open.filter(t=>t.due===d).sort((a,b)=>b.priority-a.priority).slice(0,3).forEach(t=>{t.due=addDays(d,1);moved++})});syncApp();return moved+" task(s) spread"}}});
+  const dlOverdue=open.filter(t=>D.deadlines[t.id]&&D.deadlines[t.id]<today);
+  if(dlOverdue.length)out.push({title:dlOverdue.length+" missed deadline(s)",body:dlOverdue.map(t=>t.title+" (deadline "+fmtD(D.deadlines[t.id])+")").join(", ")});
+  const unassignedP1=open.filter(t=>t.priority===1&&!D.assignments[t.id]);
+  if(unassignedP1.length&&D.members.length>1)out.push({title:unassignedP1.length+" P1 task(s) unassigned",body:unassignedP1.map(t=>t.title).slice(0,5).join(", ")});
+  const titles={};open.forEach(t=>{const k=t.title.toLowerCase().trim();titles[k]=(titles[k]||0)+1});
+  const dupes=Object.entries(titles).filter(([,n])=>n>1);
+  if(dupes.length)out.push({title:"Possible duplicate tasks",body:dupes.map(([t,n])=>"“"+t+"” ×"+n).join(", ")});
+  const stale=open.filter(t=>t.created&&Date.now()-new Date(t.created).getTime()>14*86400000);
+  if(stale.length)out.push({title:stale.length+" task(s) open for 14+ days",body:stale.slice(0,5).map(t=>t.title).join(", ")+". Still relevant?"});
+  const focus=open.filter(t=>t.due&&t.due<=today).sort((a,b)=>a.priority-b.priority||String(a.due).localeCompare(String(b.due))).slice(0,3);
+  if(focus.length)out.push({title:"Suggested focus plan for today",body:focus.map((t,i)=>(i+1)+". "+t.title+" (P"+t.priority+", #"+projectName(t.projectId)+")").join("  ")});
+  return out},
+ ask(q){const s=q.toLowerCase();const today=todayISO();const open=tasks().filter(t=>!t.completed);
+  if(/focus|today|priority/.test(s)){const f=open.filter(t=>t.due&&t.due<=today).sort((a,b)=>a.priority-b.priority);
+   return f.length?"Today, in order:\n"+f.map((t,i)=>(i+1)+". "+t.title+" (P"+t.priority+")").join("\n"):"Nothing due today. "+open.length+" open task(s) in total."}
+  if(/overdue|late/.test(s)){const o=open.filter(t=>t.due&&t.due<today);
+   return o.length?o.map(t=>t.title+" — due "+fmtD(t.due)).join("\n"):"No overdue tasks. Nice."}
+  if(/karma|score|points|streak/.test(s)){const log=karmaPoints();const total=log.reduce((x,l)=>x+l.points,0);
+   return total+" karma points ("+karmaLevel(total).name+"), "+streakDays()+"-day streak."}
+  if(/who|assign|team|workload/.test(s))return D.members.map(m=>m.name+": "+open.filter(t=>D.assignments[t.id]===m.id).length+" open").join("\n")
+   +"\nUnassigned: "+open.filter(t=>!D.assignments[t.id]).length;
+  if(s.startsWith("filter ")||/[#@&|]/.test(s)){try{const r=runFilter(q.replace(/^filter\s+/i,""));
+   return r.length+" match(es):\n"+r.map(t=>"- "+t.title).join("\n")}catch(e){return"Filter error: "+e.message}}
+  return"You have "+open.length+" open tasks, "+open.filter(t=>t.due&&t.due<today).length+" overdue, "+
+   allTasks().filter(t=>t.completed).length+" completed. Ask about focus, overdue, karma, workload — or type a filter like “today & p1”."},
+ context(){return tasks().filter(t=>!t.completed).slice(0,40).map(t=>"- "+t.title+" P"+t.priority+" #"+projectName(t.projectId)+" due:"+(t.due||"none")+" deadline:"+(D.deadlines[t.id]||"none")).join("\n")}};
+const automations={
+ triggers:[
+  {id:"overdue",label:"A task is overdue",test:()=>tasks().some(t=>!t.completed&&t.due&&t.due<todayISO())},
+  {id:"deadline2",label:"A deadline is within 2 days",test:()=>tasks().some(t=>!t.completed&&D.deadlines[t.id]&&D.deadlines[t.id]>=todayISO()&&D.deadlines[t.id]<=addDays(todayISO(),2))},
+  {id:"p1today",label:"A P1 task is due today",test:()=>tasks().some(t=>!t.completed&&t.priority===1&&t.due===todayISO())},
+  {id:"inbox",label:"Inbox has more than N open tasks (parameter)",test:param=>tasks().filter(t=>!t.completed&&projectName(t.projectId)==="Inbox").length>(Number(param)||5)}],
+ actions:[
+  {id:"reschedule-overdue",label:"Reschedule overdue tasks to today",run:()=>{const o=tasks().filter(t=>!t.completed&&t.due&&t.due<todayISO());o.forEach(t=>t.due=todayISO());syncApp();return o.length+" task(s) rescheduled"}},
+  {id:"label-urgent",label:"Add @urgent to overdue tasks",run:()=>{const o=tasks().filter(t=>!t.completed&&t.due&&t.due<todayISO());o.forEach(t=>{t.labels=t.labels||[];if(!t.labels.includes("urgent"))t.labels.push("urgent")});if(!S.labels.includes("urgent"))S.labels.push("urgent");syncApp();return o.length+" task(s) labelled"}},
+  {id:"bump-deadline",label:"Bump deadline-soon tasks to P1",run:()=>{const d=tasks().filter(t=>!t.completed&&D.deadlines[t.id]&&D.deadlines[t.id]<=addDays(todayISO(),2));d.forEach(t=>t.priority=1);syncApp();return d.length+" task(s) bumped to P1"}},
+  {id:"assign-me",label:"Assign unassigned P1 tasks to me",run:()=>{const u=tasks().filter(t=>!t.completed&&t.priority===1&&!D.assignments[t.id]);u.forEach(t=>D.assignments[t.id]="mb_you");V4.saveST();return u.length+" task(s) assigned to You"}}]};
+function analytics(el){const done=allTasks().filter(t=>t.completedAt);
+ const series=lastDaysSeries(done,t=>t.completedAt,14);
+ const open=tasks().filter(t=>!t.completed);
+ const rate=allTasks().length?Math.round(allTasks().filter(t=>t.completed).length/allTasks().length*100):0;
+ const lead=done.filter(t=>t.created).map(t=>(new Date(t.completedAt)-new Date(t.created))/86400000);
+ el.innerHTML='<h3>Productivity analytics</h3><div class="v4grid">'
+ +'<div class="v4card"><div class="v4stat">'+rate+'%</div><p class="v4muted">Completion rate ('+allTasks().filter(t=>t.completed).length+"/"+allTasks().length+')</p></div>'
+ +'<div class="v4card"><div class="v4stat">'+(lead.length?(lead.reduce((a,b)=>a+b,0)/lead.length).toFixed(1):"—")+'</div><p class="v4muted">Avg days from creation to completion</p></div>'
+ +'<div class="v4card"><div class="v4stat">'+streakDays()+'</div><p class="v4muted">Day streak</p></div></div>'
+ +'<h3>Completions, last 14 days</h3><canvas class="v4canvas" id="tl-an-done" role="img" aria-label="Line chart of completions per day"></canvas>'
+ +'<div class="v4grid2"><div class="v4card"><h4>Open tasks by project</h4>'+barsHtml(countBy(open,t=>projectName(t.projectId)))+"</div>"
+ +'<div class="v4card"><h4>Open tasks by priority</h4>'+barsHtml(countBy(open,t=>"P"+t.priority))+"</div>"
+ +'<div class="v4card"><h4>Open tasks by assignee</h4>'+barsHtml(countBy(open,t=>memberName(D.assignments[t.id])||"Unassigned"))+"</div>"
+ +'<div class="v4card"><h4>Labels in use</h4>'+barsHtml(countBy(open.flatMap(t=>t.labels||[]),l=>"@"+l))+"</div></div>";
+ chart(el.querySelector("#tl-an-done"),series.labels,series.values,{type:"line"})}
+V4.register({app:"taskloop",
+ features:["filter language with &, |, !, parentheses, #project, @label, p1-p4, overdue, assigned:, deadline terms","saved filters with live results and inline completion",
+  "reusable project templates (built-in + save your own, JSON import/export)","CSV import and export of tasks including assignee and deadline",
+  "local karma productivity score with levels, streak and history","local team members with task assignment and workload",
+  "deadlines distinct from due dates, watched by filters and assistant",
+  "local assistant: overdue triage, overloaded-day detection, duplicates, focus plan","optional free AI endpoint (session-only key)",
+  "local automations: trigger-to-action rules with activity log","advanced analytics with canvas charts",
+  "keyboard shortcuts, focus trap and aria-live announcements","offline/PWA: install prompt, standalone export, auto-backup and restore"],
+ tabs:[{id:"filters",label:"Filters",html:filtersHtml,mount:mountFilters},
+       {id:"templates",label:"Templates",html:templatesHtml,mount:mountTemplates},
+       {id:"csv",label:"CSV",html:csvHtml,mount:mountCsv},
+       {id:"karma",label:"Karma",html:karmaHtml,mount:mountKarma},
+       {id:"team",label:"Team & deadlines",html:teamHtml,mount:mountTeam}],
+ api:{evalFilter,runFilter,importTasksCSV,karmaPoints,instantiateTemplate,karmaLevel},
+ assistant,automations,analytics});
+})(V4);
+
+</script>
+
+
+<!-- AppForge v5 complaint-fix module (original, MIT, free, offline) -->
+<style id="appforge-v5-style">
+/* AppForge v5 — complaint-fix module (MIT, original) */
+.v5fab{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;min-height:48px;padding:10px 18px;border:2px solid var(--ink,#1a1d24);border-radius:999px;background:var(--ink,#1a1d24);color:#fff;font:700 15px system-ui,sans-serif;box-shadow:0 10px 28px #0004;cursor:pointer}
+.v5fab:hover{background:var(--accent,#0f766e)}
+.v5overlay{position:fixed;inset:0;z-index:10000;background:rgba(20,22,28,.55);display:flex;justify-content:flex-end}
+.v5panel{background:var(--paper,#f6f1e7);color:var(--ink,#1a1d24);width:min(680px,100vw);height:100dvh;overflow:auto;padding:1rem 1.1rem 3rem;box-shadow:-18px 0 44px #0005;font:15px/1.55 system-ui,sans-serif}
+.v5panel h2{font-size:1.35rem;margin:.1rem 0 .3rem}.v5panel h3{margin:1.1rem 0 .45rem;font-size:1.02rem}
+.v5tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0;position:sticky;top:-1rem;background:var(--paper,#f6f1e7);padding:.7rem 0;z-index:2}
+.v5tabs button,.v5btn{min-height:44px;padding:.45rem .85rem;border-radius:10px;border:1px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);color:inherit;cursor:pointer;font-weight:650}
+.v5tabs button[aria-selected="true"]{background:var(--ink,#1a1d24);color:#fff}
+.v5btn.primary{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v5btn.danger{color:var(--danger,#b42318)}
+.v5btn.small{min-height:38px;padding:.3rem .65rem;font-size:.88rem}
+.v5btn:disabled{opacity:.5;cursor:not-allowed}
+.v5card{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:14px;padding:.9rem 1rem;margin:.7rem 0}
+.v5row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.v5grow{flex:1;min-width:0}
+.v5muted{color:var(--muted,#6b7280)}.v5small{font-size:.87rem}
+.v5grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:.6rem}
+.v5stat{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-top:3px solid var(--accent,#0f766e);border-radius:12px;padding:.7rem .85rem}
+.v5stat b{font-size:1.35rem;display:block}
+.v5panel input[type=text],.v5panel input[type=search],.v5panel input[type=url],.v5panel input[type=email],.v5panel input[type=number],.v5panel input[type=date],.v5panel input[type=time],.v5panel select,.v5panel textarea{width:100%;min-height:44px;padding:.5rem .65rem;border:1px solid var(--line,#ddd3bf);border-radius:10px;background:#fff;color:#1a1d24}
+.v5panel textarea{min-height:76px;resize:vertical}
+.v5panel label{display:grid;gap:.3rem;font-weight:650;font-size:.9rem}
+.v5check{display:flex!important;gap:.55rem;align-items:center;min-height:44px;cursor:pointer}
+.v5check input{width:20px;height:20px;accent-color:var(--accent,#0f766e);flex:none}
+.v5list{display:grid;gap:.45rem;margin:.5rem 0;padding:0;list-style:none}
+.v5list li{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:10px;padding:.5rem .7rem}
+.v5tag{display:inline-block;padding:.1rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--accent,#0f766e) 14%,#fff);border:1px solid color-mix(in srgb,var(--accent,#0f766e) 40%,#fff);font-size:.78rem;font-weight:700}
+.v5tag.warn{background:#fdf3e3;border-color:#f0d9ae;color:#92400e}.v5tag.bad{background:#fdf0ee;border-color:#f2c6c0;color:#b42318}
+.v5tag.ok{background:#e9f6ef;border-color:#bfe3d2;color:#12734a}
+.v5table{width:100%;border-collapse:collapse;font-size:.9rem}.v5table th,.v5table td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line,#ddd3bf);vertical-align:top}
+.v5bar{height:10px;border-radius:99px;background:var(--paper2,#efe8da);overflow:hidden}.v5bar i{display:block;height:100%;background:var(--accent,#0f766e)}
+.v5live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.v5-large{font-size:118%}
+html.v5-contrast{--paper:#fff;--paper2:#f2f2f2;--card:#fff;--ink:#000;--ink2:#111;--muted:#333;--line:#555;--line2:#888}
+html.v5-motion *,html.v5-motion *::before,html.v5-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.v5-focus :focus-visible{outline:4px solid #f59e0b!important;outline-offset:3px!important}
+html.v5-reading body{letter-spacing:.04em;word-spacing:.08em;line-height:1.75}
+@media(max-width:640px){.v5fab{bottom:76px}.v5panel{padding:.8rem .8rem 3rem}}
+@media print{.v5fab,.v5overlay{display:none!important}}
+
+</style>
+<script id="appforge-v5-spec">
+/* TaskLoop v5 spec — to-do category fixes (original, MIT) */
+window.__V5_SPEC_FACTORY__=function(api){
+"use strict";var h=api.h;var state={minutes:120,sel:""};
+function tasks(){return (api.data()&&api.data().tasks)||[]}
+function open(){return tasks().filter(function(t){return !t.completed})}
+function projName(id){var p=((api.data()||{}).projects||[]).filter(function(x){return x.id===id})[0];return p?p.name:"—"}
+function dur(t){return +t.v5DurationMin||25}
+function score(t){var today=api.today();var s=(5-(+t.priority||4))*20;
+ if(t.due){if(t.due<today)s+=60+Math.min(40,Math.round((new Date(today)-new Date(t.due))/864e5)*4);
+  else if(t.due===today)s+=45;else if(t.due<=api.addDays(today,2))s+=20}
+ if(t.v5Start&&t.v5Start<=today)s+=10;
+ s+=tasks().filter(function(x){return x.parentId===t.id&&!x.completed}).length*3;return s}
+function blocked(t){if(!t.v5DependsOn)return null;var d=tasks().filter(function(x){return x.id===t.v5DependsOn})[0];
+ return d&&!d.completed?d:null}
+function focusList(){return open().filter(function(t){return !blocked(t)}).slice().sort(function(a,b){return score(b)-score(a)})}
+function icsDate(iso,time){return iso.replace(/-/g,"")+"T"+(time||"09:00").replace(":","")+"00"}
+return{
+ intro:"Unlimited projects, filters, history and reminders; start dates, durations and dependencies included.",
+ complaints:[
+  ["Free plan caps: few projects/filters, one week of history, calendar & custom reminders paywalled","No caps at all here — unlimited projects, filters, history, calendar and reminder planning, free."],
+  ["No start dates, no durations, no dependencies (top long-standing request)","Start date + duration + “blocked by” dependency editor below, with a blocked list and focus scoring."],
+  ["Sync errors can wipe a task and its subtasks; no trash, free accounts get no backups","Local-first with snapshots before every v5 change, Undo, orphan-subtask repair and lossless export."],
+  ["Reminders silently blocked by OS settings; users miss them with no test","Reminder tester (browser notification + next-24h list) so you can verify before relying on it."],
+  ["Calendar sync removed/limited; tasks trapped in the app","Full .ics calendar export of every dated task, plus CSV/JSON — take your tasks anywhere."]],
+ counts:function(){return[["Tasks",tasks().length],["Open",open().length],["Projects",((api.data()||{}).projects||[]).length],
+  ["Labels",((api.data()||{}).labels||[]).length],["Completed (kept forever)",tasks().filter(function(t){return t.completed}).length]]},
+ toolsHtml:function(){var today=api.today();
+  var overdue=open().filter(function(t){return t.due&&t.due<today});
+  var focus=focusList().slice(0,8);
+  var blockedList=open().filter(function(t){return blocked(t)});
+  return '<h3>Focus list (auto-prioritised)</h3><p class="v5small v5muted">Scored by priority, due date, overdue age, start date and open subtasks. Blocked tasks are excluded.</p>'+
+  '<ul class="v5list">'+focus.map(function(t){return "<li><span class=\"v5grow\"><strong>"+h(t.title)+'</strong> <span class="v5tag">P'+h(t.priority)+"</span> "+
+   '<span class="v5tag '+(t.due&&t.due<today?"bad":t.due===today?"warn":"")+'">'+h(t.due||"no date")+'</span><br><span class="v5small v5muted">'+h(projName(t.projectId))+" · ~"+dur(t)+" min · score "+score(t)+"</span></span></li>"}).join("")+"</ul>"+
+  (blockedList.length?'<p class="v5small"><span class="v5tag warn">'+blockedList.length+" blocked</span> "+blockedList.map(function(t){return h(t.title)+" ← "+h(blocked(t).title)}).join(" · ")+"</p>":"")+
+  '<h3>Overdue rescue ('+overdue.length+')</h3><div class="v5row">'+
+  '<button type="button" class="v5btn" data-v5-rescue="0">Move overdue → today</button>'+
+  '<button type="button" class="v5btn" data-v5-rescue="1">→ tomorrow</button>'+
+  '<button type="button" class="v5btn" data-v5-rescue="7">→ next week</button></div>'+
+  '<h3>Time-block planner</h3><div class="v5row"><label class="v5grow">Minutes available<input type="number" min="15" step="15" data-v5-min value="'+state.minutes+'"></label>'+
+  '<button type="button" class="v5btn primary" data-v5-plan>Build plan</button></div><div data-v5-plan-out></div>'+
+  '<h3>Start date · duration · dependency editor</h3>'+
+  '<label>Task<select data-v5-sel>'+open().map(function(t){return '<option value="'+h(t.id)+'"'+(state.sel===t.id?" selected":"")+">"+h(t.title)+"</option>"}).join("")+"</select></label>"+
+  '<div class="v5grid" style="margin-top:.6rem"><label>Start date<input type="date" data-v5-start></label>'+
+  '<label>Duration (minutes)<input type="number" min="5" step="5" data-v5-dur></label>'+
+  '<label>Blocked by<select data-v5-dep><option value="">— nothing —</option>'+
+  open().map(function(t){return '<option value="'+h(t.id)+'">'+h(t.title)+"</option>"}).join("")+"</select></label></div>"+
+  '<div class="v5row" style="margin-top:.5rem"><button type="button" class="v5btn primary" data-v5-save-fields>Save fields</button></div>'+
+  '<h3>Reminder tester</h3><p class="v5small v5muted">Honest limit: browser notifications only fire while this file/app is open and the OS allows them. Test it instead of discovering a silent block later.</p>'+
+  '<div class="v5row"><button type="button" class="v5btn" data-v5-notify>Send test notification</button>'+
+  '<button type="button" class="v5btn" data-v5-ics>Download calendar (.ics, all dated tasks)</button></div><div data-v5-remind></div>'},
+ mountTools:function(root){
+  root.querySelectorAll("[data-v5-rescue]").forEach(function(b){b.onclick=function(){var n=+b.getAttribute("data-v5-rescue");
+   var target=api.addDays(api.today(),n);
+   api.mutate("Reschedule overdue tasks to "+target,function(d){d.tasks.forEach(function(t){
+     if(!t.completed&&t.due&&t.due<api.today()){t.due=target;t.activity=t.activity||[];t.activity.push({at:new Date().toISOString(),text:"v5 overdue rescue → "+target})}})})}});
+  var min=root.querySelector("[data-v5-min]"),planOut=root.querySelector("[data-v5-plan-out]");
+  var planBtn=root.querySelector("[data-v5-plan]");
+  if(planBtn)planBtn.onclick=function(){state.minutes=Math.max(15,+min.value||120);var left=state.minutes,picked=[];
+   focusList().forEach(function(t){if(dur(t)<=left){picked.push(t);left-=dur(t)}});
+   planOut.innerHTML='<ul class="v5list">'+picked.map(function(t,i){return "<li><span class=\"v5grow\"><strong>"+(i+1)+". "+h(t.title)+'</strong><br><span class="v5small v5muted">'+dur(t)+" min · "+h(projName(t.projectId))+"</span></span></li>"}).join("")+
+    '</ul><p class="v5small v5muted">'+picked.length+" task(s) fit in "+state.minutes+" min ("+left+" min spare).</p>"};
+  var sel=root.querySelector("[data-v5-sel]"),start=root.querySelector("[data-v5-start]"),
+      durIn=root.querySelector("[data-v5-dur]"),dep=root.querySelector("[data-v5-dep]");
+  function fill(){var t=tasks().filter(function(x){return x.id===sel.value})[0];if(!t)return;state.sel=t.id;
+   start.value=t.v5Start||"";durIn.value=dur(t);dep.value=t.v5DependsOn||""}
+  if(sel){sel.onchange=fill;fill()}
+  var save=root.querySelector("[data-v5-save-fields]");
+  if(save)save.onclick=function(){if(!sel.value)return;
+   if(dep.value===sel.value){api.toast("A task cannot block itself.");return}
+   api.mutate("Set start/duration/dependency",function(d){var t=d.tasks.filter(function(x){return x.id===sel.value})[0];if(!t)return;
+     t.v5Start=start.value||"";t.v5DurationMin=Math.max(5,+durIn.value||25);t.v5DependsOn=dep.value||"";
+     t.activity=t.activity||[];t.activity.push({at:new Date().toISOString(),text:"v5 fields updated"})})};
+  var notify=root.querySelector("[data-v5-notify]"),remind=root.querySelector("[data-v5-remind]");
+  function remindList(){var soon=open().filter(function(t){return t.due&&t.due<=api.addDays(api.today(),1)});
+   remind.innerHTML='<p class="v5small" style="margin-top:.6rem"><strong>Due today/tomorrow ('+soon.length+"):</strong> "+
+    (soon.map(function(t){return h(t.title)+" ("+h(t.due)+(t.time?" "+h(t.time):"")+")"}).join(" · ")||"nothing")+"</p>"}
+  if(notify)notify.onclick=function(){remindList();
+   if(!("Notification" in window)){api.toast("This browser has no Notification API — use the list below.");return}
+   Notification.requestPermission().then(function(p){
+     if(p==="granted"){new Notification("TaskLoop v5 reminder test",{body:"Reminders can reach you while the app is open."});api.toast("Test notification sent ✓")}
+     else api.toast("Notifications are blocked ("+p+") — check OS/browser settings. The in-app list still works.")})};
+  var ics=root.querySelector("[data-v5-ics]");
+  if(ics)ics.onclick=function(){var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AppForge TaskLoop v5//EN"];
+   tasks().filter(function(t){return t.due}).forEach(function(t){
+     lines.push("BEGIN:VEVENT","UID:"+t.id+"@taskloop-v5","DTSTAMP:"+icsDate(api.today(),"00:00"),
+      "DTSTART:"+icsDate(t.due,t.time||"09:00"),"SUMMARY:"+String(t.title||"").replace(/[\n,;]/g," "),
+      "DESCRIPTION:"+String((t.desc||"")+" ["+projName(t.projectId)+"]").replace(/[\n,;]/g," "),
+      "BEGIN:VALARM","TRIGGER:-PT30M","ACTION:DISPLAY","DESCRIPTION:Reminder","END:VALARM","END:VEVENT")});
+   lines.push("END:VCALENDAR");api.download("taskloop-tasks.ics",lines.join("\r\n"),"text/calendar;charset=utf-8")};
+ },
+ health:function(){var items=[],today=api.today(),ids={};
+  tasks().forEach(function(t){ids[t.id]=t});
+  var orphans=tasks().filter(function(t){return t.parentId&&!ids[t.parentId]});
+  if(orphans.length)items.push({level:"bad",title:orphans.length+" orphan subtask(s) — parent task is gone",
+   detail:orphans.map(function(t){return t.title}).join(", ")+" (the classic sync-wipe shape).",
+   fixLabel:"Detach orphans to top level",fix:function(d){d.tasks.forEach(function(t){if(t.parentId&&!d.tasks.some(function(x){return x.id===t.parentId}))t.parentId=null})}});
+  var seen={},dupes=[];open().forEach(function(t){var k=(t.title||"").toLowerCase()+"|"+t.projectId;if(seen[k])dupes.push(t);seen[k]=1});
+  if(dupes.length)items.push({level:"warn",title:dupes.length+" possible duplicate open task(s)",
+   detail:dupes.map(function(t){return t.title}).join(", "),fixLabel:"Complete duplicates (keep first)",
+   fix:function(d){var s={};d.tasks.forEach(function(t){if(t.completed)return;var k=(t.title||"").toLowerCase()+"|"+t.projectId;
+     if(s[k]){t.completed=true;t.completedAt=new Date().toISOString()}s[k]=1})}});
+  var overdue=open().filter(function(t){return t.due&&t.due<today});
+  if(overdue.length)items.push({level:"warn",title:overdue.length+" overdue task(s)",
+   detail:overdue.slice(0,8).map(function(t){return t.title+" ("+t.due+")"}).join(", "),
+   fixLabel:"Move all overdue to today",fix:function(d){d.tasks.forEach(function(t){if(!t.completed&&t.due&&t.due<today)t.due=today})}});
+  var noDate=open().filter(function(t){return !t.due&&!t.parentId});
+  if(noDate.length)items.push({level:"info",title:noDate.length+" open task(s) with no date",
+   detail:"Undated tasks never remind and sink in every list: "+noDate.slice(0,8).map(function(t){return t.title}).join(", "),
+   fixLabel:"Date them for tomorrow",fix:function(d){d.tasks.forEach(function(t){if(!t.completed&&!t.due&&!t.parentId)t.due=api.addDays(today,1)})}});
+  var cycles=open().filter(function(t){var seen2={},cur=t;while(cur&&cur.v5DependsOn){if(seen2[cur.id])return true;seen2[cur.id]=1;cur=ids[cur.v5DependsOn]}return false});
+  if(cycles.length)items.push({level:"bad",title:"Dependency cycle involving "+cycles.length+" task(s)",
+   detail:cycles.map(function(t){return t.title}).join(", "),fixLabel:"Clear cycle dependencies",
+   fix:function(d){var idset={};cycles.forEach(function(t){idset[t.id]=1});d.tasks.forEach(function(t){if(idset[t.id])t.v5DependsOn=""})}});
+  var oldDone=tasks().filter(function(t){return t.completed&&t.completedAt&&t.completedAt<new Date(Date.now()-180*864e5).toISOString()});
+  if(oldDone.length)items.push({level:"info",title:oldDone.length+" completed task(s) older than 180 days",
+   detail:"Kept forever here (no history cap) — purge only if you want a lighter file.",
+   fixLabel:"Purge old completed (undoable)",fix:function(d){d.tasks=d.tasks.filter(function(t){
+     return !(t.completed&&t.completedAt&&t.completedAt<new Date(Date.now()-180*864e5).toISOString())})}});
+  return items},
+ csvRows:function(){return [["id","title","project","section","priority","due","time","start","duration_min","blocked_by","labels","recurrence","completed","completed_at"]].concat(
+  tasks().map(function(t){return[t.id,t.title,projName(t.projectId),t.section||"",t.priority,t.due||"",t.time||"",t.v5Start||"",dur(t),t.v5DependsOn||"",(t.labels||[]).join(";"),t.recurrence||"",t.completed?"yes":"no",t.completedAt||""]}))},
+ mdText:function(){var today=api.today();
+  return "# TaskLoop export — "+today+"\n\n## Focus list\n"+focusList().slice(0,20).map(function(t){
+   return "- [ ] "+t.title+" (P"+t.priority+", due "+(t.due||"—")+", ~"+dur(t)+" min, "+projName(t.projectId)+")"}).join("\n")+
+   "\n\n## All open tasks\n"+open().map(function(t){return "- [ ] "+t.title+" — "+(t.due||"no date")}).join("\n")+
+   "\n\n## Completed\n"+tasks().filter(function(t){return t.completed}).map(function(t){return "- [x] "+t.title}).join("\n")+"\n"}
+}};
+
+</script>
+<script id="appforge-v5-script">
+/* ===== AppForge v5: complaint-fix module (original, MIT, free, offline) =====
+   Fixes the recurring category complaints: paywalls & caps, lossy/locked export,
+   partial offline, data loss with no undo/backup, weak accessibility, slowness
+   at scale. Everything below runs locally on this app's real data (S). */
+(function(){
+"use strict";
+if(window.__APP_V5__)return;
+var slug=(typeof CONFIG!=="undefined"&&CONFIG.slug)||"app";
+var appName=(typeof CONFIG!=="undefined"&&CONFIG.name)||"App";
+var V5K="appforge-v5:"+slug+":";
+var undoStack=[];
+function h(v){return String(v==null?"":v).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function uid5(p){return (p||"id")+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,9)}
+function today(){var d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function addDays(iso,n){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function fmtBytes(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB"}
+function checksum(str){var x=5381;for(var i=0;i<str.length;i++){x=((x<<5)+x+str.charCodeAt(i))>>>0}return ("0000000"+x.toString(16)).slice(-8)}
+function csvCell(v){var s=String(v==null?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function toCSV5(rows){return rows.map(function(r){return r.map(csvCell).join(",")}).join("\n")}
+function download5(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
+function copy5(text,btn){function done(){if(btn){var o=btn.textContent;btn.textContent="Copied ✓";setTimeout(function(){btn.textContent=o},1600)}announce("Copied to clipboard")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+ function fallback(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}t.remove();done()}}
+function storeGet(k,d){try{var r=localStorage.getItem(V5K+k);return r?JSON.parse(r):d}catch(e){return d}}
+function storeSet(k,v){try{localStorage.setItem(V5K+k,JSON.stringify(v));return true}catch(e){return false}}
+function data(){return (typeof S!=="undefined")?S:null}
+function saveApp(){try{if(typeof persist==="function")persist()}catch(e){}}
+function rerenderApp(){try{if(typeof render==="function")render()}catch(e){}}
+function toast5(msg){announce(msg);try{if(typeof toast==="function")toast(msg)}catch(e){}}
+var liveEl=null;
+function announce(msg){if(liveEl)liveEl.textContent=msg}
+function snapshot(label){var d=data();if(!d)return null;var snap={at:new Date().toISOString(),label:label||"snapshot",data:clone(d)};
+ undoStack.push(snap);if(undoStack.length>20)undoStack.shift();
+ var ring=storeGet("snapshots",[]);ring.unshift({at:snap.at,label:snap.label,data:snap.data});
+ /* keep the ring small enough for localStorage: max 5, drop oldest on quota error */
+ while(ring.length>5)ring.pop();
+ while(ring.length&&!storeSet("snapshots",ring))ring.pop();
+ return snap}
+function mutate(label,fn){snapshot("Before: "+label);var r=fn(data());saveApp();rerenderApp();refresh();toast5(label+" — done. Undo is in the v5 panel.");return r}
+function undo(){var snap=undoStack.pop();if(!snap){toast5("Nothing to undo in this session.");return}
+ try{S=clone(snap.data)}catch(e){toast5("Undo failed in this browser.");return}
+ saveApp();rerenderApp();refresh();toast5("Undone: "+snap.label)}
+function restoreSnapshot(i){var ring=storeGet("snapshots",[]);var snap=ring[i];if(!snap)return;
+ snapshot("Before restore");try{S=clone(snap.data)}catch(e){return}saveApp();rerenderApp();refresh();
+ toast5("Restored snapshot from "+new Date(snap.at).toLocaleString())}
+function storageInfo(){var total=0,main=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);var v=localStorage.getItem(k)||"";total+=k.length+v.length;
+ if(k==="appforge-v2-"+slug)main=v.length}}catch(e){}
+ return{total:total,main:main,pct:Math.min(100,Math.round(total/5242880*100))}}
+function exportJSON(){var d=data();var payload={app:slug,appName:appName,format:"appforge-v5-lossless",version:5,exportedAt:new Date().toISOString(),data:d};
+ payload.checksum=checksum(JSON.stringify(d));return payload}
+function importJSON(text){var p;try{p=JSON.parse(text)}catch(e){throw new Error("That file is not valid JSON.")}
+ var inner=(p&&p.data&&typeof p.data==="object")?p.data:p;
+ if(!inner||typeof inner!=="object"||Array.isArray(inner))throw new Error("No app data found in that file.");
+ if(p&&p.app&&p.app!==slug)throw new Error("That backup belongs to a different app ("+p.app+"), not "+slug+".");
+ if(p&&p.checksum&&p.checksum!==checksum(JSON.stringify(inner)))throw new Error("Checksum mismatch — the file looks corrupted or edited. Nothing was imported.");
+ snapshot("Before import");S=clone(inner);if(!S.settings)S.settings={};saveApp();rerenderApp();refresh();
+ return Object.keys(inner).length}
+var api={h:h,clone:clone,uid:uid5,today:today,addDays:addDays,fmtBytes:fmtBytes,checksum:checksum,toCSV:toCSV5,
+ download:download5,copy:copy5,data:data,save:saveApp,rerender:rerenderApp,toast:toast5,announce:announce,
+ mutate:mutate,snapshot:snapshot,undo:undo,slug:slug,appName:appName,
+ debounce:function(fn,ms){var t;return function(){var a=arguments,c=this;clearTimeout(t);t=setTimeout(function(){fn.apply(c,a)},ms||140)}},
+ capList:function(items,cap){return{shown:items.slice(0,cap||50),hidden:Math.max(0,items.length-(cap||50)),total:items.length}}};
+var spec=(typeof window.__V5_SPEC_FACTORY__==="function")?window.__V5_SPEC_FACTORY__(api):{};
+spec=spec||{};
+/* ---------- accessibility prefs (persisted, applied to whole app) ---------- */
+var PREFS=[["large","Larger text"],["contrast","High contrast"],["motion","Reduce motion"],["focus","Strong focus outline"],["reading","Reading spacing (dyslexia-friendly)"]];
+function getPrefs(){return storeGet("a11y",{})}
+function applyPrefs(){var p=getPrefs();PREFS.forEach(function(x){document.documentElement.classList.toggle("v5-"+x[0],!!p[x[0]])});
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("v5-motion")}
+applyPrefs();
+/* ---------- panel ---------- */
+var overlay=null,panel=null,lastFocus=null,currentTab="tools",searchCap=50;
+function countsHtml(){var rows=[];try{rows=(spec.counts&&spec.counts())||[]}catch(e){}
+ return '<div class="v5grid">'+rows.map(function(r){return '<div class="v5stat"><b>'+h(r[1])+'</b>'+h(r[0])+'<div class="v5small v5muted">no cap · no paywall</div></div>'}).join("")+"</div>"}
+function complaintsHtml(){var rows=spec.complaints||[];if(!rows.length)return "";
+ return '<h3>Complaints this v5 module fixes</h3><table class="v5table"><thead><tr><th>What users complain about</th><th>Fix here (working tool, not a promise)</th></tr></thead><tbody>'+
+ rows.map(function(r){return "<tr><td>"+h(r[0])+"</td><td>"+h(r[1])+"</td></tr>"}).join("")+"</tbody></table>"}
+function toolsTab(){var out=countsHtml();
+ out+='<div class="v5card"><strong>Everything is unlocked.</strong> <span class="v5muted">No plan, no seat price, no monthly cap, no ads, no branding added by v5. Your data stays in this browser and exports losslessly below.</span> '+
+ '<button type="button" class="v5btn small" data-v5="undo" '+(undoStack.length?"":"disabled")+'>↩ Undo last v5 change'+(undoStack.length?" ("+h(undoStack[undoStack.length-1].label)+")":"")+"</button></div>";
+ try{out+=(spec.toolsHtml&&spec.toolsHtml())||""}catch(e){out+='<p class="v5card">Tool error: '+h(e.message)+"</p>"}
+ out+=complaintsHtml();return out}
+function healthTab(){var out='<p class="v5muted">Real checks on your current data, each with a one-click fix where a safe fix exists. Every fix snapshots first, so Undo always works.</p>';
+ var items=[];try{items=(spec.health&&spec.health())||[]}catch(e){items=[{level:"bad",title:"Health check failed",detail:e.message}]}
+ if(!items.length)out+='<div class="v5card"><span class="v5tag ok">Healthy</span> No problems found in your data.</div>';
+ out+='<ul class="v5list">'+items.map(function(it,i){
+   return "<li><span class=\"v5tag "+(it.level==="bad"?"bad":it.level==="warn"?"warn":"ok")+'">'+h(it.level||"info")+'</span><span class="v5grow"><strong>'+h(it.title)+"</strong>"+(it.detail?'<br><span class="v5small v5muted">'+h(it.detail)+"</span>":"")+"</span>"+
+   (it.fix?'<button type="button" class="v5btn small primary" data-v5-fix="'+i+'">'+h(it.fixLabel||"Fix")+"</button>":"")+"</li>"}).join("")+"</ul>";
+ panel._health=items;return out}
+function exportTab(){var info=storageInfo();var ring=storeGet("snapshots",[]);
+ var out='<h3>Lossless export — nothing held back</h3><p class="v5muted">Full data as JSON (with checksum), plus spreadsheet and readable formats. No history window, no flattened relations, no export fee.</p><div class="v5row">'+
+ '<button type="button" class="v5btn primary" data-v5="exp-json">Download JSON (lossless)</button>'+
+ '<button type="button" class="v5btn" data-v5="exp-csv">Download CSV</button>'+
+ '<button type="button" class="v5btn" data-v5="exp-md">Download readable (.md)</button>'+
+ '<button type="button" class="v5btn" data-v5="copy-json">Copy JSON</button></div>';
+ out+='<h3>Import / restore</h3><p class="v5muted">Imports are validated (app match + checksum) and snapshot your current data first.</p>'+
+ '<label>Backup file (.json)<input type="file" accept=".json,application/json" data-v5-file></label>'+
+ '<label style="margin-top:.6rem">…or paste JSON<textarea data-v5-paste placeholder="{&quot;app&quot;:&quot;'+h(slug)+'&quot;,…}"></textarea></label>'+
+ '<div class="v5row" style="margin-top:.5rem"><button type="button" class="v5btn" data-v5="import-paste">Import pasted JSON</button></div><p class="v5small" data-v5-import-msg role="status"></p>';
+ out+='<h3>Data safety</h3><div class="v5card"><div class="v5row between" style="justify-content:space-between"><span>Browser storage used by this app</span><strong>'+fmtBytes(info.main)+" data · "+fmtBytes(info.total)+" total ("+info.pct+"% of ~5 MB)</strong></div>"+
+ '<div class="v5bar" role="img" aria-label="Storage '+info.pct+' percent"><i style="width:'+info.pct+'%"></i></div>'+
+ '<p class="v5small v5muted">Snapshots are taken automatically before every v5 change and import (last 5 kept). Clearing browser site data still deletes local data — download the JSON backup to keep a copy you own.</p>'+
+ '<div class="v5row"><button type="button" class="v5btn small" data-v5="snap-now">Take snapshot now</button>'+
+ '<button type="button" class="v5btn small" data-v5="undo" '+(undoStack.length?"":"disabled")+">↩ Undo</button></div></div>";
+ if(ring.length){out+='<h3>Snapshots</h3><ul class="v5list">'+ring.map(function(s,i){
+   return "<li><span class=\"v5grow\"><strong>"+h(s.label)+'</strong><br><span class="v5small v5muted">'+h(new Date(s.at).toLocaleString())+" · "+fmtBytes(JSON.stringify(s.data).length)+'</span></span><button type="button" class="v5btn small" data-v5-restore="'+i+'">Restore</button></li>'}).join("")+"</ul>"}
+ return out}
+function accessTab(){var p=getPrefs();var info=storageInfo();
+ var out='<h3>Accessibility</h3><p class="v5muted">Applies to the whole app immediately and is remembered on this device.</p>'+
+ PREFS.map(function(x){return '<label class="v5check"><input type="checkbox" data-v5-pref="'+x[0]+'" '+(p[x[0]]?"checked":"")+"> "+h(x[1])+"</label>"}).join("");
+ out+='<h3>Offline &amp; performance</h3><div class="v5card"><p><span class="v5tag '+(navigator.onLine?"ok":"warn")+'" data-v5-online>'+(navigator.onLine?"Online":"Offline")+'</span> '+
+ '<span class="v5muted">This file works fully offline — every v5 tool runs locally, no account, no server round-trip. Status updates live if your connection drops.</span></p>'+
+ '<div class="v5row"><button type="button" class="v5btn" data-v5="dl-standalone">Download a standalone copy of this app</button>'+
+ '<button type="button" class="v5btn" data-v5="perf">Measure render speed</button></div>'+
+ '<p class="v5small" data-v5-perf role="status"></p>'+
+ '<p class="v5small v5muted">Large lists in v5 are capped at 50 rows with “show more”, and search is debounced, so big workspaces stay responsive. Storage: '+fmtBytes(info.total)+" ("+info.pct+"%).</p></div>";
+ out+='<h3>Keyboard</h3><table class="v5table"><tbody>'+
+ "<tr><td><kbd>Alt</kbd>+<kbd>V</kbd></td><td>Open / close this v5 panel</td></tr>"+
+ "<tr><td><kbd>Esc</kbd></td><td>Close panel</td></tr>"+
+ "<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Move inside panel (focus is trapped while open)</td></tr></tbody></table>";
+ return out}
+function tabHtml(){if(currentTab==="health")return healthTab();if(currentTab==="export")return exportTab();
+ if(currentTab==="access")return accessTab();return toolsTab()}
+function refresh(){if(!panel)return;var body=panel.querySelector("[data-v5-body]");if(!body)return;
+ body.innerHTML=tabHtml();
+ panel.querySelectorAll("[data-v5-tab]").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-v5-tab")===currentTab?"true":"false")});
+ bindPanel();
+ if(currentTab==="tools"&&spec.mountTools){try{spec.mountTools(body,api)}catch(e){}}
+ if(currentTab==="health"&&spec.mountHealth){try{spec.mountHealth(body,api)}catch(e){}}}
+function bindPanel(){
+ panel.querySelectorAll("[data-v5-tab]").forEach(function(b){b.onclick=function(){currentTab=b.getAttribute("data-v5-tab");searchCap=50;refresh();
+   var nb=panel.querySelector('[data-v5-tab="'+currentTab+'"]');if(nb)nb.focus()}});
+ panel.querySelectorAll("[data-v5]").forEach(function(b){b.onclick=function(){var a=b.getAttribute("data-v5");
+   if(a==="undo")undo();
+   else if(a==="exp-json")download5(slug+"-v5-backup.json",JSON.stringify(exportJSON(),null,2),"application/json");
+   else if(a==="exp-csv"){var rows=[];try{rows=(spec.csvRows&&spec.csvRows())||[]}catch(e){}
+     download5(slug+"-v5-export.csv",toCSV5(rows),"text/csv;charset=utf-8")}
+   else if(a==="exp-md"){var md="";try{md=(spec.mdText&&spec.mdText())||""}catch(e){}
+     download5(slug+"-v5-export.md",md,"text/markdown;charset=utf-8")}
+   else if(a==="copy-json")copy5(JSON.stringify(exportJSON()),b);
+   else if(a==="snap-now"){snapshot("Manual snapshot");refresh();toast5("Snapshot saved.")}
+   else if(a==="import-paste"){var t=panel.querySelector("[data-v5-paste]");var msg=panel.querySelector("[data-v5-import-msg]");
+     try{var n=importJSON(t.value);msg.textContent="Imported ✓ ("+n+" data sections). Previous data was snapshotted."}
+     catch(e){msg.textContent="⚠ "+e.message}}
+   else if(a==="dl-standalone"){var html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+     download5(slug+"-standalone.html",html,"text/html;charset=utf-8");toast5("Standalone copy downloaded — it works offline as-is.")}
+   else if(a==="perf"){var out=panel.querySelector("[data-v5-perf]");var times=[];
+     for(var i=0;i<5;i++){var t0=performance.now();rerenderApp();times.push(performance.now()-t0)}
+     times.sort(function(x,y){return x-y});var med=times[2];
+     out.textContent="Median full re-render: "+med.toFixed(1)+" ms over 5 runs ("+(med<50?"fast":med<150?"OK":"heavy — consider archiving old items")+") with your current data."}
+ }});
+ panel.querySelectorAll("[data-v5-fix]").forEach(function(b){b.onclick=function(){var it=(panel._health||[])[+b.getAttribute("data-v5-fix")];
+   if(it&&it.fix)mutate(it.fixLabel||it.title,function(d){it.fix(d)})}});
+ panel.querySelectorAll("[data-v5-restore]").forEach(function(b){b.onclick=function(){restoreSnapshot(+b.getAttribute("data-v5-restore"))}});
+ panel.querySelectorAll("[data-v5-pref]").forEach(function(c){c.onchange=function(){var p=getPrefs();p[c.getAttribute("data-v5-pref")]=c.checked;storeSet("a11y",p);applyPrefs();announce("Accessibility preference saved")}});
+ var file=panel.querySelector("[data-v5-file]");
+ if(file)file.onchange=function(){var f=file.files&&file.files[0];if(!f)return;var msg=panel.querySelector("[data-v5-import-msg]");
+   f.text().then(function(text){try{var n=importJSON(text);msg.textContent="Imported ✓ ("+n+" sections). Previous data was snapshotted."}
+     catch(e){msg.textContent="⚠ "+e.message}});};
+}
+function openPanel(){if(overlay){closePanel();return}
+ lastFocus=document.activeElement;
+ overlay=document.createElement("div");overlay.className="v5overlay";
+ overlay.innerHTML='<section class="v5panel" role="dialog" aria-modal="true" aria-label="'+h(appName)+' v5 fixes and tools">'+
+ '<div class="v5row" style="justify-content:space-between"><div><h2>'+h(appName)+' v5 — fixes &amp; power tools</h2>'+
+ '<p class="v5muted" style="margin:0">Free · MIT · offline · no caps, no paywall, no ads. '+(spec.intro?h(spec.intro):"")+'</p></div>'+
+ '<button type="button" class="v5btn" data-v5-close aria-label="Close v5 panel">✕ Close</button></div>'+
+ '<div class="v5tabs" role="tablist" aria-label="v5 sections">'+
+ [["tools","Tools"],["health","Health & fixes"],["export","Export & safety"],["access","Access & offline"]].map(function(t){
+   return '<button type="button" role="tab" data-v5-tab="'+t[0]+'" aria-selected="'+(currentTab===t[0])+'">'+t[1]+"</button>"}).join("")+"</div>"+
+ '<div data-v5-body></div></section>';
+ document.body.appendChild(overlay);panel=overlay.querySelector(".v5panel");
+ overlay.addEventListener("mousedown",function(e){if(e.target===overlay)closePanel()});
+ panel.querySelector("[data-v5-close]").onclick=closePanel;
+ panel.addEventListener("keydown",function(e){
+   if(e.key==="Escape"){e.preventDefault();closePanel();return}
+   if(e.key!=="Tab")return;
+   var f=panel.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])');
+   var list=[].filter.call(f,function(el){return !el.disabled&&el.offsetParent!==null});
+   if(!list.length)return;var first=list[0],last=list[list.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
+ refresh();
+ var closeBtn=panel.querySelector("[data-v5-close]");if(closeBtn)closeBtn.focus();
+ announce(appName+" v5 panel open")}
+function closePanel(){if(!overlay)return;overlay.remove();overlay=null;panel=null;
+ if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function init(){
+ liveEl=document.createElement("div");liveEl.className="v5live";liveEl.setAttribute("aria-live","polite");document.body.appendChild(liveEl);
+ var fab=document.createElement("button");fab.type="button";fab.className="v5fab";fab.textContent="✦ v5 fixes";
+ fab.setAttribute("aria-label","Open "+appName+" v5 fixes and power tools (Alt+V)");
+ fab.onclick=openPanel;document.body.appendChild(fab);
+ document.addEventListener("keydown",function(e){
+   if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==="v"||e.key==="V")){e.preventDefault();openPanel()}});
+ window.addEventListener("online",function(){announce("Back online — nothing to sync, your data never left this device.");refresh()});
+ window.addEventListener("offline",function(){announce("You are offline. "+appName+" keeps working fully.");refresh()});
+ /* first-run safety snapshot so there is always a restore point */
+ if(!storeGet("snapshots",[]).length&&data())snapshot("v5 first-run restore point");
+}
+api.open=openPanel;api.close=closePanel;api.refresh=refresh;
+window.__APP_V5__={version:5,app:slug,api:api,spec:spec,open:openPanel,close:closePanel,refresh:refresh,undo:undo,
+ exportJSON:exportJSON,importJSON:importJSON,storageInfo:storageInfo,checksum:checksum};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+</script>
+<!-- /AppForge v5 -->
+</body>
+</html>

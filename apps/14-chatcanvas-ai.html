@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ChatCanvas — AI chat with your own endpoint. A free, offline, single-file AppForge app.">
+<title>ChatCanvas — AppForge</title>
+<style>:root{--accent:#0e7490}
+:root{--bg:#f6f3ec;--panel:#fffdf8;--inset:#efe9dc;--ink:#171a21;--muted:#5c6270;--line:#ddd5c4;--danger:#b42318;--ok:#12805c;--radius:14px;--shadow:0 1px 2px rgba(23,26,33,.05),0 12px 30px rgba(23,26,33,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.55}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.15;margin:.2em 0 .45em}h1{font-size:clamp(1.55rem,3vw,2.2rem)}h2{font-size:1.25rem}h3{font-size:1.02rem}
+a{color:var(--accent)}:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:99}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.8rem;padding:.55rem 1rem;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.mono{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:var(--accent);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.03em;flex:none}
+.brand strong{display:block;letter-spacing:-.02em;line-height:1.1}.brand span{color:var(--muted);font-size:.78rem}
+.top .spacer{flex:1}.pill{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:.3rem .7rem;font-size:.82rem;font-weight:650;min-height:36px}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 57px)}
+nav.side{padding:1rem .75rem;border-right:1px solid var(--line);background:#f0ebdf;position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto}
+nav.side h2{font-size:.7rem;text-transform:uppercase;letter-spacing:.11em;color:var(--muted);margin:.4rem .5rem .5rem}
+.nav-item{display:flex;width:100%;gap:.55rem;align-items:center;text-align:left;border:1px solid transparent;background:transparent;padding:.45rem .6rem;border-radius:10px;cursor:pointer;color:var(--ink);min-height:44px;font:inherit;font-size:.94rem}
+.nav-item:hover{background:var(--panel);border-color:var(--line)}.nav-item.active{background:var(--ink);color:#fff;font-weight:700}
+.nav-item .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}.nav-item.active .dot{background:#fff}
+main{padding:1.4rem;max-width:1240px;width:100%;margin:0 auto}
+.hero{background:var(--ink);color:#f7f4ec;border-radius:20px;padding:1.5rem 1.6rem;margin-bottom:1rem;box-shadow:var(--shadow);border-top:5px solid var(--accent)}
+.hero .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:800;color:color-mix(in srgb,var(--accent) 45%,#fff);margin:0 0 .35rem}
+.hero p{color:#d6d9e0;max-width:820px;margin:.2rem 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem;box-shadow:0 1px 2px rgba(23,26,33,.04);margin-bottom:1rem}
+.card.flush{padding:0;overflow:hidden}.card.flush>.pad{padding:1.05rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:.85rem .95rem}
+.stat b{font-size:1.55rem;letter-spacing:-.03em;display:block;line-height:1.1}.stat span{color:var(--muted);font-size:.82rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,#fff)}.btn.small{min-height:38px;padding:.3rem .7rem;font-size:.88rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}.small{font-size:.86rem}.tag{display:inline-flex;padding:.12rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,#fff);color:color-mix(in srgb,var(--accent) 80%,#000);font-size:.76rem;font-weight:700;border:1px solid color-mix(in srgb,var(--accent) 28%,#fff)}
+.tag.grey{background:var(--inset);color:var(--muted);border-color:var(--line)}.tag.bad{background:#fdecea;color:var(--danger);border-color:#f3c2bd}.tag.good{background:#e6f4ee;color:var(--ok);border-color:#bfe3d2}
+label{display:block;font-weight:650;font-size:.88rem;margin:.7rem 0 .3rem}
+input,select,textarea{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}input[type=checkbox],input[type=radio]{width:20px;min-height:20px;accent-color:var(--accent)}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin-bottom:1rem}.toolbar .field{flex:1;min-width:160px}.toolbar label{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+.progress{height:10px;background:var(--inset);border-radius:999px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+.bars{display:flex;align-items:end;gap:.5rem;height:130px;padding-top:.5rem}.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;justify-content:end}
+.bar i{display:block;width:100%;max-width:44px;background:var(--accent);border-radius:6px 6px 0 0;min-height:3px}.bar span{font-size:.72rem;color:var(--muted)}
+.list{display:grid;gap:.55rem}.item{display:flex;gap:.7rem;align-items:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:.65rem .8rem;text-align:left;width:100%;font:inherit;color:var(--ink)}
+button.item{cursor:pointer;min-height:44px}button.item:hover{border-color:var(--accent)}.item.active{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.avatar{width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,#fff);color:color-mix(in srgb,var(--accent) 82%,#000);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex:none;position:relative}
+.presence{width:11px;height:11px;border-radius:50%;background:#22a06b;border:2px solid #fff;position:absolute;right:-1px;bottom:-1px}.presence.away{background:#d97706}.presence.off{background:#b6bcc7}
+.msg{border:1px solid var(--line);background:#fff;border-radius:12px;padding:.7rem .85rem;margin-bottom:.55rem}.msg.me{border-color:color-mix(in srgb,var(--accent) 45%,#fff);background:color-mix(in srgb,var(--accent) 6%,#fff)}
+.msg .meta{font-size:.78rem;color:var(--muted);display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+pre{background:#14171d;color:#e8eaf0;border-radius:10px;padding:.85rem;overflow:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:var(--inset);padding:.08rem .35rem;border-radius:6px}
+.kbd{font-family:ui-monospace,monospace;background:var(--inset);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:.05rem .4rem;font-size:.82rem}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.modal-back{position:fixed;inset:0;background:rgba(20,22,28,.55);z-index:70;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal{background:var(--panel);border-radius:16px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:1.3rem;box-shadow:var(--shadow)}
+.split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:1rem;align-items:start}
+.choice{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:.8rem 1rem;min-height:52px;font:inherit;cursor:pointer;margin-bottom:.55rem}
+.choice:hover{border-color:var(--accent)}.choice.right{border-color:var(--ok);background:#e9f6f0}.choice.wrong{border-color:var(--danger);background:#fdecea}
+.notice{border:1px solid color-mix(in srgb,var(--accent) 35%,#fff);background:color-mix(in srgb,var(--accent) 7%,#fff);border-radius:12px;padding:.8rem 1rem;margin-bottom:1rem}
+.warn{border-color:#ecc9a3;background:#fdf3e3}
+details{border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem;background:#fff;margin-bottom:.6rem}summary{cursor:pointer;font-weight:700;min-height:32px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav.side{position:sticky;top:57px;height:auto;display:flex;gap:.35rem;overflow-x:auto;padding:.5rem;border-right:0;border-bottom:1px solid var(--line);z-index:25}
+nav.side h2{display:none}.nav-item{width:auto;white-space:nowrap}main{padding:1rem .8rem 2.5rem}.split{grid-template-columns:1fr}.brand span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+
+<style id="appforge-v3-style">
+.v3bar{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,720px)}
+.v3bar button,.v3panel button{min-height:44px;border:1px solid #1c1917;border-radius:999px;background:#fffdf7;color:#1c1917;padding:9px 13px;font:700 13px system-ui;box-shadow:0 8px 24px #0002;cursor:pointer}
+.v3bar button:focus-visible,.v3panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v3panel{position:fixed;inset:auto 14px 70px auto;z-index:9999;width:min(94vw,520px);max-height:78vh;overflow:auto;background:#fffdf7;color:#1c1917;border:1px solid #1c1917;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0004;font:15px/1.5 system-ui}
+.v3panel h2{margin:0 40px 8px 0;font-size:22px}.v3panel input{width:100%;min-height:44px;border:1px solid #78716c;border-radius:12px;padding:10px;margin:8px 0}
+.v3close{position:absolute;right:12px;top:12px}.v3list{display:grid;gap:7px}.v3list button{text-align:left;border-radius:12px;box-shadow:none}
+.v3check{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #e7e5e4}.v3muted{color:#57534e}
+.v3tour{outline:4px solid #f59e0b!important;outline-offset:4px!important;scroll-margin:90px}
+html.v3-large{font-size:18px}html.v3-contrast body{filter:contrast(1.18)}html.v3-motion *{transition:none!important;animation:none!important}
+@media print{.v3bar,.v3panel{display:none!important}body{background:#fff!important}}
+@media(max-width:640px){.v3bar{left:8px;right:8px;bottom:8px}.v3bar button{padding:8px 10px}.v3panel{right:8px;left:8px;width:auto;bottom:118px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="top">
+  <span class="mono" aria-hidden="true">CC</span>
+  <div class="brand"><strong>ChatCanvas</strong><span>AI chat with your own endpoint</span></div>
+  <div class="spacer"></div>
+  <span class="pill" id="top-pill">Offline-ready · local data</span>
+</header>
+<div class="layout">
+  <nav class="side" id="nav" aria-label="App views"></nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const SLUG='chatcanvas', TITLE='ChatCanvas';
+
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtDate=iso=>{if(!iso)return '—';const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});};
+const fmtTime=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});};
+const money=(cents,cur='EUR')=>new Intl.NumberFormat('en-GB',{style:'currency',currency:cur}).format((Number(cents)||0)/100);
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const KEY='appforge-v2-'+SLUG;
+let S=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function loadState(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&d.__v===2){S=d;return;}}}catch(e){}S=seed();save();}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400);}
+function download(name,text,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsText(file);});}
+async function copyText(text,label='Copied to clipboard'){try{await navigator.clipboard.writeText(text);toast(label);}catch(e){toast('Copy failed — select the text manually.');}}
+function openModal(html){$('#modal-root').innerHTML='<div class="modal-back" data-act="modal-back"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';const f=$('.modal input,.modal textarea,.modal select,.modal button');if(f)f.focus();}
+function closeModal(){$('#modal-root').innerHTML='';}
+function statCard(label,value,sub=''){return '<div class="stat"><b>'+esc(value)+'</b><span>'+esc(label)+(sub?' · '+esc(sub):'')+'</span></div>';}
+function barChart(data){const max=Math.max(1,...data.map(d=>d.value));return '<div class="bars" role="img" aria-label="Bar chart: '+esc(data.map(d=>d.label+' '+d.value).join(', '))+'">'+data.map(d=>'<div class="bar"><span>'+esc(d.value)+'</span><i style="height:'+Math.max(3,Math.round(d.value/max*78))+'%"></i><span>'+esc(d.label)+'</span></div>').join('')+'</div>';}
+function hero(eyebrow,title,text){return '<section class="hero"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(title)+'</h1><p>'+esc(text)+'</p></section>';}
+function progressBar(pct){return '<div class="progress" role="progressbar" aria-valuenow="'+Math.round(pct)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>';}
+function helpHTML(parity,backend,shortcuts){
+ return hero('Help & honest limits','What works here — and what needs a backend','Everything on this page runs locally in one file, offline, with your data in this browser (localStorage key '+KEY+'). Nothing is sent anywhere unless you explicitly configure an endpoint and press a send/test button.')
+ +'<div class="card"><h2>Parity map</h2><div class="table-wrap"><table><thead><tr><th>Capability</th><th>Status in this file</th><th>Notes</th></tr></thead><tbody>'
+ +parity.map(r=>'<tr><td><strong>'+esc(r[0])+'</strong></td><td><span class="tag '+(r[1]==='Works'?'good':r[1]==='Partial'?'':'bad')+'">'+esc(r[1])+'</span></td><td>'+esc(r[2])+'</td></tr>').join('')
+ +'</tbody></table></div></div>'
+ +'<div class="card"><h2>Backend / going further</h2>'+backend+'</div>'
+ +'<div class="card"><h2>Keyboard shortcuts</h2><div class="table-wrap"><table><tbody>'
+ +[['/','Focus the search box'],['Alt + 1…9','Switch view'],['?','Open this help'],['Esc','Close dialog'],...(shortcuts||[])].map(r=>'<tr><td><span class="kbd">'+esc(r[0])+'</span></td><td>'+esc(r[1])+'</td></tr>').join('')
+ +'</tbody></table></div><p class="muted small">Free and open: MIT-licensed original code, no accounts, no tracking, no external assets. Export your data any time from Settings.</p></div>';
+}
+function dataToolsHTML(extra=''){
+ return '<div class="card"><h2>Your data</h2><p class="muted">Stored only in this browser under <code>'+KEY+'</code>. Export before clearing browser data. API keys are never stored here — they live in session storage only and vanish when the tab closes.</p><div class="row">'
+ +'<button class="btn" data-act="export-json">Export JSON</button>'
+ +'<label class="btn" style="margin:0">Import JSON<input type="file" accept="application/json,.json" data-change="import-json" hidden></label>'
+ +extra+'<button class="btn danger" data-act="reset-data">Reset to sample data</button></div></div>';
+}
+function settingsShell(inner){return hero('Settings','Make it yours','Preferences save instantly to this browser.')+inner+dataToolsHTML(window.__extraDataTools||'');}
+const COMMON_ACT={
+ 'nav':el=>{S.ui.view=el.dataset.view;save();render();window.scrollTo(0,0);},
+ 'export-json':()=>download(SLUG+'-export.json',JSON.stringify(S,null,2)),
+ 'reset-data':()=>{if(confirm('Replace all local data with the original sample data?')){S=seed();save();render();toast('Sample data restored.');}},
+ 'close-modal':()=>closeModal(),
+ 'modal-back':(el,ev)=>{if(ev.target===el)closeModal();},
+};
+const COMMON_CHG={
+ 'import-json':async el=>{const f=el.files[0];if(!f)return;try{const d=JSON.parse(await readFile(f));if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('bad');d.__v=2;d.ui=d.ui||{view:'dashboard'};S=d;save();render();toast('Import complete.');}catch(e){toast('That file is not a valid export.');}el.value='';},
+};
+function render(){
+ document.title=TITLE+' — AppForge';
+ $('#nav').innerHTML='<h2>Views</h2>'+VIEWS.map((v,i)=>'<button class="nav-item'+(S.ui.view===v.id?' active':'')+'" data-act="nav" data-view="'+v.id+'" aria-current="'+(S.ui.view===v.id)+'"><span class="dot"></span>'+esc(v.label)+'</button>').join('')
+  +'<h2 style="margin-top:1.2rem">Local-first</h2><p class="small muted" style="padding:0 .5rem">One file. Works offline.<br>Data stays in this browser.</p>';
+ $('#view').innerHTML=renderView(S.ui.view);
+ if(window.__afterRender)window.__afterRender();
+}
+function boot(){
+ loadState(); if(!S.ui)S.ui={view:'dashboard'};
+ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el)return;const fn=(window.ACT&&ACT[el.dataset.act])||COMMON_ACT[el.dataset.act];if(fn)fn(el,ev);});
+ document.addEventListener('change',ev=>{const el=ev.target.closest('[data-change]');if(!el)return;const fn=(window.CHG&&CHG[el.dataset.change])||COMMON_CHG[el.dataset.change];if(fn)fn(el,ev);});
+ document.addEventListener('input',ev=>{const el=ev.target.closest('[data-input]');if(!el)return;const fn=window.INP&&INP[el.dataset.input];if(fn)fn(el,ev);});
+ document.addEventListener('submit',ev=>{const el=ev.target.closest('[data-form]');if(!el)return;ev.preventDefault();const fn=window.FORM&&FORM[el.dataset.form];if(fn)fn(el,new FormData(el),ev);});
+ document.addEventListener('keydown',ev=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||'');
+  if(ev.key==='Escape')closeModal();
+  if(typing)return;
+  if(ev.key==='/'){const s=$('[data-search]');if(s){ev.preventDefault();s.focus();}}
+  else if(ev.key==='?'){S.ui.view='help';save();render();}
+  else if(ev.altKey&&/^[1-9]$/.test(ev.key)){const v=VIEWS[Number(ev.key)-1];if(v){S.ui.view=v.id;save();render();}}
+  else if(window.__keys)window.__keys(ev);
+ });
+ render();
+ if(window.__onBoot)window.__onBoot();
+}
+
+
+const VIEWS=[{id:'dashboard',label:'Dashboard'},{id:'chat',label:'Chat'},{id:'library',label:'Prompt library'},{id:'usage',label:'Usage & cost'},{id:'settings',label:'Model settings'},{id:'help',label:'Help & limits'}];
+function estimateTokens(text){const t=String(text||'');if(!t)return 0;const words=t.trim().split(/\s+/).length;return Math.max(1,Math.round(Math.max(words*1.33,t.length/4)));}
+function costEstimate(inTok,outTok,priceIn,priceOut){return (inTok/1e6)*(priceIn||0)+(outTok/1e6)*(priceOut||0);}
+function titleFrom(text){const t=String(text||'').trim().replace(/\s+/g,' ');return t.length>42?t.slice(0,42)+'…':(t||'New conversation');}
+function renderMarkdown(md){
+ let src=esc(String(md||''));
+ const blocks=[];
+ src=src.replace(/```(\w*)\n([\s\S]*?)```/g,(m,lang,code)=>{blocks.push('<div style="position:relative"><button class="btn small" style="position:absolute;right:.5rem;top:.5rem" data-act="copy-code" data-code="'+encodeURIComponent(code.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'"))+'">Copy</button><pre><code>'+code+'</code></pre></div>');return '\u0001'+(blocks.length-1)+'\u0001';});
+ src=src.replace(/`([^`]+)`/g,'<code>$1</code>')
+  .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+  .replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>')
+  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+  .replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h2>$1</h2>')
+  .replace(/^&gt; (.+)$/gm,'<blockquote style="border-left:3px solid var(--accent);margin:.5rem 0;padding-left:.8rem;color:var(--muted)">$1</blockquote>');
+ const lines=src.split('\n');let html='',inList=false;
+ for(const line of lines){
+  const li=line.match(/^\s*(?:[-*]|\d+\.)\s+(.+)$/);
+  if(li){if(!inList){html+='<ul>';inList=true;}html+='<li>'+li[1]+'</li>';continue;}
+  if(inList){html+='</ul>';inList=false;}
+  if(!line.trim())continue;
+  if(/^<h[23]>/.test(line)||/^\u0001\d+\u0001$/.test(line.trim())||/^<blockquote/.test(line))html+=line;
+  else html+='<p style="margin:.45rem 0">'+line+'</p>';
+ }
+ if(inList)html+='</ul>';
+ return html.replace(/\u0001(\d+)\u0001/g,(m,i)=>blocks[Number(i)]);
+}
+function localAssistant(prompt, history){
+ const p=prompt.toLowerCase();
+ if(/\b(hello|hi|hey)\b/.test(p)&&p.length<30)return 'Hello. I am the **local fallback assistant** — I run entirely in this file, so I am honest about my limits: I can summarise text you paste, extract action items, draft outlines and explain how to connect a real model in **Model settings**. What would you like to do?';
+ if(p.includes('summar')||p.includes('tl;dr')){const body=prompt.replace(/^[^:]*:/,'').trim();const sentences=body.split(/(?<=[.!?])\s+/).filter(s=>s.length>25);
+   if(sentences.length<2)return 'Paste the text after a colon, like `Summarise: <your text>`, and I will extract the key sentences locally.';
+   const freq={};body.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).forEach(w=>{if(w.length>3)freq[w]=(freq[w]||0)+1;});
+   const scored=sentences.map(s=>({s,score:s.toLowerCase().split(/\s+/).reduce((n,w)=>n+(freq[w.replace(/[^a-z]/g,'')]||0),0)}));
+   return '**Extractive summary (local, no model):**\n\n'+scored.sort((a,b)=>b.score-a.score).slice(0,3).map(x=>'- '+x.s.trim()).join('\n');}
+ if(p.includes('todo')||p.includes('action item')||p.includes('task')){const lines=prompt.split('\n').filter(l=>/\b(will|need|must|todo|action|send|call|book|pay|finish)\b/i.test(l));
+   return lines.length?'**Possible action items found:**\n\n'+lines.map(l=>'- '+l.trim()).join('\n'):'I could not spot action items. Paste meeting notes and ask again — I look for commitment language like “will”, “need to”, “send”.';}
+ if(p.includes('outline')||p.includes('plan')){const topic=prompt.replace(/.*?(outline|plan)( for| about)?/i,'').trim()||'your topic';
+   return '**Outline for '+topic+':**\n\n1. **Hook** — the problem in one sentence\n2. **Context** — why it matters now\n3. **Core points** — three supporting arguments\n4. **Example** — one concrete case\n5. **Call to action** — the single next step\n\nConnect a real model in Model settings for a full draft.';}
+ if(p.includes('code')||p.includes('function'))return 'I cannot write reliable code offline — that needs a real model. Add any OpenAI-compatible endpoint in **Model settings** (key stays in session storage only) and I will stream real answers here. Meanwhile, here is the shape of a good request:\n\n```text\nWrite a function that … Input: … Output: … Edge cases: …\n```';
+ if(p.includes('thank'))return 'You are welcome. Anything else?';
+ const lastUser=(history||[]).filter(m=>m.role==='user').length;
+ return 'I am running in **local fallback mode** (no model connected), so I will not pretend to know that. I *can*:\n\n- **Summarise** pasted text — `Summarise: …`\n- **Extract action items** from notes\n- **Draft an outline** — `Outline for …`\n\nFor real answers, open **Model settings** and add an OpenAI-compatible endpoint. Your key is kept in session storage only and sent only to the endpoint you choose.'+(lastUser>2?'\n\n(You have sent '+lastUser+' messages in this thread — connecting a model will make this far more useful.)':'');
+}
+window.__CORE__={estimateTokens,costEstimate,titleFrom,renderMarkdown,localAssistant};
+
+function seed(){
+ const now=new Date().toISOString();
+ const mk=(title,folder,msgs)=>({id:uid('conv'),title,folder,created:now,updated:now,model:'local-fallback',messages:msgs.map(m=>({id:uid('m'),role:m[0],content:m[1],at:now}))});
+ return{__v:2,ui:{view:'dashboard',q:'',folder:'all',sort:'recent',activeConv:null},
+  folders:['Work','Personal','Ideas'],
+  conversations:[
+   mk('Welcome to ChatCanvas','Personal',[['assistant','Welcome. This chat works **offline** with a local fallback assistant. Connect any OpenAI-compatible endpoint in **Model settings** for real streaming answers — your key never leaves session storage.'],['user','Summarise: Local-first software keeps data on the user device. It works without a network connection. Sync can be added later with explicit consent. Privacy improves because nothing is uploaded by default.'],['assistant','**Extractive summary (local, no model):**\n\n- Local-first software keeps data on the user device.\n- Privacy improves because nothing is uploaded by default.']]),
+   mk('Product launch outline','Work',[['user','Outline for a launch post about a notes app'],['assistant','**Outline for a launch post:**\n\n1. **Hook** — the problem in one sentence\n2. **Context** — why it matters now\n3. **Core points** — three supporting arguments\n4. **Example** — one concrete case\n5. **Call to action** — the single next step']]),
+   mk('Weekend trip ideas','Personal',[['user','Help me plan a slow weekend'],['assistant','I am in **local fallback mode**, so treat this as a starter: pick one anchor activity per day, leave gaps, and book only what sells out. Connect a model for a detailed itinerary.']]),
+  ],
+  prompts:[
+   {id:uid('pr'),title:'Explain like I am busy',category:'Learning',body:'Explain {{topic}} in 5 bullet points, then one analogy, then one common misconception.',fav:true,uses:12},
+   {id:uid('pr'),title:'Code review',category:'Coding',body:'Review this code for bugs, security issues and readability. Be specific and rank findings by severity:\n\n{{code}}',fav:true,uses:8},
+   {id:uid('pr'),title:'Email rewrite',category:'Writing',body:'Rewrite this email to be {{tone}} and half the length, keeping every fact:\n\n{{email}}',fav:false,uses:5},
+   {id:uid('pr'),title:'Decision helper',category:'Thinking',body:'I am deciding between {{option_a}} and {{option_b}}. List pros, cons, hidden costs and the one question that decides it.',fav:false,uses:3},
+   {id:uid('pr'),title:'Meeting to actions',category:'Work',body:'Turn these notes into decisions, owners and deadlines:\n\n{{notes}}',fav:false,uses:6},
+   {id:uid('pr'),title:'Brainstorm angles',category:'Ideas',body:'Give me 10 non-obvious angles on {{topic}}, each in one line, ranked by originality.',fav:false,uses:2},
+  ],
+  settings:{endpoint:'https://api.openai.com/v1',model:'gpt-4o-mini',temperature:0.7,system:'You are a helpful assistant. Answer clearly and honestly.',priceIn:0.15,priceOut:0.6,stream:true},
+  usage:[{date:today(),inTok:1240,outTok:860,model:'local-fallback'}],
+  attachments:[]};
+}
+function activeConv(){return S.conversations.find(c=>c.id===S.ui.activeConv)||S.conversations[0]||null;}
+function convTokens(c){return c.messages.reduce((n,m)=>n+estimateTokens(m.content),0);}
+let streaming=false;
+async function sendMessage(text){
+ const conv=activeConv();if(!conv||streaming)return;
+ conv.messages.push({id:uid('m'),role:'user',content:text,at:new Date().toISOString()});
+ if(conv.messages.filter(m=>m.role==='user').length===1)conv.title=titleFrom(text);
+ conv.updated=new Date().toISOString();save();render();
+ const key=sessionStorage.getItem('chatcanvas-key')||'';
+ const useRemote=key&&S.settings.endpoint;
+ const reply={id:uid('m'),role:'assistant',content:'',at:new Date().toISOString(),model:useRemote?S.settings.model:'local-fallback'};
+ conv.messages.push(reply);streaming=true;render();
+ const inTok=conv.messages.slice(0,-1).reduce((n,m)=>n+estimateTokens(m.content),0);
+ try{
+  if(useRemote){
+   const res=await fetch(S.settings.endpoint.replace(/\/$/,'')+'/chat/completions',{method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:JSON.stringify({model:S.settings.model,temperature:S.settings.temperature,stream:!!S.settings.stream,
+     messages:[{role:'system',content:S.settings.system},...conv.messages.slice(0,-1).map(m=>({role:m.role,content:m.content}))]})});
+   if(!res.ok)throw new Error('Endpoint returned '+res.status+': '+(await res.text()).slice(0,220));
+   if(S.settings.stream&&res.body){
+    const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});
+     const parts=buf.split('\n');buf=parts.pop();
+     for(const line of parts){const t=line.trim();if(!t.startsWith('data:'))continue;const data=t.slice(5).trim();if(data==='[DONE]')continue;
+      try{const j=JSON.parse(data);const delta=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(delta){reply.content+=delta;render();}}catch(e){}}}
+   }else{const j=await res.json();reply.content=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'(empty response)';}
+  }else{
+   const full=localAssistant(text,conv.messages);
+   // typewriter for local reply, honest label kept in content
+   for(let i=0;i<full.length;i+=14){reply.content=full.slice(0,i+14);render();await new Promise(r=>setTimeout(r,12));}
+   reply.content=full;
+  }
+ }catch(err){reply.content='**Request failed.** '+err.message+'\n\nNothing was faked: check the endpoint, model name and key in Model settings, or clear the key to use the local fallback.';reply.error=true;}
+ streaming=false;conv.updated=new Date().toISOString();
+ const outTok=estimateTokens(reply.content);
+ const u=S.usage.find(x=>x.date===today()&&x.model===reply.model);
+ if(u){u.inTok+=inTok;u.outTok+=outTok;}else S.usage.push({date:today(),inTok,outTok,model:reply.model});
+ save();render();
+}
+function renderView(v){
+ const keySet=!!sessionStorage.getItem('chatcanvas-key');
+ if(v==='dashboard'){
+  const totalMsgs=S.conversations.reduce((n,c)=>n+c.messages.length,0);
+  const totalTok=S.conversations.reduce((n,c)=>n+convTokens(c),0);
+  return hero('ChatCanvas','Your conversations, your keys, your machine','Chat offline with an honest local assistant, or connect any OpenAI-compatible endpoint. Keys live in session storage only.')
+  +'<div class="stats">'+statCard('Conversations',S.conversations.length)+statCard('Messages',totalMsgs)+statCard('Est. tokens',totalTok.toLocaleString())+statCard('Mode',keySet?'Remote model':'Local fallback')+statCard('Saved prompts',S.prompts.length)+'</div>'
+  +'<div class="grid2"><div class="card"><h2>Recent conversations</h2><div class="list">'
+  +S.conversations.slice().sort((a,b)=>b.updated.localeCompare(a.updated)).slice(0,5).map(c=>'<button class="item" data-act="open-conv" data-id="'+c.id+'"><span class="avatar">'+initials(c.title)+'</span><span class="grow"><strong>'+esc(c.title)+'</strong><br><span class="small muted">'+esc(c.folder)+' · '+c.messages.length+' messages · '+fmtTime(c.updated)+'</span></span></button>').join('')
+  +'</div><button class="btn primary" style="margin-top:.8rem" data-act="new-conv">New conversation</button></div>'
+  +'<div class="card"><h2>'+(keySet?'Remote model connected':'Local fallback active')+'</h2><p class="muted">'+(keySet?'Answers stream from <code>'+esc(S.settings.endpoint)+'</code> using model <code>'+esc(S.settings.model)+'</code>.':'No API key in this session, so replies come from the built-in local assistant. It summarises, extracts actions and outlines — and says so, instead of pretending to be a model.')+'</p><button class="btn" data-act="nav" data-view="settings">Model settings</button></div></div>';
+ }
+ if(v==='chat'){
+  let list=S.conversations.filter(c=>(S.ui.folder==='all'||c.folder===S.ui.folder)&&(c.title+' '+c.messages.map(m=>m.content).join(' ')).toLowerCase().includes(S.ui.q.toLowerCase()));
+  list=list.slice().sort((a,b)=>S.ui.sort==='title'?a.title.localeCompare(b.title):b.updated.localeCompare(a.updated));
+  const conv=activeConv();
+  return '<div class="split"><div class="card"><div class="row between"><h2>Chats</h2><button class="btn primary small" data-act="new-conv">New</button></div>'
+  +'<label for="cq">Search</label><input id="cq" data-search data-input="q" value="'+esc(S.ui.q)+'" placeholder="Search chats…  ( / )">'
+  +'<label for="cfold">Folder</label><select id="cfold" data-change="folder"><option value="all">All folders</option>'+S.folders.map(f=>'<option'+(S.ui.folder===f?' selected':'')+'>'+esc(f)+'</option>').join('')+'</select>'
+  +'<label for="csort">Sort</label><select id="csort" data-change="sort"><option value="recent"'+(S.ui.sort==='recent'?' selected':'')+'>Most recent</option><option value="title"'+(S.ui.sort==='title'?' selected':'')+'>Title</option></select>'
+  +'<div class="list" style="margin-top:.8rem">'+list.map(c=>'<button class="item'+(conv&&c.id===conv.id?' active':'')+'" data-act="open-conv" data-id="'+c.id+'"><span class="grow"><strong>'+esc(c.title)+'</strong><br><span class="small muted">'+esc(c.folder)+' · '+c.messages.length+' msgs</span></span></button>').join('')+'</div>'
+  +'<form data-form="new-folder" style="margin-top:.8rem"><label for="nf">New folder</label><div class="row"><input id="nf" name="name" class="grow" placeholder="Folder name"><button class="btn small" type="submit">Add</button></div></form></div>'
+  +'<div class="card">'+(conv?'<div class="row between"><div><h2 style="margin:0">'+esc(conv.title)+'</h2><span class="small muted">'+esc(conv.folder)+' · ~'+convTokens(conv).toLocaleString()+' tokens · '+(keySet?esc(S.settings.model):'local fallback')+'</span></div>'
+    +'<div class="row"><button class="btn small" data-act="rename-conv">Rename</button><button class="btn small" data-act="branch-conv">Branch</button><button class="btn small" data-act="export-md">Export .md</button><button class="btn danger small" data-act="del-conv">Delete</button></div></div>'
+    +'<label for="movef">Move to folder</label><select id="movef" data-change="move-folder">'+S.folders.map(f=>'<option'+(conv.folder===f?' selected':'')+'>'+esc(f)+'</option>').join('')+'</select>'
+    +'<div style="margin-top:1rem" aria-live="polite">'+conv.messages.map(m=>'<div class="msg'+(m.role==='user'?' me':'')+'"><div class="meta"><strong>'+(m.role==='user'?'You':'Assistant')+'</strong><span>'+fmtTime(m.at)+'</span>'+(m.model?'<span class="tag grey">'+esc(m.model)+'</span>':'')+'<span>~'+estimateTokens(m.content)+' tok</span>'
+      +'<span class="grow"></span><button class="btn small" data-act="copy-msg" data-id="'+m.id+'">Copy</button>'
+      +(m.role==='user'?'<button class="btn small" data-act="edit-msg" data-id="'+m.id+'">Edit & resend</button>':'<button class="btn small" data-act="regen">Regenerate</button>')
+      +'</div><div>'+renderMarkdown(m.content||(streaming?'…':''))+'</div></div>').join('')+'</div>'
+    +(S.attachments.length?'<p class="small"><strong>Attached:</strong> '+S.attachments.map(a=>esc(a.name)+' ('+a.chars+' chars)').join(', ')+' <button class="btn small" data-act="clear-attach">Clear</button></p>':'')
+    +'<form data-form="send"><label for="composer">Message</label><textarea id="composer" name="text" required placeholder="Ask anything… (Enter to send, Shift+Enter for new line)"></textarea>'
+    +'<div class="row" style="margin-top:.6rem"><button class="btn primary" type="submit" '+(streaming?'disabled':'')+'>'+(streaming?'Streaming…':'Send')+'</button>'
+    +'<label class="btn" style="margin:0">Attach text file<input type="file" accept=".txt,.md,.csv,.json,text/*" data-change="attach" hidden></label>'
+    +'<span class="small muted">'+(keySet?'Remote: '+esc(S.settings.model):'Local fallback — honest, limited, offline')+'</span></div></form>'
+   :'<p class="muted">No conversation yet.</p><button class="btn primary" data-act="new-conv">Start one</button>')+'</div></div>';
+ }
+ if(v==='library'){
+  const cats=['all',...new Set(S.prompts.map(p=>p.category))];
+  let list=S.prompts.filter(p=>(S.ui.folder==='all'||true)&&(p.title+' '+p.body+' '+p.category).toLowerCase().includes(S.ui.q.toLowerCase()));
+  return hero('Prompt library','Reusable prompts with variables','Use {{variables}} — we ask for values when you insert a prompt into chat.')
+  +'<div class="toolbar"><div class="field"><label for="pq">Search prompts</label><input id="pq" data-search data-input="q" value="'+esc(S.ui.q)+'" placeholder="Search…"></div></div>'
+  +'<div class="grid">'+list.map(p=>'<div class="card" style="margin:0"><div class="row between"><h3>'+esc(p.title)+'</h3><button class="btn small" data-act="fav-prompt" data-id="'+p.id+'" aria-label="Toggle favourite">'+(p.fav?'★ Favourite':'☆ Favourite')+'</button></div>'
+    +'<span class="tag">'+esc(p.category)+'</span> <span class="small muted">used '+p.uses+'×</span><pre style="white-space:pre-wrap">'+esc(p.body)+'</pre>'
+    +'<div class="row"><button class="btn primary small" data-act="use-prompt" data-id="'+p.id+'">Use in chat</button><button class="btn small" data-act="copy-prompt" data-id="'+p.id+'">Copy</button><button class="btn danger small" data-act="del-prompt" data-id="'+p.id+'">Delete</button></div></div>').join('')+'</div>'
+  +'<div class="card" style="margin-top:1rem"><h2>New prompt</h2><form data-form="new-prompt"><label for="np-t">Title</label><input id="np-t" name="title" required>'
+  +'<label for="np-c">Category</label><input id="np-c" name="category" value="General"><label for="np-b">Body (use {{variables}})</label><textarea id="np-b" name="body" required></textarea>'
+  +'<button class="btn primary" style="margin-top:.7rem" type="submit">Save prompt</button></form></div>';
+ }
+ if(v==='usage'){
+  const rows=S.usage.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const totIn=rows.reduce((n,r)=>n+r.inTok,0),totOut=rows.reduce((n,r)=>n+r.outTok,0);
+  const cost=costEstimate(totIn,totOut,S.settings.priceIn,S.settings.priceOut);
+  return hero('Usage & cost','Estimates, clearly labelled','Token counts are estimated locally (~4 chars/token). Real billing comes from your provider.')
+  +'<div class="stats">'+statCard('Input tokens (est.)',totIn.toLocaleString())+statCard('Output tokens (est.)',totOut.toLocaleString())+statCard('Est. cost','$'+cost.toFixed(4),'at your configured prices')+'</div>'
+  +'<div class="card"><h2>Daily output tokens</h2>'+barChart(rows.slice(-7).map(r=>({label:r.date.slice(5),value:r.outTok})))+'</div>'
+  +'<div class="card"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Model</th><th>In</th><th>Out</th><th>Est. cost</th></tr></thead><tbody>'
+  +rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.model)+'</td><td>'+r.inTok.toLocaleString()+'</td><td>'+r.outTok.toLocaleString()+'</td><td>$'+costEstimate(r.inTok,r.outTok,S.settings.priceIn,S.settings.priceOut).toFixed(4)+'</td></tr>').join('')
+  +'</tbody></table></div><div class="row" style="margin-top:.8rem"><button class="btn" data-act="export-usage">Export CSV</button></div></div>';
+ }
+ if(v==='settings'){
+  const st=S.settings;
+  return settingsShell('<div class="card"><h2>Model endpoint (OpenAI-compatible)</h2>'
+  +'<p class="muted">Works with OpenAI, OpenRouter, Groq, Together, local Ollama/LM Studio servers, and any API exposing <code>/chat/completions</code>. The key is stored in <strong>session storage only</strong> — never in exports, never in localStorage.</p>'
+  +'<form data-form="model-settings"><label for="ms-ep">Endpoint base URL</label><input id="ms-ep" name="endpoint" value="'+esc(st.endpoint)+'" placeholder="https://api.openai.com/v1">'
+  +'<label for="ms-model">Model</label><input id="ms-model" name="model" value="'+esc(st.model)+'">'
+  +'<label for="ms-key">API key (session only) '+(keySet?'— currently set':'')+'</label><input id="ms-key" name="key" type="password" autocomplete="off" placeholder="'+(keySet?'•••••••• (leave blank to keep)':'sk-…')+'">'
+  +'<label for="ms-temp">Temperature ('+st.temperature+')</label><input id="ms-temp" name="temperature" type="range" min="0" max="2" step="0.05" value="'+st.temperature+'">'
+  +'<label for="ms-sys">System prompt</label><textarea id="ms-sys" name="system">'+esc(st.system)+'</textarea>'
+  +'<div class="grid"><div><label for="ms-pi">Price in ($ / 1M tok)</label><input id="ms-pi" name="priceIn" type="number" step="0.01" min="0" value="'+st.priceIn+'"></div>'
+  +'<div><label for="ms-po">Price out ($ / 1M tok)</label><input id="ms-po" name="priceOut" type="number" step="0.01" min="0" value="'+st.priceOut+'"></div></div>'
+  +'<label><input type="checkbox" name="stream" '+(st.stream?'checked':'')+'> Stream responses (SSE)</label>'
+  +'<div class="row" style="margin-top:.8rem"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" data-act="test-endpoint">Test connection</button><button class="btn danger" type="button" data-act="clear-key">Forget key</button></div>'
+  +'<p class="small muted" id="test-result" role="status"></p></form></div>');
+ }
+ return helpHTML([
+  ['Conversations, folders, search','Works','Full CRUD, branch, rename, move, export Markdown/JSON.'],
+  ['Markdown + code copy','Works','Safe renderer: HTML is escaped, only http(s) links, code blocks get copy buttons.'],
+  ['Real model answers','Works with your key','Any OpenAI-compatible endpoint, streaming SSE, temperature, system prompt.'],
+  ['Local fallback assistant','Works, honestly limited','Summarise/extract/outline locally. It never pretends to be a model.'],
+  ['Attachments','Partial','Text files are read locally and appended to your next message. Images/PDFs need a vision model + backend parsing.'],
+  ['Sync across devices','Needs backend','Add accounts + a database (e.g. Supabase) and sync conversations server-side.'],
+  ['Plugins / browsing / tools','Needs backend','Tool calling requires a server to execute tools safely.'],
+ ],'<p>Production shape: a thin server proxy that holds provider keys, enforces quotas, logs usage from provider responses (not estimates), and syncs conversations. Never ship a shared API key inside a web page.</p>',[['Enter','Send message'],['Shift+Enter','New line in composer']]);
+}
+window.__afterRender=()=>{const c=$('#composer');if(c&&S.ui.view==='chat'&&!streaming){/* keep focus gentle */}};
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&document.activeElement&&document.activeElement.id==='composer'){ev.preventDefault();const f=document.activeElement.closest('form');if(f)f.requestSubmit();}});
+const ACT={
+ 'new-conv':()=>{const c={id:uid('conv'),title:'New conversation',folder:S.folders[0]||'Personal',created:new Date().toISOString(),updated:new Date().toISOString(),messages:[]};S.conversations.unshift(c);S.ui.activeConv=c.id;S.ui.view='chat';save();render();},
+ 'open-conv':el=>{S.ui.activeConv=el.dataset.id;S.ui.view='chat';save();render();},
+ 'del-conv':()=>{const c=activeConv();if(c&&confirm('Delete “'+c.title+'”?')){S.conversations=S.conversations.filter(x=>x.id!==c.id);S.ui.activeConv=S.conversations[0]?S.conversations[0].id:null;save();render();}},
+ 'rename-conv':()=>{const c=activeConv();const t=prompt('Conversation title',c.title);if(t){c.title=t;save();render();}},
+ 'branch-conv':()=>{const c=activeConv();const copy=clone(c);copy.id=uid('conv');copy.title=c.title+' (branch)';copy.updated=new Date().toISOString();copy.messages.forEach(m=>m.id=uid('m'));S.conversations.unshift(copy);S.ui.activeConv=copy.id;save();render();toast('Branched — edit earlier messages here without touching the original.');},
+ 'export-md':()=>{const c=activeConv();download(c.title.replace(/[^\w-]+/g,'-')+'.md','# '+c.title+'\n\n'+c.messages.map(m=>'**'+(m.role==='user'?'You':'Assistant')+'** ('+fmtTime(m.at)+')\n\n'+m.content).join('\n\n---\n\n'),'text/markdown');},
+ 'copy-msg':el=>{const c=activeConv();const m=c.messages.find(x=>x.id===el.dataset.id);if(m)copyText(m.content);},
+ 'copy-code':el=>copyText(decodeURIComponent(el.dataset.code),'Code copied'),
+ 'edit-msg':el=>{const c=activeConv();const idx=c.messages.findIndex(x=>x.id===el.dataset.id);const m=c.messages[idx];const t=prompt('Edit message and resend (later messages are removed):',m.content);if(t===null)return;c.messages=c.messages.slice(0,idx);save();sendMessage(t);},
+ 'regen':()=>{const c=activeConv();const lastUser=[...c.messages].reverse().find(m=>m.role==='user');if(!lastUser)return;const idx=c.messages.lastIndexOf(lastUser);c.messages=c.messages.slice(0,idx);save();sendMessage(lastUser.content);},
+ 'clear-attach':()=>{S.attachments=[];save();render();},
+ 'fav-prompt':el=>{const p=S.prompts.find(x=>x.id===el.dataset.id);p.fav=!p.fav;save();render();},
+ 'del-prompt':el=>{S.prompts=S.prompts.filter(x=>x.id!==el.dataset.id);save();render();},
+ 'copy-prompt':el=>copyText(S.prompts.find(x=>x.id===el.dataset.id).body),
+ 'use-prompt':el=>{const p=S.prompts.find(x=>x.id===el.dataset.id);let text=p.body;
+   [...new Set([...text.matchAll(/\{\{(\w+)\}\}/g)].map(m=>m[1]))].forEach(v=>{const val=prompt('Value for {{'+v+'}}','');text=text.split('{{'+v+'}}').join(val||'');});
+   p.uses++;if(!activeConv())ACT['new-conv']();S.ui.view='chat';save();render();
+   const c=$('#composer');if(c){c.value=text;c.focus();}toast('Prompt inserted — review, then send.');},
+ 'export-usage':()=>download('chatcanvas-usage.csv','date,model,input_tokens,output_tokens\n'+S.usage.map(r=>[r.date,r.model,r.inTok,r.outTok].join(',')).join('\n'),'text/csv'),
+ 'clear-key':()=>{sessionStorage.removeItem('chatcanvas-key');render();toast('Key forgotten. Local fallback active.');},
+ 'test-endpoint':async()=>{const out=$('#test-result');const key=sessionStorage.getItem('chatcanvas-key')||'';
+   out.textContent='Testing…';
+   try{const res=await fetch(S.settings.endpoint.replace(/\/$/,'')+'/models',{headers:key?{'Authorization':'Bearer '+key}:{}});
+    out.textContent=res.ok?'Connection OK ('+res.status+'). Models endpoint reachable.':'Reached endpoint but got HTTP '+res.status+' — check key/model permissions.';
+   }catch(e){out.textContent='Could not reach endpoint: '+e.message+' (CORS or network). Nothing was faked.';}},
+};
+const INP={'q':el=>{S.ui.q=el.value;const pos=el.selectionStart;render();const n=$('[data-search]');if(n){n.focus();n.setSelectionRange(pos,pos);}}};
+const CHG={
+ 'folder':el=>{S.ui.folder=el.value;save();render();},
+ 'sort':el=>{S.ui.sort=el.value;save();render();},
+ 'move-folder':el=>{activeConv().folder=el.value;save();render();toast('Moved to '+el.value);},
+ 'attach':async el=>{const f=el.files[0];if(!f)return;if(f.size>400000){toast('File too large for local attach (400 KB max).');return;}
+   const text=await readFile(f);S.attachments.push({name:f.name,chars:text.length,text:text.slice(0,20000)});save();render();toast('Attached '+f.name+' — it will be appended to your next message.');el.value='';},
+};
+const FORM={
+ 'send':(el,fd)=>{let text=String(fd.get('text')).trim();if(!text)return;
+   if(S.attachments.length){text+='\n\n--- Attached files ---\n'+S.attachments.map(a=>'### '+a.name+'\n'+a.text).join('\n\n');S.attachments=[];}
+   sendMessage(text);},
+ 'new-folder':(el,fd)=>{const n=String(fd.get('name')).trim();if(n&&!S.folders.includes(n)){S.folders.push(n);save();render();}},
+ 'new-prompt':(el,fd)=>{S.prompts.unshift({id:uid('pr'),title:String(fd.get('title')),category:String(fd.get('category'))||'General',body:String(fd.get('body')),fav:false,uses:0});save();render();toast('Prompt saved.');},
+ 'model-settings':(el,fd)=>{S.settings.endpoint=String(fd.get('endpoint')).trim();S.settings.model=String(fd.get('model')).trim();
+   S.settings.temperature=Number(fd.get('temperature'));S.settings.system=String(fd.get('system'));
+   S.settings.priceIn=Number(fd.get('priceIn'))||0;S.settings.priceOut=Number(fd.get('priceOut'))||0;S.settings.stream=!!fd.get('stream');
+   const key=String(fd.get('key')).trim();if(key)sessionStorage.setItem('chatcanvas-key',key);
+   save();render();toast(key?'Saved. Key kept in session storage only.':'Settings saved.');},
+};
+
+window.__APP_TEST__={slug:SLUG,features:['conversations-folders-search', 'markdown-safe', 'code-copy', 'openai-compatible-streaming', 'session-only-key', 'local-fallback-assistant', 'regenerate-edit-branch', 'text-attachments', 'token-cost-estimate', 'prompt-library', 'export-markdown-json-csv', 'settings'],core:window.__CORE__||{}};
+boot();
+</script>
+
+<script id="appforge-v3-script">
+(()=>{const APP="14-chatcanvas-ai",PARITY=["Conversations folders", "Streaming chat", "Markdown code", "Branches regenerate", "Prompt library", "Token estimate"],K='appforge-v3:'+APP+':';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},set(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+let panel;
+function close(){panel?.remove();panel=null}
+function show(title,html){close();panel=document.createElement('section');panel.className='v3panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title);panel.innerHTML=`<button class="v3close" aria-label="Close">×</button><h2>${title}</h2>${html}`;document.body.append(panel);panel.querySelector('.v3close').onclick=close;panel.querySelector('input,button:not(.v3close)')?.focus()}
+function log(action){const a=store.get('activity',[]);a.unshift({at:new Date().toISOString(),action});store.set('activity',a.slice(0,100))}
+function snapshot(label){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(K+'snap'))data[k]=localStorage.getItem(k)}const snaps=store.get('snapshots',[]);snaps.unshift({label,at:new Date().toISOString(),data});store.set('snapshots',snaps.slice(0,10));log('Snapshot '+label);alert('Snapshot saved. Restore from Parity → Snapshots.')}
+function restore(i){const s=store.get('snapshots',[])[i];if(!s||!confirm('Restore snapshot from '+s.at+'? Current local data will be replaced.'))return;const keep=localStorage.getItem(K+'snapshots');Object.keys(localStorage).forEach(k=>{if(!k.startsWith(K))localStorage.removeItem(k)});Object.entries(s.data).forEach(([k,v])=>localStorage.setItem(k,v));if(keep)localStorage.setItem(K+'snapshots',keep);location.reload()}
+function commands(){const q=prompt('Command palette — type part of a button or heading');if(q===null)return;const items=$$('button,a,h1,h2,h3').filter(e=>e.offsetParent&&e.textContent.trim().toLowerCase().includes(q.toLowerCase())).slice(0,30);show('Command palette',items.length?'<div class="v3list">'+items.map((e,i)=>`<button data-i="${i}">${e.textContent.trim().slice(0,100)}</button>`).join('')+'</div>':'<p>No matching visible command.</p>');panel?.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();const e=items[+b.dataset.i];e.scrollIntoView({behavior:'smooth',block:'center'});if(e.matches('button,a'))e.click()})}
+function tour(){const secs=$$('main section,main article,main .card,section').filter(e=>e.offsetParent).slice(0,8);if(!secs.length)return alert('No sections found.');let i=0;const step=()=>{secs.forEach(e=>e.classList.remove('v3tour'));if(i>=secs.length)return close();const e=secs[i];e.classList.add('v3tour');e.scrollIntoView({behavior:'smooth',block:'center'});show('Guided tour '+(i+1)+'/'+secs.length,`<p>${(e.querySelector('h1,h2,h3')?.textContent||'Workspace section').trim()}</p><button id="v3next">${i===secs.length-1?'Finish':'Next'}</button>`);$('#v3next').onclick=()=>{i++;step()}};step()}
+function parity(){const done=store.get('parity',{}),snaps=store.get('snapshots',[]),acts=store.get('activity',[]);
+show('Exact workflow parity',`<p class="v3muted">Original implementation. Check each screen/flow after testing it. Hosted-only layers remain documented in the suite parity guide.</p>`+PARITY.map((x,i)=>`<label class="v3check"><input type="checkbox" data-p="${i}" ${done[i]?'checked':''}> ${x}</label>`).join('')+`<h3>Snapshots</h3><div class="v3list">${snaps.map((s,i)=>`<button data-r="${i}">Restore ${new Date(s.at).toLocaleString()} — ${s.label}</button>`).join('')||'<span class="v3muted">None yet</span>'}</div><h3>Recent activity</h3><ul>${acts.slice(0,8).map(a=>`<li>${new Date(a.at).toLocaleTimeString()} — ${a.action}</li>`).join('')||'<li>No activity yet</li>'}</ul>`);
+panel.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{done[c.dataset.p]=c.checked;store.set('parity',done);log('Parity '+(c.checked?'checked ':'unchecked ')+PARITY[c.dataset.p])});
+panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restore(+b.dataset.r))}
+function access(){show('Accessibility & display',`<div class="v3list"><button data-a="large">Toggle larger text</button><button data-a="contrast">Toggle higher contrast</button><button data-a="motion">Toggle reduced motion</button><button data-a="print">Print / save PDF</button></div><p class="v3muted">Shortcuts: Ctrl/Cmd+K command palette · Ctrl/Cmd+Shift+S snapshot · ? this help</p>`);
+panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='print')return print();document.documentElement.classList.toggle('v3-'+b.dataset.a);store.set('display',document.documentElement.className);log('Display '+b.dataset.a)})}
+function backup(){const blob=new Blob([JSON.stringify({app:APP,exportedAt:new Date().toISOString(),localStorage:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP+'-backup.json';a.click();URL.revokeObjectURL(a.href);log('Backup exported')}
+const bar=document.createElement('nav');bar.className='v3bar';bar.setAttribute('aria-label','AppForge v3 tools');
+[['Tour',tour],['⌘K Commands',commands],['Parity',parity],['Snapshot',()=>snapshot('manual')],['Backup',backup],['Access',access]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b)});
+document.body.append(bar);
+const saved=store.get('display','');['v3-large','v3-contrast','v3-motion'].forEach(c=>{if(saved.includes(c))document.documentElement.classList.add(c)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commands()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshot('shortcut')}if(e.key==='?'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))access();if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.v3bar,.v3panel'))log(b.textContent.trim().slice(0,80)||'Button')},true);
+window.AppForgeV3={app:APP,parity:PARITY,snapshot,commands,tour,backup};
+})();
+</script>
+<style id="appforge-v4-style">
+/* AppForge v4 Pro module — warm paper, existing accent, 44px targets */
+.v4-fab{position:fixed;left:14px;bottom:14px;z-index:9997;min-height:48px;padding:.6rem 1rem;border-radius:999px;border:1px solid var(--ink);background:var(--accent);color:#fff;font:700 .9rem system-ui;box-shadow:0 10px 26px rgba(23,26,33,.25);cursor:pointer}
+.v4-fab:hover{filter:brightness(1.08)}
+.v4-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v4-hero{background:var(--ink);color:#f7f4ec;border-radius:20px;padding:1.3rem 1.5rem;margin-bottom:1rem;border-top:5px solid var(--accent);box-shadow:var(--shadow)}
+.v4-hero h1{margin:.1rem 0 .3rem}.v4-hero p{color:#d6d9e0;margin:.2rem 0;max-width:860px}
+.v4-eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:800;color:color-mix(in srgb,var(--accent) 45%,#fff);margin:0}
+.v4-tabs{display:flex;gap:.45rem;flex-wrap:wrap;margin:0 0 1rem}
+.v4-tab{min-height:44px;padding:.5rem .95rem;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+.v4-tab:hover{border-color:var(--accent)}
+.v4-tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.v4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.v4-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:1rem}
+.v4-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.05rem 1.15rem;box-shadow:var(--shadow);min-width:0}
+.v4-card h2{margin-top:0}.v4-card h3{margin:.9rem 0 .35rem}
+.v4-row{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+.v4-row.between{justify-content:space-between}
+.v4-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
+.v4-btn:hover{border-color:var(--accent)}
+.v4-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.v4-btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.v4-btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,#fff)}
+.v4-btn[disabled]{opacity:.5;cursor:not-allowed}
+.v4-in,.v4-sel,.v4-ta{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.v4-ta{min-height:96px;resize:vertical}
+.v4-lab{display:block;font-weight:650;font-size:.88rem;margin:.65rem 0 .25rem}
+.v4-muted{color:var(--muted)}.v4-small{font-size:.86rem}
+.v4-tag{display:inline-flex;padding:.14rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,#fff);color:color-mix(in srgb,var(--accent) 82%,#000);font-size:.76rem;font-weight:700;border:1px solid color-mix(in srgb,var(--accent) 28%,#fff)}
+.v4-tag.grey{background:var(--inset);color:var(--muted);border-color:var(--line)}
+.v4-tag.bad{background:#fdecea;color:var(--danger);border-color:#f3c2bd}
+.v4-tag.good{background:#e6f4ee;color:var(--ok);border-color:#bfe3d2}
+.v4-list{display:grid;gap:.55rem;margin:.6rem 0}
+.v4-item{border:1px solid var(--line);background:#fff;border-radius:12px;padding:.7rem .85rem;min-width:0;overflow-wrap:anywhere}
+.v4-item.active{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.v4-bar{height:12px;border-radius:999px;background:var(--inset);overflow:hidden;border:1px solid var(--line)}
+.v4-bar>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+.v4-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}
+.v4-kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}
+.v4-kpi b{display:block;font-size:1.5rem;letter-spacing:-.02em}
+.v4-kpi span{color:var(--muted);font-size:.84rem}
+.v4-tablewrap{overflow-x:auto}
+.v4-table{border-collapse:collapse;width:100%;font-size:.92rem}
+.v4-table th,.v4-table td{border-bottom:1px solid var(--line);padding:.5rem .6rem;text-align:left;vertical-align:top}
+.v4-out{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;margin:.6rem 0}
+.v4-chart{width:100%;height:auto;display:block}
+.v4-check{display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer}
+.v4-check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+input[type=range].v4-range{width:100%;min-height:44px;accent-color:var(--accent)}
+.v4-img{max-width:100%;border-radius:12px;border:1px solid var(--line)}
+.v4-kbd{font:700 .82rem ui-monospace,monospace;background:var(--inset);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:.1rem .45rem}
+.v4-audio{width:100%;min-height:44px}
+html.v4-large{font-size:118%}
+html.v4-contrast{--muted:#333a45;--line:#8a7f63;--panel:#ffffff;--bg:#fbf7ea}
+html.v4-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media(max-width:640px){.v4-grid,.v4-grid2{grid-template-columns:1fr}.v4-hero{padding:1rem}.v4-fab{bottom:76px}}
+@media(prefers-reduced-motion:reduce){.v4-bar>i{transition:none}}
+
+</style>
+<script id="appforge-v4-script">
+/* AppForge v4 Pro module — local-first, offline, no external dependencies. */
+(function(){
+'use strict';
+var APP='ChatCanvas', SLUG='chatcanvas';
+var KEY='appforge-v4-'+SLUG, SNAPKEY=KEY+'-snapshots', AIKEY='appforge-v4-ai-'+SLUG;
+var D=null, T={}, currentTab=null, proOpen=false, installPrompt=null, aiAbort=null;
+var APP_TABS=[], APP_ACTIONS={}, AUTO_TRIGGERS=[], AUTO_ACTIONS={}, DEFAULTS={}, hooks={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(p){return (p||'id')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function today(){return new Date().toISOString().slice(0,10);}
+function fmtDate(iso){try{return new Date(iso).toLocaleString();}catch(e){return String(iso||'');}}
+function money(cents,cur){return (cur||'€')+(Number(cents||0)/100).toFixed(2);}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+function num(id,d){var v=parseFloat(val(id));return isNaN(v)?(d||0):v;}
+function checked(id){var e=document.getElementById(id);return !!(e&&e.checked);}
+function readV2(){try{var r=localStorage.getItem('appforge-v2-'+SLUG);return r?JSON.parse(r):null;}catch(e){return null;}}
+function announce(msg){
+  var live=document.getElementById('v4-live'); if(live)live.textContent=msg;
+  var t=document.getElementById('toast');
+  if(t){t.textContent=msg;t.classList.add('show');clearTimeout(t._v4h);t._v4h=setTimeout(function(){t.classList.remove('show');},3200);}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){announce('Local storage is full — export a backup, then remove large attachments.');}
+  snapshot();
+}
+var snapTimer=null;
+function snapshot(){
+  clearTimeout(snapTimer);
+  snapTimer=setTimeout(function(){
+    try{
+      var arr=JSON.parse(localStorage.getItem(SNAPKEY)||'[]');
+      arr.unshift({at:new Date().toISOString(),data:clone(D)});
+      localStorage.setItem(SNAPKEY,JSON.stringify(arr.slice(0,5)));
+    }catch(e){}
+  },800);
+}
+function load(){
+  try{var r=localStorage.getItem(KEY); if(r){var d=JSON.parse(r); if(d&&d.__v4===1){D=d;}}}catch(e){}
+  if(!D)D={__v4:1,app:SLUG};
+  Object.keys(DEFAULTS).forEach(function(k){if(D[k]===undefined)D[k]=clone(DEFAULTS[k]);});
+  if(!D.rules)D.rules=[]; if(!D.autoLog)D.autoLog=[];
+  if(!D.a11y)D.a11y={large:false,contrast:false,motion:false};
+  if(!D.aiCfg)D.aiCfg={url:'',model:''};
+  applyA11y();
+}
+function applyA11y(){
+  document.documentElement.classList.toggle('v4-large',!!D.a11y.large);
+  document.documentElement.classList.toggle('v4-contrast',!!D.a11y.contrast);
+  document.documentElement.classList.toggle('v4-motion',!!D.a11y.motion);
+}
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function copyText(text,label){
+  function done(){announce((label||'Text')+' copied to clipboard.');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){announce('Copy failed — select the text manually.');}ta.remove();}
+}
+function csvCell(v){var s=String(v==null?'':v);return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function toCSV(rows){return rows.map(function(r){return r.map(csvCell).join(',');}).join('\n');}
+/* ---- local SVG charts ---- */
+function chartBar(data,title){
+  if(!data||!data.length)return '<p class="v4-muted">No data yet.</p>';
+  var max=Math.max.apply(null,data.map(function(d){return d.v;}).concat([1]));
+  var W=640,H=220,pad=34,bw=(W-pad*2)/data.length;
+  var s='<svg class="v4-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title||'Bar chart')+'">';
+  s+='<line x1="'+pad+'" y1="'+(H-30)+'" x2="'+(W-pad)+'" y2="'+(H-30)+'" stroke="var(--line)"/>';
+  data.forEach(function(d,i){
+    var h=Math.max(2,(H-70)*d.v/max),x=pad+i*bw+bw*0.18,y=H-30-h;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+(bw*0.64)+'" height="'+h+'" rx="5" fill="var(--accent)"><title>'+esc(d.k)+': '+d.v+'</title></rect>';
+    s+='<text x="'+(x+bw*0.32)+'" y="'+(y-6)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">'+d.v+'</text>';
+    s+='<text x="'+(x+bw*0.32)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(String(d.k).slice(0,12))+'</text>';
+  });
+  return s+'</svg>';
+}
+function chartLine(data,title){
+  if(!data||data.length<2)return '<p class="v4-muted">Not enough points for a trend line yet.</p>';
+  var max=Math.max.apply(null,data.map(function(d){return d.v;}).concat([1]));
+  var W=640,H=220,pad=34;
+  var pts=data.map(function(d,i){return [pad+i*(W-pad*2)/(data.length-1),H-30-(H-70)*d.v/max];});
+  var s='<svg class="v4-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title||'Trend chart')+'">';
+  s+='<line x1="'+pad+'" y1="'+(H-30)+'" x2="'+(W-pad)+'" y2="'+(H-30)+'" stroke="var(--line)"/>';
+  s+='<polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>';
+  pts.forEach(function(p,i){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="var(--accent)"><title>'+esc(data[i].k)+': '+data[i].v+'</title></circle>';
+    s+='<text x="'+p[0]+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(String(data[i].k).slice(0,10))+'</text>';});
+  return s+'</svg>';
+}
+function kpis(list){return '<div class="v4-kpis">'+list.map(function(k){return '<div class="v4-kpi"><b>'+esc(k[1])+'</b><span>'+esc(k[0])+'</span></div>';}).join('')+'</div>';}
+function progress(pct,label){var p=Math.max(0,Math.min(100,Math.round(pct)));return '<div class="v4-bar" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+esc(label||'Progress')+'"><i style="width:'+p+'%"></i></div>';}
+/* ---- optional AI endpoint (key in sessionStorage only, never exported) ---- */
+function aiKey(){try{return sessionStorage.getItem(AIKEY)||'';}catch(e){return '';}}
+function askAI(prompt,system){
+  var url=(D.aiCfg.url||'').replace(/\/+$/,''), model=D.aiCfg.model||'';
+  if(!url||!model)return Promise.reject(new Error('Configure an endpoint URL and model first (Access & offline tab). The local assistant works without it.'));
+  aiAbort=('AbortController' in window)?new AbortController():null;
+  return fetch(url+'/chat/completions',{method:'POST',
+    headers:Object.assign({'Content-Type':'application/json'},aiKey()?{Authorization:'Bearer '+aiKey()}:{}),
+    body:JSON.stringify({model:model,temperature:0.7,messages:[{role:'system',content:system||('You are a helpful assistant inside '+APP+'. Answer concisely.')},{role:'user',content:prompt}]}),
+    signal:aiAbort?aiAbort.signal:undefined
+  }).then(function(r){if(!r.ok)throw new Error('Endpoint answered HTTP '+r.status);return r.json();})
+    .then(function(j){var m=j&&j.choices&&j.choices[0]&&j.choices[0].message;if(!m)throw new Error('Unexpected endpoint response shape.');return m.content||'';});
+}
+/* ---- local automations engine ---- */
+function fireAuto(trigger,payload){
+  payload=payload||{};
+  var ran=0;
+  D.rules.filter(function(r){return r.enabled&&r.trigger===trigger;}).forEach(function(r){
+    if(r.keyword){
+      var hay=JSON.stringify(payload).toLowerCase();
+      if(hay.indexOf(String(r.keyword).toLowerCase())<0)return;
+    }
+    var act=AUTO_ACTIONS[r.action]; if(!act)return;
+    try{
+      var res=act.run(r.param||'',payload)||'done';
+      r.runs=(r.runs||0)+1; r.lastRun=new Date().toISOString(); ran++;
+      D.autoLog.unshift({at:new Date().toISOString(),rule:r.name,trigger:trigger,result:String(res)});
+    }catch(e){
+      D.autoLog.unshift({at:new Date().toISOString(),rule:r.name,trigger:trigger,result:'Error: '+e.message});
+    }
+  });
+  if(ran){D.autoLog=D.autoLog.slice(0,80);save();}
+  return ran;
+}
+/* ---- shared tabs ---- */
+function tabAssistant(){
+  var sug=hooks.assistantSuggest?hooks.assistantSuggest():[];
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Local assistant</h2>'+
+    '<p class="v4-muted">Runs entirely in this file with real rules over your local data — no account, no network. '+
+    'Suggestions below are computed now; applying one really changes your data.</p><div class="v4-list">';
+  if(!sug.length)h+='<div class="v4-item">Nothing urgent detected. Ask a question, or keep using the app — new suggestions appear as data grows.</div>';
+  sug.forEach(function(s,i){
+    h+='<div class="v4-item"><strong>'+esc(s.title)+'</strong><div class="v4-small v4-muted">'+esc(s.body)+'</div>'+
+      (s.action?'<div class="v4-row" style="margin-top:.5rem"><button class="v4-btn primary" data-v4-act="suggest" data-arg="'+i+'">'+esc(s.actionLabel||'Apply')+'</button></div>':'')+'</div>';
+  });
+  h+='</div></section><section class="v4-card"><h2>Ask</h2>'+
+    '<label class="v4-lab" for="v4-ask">Your question</label><textarea class="v4-ta" id="v4-ask" placeholder="Ask about your data in this app…">'+esc(T.ask||'')+'</textarea>'+
+    '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="ask-local">Answer locally</button>'+
+    '<button class="v4-btn" data-v4-act="ask-ai">Ask optional AI endpoint</button>'+
+    '<button class="v4-btn danger" data-v4-act="ask-stop">Stop</button></div>'+
+    '<p class="v4-small v4-muted">The optional endpoint is yours to configure (Access &amp; offline). Its key stays in session storage only and is never exported.</p>'+
+    (T.askOut?'<div class="v4-out" aria-live="polite">'+esc(T.askOut)+'</div>':'')+
+    '</section></div>';
+  return h;
+}
+function tabAutomations(){
+  var trig=AUTO_TRIGGERS.concat([{id:'open',label:'When the app opens'},{id:'daily',label:'First open of the day'},{id:'manual',label:'Manual only (Run now)'}]);
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>New local automation</h2>'+
+    '<p class="v4-muted">Trigger → action, executed inside this file. Rules and their run log persist locally.</p>'+
+    '<label class="v4-lab" for="v4-rname">Rule name</label><input class="v4-in" id="v4-rname" placeholder="e.g. Flag big orders">'+
+    '<label class="v4-lab" for="v4-rtrig">Trigger</label><select class="v4-sel" id="v4-rtrig">'+trig.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.label)+'</option>';}).join('')+'</select>'+
+    '<label class="v4-lab" for="v4-rkw">Only if payload contains (optional keyword / threshold text)</label><input class="v4-in" id="v4-rkw" placeholder="optional filter">'+
+    '<label class="v4-lab" for="v4-ract">Action</label><select class="v4-sel" id="v4-ract">'+Object.keys(AUTO_ACTIONS).map(function(k){return '<option value="'+esc(k)+'">'+esc(AUTO_ACTIONS[k].label)+'</option>';}).join('')+'</select>'+
+    '<label class="v4-lab" for="v4-rparam">Action parameter</label><input class="v4-in" id="v4-rparam" placeholder="text, tag, amount… depending on action">'+
+    '<div class="v4-row" style="margin-top:.7rem"><button class="v4-btn primary" data-v4-act="rule-add">Create rule</button></div></section>'+
+    '<section class="v4-card"><h2>Rules ('+D.rules.length+')</h2><div class="v4-list">';
+  if(!D.rules.length)h+='<div class="v4-item v4-muted">No rules yet. Create one — it runs for real on its trigger.</div>';
+  D.rules.forEach(function(r){
+    var tl=(trig.find(function(t){return t.id===r.trigger;})||{}).label||r.trigger;
+    var al=(AUTO_ACTIONS[r.action]||{}).label||r.action;
+    h+='<div class="v4-item"><div class="v4-row between"><strong>'+esc(r.name)+'</strong><span class="v4-tag '+(r.enabled?'good':'grey')+'">'+(r.enabled?'on':'off')+'</span></div>'+
+      '<div class="v4-small v4-muted">'+esc(tl)+(r.keyword?' · contains “'+esc(r.keyword)+'”':'')+' → '+esc(al)+(r.param?' (“'+esc(r.param)+'”)':'')+' · runs: '+(r.runs||0)+(r.lastRun?' · last '+fmtDate(r.lastRun):'')+'</div>'+
+      '<div class="v4-row" style="margin-top:.45rem"><button class="v4-btn" data-v4-act="rule-run" data-arg="'+esc(r.id)+'">Run now</button>'+
+      '<button class="v4-btn" data-v4-act="rule-toggle" data-arg="'+esc(r.id)+'">'+(r.enabled?'Disable':'Enable')+'</button>'+
+      '<button class="v4-btn danger" data-v4-act="rule-del" data-arg="'+esc(r.id)+'">Delete</button></div></div>';
+  });
+  h+='</div><h3>Run log</h3><div class="v4-list">';
+  if(!D.autoLog.length)h+='<div class="v4-item v4-muted">No runs yet.</div>';
+  D.autoLog.slice(0,12).forEach(function(l){h+='<div class="v4-item v4-small"><strong>'+esc(l.rule)+'</strong> · '+esc(l.trigger)+' · '+fmtDate(l.at)+'<br>'+esc(l.result)+'</div>';});
+  return h+'</div></section></div>';
+}
+function tabAnalytics(){
+  var a=hooks.analyticsData?hooks.analyticsData():{kpis:[],bars:[],line:[],notes:[]};
+  var h=kpis(a.kpis||[]);
+  h+='<div class="v4-grid2"><section class="v4-card"><h2>'+esc(a.barTitle||'Breakdown')+'</h2>'+chartBar(a.bars,a.barTitle)+'</section>'+
+     '<section class="v4-card"><h2>'+esc(a.lineTitle||'Trend')+'</h2>'+chartLine(a.line,a.lineTitle)+'</section></div>';
+  h+='<section class="v4-card" style="margin-top:1rem"><h2>Insights (computed locally)</h2><div class="v4-list">';
+  (a.notes||[]).forEach(function(n){h+='<div class="v4-item">'+esc(n)+'</div>';});
+  if(!(a.notes||[]).length)h+='<div class="v4-item v4-muted">Use the app a little — insights are computed from your real local data.</div>';
+  h+='</div><div class="v4-row"><button class="v4-btn" data-v4-act="analytics-csv">Export chart data CSV</button></div></section>';
+  return h;
+}
+function tabAccess(){
+  var snaps=[]; try{snaps=JSON.parse(localStorage.getItem(SNAPKEY)||'[]');}catch(e){}
+  var online=navigator.onLine;
+  var h='<div class="v4-grid2">';
+  h+='<section class="v4-card"><h2>Offline &amp; install</h2>'+
+    '<p><span class="v4-tag '+(online?'good':'bad')+'" id="v4-net">'+(online?'Online':'Offline — everything here still works')+'</span></p>'+
+    '<p class="v4-muted">This app is one self-contained file: no CDN, no account. Save it anywhere and open it offline. '+
+    'If your browser offers installation it will use that prompt; otherwise use “Add to Home Screen / Install” in the browser menu, or keep the exported file.</p>'+
+    '<div class="v4-row"><button class="v4-btn primary" data-v4-act="install">Install app</button>'+
+    '<button class="v4-btn" data-v4-act="export-standalone">Export standalone HTML copy</button></div>'+
+    '<h3>Backup &amp; restore (Pro data)</h3><p class="v4-muted v4-small">Auto-saved locally on every change; the last 5 snapshots are kept. Exports never contain your AI key.</p>'+
+    '<div class="v4-row"><button class="v4-btn" data-v4-act="export-json">Export Pro data JSON</button>'+
+    '<label class="v4-btn" for="v4-import-file">Import JSON<input id="v4-import-file" type="file" accept="application/json,.json" class="v4-sr"></label>'+
+    '<button class="v4-btn danger" data-v4-act="reset-v4">Erase Pro data</button></div>'+
+    '<div class="v4-list">'+(snaps.length?snaps.map(function(s,i){return '<div class="v4-item v4-row between"><span class="v4-small">Snapshot '+fmtDate(s.at)+'</span><button class="v4-btn" data-v4-act="restore-snap" data-arg="'+i+'">Restore</button></div>';}).join(''):'<div class="v4-item v4-muted">No snapshots yet — make a change in Pro studio.</div>')+'</div></section>';
+  h+='<section class="v4-card"><h2>Accessibility</h2>'+
+    '<label class="v4-check"><input type="checkbox" id="v4-a11y-large" '+(D.a11y.large?'checked':'')+'> Larger text</label>'+
+    '<label class="v4-check"><input type="checkbox" id="v4-a11y-contrast" '+(D.a11y.contrast?'checked':'')+'> Higher contrast</label>'+
+    '<label class="v4-check"><input type="checkbox" id="v4-a11y-motion" '+(D.a11y.motion?'checked':'')+'> Reduce motion</label>'+
+    '<div class="v4-row"><button class="v4-btn primary" data-v4-act="a11y-save">Apply display options</button></div>'+
+    '<h3>Keyboard shortcuts</h3><div class="v4-tablewrap"><table class="v4-table">'+
+    '<tr><td><span class="v4-kbd">Alt</span>+<span class="v4-kbd">P</span></td><td>Open / close Pro studio</td></tr>'+
+    '<tr><td><span class="v4-kbd">Alt</span>+<span class="v4-kbd">1</span>…<span class="v4-kbd">9</span></td><td>Jump to a Pro tab</td></tr>'+
+    '<tr><td><span class="v4-kbd">Tab</span> / <span class="v4-kbd">Shift</span>+<span class="v4-kbd">Tab</span></td><td>Move through every control (all targets ≥ 44px)</td></tr>'+
+    '<tr><td><span class="v4-kbd">Enter</span> / <span class="v4-kbd">Space</span></td><td>Activate the focused control</td></tr>'+
+    '<tr><td><span class="v4-kbd">Esc</span></td><td>Leave Pro studio back to the app</td></tr></table></div>'+
+    '<p class="v4-small v4-muted">Status changes are announced through a polite live region for screen readers.</p></section>';
+  h+='<section class="v4-card"><h2>Optional AI endpoint (free choice)</h2>'+
+    '<p class="v4-muted">Point the assistant at any chat-completions-compatible endpoint you control or a free tier you chose. '+
+    'The URL and model persist locally; the key is kept in <strong>session storage only</strong> — it disappears when the tab closes and is never written into exports or backups.</p>'+
+    '<label class="v4-lab" for="v4-ai-url">Endpoint base URL</label><input class="v4-in" id="v4-ai-url" placeholder="https://your-endpoint.example/v1" value="'+esc(D.aiCfg.url||'')+'">'+
+    '<label class="v4-lab" for="v4-ai-model">Model name</label><input class="v4-in" id="v4-ai-model" placeholder="model-name" value="'+esc(D.aiCfg.model||'')+'">'+
+    '<label class="v4-lab" for="v4-ai-key">API key (session only)</label><input class="v4-in" id="v4-ai-key" type="password" autocomplete="off" placeholder="'+(aiKey()?'Key set for this session':'No key set')+'">'+
+    '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="ai-save">Save endpoint</button>'+
+    '<button class="v4-btn" data-v4-act="ai-test">Test connection</button>'+
+    '<button class="v4-btn danger" data-v4-act="ai-clear-key">Forget key</button></div>'+
+    (T.aiTest?'<div class="v4-out" aria-live="polite">'+esc(T.aiTest)+'</div>':'')+'</section>';
+  h+='<section class="v4-card"><h2>About this module</h2><p class="v4-muted">Pro studio extends '+esc(APP)+' with local-first power features. '+
+    'Everything is computed and stored in your browser (localStorage key <code>'+esc(KEY)+'</code>). Nothing is uploaded unless you configure your own AI endpoint above and press “Ask”.</p></section>';
+  return h+'</div>';
+}
+var SHARED_TABS=[
+  {id:'v4-assistant',label:'Assistant',render:tabAssistant},
+  {id:'v4-auto',label:'Automations',render:tabAutomations},
+  {id:'v4-analytics',label:'Analytics',render:tabAnalytics},
+  {id:'v4-access',label:'Access & offline',render:tabAccess}
+];
+function allTabs(){return APP_TABS.concat(SHARED_TABS);}
+function renderPro(tabId){
+  var tabs=allTabs();
+  currentTab=tabId&&tabs.some(function(t){return t.id===tabId;})?tabId:(currentTab&&tabs.some(function(t){return t.id===currentTab;})?currentTab:tabs[0].id);
+  proOpen=true;
+  var main=document.getElementById('view'); if(!main)return;
+  var tab=tabs.find(function(t){return t.id===currentTab;});
+  var h='<section class="v4-hero"><p class="v4-eyebrow">'+esc(APP)+' · Pro studio</p><h1>Pro studio</h1>'+
+    '<p>Boosted local-first tools: everything runs and persists in this file, offline. Press <span class="v4-kbd">Alt</span>+<span class="v4-kbd">P</span> to toggle.</p></section>';
+  h+='<div class="v4-tabs" role="tablist" aria-label="Pro studio sections">'+tabs.map(function(t,i){
+    return '<button class="v4-tab" role="tab" aria-selected="'+(t.id===currentTab)+'" data-v4-act="tab" data-arg="'+esc(t.id)+'" title="Alt+'+(i+1)+'">'+esc(t.label)+'</button>';
+  }).join('')+'</div>';
+  h+='<div id="v4-body">'+tab.render()+'</div>';
+  main.innerHTML=h;
+  markNav();
+  if(hooks.onRender)hooks.onRender(currentTab);
+  var imp=document.getElementById('v4-import-file');
+  if(imp)imp.addEventListener('change',importJSON);
+}
+function refresh(){if(proOpen)renderPro(currentTab);}
+function markNav(){
+  document.querySelectorAll('#nav .nav-item').forEach(function(b){
+    var isPro=b.getAttribute('data-v4-nav')==='1';
+    b.classList.toggle('active',proOpen?isPro:false);
+    if(proOpen&&!isPro)b.classList.remove('active');
+  });
+}
+function ensureNav(){
+  var nav=document.getElementById('nav'); if(!nav)return;
+  if(nav.querySelector('[data-v4-nav]')){markNav();return;}
+  var h=document.createElement('h2');h.textContent='Pro';h.setAttribute('data-v4-nav-h','1');
+  var b=document.createElement('button');
+  b.className='nav-item';b.setAttribute('data-v4-nav','1');b.type='button';
+  b.innerHTML='<span class="dot" aria-hidden="true"></span>★ Pro studio';
+  b.addEventListener('click',function(){renderPro();document.getElementById('view').focus({preventScroll:true});window.scrollTo({top:0});});
+  nav.appendChild(h);nav.appendChild(b);markNav();
+}
+function importJSON(e){
+  var f=e.target.files&&e.target.files[0]; if(!f)return;
+  f.text().then(function(txt){
+    var d=JSON.parse(txt);
+    if(!d||d.__v4!==1||d.app!==SLUG)throw new Error('This file is not a '+APP+' Pro backup.');
+    D=d; save(); refresh(); announce('Pro data imported.');
+  }).catch(function(err){announce('Import failed: '+err.message);});
+}
+var SHARED_ACTIONS={
+  'tab':function(arg){renderPro(arg);},
+  'suggest':function(arg){var s=(hooks.assistantSuggest?hooks.assistantSuggest():[])[Number(arg)];if(s&&s.action){s.action();save();refresh();announce('Applied: '+s.title);}},
+  'ask-local':function(){T.ask=val('v4-ask');T.askOut=hooks.assistantAnswer?hooks.assistantAnswer(T.ask):'No local answer engine for that yet — try the suggestions.';refresh();},
+  'ask-ai':function(){T.ask=val('v4-ask');T.askOut='Asking your endpoint…';refresh();
+    askAI(T.ask).then(function(r){T.askOut=r;refresh();announce('AI answer received.');})
+    .catch(function(e){T.askOut='Endpoint error: '+e.message+'\n\nLocal answer instead:\n'+(hooks.assistantAnswer?hooks.assistantAnswer(T.ask):'');refresh();});},
+  'ask-stop':function(){if(aiAbort)aiAbort.abort();T.askOut='Stopped.';refresh();announce('Request stopped.');},
+  'rule-add':function(){
+    var name=val('v4-rname')||'Untitled rule';
+    D.rules.unshift({id:uid('rule'),name:name,trigger:val('v4-rtrig'),keyword:val('v4-rkw'),action:val('v4-ract'),param:val('v4-rparam'),enabled:true,runs:0,lastRun:null});
+    save();refresh();announce('Automation “'+name+'” created.');
+  },
+  'rule-toggle':function(arg){var r=D.rules.find(function(x){return x.id===arg;});if(r){r.enabled=!r.enabled;save();refresh();}},
+  'rule-del':function(arg){D.rules=D.rules.filter(function(x){return x.id!==arg;});save();refresh();announce('Rule deleted.');},
+  'rule-run':function(arg){var r=D.rules.find(function(x){return x.id===arg;});if(!r)return;
+    var act=AUTO_ACTIONS[r.action];var res='done';
+    try{res=act?act.run(r.param||'',{manual:true,text:r.param||''}):'unknown action';}catch(e){res='Error: '+e.message;}
+    r.runs=(r.runs||0)+1;r.lastRun=new Date().toISOString();
+    D.autoLog.unshift({at:new Date().toISOString(),rule:r.name,trigger:'manual',result:String(res)});
+    save();refresh();announce('Ran “'+r.name+'”: '+res);},
+  'analytics-csv':function(){var a=hooks.analyticsData?hooks.analyticsData():{};
+    var rows=[['section','label','value']];
+    (a.bars||[]).forEach(function(d){rows.push(['breakdown',d.k,d.v]);});
+    (a.line||[]).forEach(function(d){rows.push(['trend',d.k,d.v]);});
+    download(SLUG+'-analytics.csv',toCSV(rows),'text/csv;charset=utf-8');announce('Analytics CSV downloaded.');},
+  'install':function(){
+    if(installPrompt){installPrompt.prompt();installPrompt.userChoice.then(function(c){announce(c.outcome==='accepted'?'Installing…':'Install dismissed. The file also works fully offline as-is.');installPrompt=null;});}
+    else announce('No install prompt from this browser: use its “Add to Home Screen / Install app” menu, or export the standalone HTML copy — it works offline.');
+  },
+  'export-standalone':function(){
+    var cloneEl=document.documentElement.cloneNode(true);
+    var v=cloneEl.querySelector('#view'); if(v)v.innerHTML='';
+    cloneEl.querySelectorAll('.v4-fab,#v4-live,[data-v4-nav],[data-v4-nav-h]').forEach(function(n){n.remove();});
+    download(SLUG+'-standalone.html','<!DOCTYPE html>\n'+cloneEl.outerHTML,'text/html;charset=utf-8');
+    announce('Standalone copy downloaded — open it anywhere, offline.');
+  },
+  'export-json':function(){download(SLUG+'-pro-data.json',JSON.stringify(D,null,2),'application/json');announce('Pro data exported (no AI key inside).');},
+  'reset-v4':function(){if(confirm('Erase all Pro studio data for '+APP+'? The main app data is untouched.')){
+    localStorage.removeItem(KEY);localStorage.removeItem(SNAPKEY);D=null;load();refresh();announce('Pro data erased.');}},
+  'restore-snap':function(arg){try{var arr=JSON.parse(localStorage.getItem(SNAPKEY)||'[]');var s=arr[Number(arg)];
+    if(s&&s.data){D=s.data;save();refresh();announce('Snapshot from '+fmtDate(s.at)+' restored.');}}catch(e){announce('Restore failed.');}},
+  'a11y-save':function(){D.a11y={large:checked('v4-a11y-large'),contrast:checked('v4-a11y-contrast'),motion:checked('v4-a11y-motion')};
+    applyA11y();save();refresh();announce('Display options applied.');},
+  'ai-save':function(){D.aiCfg={url:val('v4-ai-url'),model:val('v4-ai-model')};
+    var k=val('v4-ai-key'); if(k){try{sessionStorage.setItem(AIKEY,k);}catch(e){}}
+    save();refresh();announce('Endpoint saved. Key kept for this session only.');},
+  'ai-clear-key':function(){try{sessionStorage.removeItem(AIKEY);}catch(e){}refresh();announce('Session key forgotten.');},
+  'ai-test':function(){D.aiCfg={url:val('v4-ai-url'),model:val('v4-ai-model')};var k=val('v4-ai-key');
+    if(k){try{sessionStorage.setItem(AIKEY,k);}catch(e){}}
+    save();T.aiTest='Testing…';refresh();
+    askAI('Reply with the single word: ready').then(function(r){T.aiTest='Endpoint OK — replied: '+r.slice(0,200);refresh();})
+    .catch(function(e){T.aiTest='Test failed: '+e.message;refresh();});}
+};
+function boot(){
+  load();
+  var live=document.createElement('div');
+  live.id='v4-live';live.className='v4-sr';live.setAttribute('aria-live','polite');live.setAttribute('role','status');
+  document.body.appendChild(live);
+  var fab=document.createElement('button');
+  fab.className='v4-fab';fab.type='button';fab.textContent='★ Pro studio';
+  fab.setAttribute('aria-label','Open '+APP+' Pro studio (Alt+P)');
+  fab.addEventListener('click',function(){renderPro();window.scrollTo({top:0});});
+  document.body.appendChild(fab);
+  ensureNav();
+  var nav=document.getElementById('nav');
+  if(nav&&window.MutationObserver){
+    new MutationObserver(function(){ensureNav();}).observe(nav,{childList:true});
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-v4-act]'); if(!b)return;
+    var act=b.getAttribute('data-v4-act'),arg=b.getAttribute('data-arg');
+    var fn=APP_ACTIONS[act]||SHARED_ACTIONS[act];
+    if(fn){e.preventDefault();fn(arg,b,e);}
+  });
+  document.addEventListener('click',function(e){
+    var n=e.target.closest('#nav .nav-item');
+    if(n&&n.getAttribute('data-v4-nav')!=='1')proOpen=false;
+  },true);
+  document.addEventListener('keydown',function(e){
+    var tag=(document.activeElement||{}).tagName||'';
+    if(e.altKey&&!e.ctrlKey&&!e.metaKey){
+      if(e.key.toLowerCase()==='p'){e.preventDefault();if(proOpen){proOpen=false;announce('Pro studio closed — pick a section in the menu.');var first=document.querySelector('#nav .nav-item:not([data-v4-nav])');if(first)first.click();}else{renderPro();window.scrollTo({top:0});}return;}
+      var n=parseInt(e.key,10);
+      if(proOpen&&n>=1&&n<=9){var tabs=allTabs();if(tabs[n-1]){e.preventDefault();renderPro(tabs[n-1].id);}return;}
+    }
+    if(e.key==='Escape'&&proOpen&&!/INPUT|TEXTAREA|SELECT/.test(tag)){
+      proOpen=false;var f=document.querySelector('#nav .nav-item:not([data-v4-nav])');if(f)f.click();
+    }
+  });
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;});
+  window.addEventListener('online',function(){announce('Back online. Pro studio also works fully offline.');if(currentTab==='v4-access')refresh();});
+  window.addEventListener('offline',function(){announce('You are offline — Pro studio keeps working, data stays local.');if(currentTab==='v4-access')refresh();});
+  if(hooks.init)hooks.init();
+  fireAuto('open',{app:APP,at:new Date().toISOString()});
+  if(D.lastOpenDay!==today()){var first=D.lastOpenDay;D.lastOpenDay=today();save();
+    if(first)fireAuto('daily',{app:APP,date:today()});}
+  window.__APP_V4__={app:'ChatCanvas',features:["model presets + temperature/top-p/max-tokens parameters", "system-prompt library with variables", "image attachment with local preview", "conversation export Markdown + standalone shareable HTML", "token/cost budget alerts", "streaming stop button", "local tool-call (function calling) simulator", "local intelligent assistant (heuristics over local data)", "optional free AI endpoint (session-only key, never exported)", "local trigger\u2192action automations", "advanced analytics with locally drawn SVG charts", "enhanced accessibility (documented keyboard shortcuts, full keyboard navigation, aria-live)", "offline/PWA: install prompt, standalone export, auto-backup snapshots + restore, explicit offline mode"]};
+}
+/* registry used by the app module below */
+window.__V4REG__={
+  register:function(cfg){
+    APP_TABS=cfg.tabs||[];APP_ACTIONS=cfg.actions||{};
+    AUTO_TRIGGERS=cfg.triggers||[];AUTO_ACTIONS=cfg.autoActions||{};
+    DEFAULTS=cfg.defaults||{};hooks=cfg.hooks||{};
+  },
+  boot:boot,
+  api:{esc:esc,uid:uid,today:today,fmtDate:fmtDate,money:money,clone:clone,val:val,num:num,checked:checked,
+    readV2:readV2,announce:announce,save:save,download:download,copyText:copyText,toCSV:toCSV,
+    chartBar:chartBar,chartLine:chartLine,kpis:kpis,progress:progress,askAI:askAI,fireAuto:fireAuto,
+    refresh:refresh,renderPro:renderPro,
+    get D(){return D;},get T(){return T;}}
+};
+})();
+
+/* ChatCanvas Pro: presets+params, system prompts, image attach, export MD/HTML, budget, stop streaming, tool-call simulator */
+(function(){
+'use strict';
+var A=window.__V4REG__.api, esc=A.esc, uid=A.uid, today=A.today;
+function D(){return A.D;} function T(){return A.T;}
+var PRESETS=[
+ {id:'local',name:'Local fallback (offline)',model:'local-fallback',temp:0.7,topP:0.95,maxTok:800,priceIn:0,priceOut:0,note:'No network, no key, extractive answers.'},
+ {id:'fast',name:'Fast & frugal',model:'small-fast',temp:0.4,topP:0.9,maxTok:600,priceIn:0.15,priceOut:0.6,note:'Short answers, lowest cost.'},
+ {id:'balanced',name:'Balanced everyday',model:'balanced-1',temp:0.7,topP:0.95,maxTok:1500,priceIn:0.5,priceOut:1.5,note:'Good default for writing and code.'},
+ {id:'deep',name:'Deep reasoning',model:'deep-reasoner',temp:0.3,topP:0.9,maxTok:4000,priceIn:2,priceOut:8,note:'Slow, careful, pricier per token.'},
+ {id:'creative',name:'Creative spark',model:'creative-1',temp:1.1,topP:0.98,maxTok:2000,priceIn:0.5,priceOut:1.5,note:'High temperature for brainstorming.'}
+];
+function estTokens(text){var t=String(text||'');if(!t.trim())return 0;return Math.max(1,Math.round(Math.max(t.trim().split(/\s+/).length*1.33,t.length/4)));}
+function convs(){var v2=A.readV2();return (v2&&v2.conversations)||[];}
+function monthUsage(){
+  var v2=A.readV2(),m=today().slice(0,7),inTok=0,outTok=0;
+  ((v2&&v2.usage)||[]).forEach(function(u){if(String(u.date).slice(0,7)===m){inTok+=u.inTok||0;outTok+=u.outTok||0;}});
+  D().usageLog.forEach(function(u){if(String(u.date).slice(0,7)===m){inTok+=u.inTok||0;outTok+=u.outTok||0;}});
+  return{inTok:inTok,outTok:outTok};
+}
+function costOf(u){var p=D().params;return (u.inTok/1e6)*(p.priceIn||0)+(u.outTok/1e6)*(p.priceOut||0);}
+function budgetCheck(){
+  var u=monthUsage(),cost=costOf(u),b=D().budget;
+  var pct=b.monthly>0?cost/b.monthly*100:0;
+  if(pct>=100&&D().budgetAlerted!==today()){D().budgetAlerted=today();A.announce('Budget alert: monthly AI budget reached ('+cost.toFixed(2)+' / '+b.monthly+').');A.fireAuto('budget',{pct:Math.round(pct),cost:cost});}
+  else if(pct>=b.warnPct&&D().budgetWarned!==today()){D().budgetWarned=today();A.announce('Budget warning: '+Math.round(pct)+'% of monthly budget used.');}
+  return{u:u,cost:cost,pct:pct};
+}
+/* ---------- tabs ---------- */
+function tabModels(){
+  var p=D().params;
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Model presets</h2><div class="v4-list">';
+  PRESETS.forEach(function(pr){
+    h+='<div class="v4-item'+(p.preset===pr.id?' active':'')+'"><div class="v4-row between"><strong>'+esc(pr.name)+'</strong>'+
+       '<button class="v4-btn '+(p.preset===pr.id?'':'primary')+'" data-v4-act="preset" data-arg="'+pr.id+'">'+(p.preset===pr.id?'Active':'Use preset')+'</button></div>'+
+       '<div class="v4-small v4-muted">'+esc(pr.note)+' · model <code>'+esc(pr.model)+'</code> · temp '+pr.temp+' · top-p '+pr.topP+' · max '+pr.maxTok+' tok · $'+pr.priceIn+'/$'+pr.priceOut+' per 1M</div></div>';
+  });
+  h+='</div></section><section class="v4-card"><h2>Generation parameters</h2>'+
+   '<label class="v4-lab" for="cc-temp">Temperature: <span id="cc-temp-v">'+p.temp+'</span> (0 = deterministic, 2 = wild)</label>'+
+   '<input class="v4-range" type="range" id="cc-temp" min="0" max="2" step="0.05" value="'+p.temp+'">'+
+   '<label class="v4-lab" for="cc-topp">Top-p: <span id="cc-topp-v">'+p.topP+'</span></label>'+
+   '<input class="v4-range" type="range" id="cc-topp" min="0.1" max="1" step="0.01" value="'+p.topP+'">'+
+   '<label class="v4-lab" for="cc-maxtok">Max output tokens</label><input class="v4-in" type="number" id="cc-maxtok" min="16" max="32000" value="'+p.maxTok+'">'+
+   '<label class="v4-lab" for="cc-model">Model name sent to your endpoint</label><input class="v4-in" id="cc-model" value="'+esc(p.model)+'">'+
+   '<div class="v4-grid" style="margin-top:.4rem"><div><label class="v4-lab" for="cc-pin">Input $ / 1M tok</label><input class="v4-in" type="number" step="0.01" id="cc-pin" value="'+p.priceIn+'"></div>'+
+   '<div><label class="v4-lab" for="cc-pout">Output $ / 1M tok</label><input class="v4-in" type="number" step="0.01" id="cc-pout" value="'+p.priceOut+'"></div></div>'+
+   '<div class="v4-row" style="margin-top:.7rem"><button class="v4-btn primary" data-v4-act="params-save">Save parameters</button>'+
+   '<button class="v4-btn" data-v4-act="params-json">Copy as request JSON</button></div>'+
+   '<h3>Token estimator</h3><textarea class="v4-ta" id="cc-est" placeholder="Paste text to estimate tokens and cost…">'+esc(T().estText||'')+'</textarea>'+
+   '<div class="v4-row" style="margin-top:.5rem"><button class="v4-btn" data-v4-act="estimate">Estimate</button></div>'+
+   (T().estOut?'<div class="v4-out" aria-live="polite">'+esc(T().estOut)+'</div>':'')+
+   '</section></div>';
+  return h;
+}
+function tabPrompts(){
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>System-prompt library</h2>'+
+   '<p class="v4-muted">Reusable system prompts with <code>{{variables}}</code> you fill before copying.</p>'+
+   '<label class="v4-lab" for="cc-sp-name">Name</label><input class="v4-in" id="cc-sp-name" placeholder="Code reviewer">'+
+   '<label class="v4-lab" for="cc-sp-body">Prompt</label><textarea class="v4-ta" id="cc-sp-body" placeholder="You are a {{role}}. Answer in {{language}}, be concise."></textarea>'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="sp-add">Save prompt</button>'+
+   '<button class="v4-btn" data-v4-act="sp-export">Export library JSON</button></div></section>'+
+   '<section class="v4-card"><h2>Library ('+D().sysPrompts.length+')</h2><div class="v4-list">';
+  D().sysPrompts.forEach(function(s){
+    h+='<div class="v4-item"><div class="v4-row between"><strong>'+esc(s.name)+'</strong><span class="v4-tag grey">used '+s.uses+'×</span></div>'+
+       '<div class="v4-small v4-muted">'+esc(s.body.slice(0,160))+(s.body.length>160?'…':'')+'</div>'+
+       '<div class="v4-row" style="margin-top:.45rem"><button class="v4-btn primary" data-v4-act="sp-use" data-arg="'+s.id+'">Fill variables &amp; copy</button>'+
+       '<button class="v4-btn" data-v4-act="sp-copy" data-arg="'+s.id+'">Copy raw</button>'+
+       '<button class="v4-btn danger" data-v4-act="sp-del" data-arg="'+s.id+'">Delete</button></div></div>';
+  });
+  if(!D().sysPrompts.length)h+='<div class="v4-item v4-muted">No prompts yet.</div>';
+  h+='</div>';
+  if(T().spFilled)h+='<h3>Filled prompt</h3><div class="v4-out">'+esc(T().spFilled)+'</div>';
+  return h+'</section></div>';
+}
+function tabAttachExport(){
+  var list=convs();
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Image attachment</h2>'+
+   '<p class="v4-muted">Attach an image to your next message draft. It is downscaled locally (max 1024px) and previewed; nothing is uploaded by this file.</p>'+
+   '<label class="v4-btn primary" for="cc-img">Choose image<input id="cc-img" type="file" accept="image/*" class="v4-sr"></label>';
+  if(D().attachment){
+    var at=D().attachment;
+    h+='<div style="margin-top:.8rem"><img class="v4-img" alt="Attached image preview" src="'+at.dataUrl+'">'+
+       '<p class="v4-small v4-muted">'+esc(at.name)+' · '+at.w+'×'+at.h+' · '+Math.round(at.bytes/1024)+' KB stored locally · ≈'+at.tokens+' image tokens (estimate)</p>'+
+       '<div class="v4-row"><button class="v4-btn" data-v4-act="img-copy-md">Copy Markdown embed</button>'+
+       '<button class="v4-btn danger" data-v4-act="img-remove">Remove attachment</button></div></div>';
+  }
+  h+='</section><section class="v4-card"><h2>Export conversation</h2>'+
+   '<label class="v4-lab" for="cc-conv">Conversation</label><select class="v4-sel" id="cc-conv">'+
+   list.map(function(c,i){return '<option value="'+i+'">'+esc(c.title)+' ('+c.messages.length+' messages)</option>';}).join('')+'</select>'+
+   '<div class="v4-row" style="margin-top:.7rem"><button class="v4-btn primary" data-v4-act="export-md">Download Markdown</button>'+
+   '<button class="v4-btn" data-v4-act="export-html">Download shareable HTML</button>'+
+   '<button class="v4-btn" data-v4-act="export-copy">Copy Markdown</button></div>'+
+   '<p class="v4-small v4-muted">The HTML export is a single self-contained page (inline styles, no scripts, no external requests) you can send to anyone.</p>'+
+   '</section></div>';
+  return h;
+}
+function tabBudget(){
+  var bc=budgetCheck(),b=D().budget;
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Token &amp; cost budget</h2>'+
+   A.kpis([['Input tokens (month)',bc.u.inTok.toLocaleString()],['Output tokens',bc.u.outTok.toLocaleString()],['Estimated cost','$'+bc.cost.toFixed(3)],['Budget used',Math.round(bc.pct)+'%']])+
+   A.progress(bc.pct,'Monthly budget used')+
+   (bc.pct>=100?'<div class="v4-out">⚠️ Monthly budget reached. Switch to the local fallback preset or raise the budget.</div>':
+    bc.pct>=b.warnPct?'<div class="v4-out">Heads-up: past your '+b.warnPct+'% warning threshold.</div>':'')+
+   '<label class="v4-lab" for="cc-budget">Monthly budget ($)</label><input class="v4-in" type="number" step="0.5" min="0" id="cc-budget" value="'+b.monthly+'">'+
+   '<label class="v4-lab" for="cc-warn">Warn at (%)</label><input class="v4-in" type="number" min="10" max="100" id="cc-warn" value="'+b.warnPct+'">'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="budget-save">Save budget</button></div>'+
+   '<h3>Log usage manually</h3><div class="v4-grid"><div><label class="v4-lab" for="cc-log-in">Input tokens</label><input class="v4-in" type="number" id="cc-log-in" value="1000"></div>'+
+   '<div><label class="v4-lab" for="cc-log-out">Output tokens</label><input class="v4-in" type="number" id="cc-log-out" value="500"></div></div>'+
+   '<div class="v4-row" style="margin-top:.5rem"><button class="v4-btn" data-v4-act="usage-log">Add to this month</button></div></section>'+
+   '<section class="v4-card"><h2>Streaming with stop</h2>'+
+   '<p class="v4-muted">Local streaming demo using your parameters (temperature shapes the wording). The Stop button really halts generation — the same control pattern as the endpoint abort in the Assistant tab.</p>'+
+   '<label class="v4-lab" for="cc-stream-q">Prompt</label><input class="v4-in" id="cc-stream-q" value="'+esc(T().streamQ||'Explain local-first software in three sentences')+'">'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="stream-start" '+(T().streaming?'disabled':'')+'>▶ Stream answer</button>'+
+   '<button class="v4-btn danger" data-v4-act="stream-stop" '+(T().streaming?'':'disabled')+'>⏹ Stop</button></div>'+
+   '<div class="v4-out" id="cc-stream-out" aria-live="polite">'+esc(T().streamOut||'Answer will stream here…')+'</div>'+
+   '<p class="v4-small v4-muted" id="cc-stream-meta">'+esc(T().streamMeta||'')+'</p></section></div>';
+  return h;
+}
+var TOOLS=[
+ {name:'calculator',desc:'Evaluate an arithmetic expression',params:{expression:'string'},run:function(a){
+   if(!/^[0-9+\-*/().\s%]+$/.test(a.expression||''))throw new Error('Only digits and + - * / ( ) % allowed');
+   var v=Function('"use strict";return('+a.expression+')')();return{result:v};}},
+ {name:'current_date',desc:'Today’s date, optionally shifted by days',params:{offset_days:'number'},run:function(a){
+   var d=new Date();d.setDate(d.getDate()+(Number(a.offset_days)||0));return{date:d.toISOString().slice(0,10)};}},
+ {name:'word_count',desc:'Count words, characters and reading time',params:{text:'string'},run:function(a){
+   var w=String(a.text||'').trim().split(/\s+/).filter(Boolean).length;
+   return{words:w,characters:String(a.text||'').length,reading_minutes:Math.round(w/200*10)/10};}},
+ {name:'convert_units',desc:'Convert km↔mi, kg↔lb, °C↔°F',params:{value:'number',from:'string',to:'string'},run:function(a){
+   var v=Number(a.value),f=a.from,t=a.to,table={'km>mi':0.621371,'mi>km':1.60934,'kg>lb':2.20462,'lb>kg':0.453592};
+   if(f==='c'&&t==='f')return{result:Math.round((v*9/5+32)*100)/100};
+   if(f==='f'&&t==='c')return{result:Math.round((v-32)*5/9*100)/100};
+   var k=f+'>'+t;if(!table[k])throw new Error('Unsupported conversion '+k);
+   return{result:Math.round(v*table[k]*1000)/1000};}},
+ {name:'save_note',desc:'Save a note into local storage',params:{title:'string',body:'string'},run:function(a){
+   D().toolNotes.unshift({title:a.title,body:a.body,at:today()});return{saved:true,total_notes:D().toolNotes.length};}}
+];
+function routeTool(prompt){
+  var s=prompt.toLowerCase();
+  var math=prompt.match(/(-?\d+(?:\.\d+)?\s*[-+*/%]\s*[-+*/().\d\s%]*\d)/);
+  if(/calcul|compute|how much is|what is .*[-+*/]/.test(s)&&math)return{name:'calculator',args:{expression:math[1].trim()}};
+  if(/date|today|tomorrow|yesterday|next week/.test(s))return{name:'current_date',args:{offset_days:/tomorrow/.test(s)?1:/yesterday/.test(s)?-1:/next week/.test(s)?7:0}};
+  if(/word count|how many words|count.*words/.test(s)){var q=prompt.match(/["“](.+?)["”]/);return{name:'word_count',args:{text:q?q[1]:prompt}};}
+  var conv=prompt.match(/(-?\d+(?:\.\d+)?)\s*(km|mi|kg|lb|c|f)\s*(?:to|in)\s*(km|mi|kg|lb|c|f)/i);
+  if(conv)return{name:'convert_units',args:{value:Number(conv[1]),from:conv[2].toLowerCase(),to:conv[3].toLowerCase()}};
+  if(/save|note|remember/.test(s))return{name:'save_note',args:{title:prompt.slice(0,40),body:prompt}};
+  return null;
+}
+function tabTools(){
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Tool-call simulator (function calling, local)</h2>'+
+   '<p class="v4-muted">A local router reads your prompt, emits a JSON tool call, validates it against the schema, executes the tool in this file and shows the result — the full loop, offline.</p>'+
+   '<label class="v4-lab" for="cc-tool-q">Try: “calculate 128 * 46 + 7”, “convert 10 km to mi”, “what date is tomorrow?”</label>'+
+   '<input class="v4-in" id="cc-tool-q" value="'+esc(T().toolQ||'calculate 128 * 46 + 7')+'">'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="tool-run">Route &amp; execute</button></div>'+
+   (T().toolOut?'<div class="v4-out" aria-live="polite">'+esc(T().toolOut)+'</div>':'')+
+   '<h3>Or paste a raw JSON tool call</h3><textarea class="v4-ta" id="cc-tool-json" placeholder=\'{"name":"calculator","args":{"expression":"2+2"}}\'>'+esc(T().toolJson||'')+'</textarea>'+
+   '<div class="v4-row" style="margin-top:.5rem"><button class="v4-btn" data-v4-act="tool-json-run">Validate &amp; execute JSON</button></div></section>'+
+   '<section class="v4-card"><h2>Available tools</h2><div class="v4-list">'+
+   TOOLS.map(function(t){return '<div class="v4-item"><strong><code>'+t.name+'</code></strong><div class="v4-small v4-muted">'+esc(t.desc)+' · params: '+esc(JSON.stringify(t.params))+'</div></div>';}).join('')+
+   '</div><h3>Saved notes ('+D().toolNotes.length+')</h3><div class="v4-list">'+
+   (D().toolNotes.slice(0,6).map(function(n){return '<div class="v4-item v4-small"><strong>'+esc(n.title)+'</strong> · '+esc(n.at)+'<br>'+esc(n.body)+'</div>';}).join('')||'<div class="v4-item v4-muted">None yet — ask the simulator to save one.</div>')+
+   '</div><h3>Call history</h3><div class="v4-list">'+
+   (D().toolHistory.slice(0,8).map(function(c){return '<div class="v4-item v4-small"><code>'+esc(c.name)+'</code> '+esc(JSON.stringify(c.args))+' → '+esc(c.result)+'</div>';}).join('')||'<div class="v4-item v4-muted">No calls yet.</div>')+
+   '</div></section></div>';
+  return h;
+}
+function executeTool(call){
+  var tool=TOOLS.find(function(t){return t.name===call.name;});
+  if(!tool)throw new Error('Unknown tool “'+call.name+'”. Known: '+TOOLS.map(function(t){return t.name;}).join(', '));
+  Object.keys(tool.params).forEach(function(k){
+    if(call.args==null||call.args[k]===undefined)throw new Error('Missing required parameter “'+k+'” ('+tool.params[k]+')');
+    if(tool.params[k]==='number'&&isNaN(Number(call.args[k])))throw new Error('Parameter “'+k+'” must be a number');
+  });
+  var result=tool.run(call.args);
+  D().toolHistory.unshift({name:call.name,args:call.args,result:JSON.stringify(result),at:today()});
+  A.fireAuto('tool',{name:call.name});
+  return result;
+}
+function convMarkdown(c){
+  return '# '+c.title+'\n\n_Exported from ChatCanvas · '+today()+'_\n\n'+c.messages.map(function(m){
+    return '## '+(m.role==='user'?'You':'Assistant')+'\n\n'+m.content+'\n';}).join('\n');
+}
+var streamTimer=null;
+var actions={
+ 'preset':function(arg){var pr=PRESETS.find(function(x){return x.id===arg;});if(!pr)return;
+   D().params={preset:pr.id,model:pr.model,temp:pr.temp,topP:pr.topP,maxTok:pr.maxTok,priceIn:pr.priceIn,priceOut:pr.priceOut};
+   A.save();A.refresh();A.announce('Preset “'+pr.name+'” active.');A.fireAuto('preset',{preset:pr.id});},
+ 'params-save':function(){var p=D().params;
+   p.temp=A.num('cc-temp',p.temp);p.topP=A.num('cc-topp',p.topP);p.maxTok=A.num('cc-maxtok',p.maxTok);
+   p.model=A.val('cc-model')||p.model;p.priceIn=A.num('cc-pin',0);p.priceOut=A.num('cc-pout',0);p.preset='custom';
+   A.save();A.refresh();A.announce('Parameters saved: temp '+p.temp+', top-p '+p.topP+', max '+p.maxTok+' tokens.');},
+ 'params-json':function(){var p=D().params;
+   A.copyText(JSON.stringify({model:p.model,temperature:p.temp,top_p:p.topP,max_tokens:p.maxTok,messages:[{role:'user',content:'…'}]},null,2),'Request JSON');},
+ 'estimate':function(){T().estText=A.val('cc-est');var n=estTokens(T().estText),p=D().params;
+   T().estOut='≈ '+n+' tokens · as input $'+(n/1e6*p.priceIn).toFixed(5)+' · as output $'+(n/1e6*p.priceOut).toFixed(5)+' at current preset prices.';
+   A.refresh();},
+ 'sp-add':function(){var name=A.val('cc-sp-name'),body=A.val('cc-sp-body');
+   if(!name||!body){A.announce('Give the prompt a name and a body.');return;}
+   D().sysPrompts.unshift({id:uid('sp'),name:name,body:body,uses:0});A.save();A.refresh();A.announce('System prompt saved.');},
+ 'sp-del':function(arg){D().sysPrompts=D().sysPrompts.filter(function(s){return s.id!==arg;});A.save();A.refresh();},
+ 'sp-copy':function(arg){var s=D().sysPrompts.find(function(x){return x.id===arg;});if(s)A.copyText(s.body,'Prompt');},
+ 'sp-use':function(arg){var s=D().sysPrompts.find(function(x){return x.id===arg;});if(!s)return;
+   var vars=[];s.body.replace(/\{\{(\w+)\}\}/g,function(m,v){if(vars.indexOf(v)<0)vars.push(v);return m;});
+   var filled=s.body;
+   vars.forEach(function(v){var answer=prompt('Value for {{'+v+'}}:','');filled=filled.split('{{'+v+'}}').join(answer||'');});
+   s.uses++;T().spFilled=filled;A.save();A.copyText(filled,'Filled prompt');A.refresh();},
+ 'sp-export':function(){A.download('chatcanvas-system-prompts.json',JSON.stringify(D().sysPrompts,null,2),'application/json');},
+ 'img-remove':function(){D().attachment=null;A.save();A.refresh();A.announce('Attachment removed.');},
+ 'img-copy-md':function(){if(D().attachment)A.copyText('!['+D().attachment.name+'](attachment stored locally in ChatCanvas Pro)','Markdown embed');},
+ 'export-md':function(){var c=convs()[Number(A.val('cc-conv')||0)];if(!c)return;
+   A.download(c.title.replace(/[^\w-]+/g,'-').toLowerCase()+'.md',convMarkdown(c),'text/markdown;charset=utf-8');
+   A.fireAuto('export',{title:c.title,format:'md'});A.announce('Markdown exported.');},
+ 'export-copy':function(){var c=convs()[Number(A.val('cc-conv')||0)];if(c)A.copyText(convMarkdown(c),'Conversation Markdown');},
+ 'export-html':function(){var c=convs()[Number(A.val('cc-conv')||0)];if(!c)return;
+   var body=c.messages.map(function(m){
+     return '<div class="msg '+m.role+'"><div class="who">'+(m.role==='user'?'You':'Assistant')+'</div><p>'+
+       esc(m.content).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')+'</p></div>';}).join('');
+   var html='<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+     '<title>'+esc(c.title)+'</title><style>body{font-family:system-ui,sans-serif;background:#f6f3ec;color:#171a21;max-width:760px;margin:0 auto;padding:24px}'+
+     'h1{letter-spacing:-.02em}.msg{background:#fffdf8;border:1px solid #ddd5c4;border-radius:14px;padding:14px 18px;margin:12px 0}'+
+     '.msg.user{border-left:5px solid #0e7490}.who{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:#5c6270}'+
+     'footer{color:#5c6270;font-size:.85rem;margin-top:24px}</style></head><body><h1>'+esc(c.title)+'</h1>'+body+
+     '<footer>Exported from ChatCanvas · '+today()+' · self-contained file, no tracking.</footer></body></html>';
+   A.download(c.title.replace(/[^\w-]+/g,'-').toLowerCase()+'.html',html,'text/html;charset=utf-8');
+   A.fireAuto('export',{title:c.title,format:'html'});A.announce('Shareable HTML exported.');},
+ 'budget-save':function(){D().budget={monthly:A.num('cc-budget',5),warnPct:A.num('cc-warn',80)};
+   D().budgetAlerted='';D().budgetWarned='';A.save();A.refresh();A.announce('Budget saved.');},
+ 'usage-log':function(){D().usageLog.unshift({date:today(),inTok:A.num('cc-log-in',0),outTok:A.num('cc-log-out',0)});
+   A.save();budgetCheck();A.refresh();A.announce('Usage logged.');},
+ 'stream-start':function(){
+   T().streamQ=A.val('cc-stream-q');T().streaming=true;T().streamOut='';T().streamMeta='';
+   var p=D().params;
+   var variants=p.temp>0.9?['Imagine software that lives on your device first. ','It answers instantly, works on a plane, and keeps your words yours. ','Sync, if you want it, is a choice — never a toll booth. ']:
+     p.temp<0.4?['Local-first software stores data on the user device. ','It functions without a network connection. ','Synchronisation is optional and explicit. ']:
+     ['Local-first software keeps your data on your device. ','It works offline and responds instantly. ','Sync can be added later, with your consent. '];
+   var full=('About “'+T().streamQ+'”: ')+variants.join('')+'(Generated locally with temperature '+p.temp+', top-p '+p.topP+', capped at '+p.maxTok+' tokens.)';
+   var words=full.split(' '),i=0,start=Date.now();
+   A.refresh();
+   streamTimer=setInterval(function(){
+     var out=document.getElementById('cc-stream-out');
+     if(i>=words.length){clearInterval(streamTimer);T().streaming=false;
+       T().streamMeta=words.length+' words · ≈'+estTokens(full)+' tokens · '+((Date.now()-start)/1000).toFixed(1)+'s · finished';
+       D().usageLog.unshift({date:today(),inTok:estTokens(T().streamQ),outTok:estTokens(full)});
+       A.save();A.refresh();A.announce('Streaming finished.');return;}
+     T().streamOut=words.slice(0,++i).join(' ');
+     if(out)out.textContent=T().streamOut+' ▍';
+   },70);},
+ 'stream-stop':function(){if(streamTimer)clearInterval(streamTimer);
+   T().streaming=false;T().streamMeta='Stopped by you after ≈'+estTokens(T().streamOut||'')+' tokens. Partial answer kept.';
+   A.refresh();A.announce('Streaming stopped.');},
+ 'tool-run':function(){T().toolQ=A.val('cc-tool-q');
+   var call=routeTool(T().toolQ);
+   if(!call){T().toolOut='The local router found no matching tool. Try a calculation, a unit conversion, a date, a word count, or “save a note …”.';A.refresh();return;}
+   try{var result=executeTool(call);
+     T().toolOut='Tool call emitted:\n'+JSON.stringify(call,null,2)+'\n\nValidated ✓ · executed locally ✓\nResult:\n'+JSON.stringify(result,null,2);
+   }catch(e){T().toolOut='Tool call:\n'+JSON.stringify(call,null,2)+'\n\nRejected: '+e.message;}
+   A.save();A.refresh();},
+ 'tool-json-run':function(){T().toolJson=A.val('cc-tool-json');
+   try{var call=JSON.parse(T().toolJson);
+     var result=executeTool(call);
+     T().toolOut='Validated ✓ · executed locally ✓\nResult:\n'+JSON.stringify(result,null,2);
+   }catch(e){T().toolOut='Rejected: '+e.message;}
+   A.save();A.refresh();}
+};
+window.__V4REG__.register({
+ tabs:[
+  {id:'cc-models',label:'Models & params',render:tabModels},
+  {id:'cc-prompts',label:'System prompts',render:tabPrompts},
+  {id:'cc-attach',label:'Attach & export',render:tabAttachExport},
+  {id:'cc-budget',label:'Budget & streaming',render:tabBudget},
+  {id:'cc-tools',label:'Tool calls',render:tabTools}
+ ],
+ actions:actions,
+ triggers:[
+  {id:'preset',label:'Model preset changed'},{id:'export',label:'Conversation exported'},
+  {id:'budget',label:'Budget reached'},{id:'tool',label:'Tool call executed'}],
+ autoActions:{
+  'switch-local':{label:'Switch to local fallback preset (free)',run:function(){actions['preset']('local');return 'Switched to local fallback';}},
+  'log-usage':{label:'Log usage (parameter = input tokens)',run:function(p){D().usageLog.unshift({date:today(),inTok:parseInt(p,10)||0,outTok:0});return 'Logged '+(parseInt(p,10)||0)+' input tokens';}},
+  'save-note':{label:'Save a note (parameter = text)',run:function(p){D().toolNotes.unshift({title:'Automation note',body:p||'',at:today()});return 'Note saved';}},
+  'announce':{label:'Announce a message (parameter = text)',run:function(p){A.announce(p||'Automation ran');return 'Announced';}}
+ },
+ defaults:{params:{preset:'local',model:'local-fallback',temp:0.7,topP:0.95,maxTok:800,priceIn:0,priceOut:0},
+   sysPrompts:[
+     {id:'sp1',name:'Concise expert',body:'You are a {{role}} expert. Answer in {{language}}, lead with the conclusion, then at most three supporting points.',uses:0},
+     {id:'sp2',name:'Code reviewer',body:'You review {{language}} code. Flag bugs first, then performance, then style. Quote the exact line for each remark.',uses:0},
+     {id:'sp3',name:'Socratic tutor',body:'Teach {{topic}} by asking one question at a time. Never give the answer directly; hint instead.',uses:0}],
+   attachment:null,budget:{monthly:5,warnPct:80},budgetAlerted:'',budgetWarned:'',usageLog:[],toolNotes:[],toolHistory:[]},
+ hooks:{
+  onRender:function(tab){
+    if(tab==='cc-models'){
+      [['cc-temp','cc-temp-v'],['cc-topp','cc-topp-v']].forEach(function(pair){
+        var r=document.getElementById(pair[0]);
+        if(r)r.addEventListener('input',function(){document.getElementById(pair[1]).textContent=r.value;});
+      });
+    }
+    if(tab==='cc-attach'){
+      var f=document.getElementById('cc-img');
+      if(f)f.addEventListener('change',function(e){
+        var file=e.target.files[0];if(!file)return;
+        var img=new Image();
+        img.onload=function(){
+          var scale=Math.min(1,1024/Math.max(img.width,img.height));
+          var canvas=document.createElement('canvas');
+          canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+          canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+          var dataUrl=canvas.toDataURL('image/jpeg',0.85);
+          D().attachment={name:file.name,w:canvas.width,h:canvas.height,bytes:Math.round(dataUrl.length*3/4),
+            tokens:Math.round(canvas.width*canvas.height/750),dataUrl:dataUrl};
+          URL.revokeObjectURL(img.src);A.save();A.refresh();
+          A.announce('Image attached: '+canvas.width+'×'+canvas.height+', preview ready.');
+        };
+        img.src=URL.createObjectURL(file);
+      });
+    }
+  },
+  assistantSuggest:function(){
+    var out=[],bc=budgetCheck();
+    if(bc.pct>=80)out.push({title:'Budget at '+Math.round(bc.pct)+'%',body:'Estimated $'+bc.cost.toFixed(2)+' of $'+D().budget.monthly+' this month. The local fallback preset costs nothing.',actionLabel:'Switch to local fallback',action:function(){actions['preset']('local');}});
+    if(D().params.temp>1.4)out.push({title:'Temperature is very high ('+D().params.temp+')',body:'Answers may wander. 0.7 is a safer everyday setting.',actionLabel:'Set temperature 0.7',action:function(){D().params.temp=0.7;A.save();}});
+    if(!D().sysPrompts.length)out.push({title:'No system prompts saved',body:'A small library saves retyping your best instructions.',actionLabel:'Open library',action:function(){A.renderPro('cc-prompts');}});
+    var list=convs();
+    if(list.length&&list[0].messages.length>12)out.push({title:'Long conversation: “'+list[0].title+'”',body:list[0].messages.length+' messages ≈ '+estTokens(list[0].messages.map(function(m){return m.content;}).join(' '))+' tokens of context. Export an archive copy.',actionLabel:'Open export',action:function(){A.renderPro('cc-attach');}});
+    if(!D().toolHistory.length)out.push({title:'Try the tool-call simulator',body:'See exactly how function calling works, executed locally with validation.',actionLabel:'Open simulator',action:function(){A.renderPro('cc-tools');}});
+    return out;
+  },
+  assistantAnswer:function(q){
+    var s=String(q||'').toLowerCase(),bc=budgetCheck();
+    if(/budget|cost|spend|token/.test(s))return 'This month: '+bc.u.inTok.toLocaleString()+' input + '+bc.u.outTok.toLocaleString()+' output tokens ≈ $'+bc.cost.toFixed(3)+' ('+Math.round(bc.pct)+'% of your $'+D().budget.monthly+' budget) at preset “'+D().params.preset+'” prices.';
+    if(/model|preset|temperature/.test(s))return 'Active preset: '+D().params.preset+' · model '+D().params.model+' · temperature '+D().params.temp+' · top-p '+D().params.topP+' · max '+D().params.maxTok+' tokens. Change them in Models & params.';
+    if(/prompt|system/.test(s))return 'You have '+D().sysPrompts.length+' system prompts saved'+(D().sysPrompts.length?'; most used: “'+D().sysPrompts.slice().sort(function(a,b){return b.uses-a.uses;})[0].name+'”.':'.');
+    if(/export|share|markdown|html/.test(s))return 'Open Attach & export: pick a conversation, download Markdown or a self-contained HTML page anyone can open.';
+    if(/tool|function|calcul/.test(s)){var call=routeTool(q);if(call){try{return 'Routed to '+call.name+' '+JSON.stringify(call.args)+' → '+JSON.stringify(executeTool(call));}catch(e){return 'Tool error: '+e.message;}}
+      return 'The simulator handles calculator, dates, word count, unit conversion and notes. Try “calculate 42*17”.';}
+    var call2=routeTool(q);
+    if(call2){try{return JSON.stringify(executeTool(call2));}catch(e){}}
+    return 'I answer from your local data: ask about budget/tokens, your model preset, system prompts, exports — or give me a calculation like “calculate 128*46”.';
+  },
+  analyticsData:function(){
+    var v2=A.readV2(),list=convs();
+    var byFolder={};list.forEach(function(c){byFolder[c.folder||'—']=(byFolder[c.folder||'—']||0)+1;});
+    var usage={};
+    ((v2&&v2.usage)||[]).concat(D().usageLog).forEach(function(u){usage[u.date]=(usage[u.date]||0)+(u.inTok||0)+(u.outTok||0);});
+    var bc=budgetCheck();
+    var notes=['Estimated monthly cost $'+bc.cost.toFixed(3)+' — the local fallback preset keeps this at $0.',
+      'Average conversation: '+(list.length?Math.round(list.reduce(function(s,c){return s+c.messages.length;},0)/list.length):0)+' messages.'];
+    if(D().toolHistory.length)notes.push('Most called tool: '+D().toolHistory[0].name+' (last of '+D().toolHistory.length+' calls).');
+    return{kpis:[['Conversations',list.length],['Messages',list.reduce(function(s,c){return s+c.messages.length;},0)],
+      ['Tokens this month',(bc.u.inTok+bc.u.outTok).toLocaleString()],['Est. cost','$'+bc.cost.toFixed(2)],['Tool calls',D().toolHistory.length]],
+      bars:Object.keys(byFolder).map(function(k){return{k:k,v:byFolder[k]};}),barTitle:'Conversations by folder',
+      line:Object.keys(usage).sort().map(function(k){return{k:k.slice(5),v:usage[k]};}),lineTitle:'Tokens per day',
+      notes:notes};
+  }
+ }
+});
+})();
+
+window.__V4REG__.boot();
+</script>
+<style id="appforge-v5-style">
+/* AppForge v5 complaint-fix module — original, MIT, no paywall */
+.v5-fab{position:fixed;right:14px;bottom:14px;z-index:9998;min-height:48px;padding:.6rem 1rem;border-radius:999px;border:2px solid var(--ink,#222);background:var(--ink,#222);color:#fff;font:700 .9rem system-ui;box-shadow:0 10px 26px rgba(0,0,0,.28);cursor:pointer}
+.v5-fab:focus-visible,.v5-panel :focus-visible{outline:3px solid var(--accent,#06c);outline-offset:2px}
+.v5-panel{position:fixed;right:12px;bottom:74px;z-index:9998;width:min(760px,calc(100vw - 24px));max-height:min(86vh,920px);overflow:auto;background:var(--panel,#fff);color:var(--ink,#222);border:1px solid var(--line,#ccc);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.32);padding:1rem;font:1rem/1.5 system-ui}
+.v5-panel[hidden]{display:none}
+.v5-panel.v5-large{font-size:1.14rem}
+.v5-panel.v5-contrast{background:#fff;color:#000;border:3px solid #000}
+.v5-panel.v5-contrast .v5-card{border:2px solid #000;background:#fff}
+.v5-panel.v5-contrast .v5-muted{color:#222}
+.v5-panel.v5-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){.v5-panel *{transition:none!important;animation:none!important}}
+.v5-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.v5-head h2{margin:.1rem 0}.v5-eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.7rem;font-weight:800;color:var(--accent,#06c);margin:0}
+.v5-muted{color:var(--muted,#555)}.v5-small{font-size:.87rem}
+.v5-tabs,.v5-row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.v5-tab,.v5-btn{min-height:44px;padding:.5rem .95rem;border-radius:999px;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:inherit;font:inherit;font-weight:650;cursor:pointer}
+.v5-tab[aria-selected="true"]{background:var(--ink,#222);color:#fff}
+.v5-btn.primary{background:var(--accent,#06c);border-color:var(--accent,#06c);color:#fff}
+.v5-btn.danger{color:var(--danger,#b00);border-color:var(--danger,#b00)}
+.v5-card{border:1px solid var(--line,#ccc);border-radius:14px;padding:.95rem 1rem;margin:.8rem 0;background:var(--panel,#fff)}
+.v5-card h3{margin:.1rem 0 .35rem}
+.v5-lab{display:block;font-weight:650;font-size:.9rem;margin:.6rem 0 .25rem}
+.v5-in,.v5-sel,.v5-ta{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line,#bbb);border-radius:10px;background:#fff;color:#111;font:inherit;box-sizing:border-box}
+.v5-ta{min-height:92px;resize:vertical}
+.v5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.7rem}
+.v5-out{white-space:pre-wrap;word-break:break-word;background:var(--inset,#f4f1ea);border:1px solid var(--line,#ddd);border-radius:10px;padding:.7rem;margin-top:.6rem;min-height:2.6rem}
+.v5-tag{display:inline-block;padding:.1rem .55rem;border-radius:999px;border:1px solid var(--line,#ccc);font-size:.78rem;font-weight:700}
+.v5-list{margin:.4rem 0;padding-left:1.2rem}.v5-list li{margin:.25rem 0}
+.v5-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin:.7rem 0}
+.v5-kpi{border:1px solid var(--line,#ddd);border-radius:12px;padding:.6rem}.v5-kpi b{display:block;font-size:1.25rem}
+@media(max-width:560px){.v5-panel{right:6px;bottom:68px;width:calc(100vw - 12px)}}
+</style>
+<script id="appforge-v5-script">
+(function(){'use strict';
+var APP="14-chatcanvas-ai";
+var V5_FEATURES=["Conversation rescue: import, search and export chats in open formats", "Context budget planner so long chats never silently lose the thread", "Local handover summary to continue in a fresh chat or another tool", "Privacy scanner and one-click redaction before sharing", "Prompt queue that survives rate limits and works offline", "Claim extractor to verify numbers, dates and sources yourself", "Prompt regression tests scored against pasted answers", "No account, no quota in v5: drafts autosave locally"];
+var KEY='appforge-v5:'+APP;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(id){return document.getElementById(id);}
+function uid(p){return (p||'id')+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
+function today(){return new Date().toISOString().slice(0,10);}
+function words(t){return String(t||'').trim().split(/\s+/).filter(Boolean);}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+function num(v,d){var n=parseFloat(v);return isFinite(n)?n:(d||0);}
+function download(name,text,type){try{var b=new Blob([text],{type:type||'text/plain'});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},800);}catch(e){}}
+function toCSV(rows){return rows.map(function(r){return r.map(function(c){var s=String(c==null?'':c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');}).join('\n');}
+function parseCSV(text){var rows=[],row=[],cur='',q=false,i,c; text=String(text||'').replace(/\r\n/g,'\n');
+ for(i=0;i<text.length;i++){c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+  else if(c==='"')q=true; else if(c===','||c==='\t'){row.push(cur);cur='';}
+  else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else cur+=c;}
+ if(cur!==''||row.length){row.push(cur);rows.push(row);}
+ return rows.filter(function(r){return r.some(function(x){return String(x).trim()!=='';});});}
+function csvObjects(text){var r=parseCSV(text);if(r.length<2)return[];var h=r[0].map(function(x){return String(x).trim().toLowerCase();});
+ return r.slice(1).map(function(row){var o={};h.forEach(function(k,i){o[k]=row[i]==null?'':String(row[i]).trim();});return o;});}
+var SECRET_RE=/\b(sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|Bearer\s+[A-Za-z0-9._-]{16,}|(?:api[_-]?key|password|passwd|secret|token)\s*[:=]\s*\S{6,})/gi;
+function scanSecrets(text){var m=String(text||'').match(SECRET_RE);return m?m.length:0;}
+function redact(text){return String(text||'')
+ .replace(SECRET_RE,'[REDACTED-SECRET]')
+ .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,'[email]')
+ .replace(/\b(?:\+?\d[\s.-]?){8,15}\d\b/g,function(m){return m.replace(/\D/g,'').length>=9?'[phone]':m;})
+ .replace(/\b(?:\d[ -]?){13,19}\b/g,function(m){return m.replace(/\D/g,'').length>=13?'[card-number]':m;});}
+function piiScan(text){var t=String(text||'');return{secrets:scanSecrets(t),
+ emails:(t.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g)||[]).length,
+ urls:(t.match(/https?:\/\/\S+/g)||[]).length};}
+function tokenEst(text){var t=String(text||'');return Math.max(0,Math.ceil(t.length/4)+words(t).length*0.15)|0;}
+function syllables(w){w=String(w).toLowerCase().replace(/[^a-zà-ÿ]/g,'');if(!w)return 0;
+ var g=w.match(/[aeiouyàâéèêëîïôöùûü]+/g);var n=g?g.length:1;if(/e$/.test(w)&&n>1)n--;return Math.max(1,n);}
+function readability(text){var ws=words(text);if(!ws.length)return{score:0,grade:'—',words:0,sentences:0,avgSentence:0};
+ var sents=String(text).split(/[.!?]+/).filter(function(s){return s.trim();}).length||1;
+ var syl=ws.reduce(function(a,w){return a+syllables(w);},0);
+ var score=clamp(Math.round(206.835-1.015*(ws.length/sents)-84.6*(syl/ws.length)),0,100);
+ return{score:score,grade:score>=80?'very easy':score>=65?'easy':score>=50?'medium':score>=35?'hard':'very hard',
+  words:ws.length,sentences:sents,avgSentence:+(ws.length/sents).toFixed(1)};}
+function ngrams(text,n){var ws=words(String(text).toLowerCase().replace(/[^a-z0-9à-ÿ\s]/g,''));var s={};
+ for(var i=0;i+n<=ws.length;i++)s[ws.slice(i,i+n).join(' ')]=1;return s;}
+function overlap(a,b,n){n=n||5;var A=ngrams(a,n),B=ngrams(b,n);var ka=Object.keys(A);if(!ka.length)return 0;
+ var hit=ka.filter(function(k){return B[k];}).length;return Math.round(hit/ka.length*100);}
+function claims(text){return String(text||'').split(/(?<=[.!?])\s+/).map(function(s){return s.trim();})
+ .filter(function(s){return /\d|%|best|fastest|cheapest|guarantee|proven|always|never|#1|number one/i.test(s);});}
+function topKeywords(text,n){var stop={the:1,and:1,for:1,with:1,this:1,that:1,from:1,have:1,will:1,your:1,you:1,are:1,not:1,but:1,all:1,can:1,les:1,des:1,une:1,est:1,pour:1,dans:1,qui:1,sur:1,plus:1,pas:1};
+ var c={};words(String(text).toLowerCase().replace(/[^a-zà-ÿ0-9\s-]/g,'')).forEach(function(w){if(w.length>3&&!stop[w])c[w]=(c[w]||0)+1;});
+ return Object.keys(c).sort(function(a,b){return c[b]-c[a];}).slice(0,n||8).map(function(k){return{k:k,v:c[k]};});}
+function extractiveSummary(text,max){var sents=String(text||'').split(/(?<=[.!?\n])\s+/).map(function(s){return s.trim();}).filter(function(s){return s.length>25;});
+ var kw=topKeywords(text,12).map(function(x){return x.k;});
+ var scored=sents.map(function(s,i){var low=s.toLowerCase();var sc=kw.reduce(function(a,k){return a+(low.indexOf(k)>=0?1:0);},0);
+  if(/\b(decided|decision|todo|action|deadline|question|\?)\b/i.test(s))sc+=2;return{s:s,i:i,sc:sc};});
+ return scored.sort(function(a,b){return b.sc-a.sc;}).slice(0,max||5).sort(function(a,b){return a.i-b.i;}).map(function(x){return x.s;});}
+function diffWords(a,b){var A=words(a),B=words(b),setB={},setA={};B.forEach(function(w){setB[w.toLowerCase()]=1;});A.forEach(function(w){setA[w.toLowerCase()]=1;});
+ return{added:B.filter(function(w){return !setA[w.toLowerCase()];}).slice(0,60),
+        removed:A.filter(function(w){return !setB[w.toLowerCase()];}).slice(0,60),
+        similarity:100-overlap(a,b,3)};}
+var state={prefs:{large:false,contrast:false,motion:false,calm:false},items:{},snapshots:[],created:today()};
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);
+ if(d&&typeof d==='object'){state.prefs=Object.assign(state.prefs,d.prefs||{});state.items=d.items||{};state.snapshots=Array.isArray(d.snapshots)?d.snapshots.slice(0,5):[];}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){announce('Storage full: export your v5 data, then trim snapshots.');}}
+function items(tool){if(!Array.isArray(state.items[tool]))state.items[tool]=[];return state.items[tool];}
+function addItem(tool,obj){obj.id=obj.id||uid(tool);obj.at=obj.at||new Date().toISOString();
+ var list=items(tool);list.unshift(obj);if(list.length>300)list.length=300;save();return obj;}
+function storageBytes(){var n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);n+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){}return n;}
+var live=null;
+function announce(msg){if(live)live.textContent=msg;}
+function out(id,text){var el=$(id);if(el)el.textContent=text;}
+function val(id){var el=$(id);return el?el.value:'';}
+function checked(id){var el=$(id);return !!(el&&el.checked);}
+var H={esc:esc,$:$,uid:uid,today:today,words:words,clamp:clamp,num:num,download:download,toCSV:toCSV,
+ parseCSV:parseCSV,csvObjects:csvObjects,scanSecrets:scanSecrets,redact:redact,piiScan:piiScan,tokenEst:tokenEst,
+ readability:readability,overlap:overlap,claims:claims,topKeywords:topKeywords,extractiveSummary:extractiveSummary,
+ diffWords:diffWords,items:items,addItem:addItem,save:save,announce:announce,out:out,val:val,checked:checked,
+ get state(){return state;}};
+
+
+var APP_TITLE='ChatCanvas';
+function parseTranscript(text){
+ var lines=String(text||'').split(/\n+/).map(function(s){return s.trim();}).filter(Boolean);
+ var msgs=[],cur=null;
+ lines.forEach(function(l){var m=l.match(/^(user|you|human|assistant|ai|system)\s*[:\-]\s*(.*)$/i);
+  if(m){cur={role:m[1].toLowerCase(),text:m[2]};msgs.push(cur);}
+  else if(cur)cur.text+='\n'+l; else{cur={role:'note',text:l};msgs.push(cur);}});
+ return msgs;}
+function handover(text){var msgs=parseTranscript(text);
+ var questions=msgs.filter(function(m){return /\?/.test(m.text);}).slice(-5).map(function(m){return m.text.slice(0,220);});
+ var decisions=String(text).split(/\n+/).filter(function(l){return /\b(decided|decision|todo|action|deadline|must|agreed)\b/i.test(l);}).slice(0,8);
+ var code=(String(text).match(/```[\s\S]*?```/g)||[]).length;
+ return '## Handover summary (made locally)\nMessages: '+msgs.length+' · code blocks: '+code
+  +'\n\n### Key points\n'+extractiveSummary(text,5).map(function(s){return '- '+s;}).join('\n')
+  +'\n\n### Decisions / actions\n'+(decisions.length?decisions.map(function(s){return '- '+s.trim();}).join('\n'):'- none detected')
+  +'\n\n### Open questions\n'+(questions.length?questions.map(function(s){return '- '+s;}).join('\n'):'- none detected')
+  +'\n\n### Continue from\n'+(msgs.length?msgs[msgs.length-1].text.slice(0,400):'');}
+function contextPlan(text,budget){var total=tokenEst(text);var msgs=parseTranscript(text);
+ var keep=[],used=0;for(var i=msgs.length-1;i>=0;i--){var t=tokenEst(msgs[i].text);
+  if(used+t>budget*0.7&&keep.length)break;keep.unshift(msgs[i]);used+=t;}
+ return{total:total,budget:budget,over:total>budget,kept:keep.length,of:msgs.length,
+  advice:total>budget?'Over budget: paste the handover summary + last '+keep.length+' messages into a fresh chat.'
+                      :'Within budget: keep going, export a backup anyway.'};}
+var PURE={parseTranscript:parseTranscript,handover:handover,contextPlan:contextPlan};
+var TOOLS=[
+{id:'rescue',title:'Conversation rescue & full-text search',
+ desc:'Fixes lost or locked history: paste or import a transcript, search every word, export Markdown/JSON/TXT. Nothing leaves this browser.',
+ html:function(){var a=H.items('archive');
+  return '<label class="v5-lab" for="cc-arch-title">Title</label><input class="v5-in" id="cc-arch-title" placeholder="Project planning chat">'
+  +'<label class="v5-lab" for="cc-arch-in">Transcript (User: … / Assistant: … or plain text)</label><textarea class="v5-ta" id="cc-arch-in"></textarea>'
+  +'<div class="v5-row"><button class="v5-btn primary" id="cc-arch-save">Archive locally</button>'
+  +'<button class="v5-btn" id="cc-arch-md">Export archive (.md)</button>'
+  +'<button class="v5-btn" id="cc-arch-json">Export archive (.json)</button></div>'
+  +'<label class="v5-lab" for="cc-arch-q">Search archived chats</label><input class="v5-in" id="cc-arch-q" placeholder="deadline, budget, error…">'
+  +'<div class="v5-row"><button class="v5-btn" id="cc-arch-search">Search</button></div>'
+  +'<div class="v5-out" id="cc-arch-out" aria-live="polite">Archived: '+a.length+' conversation(s), searchable offline, never expires.</div>';},
+ bind:function(){
+  $('cc-arch-save').addEventListener('click',function(){var t=H.val('cc-arch-in');if(!t.trim()){H.out('cc-arch-out','Paste a transcript first.');return;}
+   var msgs=parseTranscript(t);H.addItem('archive',{title:H.val('cc-arch-title')||'Untitled chat',text:t,messages:msgs.length});
+   H.out('cc-arch-out','Archived '+msgs.length+' messages (~'+tokenEst(t)+' tokens). Search it any time, export it any time.');});
+  $('cc-arch-search').addEventListener('click',function(){var q=H.val('cc-arch-q').toLowerCase();if(!q)return;
+   var hits=[];H.items('archive').forEach(function(c){String(c.text).split(/\n+/).forEach(function(l){
+    if(l.toLowerCase().indexOf(q)>=0)hits.push('['+c.title+'] '+l.trim().slice(0,200));});});
+   H.out('cc-arch-out',hits.length?hits.slice(0,25).join('\n'):'No matches in your local archive.');});
+  $('cc-arch-md').addEventListener('click',function(){download('chatcanvas-archive.md',
+   H.items('archive').map(function(c){return '# '+c.title+'\n\n'+c.text;}).join('\n\n---\n\n'),'text/markdown');});
+  $('cc-arch-json').addEventListener('click',function(){download('chatcanvas-archive.json',JSON.stringify(H.items('archive'),null,2),'application/json');});}},
+{id:'context',title:'Context budget & handover summary',
+ desc:'Fixes “chat full” and forgotten context: estimate tokens, see what to keep, and generate a local handover to continue anywhere.',
+ html:function(){return '<label class="v5-lab" for="cc-ctx-in">Conversation text</label><textarea class="v5-ta" id="cc-ctx-in"></textarea>'
+  +'<label class="v5-lab" for="cc-ctx-budget">Token budget of your model/context</label><input class="v5-in" type="number" id="cc-ctx-budget" value="8000" min="500">'
+  +'<div class="v5-row"><button class="v5-btn primary" id="cc-ctx-plan">Plan context</button>'
+  +'<button class="v5-btn" id="cc-ctx-hand">Make handover summary</button>'
+  +'<button class="v5-btn" id="cc-ctx-dl">Download handover (.md)</button></div>'
+  +'<div class="v5-out" id="cc-ctx-out" aria-live="polite">Token count is a local estimate (chars/4), good for planning, not billing.</div>';},
+ bind:function(){var hand='';
+  $('cc-ctx-plan').addEventListener('click',function(){var p=contextPlan(H.val('cc-ctx-in'),num(H.val('cc-ctx-budget'),8000));
+   H.out('cc-ctx-out','Estimated '+p.total+' / '+p.budget+' tokens · '+p.of+' messages\n'+p.advice);});
+  $('cc-ctx-hand').addEventListener('click',function(){hand=handover(H.val('cc-ctx-in'));H.out('cc-ctx-out',hand);});
+  $('cc-ctx-dl').addEventListener('click',function(){if(!hand)hand=handover(H.val('cc-ctx-in'));
+   download('handover.md',hand,'text/markdown');});}},
+{id:'privacy',title:'Privacy scanner & redaction',
+ desc:'Fixes accidental sharing of secrets: detect emails, keys, card-like numbers and phones, then copy a redacted version.',
+ html:function(){return '<label class="v5-lab" for="cc-priv-in">Text to check before sharing</label><textarea class="v5-ta" id="cc-priv-in"></textarea>'
+  +'<div class="v5-row"><button class="v5-btn primary" id="cc-priv-scan">Scan</button>'
+  +'<button class="v5-btn" id="cc-priv-redact">Show redacted version</button>'
+  +'<button class="v5-btn" id="cc-priv-copy">Copy redacted</button></div>'
+  +'<div class="v5-out" id="cc-priv-out" aria-live="polite">Scanning is local pattern matching; still read before you share.</div>';},
+ bind:function(){
+  $('cc-priv-scan').addEventListener('click',function(){var s=piiScan(H.val('cc-priv-in'));
+   H.out('cc-priv-out','Secrets: '+s.secrets+' · emails: '+s.emails+' · links: '+s.urls
+    +(s.secrets?'\nWarning: secret-looking strings found. Rotate any real key you pasted into a chat.':'\nNo secret-looking strings found.'));});
+  $('cc-priv-redact').addEventListener('click',function(){H.out('cc-priv-out',redact(H.val('cc-priv-in')));});
+  $('cc-priv-copy').addEventListener('click',function(){var t=redact(H.val('cc-priv-in'));
+   if(navigator.clipboard)navigator.clipboard.writeText(t);H.out('cc-priv-out','Redacted text copied ('+t.length+' chars).');});}},
+{id:'queue',title:'Rate-limit-proof prompt queue & offline drafts',
+ desc:'Fixes hitting limits mid-task: queue prompts by priority, copy the next one when ready, drafts autosave locally.',
+ html:function(){var q=H.items('queue').filter(function(x){return !x.done;});
+  return '<label class="v5-lab" for="cc-q-in">Prompt to queue</label><textarea class="v5-ta" id="cc-q-in" placeholder="Draft autosaves as you type…"></textarea>'
+  +'<div class="v5-grid"><div><label class="v5-lab" for="cc-q-pri">Priority</label><select class="v5-sel" id="cc-q-pri"><option>high</option><option selected>normal</option><option>low</option></select></div></div>'
+  +'<div class="v5-row" style="margin-top:.6rem"><button class="v5-btn primary" id="cc-q-add">Add to queue</button>'
+  +'<button class="v5-btn" id="cc-q-next">Copy next prompt & mark done</button></div>'
+  +'<div class="v5-out" id="cc-q-out" aria-live="polite">Waiting: '+q.length+' prompt(s). No quota is consumed by queueing.</div>';},
+ bind:function(){var draft=H.state.prefs.ccDraft||'';var ta=$('cc-q-in');if(draft)ta.value=draft;
+  ta.addEventListener('input',function(){H.state.prefs.ccDraft=ta.value;H.save();});
+  $('cc-q-add').addEventListener('click',function(){if(!ta.value.trim())return;
+   H.addItem('queue',{text:ta.value,priority:H.val('cc-q-pri'),done:false});
+   H.state.prefs.ccDraft='';ta.value='';H.save();
+   H.out('cc-q-out','Queued. Waiting: '+H.items('queue').filter(function(x){return !x.done;}).length);});
+  $('cc-q-next').addEventListener('click',function(){var order={high:0,normal:1,low:2};
+   var waiting=H.items('queue').filter(function(x){return !x.done;})
+    .sort(function(a,b){return order[a.priority]-order[b.priority];});
+   if(!waiting.length){H.out('cc-q-out','Queue empty.');return;}
+   var next=waiting[0];next.done=true;H.save();
+   if(navigator.clipboard)navigator.clipboard.writeText(next.text);
+   H.out('cc-q-out','Copied ('+next.priority+'):\n'+next.text);});}},
+{id:'verify',title:'Claim extractor & prompt regression tests',
+ desc:'Fixes confident hallucinations: pull out every number/date/claim to verify, and score answers against your own expected keywords.',
+ html:function(){return '<label class="v5-lab" for="cc-ver-in">Answer to check</label><textarea class="v5-ta" id="cc-ver-in"></textarea>'
+  +'<label class="v5-lab" for="cc-ver-expect">Expected keywords (comma separated, for regression test)</label><input class="v5-in" id="cc-ver-expect" placeholder="source, 2026, total">'
+  +'<div class="v5-row"><button class="v5-btn primary" id="cc-ver-claims">Extract claims to verify</button>'
+  +'<button class="v5-btn" id="cc-ver-test">Run regression check</button></div>'
+  +'<div class="v5-out" id="cc-ver-out" aria-live="polite">Treat extracted claims as unverified until you check a primary source.</div>';},
+ bind:function(){
+  $('cc-ver-claims').addEventListener('click',function(){var c=claims(H.val('cc-ver-in'));
+   H.out('cc-ver-out',c.length?('Verify these '+c.length+' claim(s):\n'+c.map(function(s,i){return (i+1)+'. '+s;}).join('\n')):'No numeric or absolute claims detected. Still sanity-check the reasoning.');});
+  $('cc-ver-test').addEventListener('click',function(){var exp=H.val('cc-ver-expect').split(',').map(function(s){return s.trim().toLowerCase();}).filter(Boolean);
+   var low=H.val('cc-ver-in').toLowerCase();var hit=exp.filter(function(k){return low.indexOf(k)>=0;});
+   var score=exp.length?Math.round(hit.length/exp.length*100):0;
+   H.addItem('regression',{expected:exp,score:score});
+   H.out('cc-ver-out','Regression score '+score+'% ('+hit.length+'/'+exp.length+')'
+    +(hit.length<exp.length?'\nMissing: '+exp.filter(function(k){return hit.indexOf(k)<0;}).join(', '):'\nAll expected keywords present.'));});}}
+];
+
+
+/* ---- v5 shell: data safety, accessibility, performance (common, functional) ---- */
+var panel=null,fab=null,tab='tools',lastFocus=null;
+function featureList(){return '<ul class="v5-list">'+V5_FEATURES.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>';}
+function dataHTML(){
+ var bytes=storageBytes(),snap=state.snapshots.length;
+ return '<div class="v5-card"><h3>Your data, no lock-in</h3>'
+ +'<p class="v5-muted">Everything in v5 is stored only in this browser (<code>'+esc(KEY)+'</code>), works offline, and exports in open formats. No account, no paywall, no credits, no history expiry. API keys are never asked for or stored here.</p>'
+ +'<div class="v5-kpis"><div class="v5-kpi"><b>'+(navigator.onLine?'Online':'Offline')+'</b><span class="v5-muted">connection (app works either way)</span></div>'
+ +'<div class="v5-kpi"><b>'+Math.round(bytes/102.4)/10+' KB</b><span class="v5-muted">browser storage used by this origin</span></div>'
+ +'<div class="v5-kpi"><b>'+snap+'/5</b><span class="v5-muted">v5 snapshots kept</span></div></div>'
+ +'<div class="v5-row"><button class="v5-btn primary" id="v5-export">Export v5 JSON</button>'
+ +'<button class="v5-btn" id="v5-export-redacted">Export redacted JSON</button>'
+ +'<button class="v5-btn" id="v5-snapshot">Take snapshot</button>'
+ +'<button class="v5-btn" id="v5-restore" '+(snap?'':'disabled')+'>Restore latest snapshot</button></div>'
+ +'<label class="v5-lab" for="v5-import">Import v5 JSON (validated, 2 MB max, replaces v5 data only)</label>'
+ +'<input class="v5-in" type="file" id="v5-import" accept=".json,application/json">'
+ +'<div class="v5-row" style="margin-top:.6rem"><button class="v5-btn" id="v5-scan">Scan v5 data for secrets</button>'
+ +'<button class="v5-btn danger" id="v5-wipe">Erase v5 data</button></div>'
+ +'<div class="v5-out" id="v5-data-out" aria-live="polite">Tip: export before switching browser or device. Redacted export masks emails, phones, card-like numbers and secret-looking strings.</div></div>'
+ +'<div class="v5-card"><h3>Complaint fixes in this module</h3>'+featureList()+'</div>';}
+function accessHTML(){
+ var p=state.prefs;
+ function tog(id,label,on){return '<label class="v5-row" style="margin:.45rem 0"><input type="checkbox" id="'+id+'" '+(on?'checked':'')+' style="width:22px;height:22px"> '+label+'</label>';}
+ return '<div class="v5-card"><h3>Accessibility</h3>'
+ +tog('v5-pref-large','Larger text in this panel',p.large)
+ +tog('v5-pref-contrast','Higher contrast in this panel',p.contrast)
+ +tog('v5-pref-motion','Reduce motion',p.motion)
+ +'<p class="v5-muted v5-small">Keyboard: <b>Alt+5</b> opens/closes v5, <b>Esc</b> closes and returns focus, Tab moves through 44px+ targets. Status messages use a polite live region. Your system reduced-motion setting is always respected.</p></div>'
+ +'<div class="v5-card"><h3>Performance &amp; offline</h3><p class="v5-muted">Single file, zero network requests from v5, lists capped at 300 entries per tool, snapshots capped at 5 so storage cannot grow without bound.</p>'
+ +'<div class="v5-row"><button class="v5-btn" id="v5-diag">Run local diagnostics</button>'
+ +'<button class="v5-btn" id="v5-trim">Trim snapshots &amp; old entries</button></div>'
+ +'<div class="v5-out" id="v5-diag-out" aria-live="polite">Diagnostics measure this page only; nothing is sent anywhere.</div></div>';}
+function render(){
+ if(!panel)return;
+ panel.className='v5-panel'+(state.prefs.large?' v5-large':'')+(state.prefs.contrast?' v5-contrast':'')+(state.prefs.motion?' v5-motion':'');
+ var body='';
+ if(tab==='tools')body=TOOLS.map(function(t){return '<section class="v5-card" aria-label="'+esc(t.title)+'"><h3>'+esc(t.title)+'</h3><p class="v5-muted v5-small">'+esc(t.desc)+'</p>'+t.html(H)+'</section>';}).join('');
+ else if(tab==='data')body=dataHTML(); else body=accessHTML();
+ panel.innerHTML='<div class="v5-head"><div><p class="v5-eyebrow">AppForge v5 · free forever · offline</p>'
+  +'<h2>'+esc(APP_TITLE)+' — complaint fixes</h2><p class="v5-muted v5-small">No paywall, no credits, no expiry. Every tool below runs locally on your data.</p></div>'
+  +'<button class="v5-btn" id="v5-close" aria-label="Close v5 panel">✕</button></div>'
+  +'<div class="v5-tabs" role="tablist" aria-label="v5 sections">'
+  +[['tools','Tools'],['data','Data & safety'],['access','Access & speed']].map(function(t){
+     return '<button class="v5-tab" role="tab" aria-selected="'+(tab===t[0])+'" data-v5tab="'+t[0]+'">'+t[1]+'</button>';}).join('')
+  +'</div><div id="v5-body">'+body+'</div>'
+  +'<p class="v5-sr" id="v5-live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden"></p>';
+ live=$('v5-live');
+ $('v5-close').addEventListener('click',close);
+ Array.prototype.forEach.call(panel.querySelectorAll('[data-v5tab]'),function(b){
+   b.addEventListener('click',function(){tab=b.getAttribute('data-v5tab');render();});});
+ if(tab==='tools')TOOLS.forEach(function(t){if(t.bind)t.bind(H);});
+ if(tab==='data')bindData(); if(tab==='access')bindAccess();
+}
+function bindData(){
+ $('v5-export').addEventListener('click',function(){download(APP+'-v5.json',JSON.stringify({app:APP,version:5,exported:new Date().toISOString(),state:state},null,2),'application/json');announce('Exported.');});
+ $('v5-export-redacted').addEventListener('click',function(){download(APP+'-v5-redacted.json',redact(JSON.stringify({app:APP,version:5,state:state},null,2)),'application/json');announce('Redacted export downloaded.');});
+ $('v5-snapshot').addEventListener('click',function(){state.snapshots.unshift({at:new Date().toISOString(),items:JSON.parse(JSON.stringify(state.items))});
+   state.snapshots=state.snapshots.slice(0,5);save();render();announce('Snapshot taken.');});
+ var r=$('v5-restore');if(r)r.addEventListener('click',function(){var s=state.snapshots[0];if(!s)return;
+   state.items=JSON.parse(JSON.stringify(s.items||{}));save();render();announce('Snapshot restored.');});
+ $('v5-scan').addEventListener('click',function(){var n=scanSecrets(JSON.stringify(state.items));
+   out('v5-data-out',n?('Warning: '+n+' secret-looking string(s) found in v5 data. Use the redacted export and remove them before sharing.')
+                      :'No secret-looking strings found in v5 data.');});
+ $('v5-wipe').addEventListener('click',function(){if(!confirm('Erase all v5 data for this app in this browser? Export first if unsure.'))return;
+   state.items={};state.snapshots=[];save();render();announce('v5 data erased.');});
+ $('v5-import').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;
+   if(f.size>2*1024*1024){out('v5-data-out','Import refused: file over 2 MB.');return;}
+   f.text().then(function(txt){var d=JSON.parse(txt);var s=d.state||d;
+     if(!s||typeof s!=='object'||typeof s.items!=='object')throw new Error('missing items object');
+     state.items=s.items;state.prefs=Object.assign(state.prefs,s.prefs||{});
+     state.snapshots=Array.isArray(s.snapshots)?s.snapshots.slice(0,5):[];save();render();announce('Import complete.');
+   }).catch(function(err){out('v5-data-out','Import failed safely, nothing changed: '+err.message);});});
+}
+function bindAccess(){
+ [['v5-pref-large','large'],['v5-pref-contrast','contrast'],['v5-pref-motion','motion']].forEach(function(pair){
+   var el=$(pair[0]);if(el)el.addEventListener('change',function(){state.prefs[pair[1]]=el.checked;save();render();});});
+ $('v5-diag').addEventListener('click',function(){var t0=performance.now();
+   var nodes=document.getElementsByTagName('*').length;
+   var entries=Object.keys(state.items).reduce(function(a,k){return a+(state.items[k]||[]).length;},0);
+   out('v5-diag-out','DOM nodes: '+nodes+'\nOrigin storage: '+(Math.round(storageBytes()/102.4)/10)+' KB\nv5 entries: '+entries
+     +'\nConnection: '+(navigator.onLine?'online':'offline (fully usable)')
+     +'\nDiagnostics took '+(performance.now()-t0).toFixed(1)+' ms. No network request was made.');});
+ $('v5-trim').addEventListener('click',function(){state.snapshots=state.snapshots.slice(0,2);
+   Object.keys(state.items).forEach(function(k){if(state.items[k].length>100)state.items[k]=state.items[k].slice(0,100);});
+   save();out('v5-diag-out','Trimmed to 2 snapshots and 100 entries per tool. Export first if you need the rest.');});
+}
+function open(){lastFocus=document.activeElement;panel.hidden=false;render();
+ var c=$('v5-close');if(c)c.focus();}
+function close(){panel.hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus();else if(fab)fab.focus();}
+function boot(){load();
+ fab=document.createElement('button');fab.className='v5-fab';fab.type='button';
+ fab.textContent='✦ v5 fixes · free';fab.setAttribute('aria-haspopup','dialog');
+ fab.addEventListener('click',function(){panel.hidden?open():close();});
+ panel=document.createElement('section');panel.className='v5-panel';panel.hidden=true;
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-label',APP_TITLE+' v5 complaint fixes');
+ document.body.appendChild(fab);document.body.appendChild(panel);
+ document.addEventListener('keydown',function(e){
+   if(e.altKey&&(e.key==='5')){e.preventDefault();panel.hidden?open():close();}
+   else if(e.key==='Escape'&&!panel.hidden)close();});
+ window.addEventListener('online',function(){if(!panel.hidden&&tab==='data')render();});
+ window.addEventListener('offline',function(){if(!panel.hidden&&tab==='data')render();});
+}
+window.__APP_V5__={app:APP,version:5,features:V5_FEATURES,helpers:H,pure:(typeof PURE!=='undefined'?PURE:{}),
+ open:function(){if(panel)open();},close:function(){if(panel)close();}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+</body>
+</html>

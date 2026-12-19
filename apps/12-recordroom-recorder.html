@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RecordRoom — Screen Recorder</title>
+<meta name="description" content="Screen, camera and microphone recorder with chapters, comments and transcripts, stored in IndexedDB. Free, MIT, offline.">
+<meta name="theme-color" content="#c2410c">
+<!-- Original work, MIT licence. One autonomous file: no external assets, no CDN, no tracking. Works offline. -->
+<style>
+:root{--accent:#c2410c}
+:root{--bg:#f6f3ec;--panel:#fffdf8;--inset:#efe9db;--ink:#191c22;--muted:#5d6470;--line:#ddd5c3;--danger:#b42318;--ok:#127a52;--warn:#9a5b00;--radius:16px;--shadow:0 1px 2px rgba(25,28,34,.05),0 14px 34px rgba(25,28,34,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body[data-density="compact"]{font-size:14px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:99}
+.wrap{max-width:1240px;margin:auto;padding:1rem 1rem 3rem}
+.topbar{display:flex;align-items:center;gap:.8rem;padding:.7rem 0}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:850;letter-spacing:.03em;flex:none}
+.topbar strong{font-size:1.05rem;letter-spacing:-.02em}.topbar .sub{color:var(--muted);font-size:.83rem}
+.top-actions{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.hero{background:var(--ink);color:#f7f3e9;border-radius:22px;padding:1.5rem 1.6rem;box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:1rem}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--accent) 26%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 26%,transparent) 1px,transparent 1px);background-size:44px 44px;opacity:.32;pointer-events:none}
+.hero>*{position:relative}.eyebrow{margin:0 0 .35rem;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:800;color:color-mix(in srgb,var(--accent) 45%,#fff)}
+.hero h1{margin:0 0 .4rem;font-size:clamp(1.65rem,3.6vw,2.45rem);letter-spacing:-.035em;line-height:1.1}
+.hero p{margin:0;color:#d9dbe0;max-width:860px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:.9rem 1rem}
+.stat b{display:block;font-size:1.55rem;letter-spacing:-.03em;line-height:1.1}.stat span{color:var(--muted);font-size:.85rem}
+.tabs{display:flex;gap:.45rem;overflow-x:auto;padding:.35rem 0 .8rem;scrollbar-width:none}
+.tabs button{white-space:nowrap;border-radius:999px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem;box-shadow:0 1px 2px rgba(25,28,34,.04)}
+.card h2,.card h3{margin:.1rem 0 .6rem;letter-spacing:-.025em}
+.muted{color:var(--muted)}.small{font-size:.87rem}.row{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.stack{display:grid;gap:.7rem}
+button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;padding:.52rem .85rem;cursor:pointer;font:inherit;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;transition:border-color .15s,background .15s,transform .15s}
+button:hover,.btn:hover{border-color:var(--accent)}button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:750}
+button.dark{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+button.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+button.ghost-danger{color:var(--danger)}button.small-btn{min-height:44px;padding:.35rem .65rem;font-size:.9rem}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:.6rem .7rem;font:inherit;background:#fff;color:var(--ink);min-height:44px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:3px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+textarea{min-height:88px;resize:vertical}label{display:grid;gap:.28rem;font-weight:620;font-size:.9rem}
+label.inline{display:flex;align-items:center;gap:.5rem;font-weight:550}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--accent);flex:none}
+input[type=range]{accent-color:var(--accent)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:.6rem;margin-bottom:1rem}
+.pill{display:inline-block;padding:.14rem .55rem;border-radius:999px;background:var(--inset);font-size:.78rem;font-weight:720}
+.pill.ok{background:#dcf2e6;color:#075e43}.pill.warn{background:#fdeeda;color:#8a4b00}.pill.bad{background:#fde3e0;color:#8f1d14}.pill.accent{background:color-mix(in srgb,var(--accent) 15%,#fff);color:var(--accent)}
+.item{border:1px solid var(--line);border-radius:13px;padding:.85rem;background:#fff}
+.list{display:grid;gap:.6rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+.table-wrap{overflow-x:auto}
+.bar{height:10px;background:var(--inset);border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:.7rem;align-items:center;margin:.45rem 0}
+.kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(262px,300px);gap:1rem;overflow-x:auto;padding-bottom:.8rem;scroll-snap-type:x proximity}
+.column{background:var(--inset);border:1px dashed #c9bfa6;border-radius:16px;padding:.85rem;min-height:280px;scroll-snap-align:start}
+.column.dragover{outline:3px solid var(--accent);outline-offset:-3px}
+.column.over-wip{border-color:var(--danger);background:#fbeae7}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:.8rem;margin:.6rem 0;box-shadow:0 2px 8px rgba(25,28,34,.06);cursor:grab}
+.kcard h4{margin:.25rem 0}.kcard.overdue{border-left:4px solid var(--danger)}
+.heat{display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:16px;gap:3px;overflow-x:auto;padding:.4rem 0}
+.heat i{width:16px;height:16px;border-radius:4px;background:var(--inset);display:block}
+.heat i.l1{background:color-mix(in srgb,var(--accent) 35%,#fff)}.heat i.l2{background:color-mix(in srgb,var(--accent) 65%,#fff)}.heat i.l3{background:var(--accent)}.heat i.freeze{background:repeating-linear-gradient(45deg,#bcd6e8 0 3px,#e7f0f7 3px 6px)}
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+video{width:100%;max-height:540px;background:#101216;border-radius:16px}
+pre{overflow:auto;background:var(--inset);padding:.85rem;border-radius:12px;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
+.kbd{font-family:ui-monospace,monospace;background:var(--inset);padding:.08rem .38rem;border-radius:6px;border:1px solid var(--line)}
+details{margin-top:.7rem}summary{cursor:pointer;font-weight:720;min-height:44px;display:flex;align-items:center}
+.notice{border:1px solid color-mix(in srgb,var(--accent) 45%,#fff);background:color-mix(in srgb,var(--accent) 9%,#fff);border-radius:13px;padding:.85rem 1rem}
+.notice.warn{border-color:#e5c07b;background:#fdf3df}
+#toast{position:fixed;right:1rem;bottom:1rem;background:var(--ink);color:#fff;padding:.85rem 1.05rem;border-radius:13px;opacity:0;pointer-events:none;transition:opacity .18s;z-index:60;max-width:min(440px,92vw);box-shadow:var(--shadow)}
+#toast.show{opacity:1}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:1.4rem;text-align:center;color:var(--muted)}
+.avatar{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,#fff);color:var(--accent);font-weight:800;font-size:.75rem;border:1px solid color-mix(in srgb,var(--accent) 35%,#fff)}
+.progress-ring{font-variant-numeric:tabular-nums}
+.footer{margin-top:2rem;color:var(--muted);font-size:.85rem;text-align:center}
+@media(max-width:760px){.wrap{padding:.7rem .7rem 2.5rem}.toolbar{grid-template-columns:1fr 1fr}.hero{padding:1.15rem}.top-actions .hide-sm{display:none}.bar-row{grid-template-columns:90px 1fr auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+
+<style id="appforge-v3-style">
+.v3bar{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,720px)}
+.v3bar button,.v3panel button{min-height:44px;border:1px solid #1c1917;border-radius:999px;background:#fffdf7;color:#1c1917;padding:9px 13px;font:700 13px system-ui;box-shadow:0 8px 24px #0002;cursor:pointer}
+.v3bar button:focus-visible,.v3panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v3panel{position:fixed;inset:auto 14px 70px auto;z-index:9999;width:min(94vw,520px);max-height:78vh;overflow:auto;background:#fffdf7;color:#1c1917;border:1px solid #1c1917;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0004;font:15px/1.5 system-ui}
+.v3panel h2{margin:0 40px 8px 0;font-size:22px}.v3panel input{width:100%;min-height:44px;border:1px solid #78716c;border-radius:12px;padding:10px;margin:8px 0}
+.v3close{position:absolute;right:12px;top:12px}.v3list{display:grid;gap:7px}.v3list button{text-align:left;border-radius:12px;box-shadow:none}
+.v3check{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #e7e5e4}.v3muted{color:#57534e}
+.v3tour{outline:4px solid #f59e0b!important;outline-offset:4px!important;scroll-margin:90px}
+html.v3-large{font-size:18px}html.v3-contrast body{filter:contrast(1.18)}html.v3-motion *{transition:none!important;animation:none!important}
+@media print{.v3bar,.v3panel{display:none!important}body{background:#fff!important}}
+@media(max-width:640px){.v3bar{left:8px;right:8px;bottom:8px}.v3bar button{padding:8px 10px}.v3panel{right:8px;left:8px;width:auto;bottom:118px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:2rem;font-family:system-ui">This app needs JavaScript. All data stays in your browser.</p></noscript>
+<script>
+'use strict';
+/* Shared local-first runtime (inlined in every standalone file). */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const todayISO=(d=new Date())=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtDate=iso=>iso?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(new Date(iso.length<=10?iso+'T12:00:00':iso)):'—';
+const money=(cents,cur='EUR')=>{try{return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur}).format((Number(cents)||0)/100)}catch{return ((Number(cents)||0)/100).toFixed(2)+' '+cur}};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';
+const slugify=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'item';
+let state=null, focusRestore=null;
+const storeKey=()=> 'appforge-v2-'+SLUG;
+function loadState(){
+  let raw=null; try{raw=localStorage.getItem(storeKey())}catch(e){}
+  if(raw){try{const p=JSON.parse(raw);const s=seed();state={...s,...p,settings:{...s.settings,...(p.settings||{})},ui:{...s.ui,...(p.ui||{})}};return}catch(e){}}
+  state=seed(); saveState();
+}
+function saveState(){try{localStorage.setItem(storeKey(),JSON.stringify(state))}catch(e){toast('Storage is full or blocked — export a JSON backup now.')}}
+function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)}
+function download(name,content,type='application/json'){const b=content instanceof Blob?content:new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400)}
+const csvCell=v=>{const s=String(v??'');return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCSV=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\n');
+function parseCSV(text){
+  const rows=[];let row=[],cur='',q=false;const s=String(text||'').replace(/\r\n?/g,'\n');
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){if(c==='"'&&s[i+1]==='"'){cur+='"';i++}else if(c==='"')q=false;else cur+=c}
+    else if(c==='"')q=true;
+    else if(c===','||c===';'||c==='\t'){row.push(cur.trim());cur=''}
+    else if(c==='\n'){row.push(cur.trim());cur='';if(row.some(x=>x!==''))rows.push(row);row=[]}
+    else cur+=c;}
+  row.push(cur.trim());if(row.some(x=>x!==''))rows.push(row);return rows;
+}
+function confirmAction(msg){return !state.settings.confirmDelete||window.confirm(msg)}
+/* ---- view helpers ---- */
+function shell(o){
+  document.body.dataset.density=state.settings.density||'comfortable';
+  const tabs=o.tabs.map(([v,label])=>`<button role="tab" aria-selected="${state.ui.view===v}" data-act="tab" data-view="${v}">${esc(label)}</button>`).join('');
+  return `<div class="wrap">
+  <header class="topbar"><div class="mark" aria-hidden="true">${esc(o.mark)}</div>
+    <div><strong>${esc(o.title)}</strong><div class="sub">${esc(state.settings.workspace||'Local workspace')} · saved in this browser only</div></div>
+    <div class="top-actions">
+      <button class="hide-sm" data-act="export-json">Export JSON</button>
+      <label class="btn hide-sm" style="cursor:pointer">Import JSON<input type="file" accept="application/json,.json" data-file="import-json" class="sr" style="position:absolute;opacity:0;width:1px;height:1px" aria-label="Import JSON backup"></label>
+      <button data-act="tab" data-view="help" aria-label="Open help">Help</button>
+    </div></header>
+  <section class="hero"><p class="eyebrow">${esc(o.eyebrow)}</p><h1>${esc(o.heading)}</h1><p>${esc(o.lede)}</p></section>
+  <section class="stats" aria-label="Key numbers">${o.stats.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</section>
+  <nav class="tabs" role="tablist" aria-label="Views">${tabs}</nav>
+  <main id="main">${o.body}</main>
+  <p class="footer">${esc(o.title)} is an original, free, MIT-licensed local-first app. No account, no tracking, no external requests. Data lives in localStorage key <code>${esc(storeKey())}</code>.</p>
+  </div>`;
+}
+const searchBox=(ph='Search…')=>`<label>Search<input id="search" type="search" data-ui="search" value="${esc(state.ui.search||'')}" placeholder="${esc(ph)}" aria-label="Search"></label>`;
+function selectUI(name,label,options){return `<label>${esc(label)}<select data-ui="${name}" aria-label="${esc(label)}">${options.map(([v,l])=>`<option value="${esc(v)}" ${String(state.ui[name])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
+function field(label,name,attrs=''){return `<label>${esc(label)}<input name="${name}" ${attrs}></label>`}
+function selectField(label,name,options,value){return `<label>${esc(label)}<select name="${name}">${options.map(([v,l])=>`<option value="${esc(v)}" ${String(value)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
+const pill=(t,cls='')=>`<span class="pill ${cls}">${esc(t)}</span>`;
+const barRow=(label,val,max,display)=>`<div class="bar-row"><span>${esc(label)}</span><div class="bar" role="img" aria-label="${esc(label)}: ${esc(display)}"><i style="width:${max?Math.min(100,Math.round(val/max*100)):0}%"></i></div><strong>${esc(display)}</strong></div>`;
+const emptyState=(t,hint)=>`<div class="empty"><strong>${esc(t)}</strong><p>${esc(hint)}</p></div>`;
+function settingsHTML(extra=''){
+  const s=state.settings;
+  return `<div class="grid2"><section class="card"><h2>Workspace settings</h2>
+  <form data-form="settings" class="stack">
+    ${field('Workspace name','workspace',`value="${esc(s.workspace||'')}" required`)}
+    ${selectField('Density','density',[['comfortable','Comfortable'],['compact','Compact']],s.density)}
+    <label class="inline"><input type="checkbox" name="confirmDelete" ${s.confirmDelete?'checked':''}> Ask before deleting</label>
+    ${extra}
+    <div class="row"><button class="primary" type="submit">Save settings</button></div>
+  </form></section>
+  <section class="card"><h2>Your data</h2><p class="muted">Everything is stored only in this browser (localStorage). Export regularly — clearing site data erases it. Import replaces the current data after validation.</p>
+  <div class="row"><button data-act="export-json">Export JSON backup</button>
+  ${typeof csvRows==='function'?'<button data-act="export-csv">Export CSV</button>':''}
+  <label class="btn" style="cursor:pointer">Import JSON<input type="file" accept="application/json,.json" data-file="import-json" style="position:absolute;opacity:0;width:1px;height:1px" aria-label="Import JSON backup"></label></div>
+  <hr style="border:none;border-top:1px solid var(--line);margin:1rem 0">
+  <div class="row"><button data-act="reseed">Restore demo data</button><button class="ghost-danger" data-act="wipe">Erase all data</button></div>
+  <p class="small muted">Keyboard: <span class="kbd">/</span> search · <span class="kbd">n</span> new item form · <span class="kbd">e</span> export JSON · <span class="kbd">?</span> help</p>
+  </section></div>`;
+}
+function helpHTML(){
+  return `<div class="stack">
+  <section class="card"><h2>What works here, honestly</h2>
+  <div class="table-wrap"><table><thead><tr><th>Capability</th><th>Status</th><th>Note</th></tr></thead><tbody>
+  ${PARITY.map(([f,s,n])=>`<tr><td><strong>${esc(f)}</strong></td><td>${pill(s,s==='Works locally'?'ok':s==='Simulated'?'warn':'accent')}</td><td>${esc(n)}</td></tr>`).join('')}
+  </tbody></table></div></section>
+  <section class="card"><h2>Connect a real backend later (optional, your account)</h2>${BACKEND_HTML}</section>
+  <section class="card"><h2>Shortcuts &amp; accessibility</h2><p><span class="kbd">/</span> focus search · <span class="kbd">n</span> jump to the first creation form · <span class="kbd">e</span> export JSON · <span class="kbd">?</span> this help. All controls are reachable by keyboard, touch targets are at least 44px, focus is visible, and motion respects your system reduced-motion setting.</p>
+  <p class="muted">${esc(LIMITS)}</p></section></div>`;
+}
+
+/* ================= app ================= */
+/* RecordRoom — original local-first screen/camera recorder. MIT. */
+const SLUG='recordroom';
+function seed(){
+  const t=todayISO();
+  const R=(id,title,o={})=>({id,title,createdAt:o.createdAt||t,duration:o.duration||0,mime:o.mime||'video/webm',
+    size:o.size||0,source:o.source||'screen',trimStart:o.trimStart||0,trimEnd:o.trimEnd||o.duration||0,
+    chapters:o.chapters||[],comments:o.comments||[],transcript:o.transcript||'',tags:o.tags||[],demo:!!o.demo});
+  return {recordings:[
+      R('rec_demo1','Product walkthrough (demo metadata)',{createdAt:addDays(t,-3),duration:184,size:24800000,demo:true,
+        tags:['demo','product'],chapters:[{t:0,title:'Intro'},{t:42,title:'Dashboard tour'},{t:120,title:'Export flow'}],
+        comments:[{t:42,author:'Ana',text:'This is the moment to slow down in the voiceover.'}],
+        transcript:'Welcome to the walkthrough. First, the dashboard. Then we export the report and share the link.'}),
+      R('rec_demo2','Bug report: export on Safari (demo metadata)',{createdAt:addDays(t,-1),duration:67,size:9100000,demo:true,tags:['demo','bug'],
+        chapters:[{t:0,title:'Reproduce'},{t:35,title:'Error appears'}],
+        transcript:'Open the export menu, choose CSV, and the download never starts on Safari.'}),
+      R('rec_demo3','Team update — camera (demo metadata)',{createdAt:t,duration:243,size:31200000,source:'camera',demo:true,tags:['demo','team'],
+        transcript:'Quick update: the launch moved to Thursday, and support macros are ready.'}),
+    ],
+    settings:{workspace:'My studio',density:'comfortable',confirmDelete:true,defaultSource:'screen-mic',countdown:3},
+    ui:{view:'studio',search:'',source:'all',sort:'newest',selectedRecording:'',mode:'screen-mic'}};
+}
+function blankState(){const s=seed();s.recordings=[];return s}
+const validateImport=p=>Array.isArray(p.recordings);
+/* pure core */
+const core={
+  formatDuration(seconds){seconds=Math.max(0,Math.floor(Number(seconds)||0));
+    const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
+    return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')},
+  formatSize(bytes){bytes=Number(bytes)||0;if(!bytes)return'0 B';
+    const units=['B','KB','MB','GB'];let i=0;while(bytes>=1024&&i<3){bytes/=1024;i++}
+    return bytes.toFixed(i?1:0)+' '+units[i]},
+  pickMime(candidates,isSupported){return candidates.find(t=>{try{return isSupported(t)}catch{return false}})||''},
+  trimValid(start,end,duration){return start>=0&&end>start&&(!duration||end<=duration+0.5)},
+  chapterAt(chapters,time){let current=null;
+    [...chapters].sort((a,b)=>a.t-b.t).forEach(c=>{if(time>=c.t)current=c});return current},
+  parseTranscript(text){
+    const lines=String(text||'').split(/\r?\n/).map(l=>l.trim())
+      .filter(l=>l&&l!=='WEBVTT'&&!/^\d+$/.test(l)&&!/-->/.test(l)&&!/^(NOTE|STYLE|Kind:|Language:)/.test(l));
+    return lines.join(' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()},
+  transcriptStats(text){const words=String(text||'').trim().split(/\s+/).filter(Boolean).length;
+    return{words,readingMinutes:Math.max(0,Math.round(words/150*10)/10),speakingMinutes:Math.max(0,Math.round(words/130*10)/10)}},
+  parseTimestamp(text){const parts=String(text||'').trim().split(':').map(Number);
+    if(parts.some(isNaN))return null;
+    if(parts.length===2)return parts[0]*60+parts[1];
+    if(parts.length===3)return parts[0]*3600+parts[1]*60+parts[2];
+    if(parts.length===1)return parts[0];
+    return null},
+};
+window.__APP_TEST__={slug:SLUG,features:['getdisplaymedia-screen','camera-mic-options','mediarecorder-pause-resume','live-preview','mic-level','trim-metadata','chapters','timestamp-comments','transcript-manual-import','library-indexeddb','share-export','permissions-errors','import-export-json','csv-export','settings','keyboard-shortcuts'],core};
+const PARITY=[
+ ['Screen / camera / mic recording','Works locally','getDisplayMedia + getUserMedia + MediaRecorder. Requires HTTPS or localhost and your permission each session.'],
+ ['Pause / resume, preview, timer','Works locally','Depends on MediaRecorder support; Safari support varies by version.'],
+ ['Library storage','IndexedDB','Video bytes live in IndexedDB on this device; only metadata is in localStorage. Clearing site data deletes recordings — export what matters.'],
+ ['Trim','Metadata only','Trim points are saved and respected during playback; the file itself is not re-encoded in this single file.'],
+ ['Chapters, comments, transcript','Works locally','Manual transcript or import .txt/.vtt. No automatic speech-to-text is bundled.'],
+ ['Share links / cloud hosting','Needs backend','Sharing uses your device share sheet or a downloaded file. Public links need object storage (guide below).'],
+ ['Demo entries','Metadata only','Seed recordings have no media attached and are labelled demo.'],
+];
+const BACKEND_HTML=`<p>For shareable links and team libraries:</p>
+<ol><li>Upload the recorded blob to private object storage (Supabase Storage or S3) with a signed upload URL from a serverless function.</li>
+<li>Store metadata (title, chapters, transcript, trim) in a database table with row-level security.</li>
+<li>Serve playback through short-lived signed URLs; a public page renders chapters and transcript beside the player.</li>
+<li>Optional: send audio to a transcription API you choose, from the server — never embed API keys in this file.</li></ol>
+<p class="muted">This file alone never uploads anything.</p>`;
+const LIMITS='Local-first limit: recordings live in this browser’s IndexedDB, trim is non-destructive metadata, there is no automatic transcription and no cloud link. Export files you want to keep.';
+/* ---------- IndexedDB blob store ---------- */
+const idb={
+  db:null,
+  open(){return new Promise((resolve,reject)=>{
+    if(this.db)return resolve(this.db);
+    const req=indexedDB.open('appforge-recordroom',1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore('recordings')};
+    req.onsuccess=()=>{this.db=req.result;resolve(this.db)};
+    req.onerror=()=>reject(req.error)})},
+  async put(id,blob){const db=await this.open();return new Promise((resolve,reject)=>{
+    const tx=db.transaction('recordings','readwrite');tx.objectStore('recordings').put(blob,id);
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})},
+  async get(id){const db=await this.open();return new Promise((resolve,reject)=>{
+    const req=db.transaction('recordings').objectStore('recordings').get(id);
+    req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})},
+  async delete(id){const db=await this.open();return new Promise((resolve,reject)=>{
+    const tx=db.transaction('recordings','readwrite');tx.objectStore('recordings').delete(id);
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})},
+};
+/* ---------- recording session (not persisted) ---------- */
+const session={stream:null,recorder:null,chunks:[],startedAt:0,elapsedBeforePause:0,timer:null,mode:'',audioCtx:null,analyser:null,levelTimer:null,objectUrls:{}};
+const MIME_CANDIDATES=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4','audio/webm;codecs=opus','audio/webm','audio/mp4'];
+function sessionStatus(msg,isError){
+  const el=$('#session-status');if(el){el.textContent=msg;el.style.color=isError?'var(--danger)':''}
+}
+function setControls(){
+  const rec=session.recorder;const active=!!rec&&rec.state!=='inactive';
+  const map={'btn-start':!active,'btn-pause':active&&rec.state==='recording','btn-resume':active&&rec.state==='paused','btn-stop':active};
+  Object.entries(map).forEach(([id,on])=>{const el=document.getElementById(id);if(el)el.disabled=!on});
+  const dot=$('#rec-dot');if(dot)dot.style.visibility=active&&rec.state==='recording'?'visible':'hidden';
+}
+async function acquireStream(mode){
+  const wantScreen=mode.startsWith('screen'),wantCamera=mode.startsWith('camera'),wantMic=mode.endsWith('mic')||mode==='mic';
+  let stream;
+  if(wantScreen){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)
+      throw new Error('Screen capture (getDisplayMedia) is not available in this browser. Try Chrome/Edge on desktop, over HTTPS or localhost. iPhone Safari does not expose screen capture to web pages.');
+    stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});
+  }else if(wantCamera){
+    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});
+  }else{
+    stream=new MediaStream();
+  }
+  if(wantMic){
+    try{const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+      mic.getAudioTracks().forEach(t=>stream.addTrack(t))}
+    catch(e){if(mode==='mic')throw e;sessionStatus('Microphone was not added ('+e.name+'). Recording continues without mic.')}
+  }
+  return stream;
+}
+function startMicMeter(stream){
+  const audioTracks=stream.getAudioTracks();const meter=$('#mic-level');
+  if(!audioTracks.length||!meter)return;
+  try{
+    session.audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const src=session.audioCtx.createMediaStreamSource(new MediaStream(audioTracks));
+    session.analyser=session.audioCtx.createAnalyser();session.analyser.fftSize=256;
+    src.connect(session.analyser);
+    const data=new Uint8Array(session.analyser.frequencyBinCount);
+    session.levelTimer=setInterval(()=>{if(!session.analyser)return;
+      session.analyser.getByteFrequencyData(data);
+      const avg=data.reduce((a,b)=>a+b,0)/data.length;
+      const bar=$('#mic-level-fill');if(bar)bar.style.width=Math.min(100,Math.round(avg*1.6))+'%'},120);
+  }catch(e){/* meter is optional */}
+}
+async function startRecording(){
+  const mode=state.ui.mode||state.settings.defaultSource;
+  sessionStatus('Requesting permission… choose what to share in the browser prompt.');
+  try{
+    const stream=await acquireStream(mode);
+    session.stream=stream;session.mode=mode;session.chunks=[];
+    const preview=$('#preview');if(preview){preview.srcObject=stream;preview.muted=true;preview.play().catch(()=>{})}
+    const mime=core.pickMime(MIME_CANDIDATES,t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+    session.recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+    session.recorder.ondataavailable=e=>{if(e.data&&e.data.size)session.chunks.push(e.data)};
+    session.recorder.onstop=finishRecording;
+    stream.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{
+      if(session.recorder&&session.recorder.state!=='inactive'){sessionStatus('Sharing ended — saving recording.');stopRecording()}}));
+    const countdown=Math.max(0,parseInt(state.settings.countdown)||0);
+    for(let i=countdown;i>0;i--){sessionStatus('Recording starts in '+i+'…');await new Promise(r=>setTimeout(r,1000))}
+    session.elapsedBeforePause=0;session.startedAt=Date.now();
+    session.recorder.start(1000);
+    session.timer=setInterval(updateTimer,250);updateTimer();
+    startMicMeter(stream);setControls();
+    sessionStatus('Recording ('+mode+')'+(mime?' · '+mime:'')+'. Pause or stop when ready.');
+  }catch(e){
+    const friendly=e.name==='NotAllowedError'?'Permission was denied. Allow screen/camera/microphone access in the browser prompt or site settings, then try again.'
+      :e.name==='NotFoundError'?'No matching camera or microphone was found on this device.'
+      :e.message||String(e);
+    sessionStatus(friendly,true);toast('Could not start recording.');
+    cleanupStream();
+  }
+}
+function updateTimer(){
+  const el=$('#rec-timer');if(!el)return;
+  const running=session.recorder&&session.recorder.state==='recording';
+  const ms=session.elapsedBeforePause+(running?Date.now()-session.startedAt:0);
+  el.textContent=core.formatDuration(ms/1000);
+}
+function pauseRecording(){if(session.recorder&&session.recorder.state==='recording'){
+  session.recorder.pause();session.elapsedBeforePause+=Date.now()-session.startedAt;setControls();sessionStatus('Paused. Resume when ready.')}}
+function resumeRecording(){if(session.recorder&&session.recorder.state==='paused'){
+  session.recorder.resume();session.startedAt=Date.now();setControls();sessionStatus('Recording resumed.')}}
+function stopRecording(){if(session.recorder&&session.recorder.state!=='inactive'){if(session.recorder.state==='recording')session.elapsedBeforePause+=Date.now()-session.startedAt;session.recorder.stop()}}
+function cleanupStream(){
+  if(session.stream){session.stream.getTracks().forEach(t=>t.stop());session.stream=null}
+  clearInterval(session.timer);clearInterval(session.levelTimer);
+  if(session.audioCtx){session.audioCtx.close().catch(()=>{});session.audioCtx=null;session.analyser=null}
+}
+async function finishRecording(){
+  const mime=session.recorder?session.recorder.mimeType:'video/webm';
+  const duration=Math.round(session.elapsedBeforePause/1000);
+  const blob=new Blob(session.chunks,{type:mime});
+  const id=uid('rec');
+  const title='Recording '+new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  try{await idb.put(id,blob)}catch(e){toast('IndexedDB save failed — download the file now to keep it.')}
+  state.recordings.unshift({id,title,createdAt:todayISO(),duration:Math.max(1,duration),mime,size:blob.size,
+    source:session.mode,trimStart:0,trimEnd:Math.max(1,duration),chapters:[{t:0,title:'Start'}],comments:[],transcript:'',tags:[],demo:false});
+  session.objectUrls[id]=URL.createObjectURL(blob);
+  session.recorder=null;cleanupStream();saveState();
+  state.ui.view='library';state.ui.selectedRecording=id;saveState();render();
+  toast('Recording saved to this browser ('+core.formatSize(blob.size)+'). Export it to keep a copy.');
+}
+async function blobUrl(rec){
+  if(session.objectUrls[rec.id])return session.objectUrls[rec.id];
+  try{const blob=await idb.get(rec.id);if(blob){session.objectUrls[rec.id]=URL.createObjectURL(blob);return session.objectUrls[rec.id]}}catch(e){}
+  return null;
+}
+/* ---------- views ---------- */
+const recording=id=>state.recordings.find(r=>r.id===id);
+function visibleRecordings(){
+  const q=(state.ui.search||'').toLowerCase();
+  let list=state.recordings.filter(r=>(!q||(r.title+' '+(r.tags||[]).join(' ')+' '+r.transcript).toLowerCase().includes(q))&&
+    (state.ui.source==='all'||r.source.startsWith(state.ui.source)));
+  if(state.ui.sort==='newest')list.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  else if(state.ui.sort==='longest')list.sort((a,b)=>b.duration-a.duration);
+  else if(state.ui.sort==='title')list.sort((a,b)=>a.title.localeCompare(b.title));
+  return list;
+}
+function studioView(){
+  const supported=!!(navigator.mediaDevices&&window.MediaRecorder);
+  return `<div class="grid2">
+  <section class="card"><h2>Studio</h2>
+  ${supported?'':'<div class="notice warn" style="margin-bottom:1rem"><strong>Recording APIs unavailable</strong> in this browser/context. Recording needs HTTPS or localhost and MediaRecorder support. You can still manage the library, chapters and transcripts.</div>'}
+  <label>What to record<select data-ui="mode" aria-label="Recording source">
+    ${[['screen-mic','Screen + microphone'],['screen','Screen only'],['camera-mic','Camera + microphone'],['camera','Camera only'],['mic','Microphone only (audio)']]
+      .map(([v,l])=>`<option value="${v}" ${state.ui.mode===v?'selected':''}>${l}</option>`).join('')}
+  </select></label>
+  <p class="small muted">The browser will ask permission and let you pick the screen/window/tab. Nothing is uploaded — the file is stored in this browser’s IndexedDB.</p>
+  <video id="preview" autoplay playsinline muted aria-label="Live preview"></video>
+  <div class="row" style="margin-top:.8rem">
+    <span id="rec-dot" aria-hidden="true" style="width:14px;height:14px;border-radius:50%;background:var(--danger);visibility:hidden;display:inline-block"></span>
+    <strong id="rec-timer" class="progress-ring" style="font-size:1.4rem">00:00</strong>
+    <button class="primary" id="btn-start" data-act="start-rec" ${supported?'':'disabled'}>Start recording</button>
+    <button id="btn-pause" data-act="pause-rec" disabled>Pause</button>
+    <button id="btn-resume" data-act="resume-rec" disabled>Resume</button>
+    <button class="danger" id="btn-stop" data-act="stop-rec" disabled>Stop &amp; save</button>
+  </div>
+  <div style="margin-top:.8rem"><span class="small muted">Microphone level</span>
+    <div class="bar" id="mic-level" role="img" aria-label="Microphone level meter"><i id="mic-level-fill" style="width:0%"></i></div></div>
+  <p id="session-status" class="small" role="status" style="margin-top:.8rem">Ready. Choose a source and press Start recording.</p>
+  </section>
+  <div class="stack">
+  <section class="card"><h2>Permissions &amp; devices</h2>
+  <p class="small muted" id="perm-status">Checking permission states…</p>
+  <div class="row"><button data-act="check-devices">List cameras &amp; microphones</button></div>
+  <div id="device-list" class="small" style="margin-top:.6rem"></div>
+  <p class="small muted">Device labels appear only after you grant permission once — that is a browser privacy rule, not a bug. Screen capture is unavailable to web pages on iPhone Safari; use the iOS screen recorder there and import the file metadata here, or record camera/mic.</p></section>
+  <section class="card"><h2>Recent recordings</h2><div class="list">
+  ${state.recordings.slice(0,4).map(r=>`<div class="item row spread"><span><strong>${esc(r.title)}</strong>
+    <span class="muted small">· ${core.formatDuration(r.duration)} · ${fmtDate(r.createdAt)}${r.demo?' · demo metadata':''}</span></span>
+    <button class="small-btn" data-act="open-rec" data-id="${r.id}">Open</button></div>`).join('')||'<p class="muted">No recordings yet.</p>'}
+  </div></section></div></div>`;
+}
+function libraryView(){
+  const list=visibleRecordings();
+  return `<div class="toolbar">${searchBox('Search title, tags, transcript…')}
+  ${selectUI('source','Source',[['all','All sources'],['screen','Screen'],['camera','Camera'],['mic','Audio']])}
+  ${selectUI('sort','Sort',[['newest','Newest'],['longest','Longest'],['title','Title']])}
+  <div><label>Export</label><button style="width:100%" data-act="export-csv">Library CSV</button></div></div>
+  <div class="grid">${list.map(r=>`<article class="card"><div class="row">${pill(r.source,'accent')}${r.demo?pill('demo metadata','warn'):pill('on this device','ok')}${(r.tags||[]).map(t=>pill(t)).join('')}</div>
+    <h3>${esc(r.title)}</h3>
+    <p class="small muted">${fmtDate(r.createdAt)} · ${core.formatDuration(r.duration)} · ${core.formatSize(r.size)} · ${esc(r.mime)}<br>
+    Trim ${core.formatDuration(r.trimStart)}–${core.formatDuration(r.trimEnd)} · ${r.chapters.length} chapters · ${r.comments.length} comments</p>
+    <div class="row"><button class="primary small-btn" data-act="open-rec" data-id="${r.id}">Open</button>
+    <button class="small-btn" data-act="download-rec" data-id="${r.id}" ${r.demo?'disabled title="Demo metadata has no media"':''}>Download file</button>
+    <button class="small-btn" data-act="share-rec" data-id="${r.id}">Share</button>
+    <button class="small-btn ghost-danger" data-act="delete-rec" data-id="${r.id}">Delete</button></div></article>`).join('')
+    ||emptyState('No recordings match','Record something in the Studio, or loosen the filters.')}</div>`;
+}
+function detailView(){
+  const r=recording(state.ui.selectedRecording);
+  if(!r)return emptyState('Pick a recording','Open one from the library.');
+  const stats=core.transcriptStats(r.transcript);
+  return `<section class="card"><div class="row spread"><h2>${esc(r.title)}</h2>
+  <button data-act="back-library">Back to library</button></div>
+  <p class="small muted">${fmtDate(r.createdAt)} · ${esc(r.source)} · ${core.formatDuration(r.duration)} · ${core.formatSize(r.size)} · ${esc(r.mime)}${r.demo?' · <strong>demo metadata — no media attached</strong>':''}</p>
+  ${r.demo?'<div class="notice warn" style="margin-bottom:1rem">This seed entry demonstrates chapters, comments and transcripts. It has no video file. Record in the Studio to create a playable entry.</div>'
+    :`<video id="player" controls playsinline aria-label="Recording player"></video>
+      <p class="small muted" id="player-status">Loading media from IndexedDB…</p>`}
+  <div class="row" style="margin:.7rem 0">
+    <button data-act="download-rec" data-id="${r.id}" ${r.demo?'disabled':''}>Download file</button>
+    <button data-act="share-rec" data-id="${r.id}">Share</button>
+    <button data-act="export-meta" data-id="${r.id}">Export metadata JSON</button>
+    <button class="ghost-danger" data-act="delete-rec" data-id="${r.id}">Delete recording</button>
+  </div>
+  <form data-form="edit-rec" data-id="${r.id}" class="form-grid">
+    ${field('Title','title',`required value="${esc(r.title)}"`)}
+    ${field('Tags (space separated)','tags',`value="${esc((r.tags||[]).join(' '))}"`)}
+    <button type="submit">Save details</button></form>
+  <div class="grid2" style="margin-top:1.2rem">
+  <section><h3>Trim (metadata)</h3>
+    <p class="small muted">Trim points are saved and respected during playback here. The stored file is not re-encoded — export and trim in an editor for a permanently trimmed file.</p>
+    <form data-form="trim-rec" data-id="${r.id}" class="stack">
+      <label>Start (seconds) <input name="trimStart" type="number" min="0" step="0.5" value="${r.trimStart}" aria-label="Trim start in seconds"></label>
+      <input type="range" min="0" max="${Math.max(1,r.duration)}" step="0.5" value="${r.trimStart}" data-trim-range="start" aria-label="Trim start slider">
+      <label>End (seconds) <input name="trimEnd" type="number" min="0" step="0.5" value="${r.trimEnd}" aria-label="Trim end in seconds"></label>
+      <input type="range" min="0" max="${Math.max(1,r.duration)}" step="0.5" value="${r.trimEnd}" data-trim-range="end" aria-label="Trim end slider">
+      <div class="row"><button class="primary" type="submit">Save trim</button>
+      <button type="button" data-act="play-trim" data-id="${r.id}" ${r.demo?'disabled':''}>Play trimmed section</button></div>
+    </form>
+    <h3 style="margin-top:1.2rem">Chapters</h3><div class="list">
+    ${[...r.chapters].sort((a,b)=>a.t-b.t).map((c,i)=>`<div class="item row spread"><span><strong>${core.formatDuration(c.t)}</strong> ${esc(c.title)}</span>
+      <span class="row"><button class="small-btn" data-act="seek" data-t="${c.t}" ${r.demo?'disabled':''}>Jump</button>
+      <button class="small-btn ghost-danger" data-act="delete-chapter" data-id="${r.id}" data-idx="${i}" aria-label="Delete chapter ${esc(c.title)}">Delete</button></span></div>`).join('')||'<p class="muted small">No chapters yet.</p>'}
+    </div>
+    <form data-form="add-chapter" data-id="${r.id}" class="form-grid" style="margin-top:.6rem">
+      ${field('Time (mm:ss)','time','required placeholder="01:30"')}
+      ${field('Chapter title','title','required placeholder="Demo"')}
+      <button type="submit">Add chapter</button></form>
+  </section>
+  <section><h3>Timestamped comments</h3><div class="list">
+    ${[...r.comments].sort((a,b)=>a.t-b.t).map(c=>`<div class="item"><strong>${core.formatDuration(c.t)}</strong> · <strong>${esc(c.author)}</strong>
+      <p style="margin:.25rem 0 0">${esc(c.text)}</p></div>`).join('')||'<p class="muted small">No comments yet.</p>'}
+    </div>
+    <form data-form="add-comment" data-id="${r.id}" class="stack" style="margin-top:.6rem">
+      <div class="form-grid">${field('Time (mm:ss)','time','required placeholder="00:42"')}${field('Your name','author','required placeholder="Ana"')}</div>
+      ${field('Comment','text','required placeholder="Note at this moment…"')}
+      <button type="submit">Add comment</button></form>
+    <h3 style="margin-top:1.2rem">Transcript</h3>
+    <p class="small muted">${stats.words} words · about ${stats.readingMinutes} min to read. Type it, paste it, or import a .txt/.vtt file — automatic speech-to-text is not bundled.</p>
+    <form data-form="save-transcript" data-id="${r.id}" class="stack">
+      <label>Transcript<textarea name="transcript" style="min-height:140px" aria-label="Transcript">${esc(r.transcript)}</textarea></label>
+      <div class="row"><button class="primary" type="submit">Save transcript</button>
+      <label class="btn" style="cursor:pointer">Import .txt/.vtt<input type="file" accept=".txt,.vtt,text/plain,text/vtt" data-file="transcript" style="position:absolute;opacity:0;width:1px;height:1px" aria-label="Import transcript file"></label>
+      <button type="button" data-act="download-transcript" data-id="${r.id}">Download transcript</button></div>
+    </form>
+  </section></div></section>`;
+}
+function viewHTML(){
+  const totalSize=state.recordings.reduce((s,r)=>s+(r.size||0),0);
+  const totalDur=state.recordings.reduce((s,r)=>s+(r.duration||0),0);
+  const v=state.ui.view;
+  const body=v==='library'?libraryView():v==='detail'?detailView():
+    v==='settings'?settingsHTML(selectField('Default source','defaultSource',[['screen-mic','Screen + microphone'],['screen','Screen only'],['camera-mic','Camera + microphone'],['camera','Camera only'],['mic','Microphone only']],state.settings.defaultSource)+
+      field('Countdown before recording (seconds)','countdown',`type="number" min="0" max="10" value="${state.settings.countdown}"`)):
+    v==='help'?helpHTML():studioView();
+  return shell({mark:'RR',title:'RecordRoom',eyebrow:'Screen & camera recorder, local-first',heading:'Record, chapter, transcribe — stored on your device.',
+    lede:'Screen, camera and microphone recording with pause/resume, chapters, comments and transcripts. Media lives in IndexedDB; nothing is uploaded.',
+    stats:[[String(state.recordings.length),'recordings'],[core.formatDuration(totalDur),'total duration'],[core.formatSize(totalSize),'stored locally'],
+      [String(state.recordings.reduce((s,r)=>s+r.chapters.length,0)),'chapters'],[String(state.recordings.filter(r=>r.transcript).length),'with transcript']],
+    tabs:[['studio','Studio'],['library','Library'],['detail','Recording detail'],['settings','Settings'],['help','Help & limits']],
+    body});
+}
+function onSettings(d){state.settings.defaultSource=d.defaultSource;state.settings.countdown=Math.max(0,parseInt(d.countdown)||0);state.ui.mode=d.defaultSource}
+function afterRender(){
+  setControls();
+  const perm=$('#perm-status');
+  if(perm){
+    if(navigator.permissions&&navigator.permissions.query){
+      Promise.all(['camera','microphone'].map(async name=>{
+        try{const s=await navigator.permissions.query({name});return name+': '+s.state}catch(e){return name+': unknown'}}))
+        .then(parts=>{const el=$('#perm-status');if(el)el.textContent='Permission states — '+parts.join(' · ')+'. Screen sharing is chosen fresh each recording.'});
+    }else perm.textContent='Permission state API unavailable in this browser; you will be prompted when recording starts.';
+  }
+  const player=$('#player');
+  if(player&&state.ui.selectedRecording){
+    const r=recording(state.ui.selectedRecording);
+    blobUrl(r).then(url=>{
+      const status=$('#player-status');
+      if(url){player.src=url;if(status)status.textContent='Loaded from IndexedDB on this device. Trim '+core.formatDuration(r.trimStart)+'–'+core.formatDuration(r.trimEnd)+' is respected during playback.'}
+      else if(status)status.textContent='Media not found in IndexedDB (site data may have been cleared). Metadata is preserved; re-record or restore from an exported file.';
+    });
+    player.addEventListener('timeupdate',()=>{
+      if(r.trimEnd&&player.currentTime>=r.trimEnd&&!player.paused){player.pause();toast('Reached trim end ('+core.formatDuration(r.trimEnd)+').')}});
+  }
+  $$('[data-trim-range]').forEach(range=>range.addEventListener('input',()=>{
+    const form=range.closest('form');const input=form.querySelector(range.dataset.trimRange==='start'?'[name=trimStart]':'[name=trimEnd]');
+    if(input)input.value=range.value;
+    const p=$('#player');if(p&&range.dataset.trimRange==='start')p.currentTime=Number(range.value);
+  }));
+}
+const csvRows=()=>[['title','created','source','duration_seconds','size_bytes','mime','trim_start','trim_end','tags','demo'],
+  ...state.recordings.map(r=>[r.title,r.createdAt,r.source,r.duration,r.size,r.mime,r.trimStart,r.trimEnd,(r.tags||[]).join(' '),r.demo?'yes':'no'])];
+const fileHandlers={'transcript':async f=>{
+  const text=core.parseTranscript(await f.text());
+  const r=recording(state.ui.selectedRecording);if(!r){toast('Open a recording first.');return}
+  r.transcript=text;saveState();render();toast('Transcript imported ('+core.transcriptStats(text).words+' words).')}};
+async function downloadRecording(r){
+  const url=await blobUrl(r);
+  if(!url){toast(r.demo?'Demo metadata has no media file.':'Media not found in IndexedDB on this device.');return}
+  const ext=r.mime.includes('mp4')?'mp4':r.mime.startsWith('audio')?'webm':'webm';
+  const a=document.createElement('a');a.href=url;a.download=slugify(r.title)+'.'+ext;
+  document.body.appendChild(a);a.click();a.remove();toast('Downloading '+core.formatSize(r.size)+'.');
+}
+const actions={
+  'start-rec':()=>startRecording(),
+  'pause-rec':()=>pauseRecording(),
+  'resume-rec':()=>resumeRecording(),
+  'stop-rec':()=>stopRecording(),
+  'check-devices':async()=>{
+    const el=$('#device-list');if(!el)return;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){el.textContent='Device enumeration is not available in this browser.';return}
+    try{const devices=await navigator.mediaDevices.enumerateDevices();
+      const list=devices.filter(d=>d.kind==='videoinput'||d.kind==='audioinput');
+      el.innerHTML=list.length?list.map(d=>`<p style="margin:.25rem 0">${d.kind==='videoinput'?'Camera':'Microphone'}: <strong>${esc(d.label||'label hidden until permission is granted')}</strong></p>`).join('')
+        :'No cameras or microphones reported by this browser.';
+    }catch(e){el.textContent='Could not list devices: '+e.message}},
+  'open-rec':d=>{state.ui.selectedRecording=d.id;state.ui.view='detail';saveState();render()},
+  'back-library':()=>{state.ui.view='library';saveState();render()},
+  'download-rec':d=>downloadRecording(recording(d.id)),
+  'share-rec':async d=>{const r=recording(d.id);
+    try{const blob=r.demo?null:await idb.get(r.id);
+      if(blob&&navigator.canShare){const file=new File([blob],slugify(r.title)+'.webm',{type:r.mime});
+        if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:r.title});return}}
+      if(navigator.share){await navigator.share({title:r.title,text:r.title+' ('+core.formatDuration(r.duration)+') — recorded locally with RecordRoom.'});return}
+      throw new Error('no-share');
+    }catch(e){if(e.name==='AbortError')return;
+      toast('Sharing is not available here — downloading the file instead.');
+      if(!r.demo)downloadRecording(r)}},
+  'export-meta':d=>{const r=recording(d.id);download(slugify(r.title)+'-metadata.json',JSON.stringify(r,null,2));toast('Metadata JSON downloaded (media stays in IndexedDB).')},
+  'delete-rec':async d=>{if(!confirmAction('Delete this recording and its media from this device?'))return;
+    try{await idb.delete(d.id)}catch(e){}
+    if(session.objectUrls[d.id]){URL.revokeObjectURL(session.objectUrls[d.id]);delete session.objectUrls[d.id]}
+    update(()=>{state.recordings=state.recordings.filter(r=>r.id!==d.id);
+      if(state.ui.selectedRecording===d.id){state.ui.selectedRecording='';state.ui.view='library'}},'Recording deleted.')},
+  'delete-chapter':d=>update(()=>{const r=recording(d.id);
+    const sorted=[...r.chapters].sort((a,b)=>a.t-b.t);const target=sorted[Number(d.idx)];
+    r.chapters=r.chapters.filter(c=>c!==target)},'Chapter deleted.'),
+  seek:d=>{const p=$('#player');if(p){p.currentTime=Number(d.t);p.play().catch(()=>{})}},
+  'play-trim':d=>{const r=recording(d.id);const p=$('#player');
+    if(p){p.currentTime=r.trimStart;p.play().catch(()=>{});toast('Playing '+core.formatDuration(r.trimStart)+'–'+core.formatDuration(r.trimEnd)+'.')}},
+  'download-transcript':d=>{const r=recording(d.id);
+    download(slugify(r.title)+'-transcript.txt',r.transcript||'','text/plain');toast('Transcript downloaded.')},
+};
+const forms={
+  'edit-rec':(d,f)=>update(()=>{const r=recording(f.dataset.id);r.title=d.title.trim();r.tags=d.tags.split(/\s+/).filter(Boolean)},'Details saved.'),
+  'trim-rec':(d,f)=>{const r=recording(f.dataset.id);const start=parseFloat(d.trimStart)||0,end=parseFloat(d.trimEnd)||0;
+    if(!core.trimValid(start,end,r.duration)){toast('Trim end must be after the start and within the recording.');return}
+    update(()=>{r.trimStart=start;r.trimEnd=end},'Trim saved (metadata — file unchanged).')},
+  'add-chapter':(d,f)=>{const t=core.parseTimestamp(d.time);
+    if(t===null){toast('Use a time like 01:30.');return}
+    update(()=>{recording(f.dataset.id).chapters.push({t,title:d.title.trim()})},'Chapter added.')},
+  'add-comment':(d,f)=>{const t=core.parseTimestamp(d.time);
+    if(t===null){toast('Use a time like 00:42.');return}
+    update(()=>{recording(f.dataset.id).comments.push({t,author:d.author.trim(),text:d.text.trim()})},'Comment added.')},
+  'save-transcript':(d,f)=>update(()=>{recording(f.dataset.id).transcript=d.transcript.trim()},'Transcript saved.'),
+};
+
+/* ================= runtime ================= */
+
+function render(){
+  $('#app').innerHTML=viewHTML();
+  if(typeof afterRender==='function')afterRender();
+  if(focusRestore){const el=document.getElementById(focusRestore.id);if(el){el.focus();try{el.setSelectionRange(focusRestore.pos,focusRestore.pos)}catch(e){}}focusRestore=null}
+}
+function update(fn,msg){fn();saveState();render();if(msg)toast(msg)}
+const genericActions={
+  tab:d=>{state.ui.view=d.view;saveState();render();window.scrollTo({top:0})},
+  'export-json':()=>{const copy=clone(state);delete copy.ui;download(SLUG+'-backup.json',JSON.stringify(copy,null,2));toast('JSON backup downloaded.')},
+  'export-csv':()=>{if(typeof csvRows==='function'){download(SLUG+'.csv',toCSV(csvRows()),'text/csv');toast('CSV downloaded.')}},
+  reseed:()=>{if(confirmAction('Replace current data with the demo data?')){const ui=state.ui;state=seed();state.ui={...state.ui,...ui};saveState();render();toast('Demo data restored.')}},
+  wipe:()=>{if(window.confirm('Erase ALL data in this app? This cannot be undone.')){localStorage.removeItem(storeKey());state=seed();state=(typeof blankState==="function")?blankState():state;saveState();render();toast('Data erased.')}},
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const act=el.dataset.act;
+  if(actions[act])actions[act](el.dataset,el,e);
+  else if(genericActions[act])genericActions[act](el.dataset,el,e);
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+  const data=Object.fromEntries(new FormData(f).entries());
+  if(forms[f.dataset.form])forms[f.dataset.form](data,f);
+  else if(f.dataset.form==='settings'){state.settings.workspace=data.workspace;state.settings.density=data.density;state.settings.confirmDelete=!!data.confirmDelete;if(typeof onSettings==='function')onSettings(data);saveState();render();toast('Settings saved.')}
+});
+document.addEventListener('input',e=>{
+  const el=e.target.closest('[data-ui]');if(!el||el.tagName==='SELECT')return;
+  state.ui[el.dataset.ui]=el.type==='checkbox'?el.checked:el.value;
+  if(el.id)focusRestore={id:el.id,pos:el.selectionStart};
+  saveState();render();
+});
+document.addEventListener('change',async e=>{
+  const el=e.target.closest('[data-ui]');
+  if(el&&el.tagName==='SELECT'){state.ui[el.dataset.ui]=el.value;saveState();render();return}
+  const file=e.target.closest('[data-file]');
+  if(file&&file.files&&file.files[0]){
+    const f=file.files[0];
+    if(file.dataset.file==='import-json'){
+      try{const p=JSON.parse(await f.text());if(!p||typeof p!=='object'||!validateImport(p))throw new Error('shape');
+        if(!window.confirm('Import this backup? It replaces current data.'))return;
+        const s=seed();state={...s,...p,settings:{...s.settings,...(p.settings||{})},ui:{...s.ui,...state.ui}};saveState();render();toast('Backup imported.')}
+      catch(err){toast('That file is not a valid backup for this app. Nothing changed.')}
+    }else if(typeof fileHandlers==='object'&&fileHandlers[file.dataset.file]){fileHandlers[file.dataset.file](f)}
+    file.value='';
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const t=e.target;if(t.matches('input,textarea,select,[contenteditable]'))return;
+  if(e.key==='/'){e.preventDefault();const s=$('#search');if(s)s.focus()}
+  else if(e.key==='?'){state.ui.view='help';saveState();render()}
+  else if(e.key==='e'){genericActions['export-json']()}
+  else if(e.key==='n'){const f=$('[data-new-form] input,[data-new-form] textarea,[data-new-form] select');if(f){f.focus();f.scrollIntoView({block:'center'})}}
+});
+loadState();render();
+
+</script>
+
+<script id="appforge-v3-script">
+(()=>{const APP="12-recordroom-recorder",PARITY=["Record screen camera", "Pause resume", "Library", "Trim chapters", "Comments transcript", "Download share"],K='appforge-v3:'+APP+':';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},set(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+let panel;
+function close(){panel?.remove();panel=null}
+function show(title,html){close();panel=document.createElement('section');panel.className='v3panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title);panel.innerHTML=`<button class="v3close" aria-label="Close">×</button><h2>${title}</h2>${html}`;document.body.append(panel);panel.querySelector('.v3close').onclick=close;panel.querySelector('input,button:not(.v3close)')?.focus()}
+function log(action){const a=store.get('activity',[]);a.unshift({at:new Date().toISOString(),action});store.set('activity',a.slice(0,100))}
+function snapshot(label){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(K+'snap'))data[k]=localStorage.getItem(k)}const snaps=store.get('snapshots',[]);snaps.unshift({label,at:new Date().toISOString(),data});store.set('snapshots',snaps.slice(0,10));log('Snapshot '+label);alert('Snapshot saved. Restore from Parity → Snapshots.')}
+function restore(i){const s=store.get('snapshots',[])[i];if(!s||!confirm('Restore snapshot from '+s.at+'? Current local data will be replaced.'))return;const keep=localStorage.getItem(K+'snapshots');Object.keys(localStorage).forEach(k=>{if(!k.startsWith(K))localStorage.removeItem(k)});Object.entries(s.data).forEach(([k,v])=>localStorage.setItem(k,v));if(keep)localStorage.setItem(K+'snapshots',keep);location.reload()}
+function commands(){const q=prompt('Command palette — type part of a button or heading');if(q===null)return;const items=$$('button,a,h1,h2,h3').filter(e=>e.offsetParent&&e.textContent.trim().toLowerCase().includes(q.toLowerCase())).slice(0,30);show('Command palette',items.length?'<div class="v3list">'+items.map((e,i)=>`<button data-i="${i}">${e.textContent.trim().slice(0,100)}</button>`).join('')+'</div>':'<p>No matching visible command.</p>');panel?.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();const e=items[+b.dataset.i];e.scrollIntoView({behavior:'smooth',block:'center'});if(e.matches('button,a'))e.click()})}
+function tour(){const secs=$$('main section,main article,main .card,section').filter(e=>e.offsetParent).slice(0,8);if(!secs.length)return alert('No sections found.');let i=0;const step=()=>{secs.forEach(e=>e.classList.remove('v3tour'));if(i>=secs.length)return close();const e=secs[i];e.classList.add('v3tour');e.scrollIntoView({behavior:'smooth',block:'center'});show('Guided tour '+(i+1)+'/'+secs.length,`<p>${(e.querySelector('h1,h2,h3')?.textContent||'Workspace section').trim()}</p><button id="v3next">${i===secs.length-1?'Finish':'Next'}</button>`);$('#v3next').onclick=()=>{i++;step()}};step()}
+function parity(){const done=store.get('parity',{}),snaps=store.get('snapshots',[]),acts=store.get('activity',[]);
+show('Exact workflow parity',`<p class="v3muted">Original implementation. Check each screen/flow after testing it. Hosted-only layers remain documented in the suite parity guide.</p>`+PARITY.map((x,i)=>`<label class="v3check"><input type="checkbox" data-p="${i}" ${done[i]?'checked':''}> ${x}</label>`).join('')+`<h3>Snapshots</h3><div class="v3list">${snaps.map((s,i)=>`<button data-r="${i}">Restore ${new Date(s.at).toLocaleString()} — ${s.label}</button>`).join('')||'<span class="v3muted">None yet</span>'}</div><h3>Recent activity</h3><ul>${acts.slice(0,8).map(a=>`<li>${new Date(a.at).toLocaleTimeString()} — ${a.action}</li>`).join('')||'<li>No activity yet</li>'}</ul>`);
+panel.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{done[c.dataset.p]=c.checked;store.set('parity',done);log('Parity '+(c.checked?'checked ':'unchecked ')+PARITY[c.dataset.p])});
+panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restore(+b.dataset.r))}
+function access(){show('Accessibility & display',`<div class="v3list"><button data-a="large">Toggle larger text</button><button data-a="contrast">Toggle higher contrast</button><button data-a="motion">Toggle reduced motion</button><button data-a="print">Print / save PDF</button></div><p class="v3muted">Shortcuts: Ctrl/Cmd+K command palette · Ctrl/Cmd+Shift+S snapshot · ? this help</p>`);
+panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='print')return print();document.documentElement.classList.toggle('v3-'+b.dataset.a);store.set('display',document.documentElement.className);log('Display '+b.dataset.a)})}
+function backup(){const blob=new Blob([JSON.stringify({app:APP,exportedAt:new Date().toISOString(),localStorage:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP+'-backup.json';a.click();URL.revokeObjectURL(a.href);log('Backup exported')}
+const bar=document.createElement('nav');bar.className='v3bar';bar.setAttribute('aria-label','AppForge v3 tools');
+[['Tour',tour],['⌘K Commands',commands],['Parity',parity],['Snapshot',()=>snapshot('manual')],['Backup',backup],['Access',access]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b)});
+document.body.append(bar);
+const saved=store.get('display','');['v3-large','v3-contrast','v3-motion'].forEach(c=>{if(saved.includes(c))document.documentElement.classList.add(c)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commands()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshot('shortcut')}if(e.key==='?'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))access();if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.v3bar,.v3panel'))log(b.textContent.trim().slice(0,80)||'Button')},true);
+window.AppForgeV3={app:APP,parity:PARITY,snapshot,commands,tour,backup};
+})();
+</script>
+<style id="appforge-v4-style">
+#v4-launcher{position:fixed;left:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--ink,#191c22);background:var(--accent,#0f766e);color:#fff;font:800 15px system-ui;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+#v4-launcher:focus-visible,#v4-panel button:focus-visible,#v4-panel input:focus-visible,#v4-panel select:focus-visible,#v4-panel textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#v4-panel{position:fixed;left:14px;bottom:74px;z-index:9998;width:min(96vw,760px);max-height:84vh;display:none;flex-direction:column;background:#fffdf8;color:#191c22;border:1px solid #ddd5c3;border-radius:20px;box-shadow:0 24px 60px rgba(25,28,34,.28);font:15px/1.5 system-ui}
+#v4-panel.open{display:flex}
+.v4head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:14px 16px 8px}
+.v4head strong{font-size:1.15rem;letter-spacing:-.02em;display:block}
+.v4head span{color:#5d6470;font-size:.83rem}
+.v4tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 14px 10px;border-bottom:1px solid #efe9db;scrollbar-width:none}
+.v4tabs button{min-height:44px;white-space:nowrap;border:1px solid #ddd5c3;background:#f6f3ec;border-radius:999px;padding:8px 14px;font:700 13.5px system-ui;cursor:pointer;color:#191c22}
+.v4tabs button.on{background:var(--accent,#0f766e);color:#fff;border-color:transparent}
+.v4kbd{opacity:.65;font-size:11px;font-weight:600}
+.v4body{overflow:auto;padding:6px 16px 20px}
+.v4sec{border:1px solid #efe9db;background:#fff;border-radius:14px;padding:14px;margin:12px 0}
+.v4sec h3{margin:0 0 10px;font-size:1rem;letter-spacing:-.01em}
+.v4mut{color:#5d6470;font-size:.9rem}
+.v4grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}
+.v4f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:650}
+.v4f input,.v4f select,.v4f textarea,#v4-panel textarea{width:100%;min-height:44px;border:1px solid #ddd5c3;border-radius:10px;padding:9px 11px;font:inherit;background:#fffdf8;color:#191c22}
+#v4-panel textarea{margin-top:8px}
+.v4row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.v4btn{min-height:44px;border:1px solid #191c22;border-radius:999px;background:#fffdf7;color:#191c22;padding:9px 15px;font:700 13.5px system-ui;cursor:pointer;display:inline-flex;align-items:center}
+.v4btn.primary{background:var(--accent,#0f766e);color:#fff;border-color:transparent}
+.v4btn.danger{border-color:#b42318;color:#b42318}
+.v4list{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.v4list li{border:1px solid #efe9db;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fffdf8}
+.v4list li .grow{flex:1;min-width:160px}
+.v4tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:750;background:#efe9db}
+.v4tips{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:8px}
+.v4bar-row{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}
+.v4bar-row i{display:block;height:14px;background:#efe9db;border-radius:99px;overflow:hidden}
+.v4bar-row i b{display:block;height:100%;background:var(--accent,#0f766e);border-radius:99px}
+.v4canvas{width:100%;height:180px;display:block}
+.v4keys{margin:0;padding-left:1.1rem}
+.v4keys kbd,.v4sec kbd{background:#efe9db;border:1px solid #ddd5c3;border-bottom-width:2px;border-radius:6px;padding:1px 6px;font:700 12px system-ui}
+.v4out{white-space:pre-wrap;background:#f6f3ec;border-radius:12px;padding:10px 12px;margin-top:8px;min-height:20px}
+.v4gauge{height:20px;background:#efe9db;border-radius:99px;overflow:hidden}
+.v4gauge b{display:block;height:100%;background:var(--accent,#0f766e)}
+.v4cover{height:54px;border-radius:10px;margin-bottom:8px}
+.v4cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.v4card{border:1px solid #efe9db;border-radius:14px;padding:10px;background:#fff}
+.v4table{width:100%;border-collapse:collapse;font-size:.92rem}
+.v4table th,.v4table td{text-align:left;padding:8px 6px;border-bottom:1px solid #efe9db}
+.v4sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#v4-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);z-index:9999;background:#191c22;color:#f7f3e9;border-radius:999px;padding:10px 18px;font:650 14px system-ui;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+#v4-toast.show{opacity:1;transform:translateX(-50%)}
+body.v4-contrast{--bg:#fff;--panel:#fff;--ink:#000;--muted:#222;--line:#555}
+body.v4-contrast #v4-panel{border:2px solid #000}
+body.v4-bigtext{font-size:18px}
+body.v4-bigtext #v4-panel{font-size:17px}
+@media(max-width:640px){#v4-panel{left:8px;right:8px;width:auto;bottom:70px;max-height:86vh}.v4bar-row{grid-template-columns:84px 1fr 38px}}
+@media print{body>*{display:none!important}#v4-print{display:block!important}}
+#v4-print{display:none}
+
+</style>
+<script id="appforge-v4-script">
+window.__V4_APP__="12-recordroom-recorder";window.__V4_SLUG__="recordroom";window.__V4_FEATURES__=["webcam-bubble-canvas-composite", "srt-import-export-live-captions", "playback-speed", "thumbnail-frame-grab", "timestamped-resolvable-comments", "silence-detection-chapters", "local-assistant-heuristics", "optional-free-ai-endpoint-session-key", "local-automations", "advanced-analytics-canvas", "accessibility-shortcuts-aria-live", "offline-install-export-autobackup"];
+window.__V4_MODULE__=function(H){
+var S=H.S,esc=H.esc;
+S.cues=S.cues||[];S.comments=S.comments||[];S.thumb=S.thumb||'';S.auto=S.auto||[];S.chapters=S.chapters||[];
+function M(){var m=H.main();m.recordings=m.recordings||[];return m}
+function fmt(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function srtTime(t){var ms=Math.round((t-Math.floor(t))*1000);var s=Math.floor(t);
+ return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+','+String(ms).padStart(3,'0')}
+function parseSRT(text){var cues=[];text.replace(/\r/g,'').split(/\n\n+/).forEach(function(block){
+ var lines=block.trim().split('\n');var ti=lines.findIndex(function(l){return l.indexOf('-->')>=0});if(ti<0)return;
+ var parts=lines[ti].split('-->');function p(x){var m=x.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);return m?(+m[1])*3600+(+m[2])*60+(+m[3])+(+m[4])/1000:0}
+ cues.push({start:p(parts[0]),end:p(parts[1]),text:lines.slice(ti+1).join(' ')})});
+ return cues.sort(function(a,b){return a.start-b.start})}
+var stream=null,recorder=null,chunks=[],raf=null,videoURL='';
+var tabs=[
+{id:'bubble',label:'Webcam bubble record',html:function(){
+ return H.sec('Screen recording with webcam bubble (canvas composite, 100% local)',
+  '<p class="v4mut">Your screen and webcam are composited on a canvas in this tab — the bubble is burned into the recording, like the big tools, with no upload and no account. Grant camera + screen permissions when asked; deny and nothing records.</p>'
+  +'<div class="v4grid">'+H.field('Bubble position',H.sel('bb-pos',[['br','Bottom right'],['bl','Bottom left'],['tr','Top right'],['tl','Top left']]))
+  +H.field('Bubble size',H.sel('bb-size',[['140','Small'],['200','Medium'],['280','Large']]))+'</div>'
+  +'<div class="v4row">'+H.btn('bb-start','● Start composite recording','primary')+H.btn('bb-stop','■ Stop & download')+'</div>'
+  +'<canvas id="bb-canvas" width="960" height="540" style="width:100%;border-radius:14px;background:#191c22" aria-label="Recording preview"></canvas>'
+  +'<video id="bb-cam" autoplay muted playsinline style="display:none"></video><video id="bb-screen" autoplay muted playsinline style="display:none"></video>'
+  +'<div class="v4out" id="bb-status">Idle. Tip: also try the picture-in-picture fallback below if screen capture is unavailable.</div>')
+ +H.sec('Picture-in-picture fallback','<div class="v4row">'+H.btn('bb-pip','Open webcam as floating PiP window')+'</div><p class="v4mut">Documented fallback: the webcam floats above your screen while you record with any tool. Browser support varies; the composite recorder above is the full-featured route.</p>')},
+ bind:function(root){var status=root.querySelector('#bb-status');
+  function cleanup(){if(raf)cancelAnimationFrame(raf);[stream].forEach(function(s){if(s)s.getTracks().forEach(function(t){t.stop()})});stream=null}
+  root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+   if(a==='bb-pip'){navigator.mediaDevices.getUserMedia({video:true}).then(function(s){var v=root.querySelector('#bb-cam');v.srcObject=s;v.style.display='block';v.style.width='220px';
+     if(v.requestPictureInPicture)return v.requestPictureInPicture();status.textContent='PiP not supported here — webcam preview shown instead.'})
+     .catch(function(err){status.textContent='Camera unavailable: '+err.message})}
+   if(a==='bb-start'){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){status.textContent='Screen capture is not available in this browser.';return}
+    Promise.all([navigator.mediaDevices.getDisplayMedia({video:true,audio:true}),
+                 navigator.mediaDevices.getUserMedia({video:true,audio:true}).catch(function(){return null})])
+    .then(function(pair){var screen=pair[0],cam=pair[1];stream=screen;
+     var sv=root.querySelector('#bb-screen'),cv=root.querySelector('#bb-cam'),canvas=root.querySelector('#bb-canvas'),ctx=canvas.getContext('2d');
+     sv.srcObject=screen;if(cam)cv.srcObject=cam;
+     var size=parseInt(H.val('bb-size'))||200,pos=H.val('bb-pos');
+     function draw(){ctx.fillStyle='#191c22';ctx.fillRect(0,0,canvas.width,canvas.height);
+      if(sv.videoWidth)ctx.drawImage(sv,0,0,canvas.width,canvas.height);
+      if(cam&&cv.videoWidth){var x=pos.indexOf('l')>=0?24:canvas.width-size-24,y=pos.indexOf('t')===0?24:canvas.height-size-24;
+       ctx.save();ctx.beginPath();ctx.arc(x+size/2,y+size/2,size/2,0,Math.PI*2);ctx.clip();
+       var vw=cv.videoWidth,vh=cv.videoHeight,side=Math.min(vw,vh);
+       ctx.drawImage(cv,(vw-side)/2,(vh-side)/2,side,side,x,y,size,size);ctx.restore();
+       ctx.beginPath();ctx.arc(x+size/2,y+size/2,size/2,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()}
+      raf=requestAnimationFrame(draw)}
+     draw();
+     var tracks=canvas.captureStream(30).getVideoTracks();
+     var audio=(cam&&cam.getAudioTracks()[0])||screen.getAudioTracks()[0];
+     var mixed=new MediaStream(tracks.concat(audio?[audio]:[]));
+     chunks=[];recorder=new MediaRecorder(mixed);recorder.ondataavailable=function(ev){if(ev.data.size)chunks.push(ev.data)};
+     recorder.onstop=function(){var blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+      var a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='recordroom-'+H.today()+'.webm';a2.click();
+      status.textContent='Recording downloaded ('+(blob.size/1048576).toFixed(1)+' MB). Load it in the Player tab for captions, thumbnail and silence chapters.';cleanup()};
+     recorder.start(1000);status.textContent='● Recording with webcam bubble… press Stop when done.';
+     screen.getVideoTracks()[0].addEventListener('ended',function(){if(recorder&&recorder.state!=='inactive')recorder.stop()});
+    }).catch(function(err){status.textContent='Could not start: '+err.message+' (permissions denied or no screen available).'})}
+   if(a==='bb-stop'){if(recorder&&recorder.state!=='inactive')recorder.stop();else status.textContent='Nothing is recording.'}
+  })}}
+,{id:'player',label:'Player, captions, thumbnail',html:function(){
+ return H.sec('Load a recording','<div class="v4grid">'+H.field('Video file','<input id="pl-file" type="file" accept="video/*,audio/*">')+'</div>'
+  +'<video id="pl-video" controls playsinline style="width:100%;border-radius:14px;background:#000"></video>'
+  +'<div id="pl-caption" aria-live="polite" style="text-align:center;font-weight:750;min-height:28px;padding:6px"></div>'
+  +'<div class="v4row"><span>Speed:</span>'+[0.5,0.75,1,1.25,1.5,2].map(function(r){return H.btn('pl-speed:'+r,r+'×')}).join('')+'</div>')
+ +H.sec('Subtitles (SRT import / export, shown live while playing)',
+  '<div class="v4grid">'+H.field('Cue start (s)',H.inp('cue-start',0,'','number'))+H.field('Cue end (s)',H.inp('cue-end',3,'','number'))+H.field('Cue text',H.inp('cue-text','',''))+'</div>'
+  +'<div class="v4row">'+H.btn('cue-add','Add cue','primary')+'<label class="v4btn file">Import .srt<input id="cue-import" type="file" accept=".srt,text/plain" hidden></label>'+H.btn('cue-export','Export .srt')+H.btn('cue-clear','Clear cues','danger')+'</div>'
+  +'<ul class="v4list">'+S.cues.map(function(c,i){return '<li><span class="grow"><strong>'+fmt(c.start)+'–'+fmt(c.end)+'</strong> '+esc(c.text)+'</span>'+H.btn('cue-del:'+i,'Delete','danger')+'</li>'}).join('')+'</ul>')
+ +H.sec('Thumbnail picker (frame grab via canvas)',
+  '<div class="v4grid">'+H.field('Seek to second',H.inp('th-at',1,'','number'))+'</div>'
+  +'<div class="v4row">'+H.btn('th-grab','Grab this frame','primary')+H.btn('th-download','Download thumbnail PNG')+'</div>'
+  +(S.thumb?'<img src="'+S.thumb+'" alt="Chosen thumbnail" style="max-width:100%;border-radius:14px">':'<p class="v4mut">No thumbnail yet — load a video, seek, grab.</p>'))},
+ bind:function(root){var video=root.querySelector('#pl-video');
+  var file=root.querySelector('#pl-file');
+  if(file)file.addEventListener('change',function(){var f=file.files[0];if(!f)return;
+   if(videoURL)URL.revokeObjectURL(videoURL);videoURL=URL.createObjectURL(f);video.src=videoURL;H.say('Loaded '+f.name)});
+  video.addEventListener('timeupdate',function(){var t=video.currentTime;
+   var cue=S.cues.filter(function(c){return t>=c.start&&t<=c.end})[0];
+   root.querySelector('#pl-caption').textContent=cue?cue.text:''});
+  var imp=root.querySelector('#cue-import');
+  if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;f.text().then(function(t){
+   S.cues=parseSRT(t);H.save();H.say(S.cues.length+' cues imported.');H.render()})});
+  root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+   if(a.indexOf('pl-speed:')===0){video.playbackRate=parseFloat(a.slice(9));H.say('Speed '+a.slice(9)+'×')}
+   if(a==='cue-add'){if(!H.val('cue-text'))return H.say('Cue text needed.');
+    S.cues.push({start:H.num('cue-start'),end:Math.max(H.num('cue-end'),H.num('cue-start')+0.5),text:H.val('cue-text')});
+    S.cues.sort(function(x,y){return x.start-y.start});H.save();H.render()}
+   if(a.indexOf('cue-del:')===0){S.cues.splice(parseInt(a.slice(8)),1);H.save();H.render()}
+   if(a==='cue-clear'){S.cues=[];H.save();H.render()}
+   if(a==='cue-export'){var srt=S.cues.map(function(c,i){return (i+1)+'\n'+srtTime(c.start)+' --> '+srtTime(c.end)+'\n'+c.text}).join('\n\n');
+    H.dl('captions.srt',srt||'1\n00:00:00,000 --> 00:00:03,000\n(no cues yet)')}
+   if(a==='th-grab'){if(!video.videoWidth)return H.say('Load a video first.');
+    video.currentTime=H.num('th-at');
+    video.addEventListener('seeked',function once(){video.removeEventListener('seeked',once);
+     var c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;
+     c.getContext('2d').drawImage(video,0,0);S.thumb=c.toDataURL('image/png');H.save();H.say('Thumbnail grabbed at '+fmt(video.currentTime)+'.');H.render()})}
+   if(a==='th-download'){if(!S.thumb)return H.say('Grab a frame first.');
+    var a2=document.createElement('a');a2.href=S.thumb;a2.download='thumbnail.png';a2.click()}
+  })}}
+,{id:'review',label:'Comments & silences',html:function(){var m=M();
+ var h=H.sec('Timestamped comments (resolvable)','<div class="v4grid">'
+  +H.field('Recording',H.sel('cm-rec',m.recordings.map(function(r){return[r.title,r.title]}).concat([['(loaded file)','(loaded file)']])))
+  +H.field('At second',H.inp('cm-at',0,'','number'))+H.field('Your name',H.inp('cm-author','Me'))+H.field('Comment',H.inp('cm-text','',''))+'</div>'
+  +'<div class="v4row">'+H.btn('cm-add','Add comment','primary')+'</div>'
+  +'<ul class="v4list">'+S.comments.map(function(c){return '<li><span class="grow"><strong>'+fmt(c.at)+'</strong> · '+esc(c.rec)+' · '+esc(c.author)+': '+esc(c.text)+(c.resolved?' <span class="v4tag">✓ resolved</span>':'')+'</span>'
+   +H.btn('cm-toggle:'+c.id,c.resolved?'Reopen':'Resolve')+H.btn('cm-del:'+c.id,'Delete','danger')+'</li>'}).join('')+'</ul>');
+ h+=H.sec('Silence detection → suggested chapters',
+  '<p class="v4mut">Decodes the audio track locally (Web Audio), measures loudness in 0.25s windows and flags quiet stretches over 1.2s as chapter boundaries / trim candidates. Nothing is uploaded.</p>'
+  +'<div class="v4grid">'+H.field('Audio/video file','<input id="sil-file" type="file" accept="audio/*,video/*">')
+  +H.field('Silence threshold (0–1)',H.inp('sil-th',0.02,'','number'))+'</div>'
+  +'<div class="v4row">'+H.btn('sil-go','Detect silences','primary')+H.btn('sil-export','Export chapters (.txt)')+'</div>'
+  +'<div class="v4out" id="sil-out">—</div>'
+  +'<ul class="v4list">'+S.chapters.map(function(c,i){return '<li><span class="grow"><strong>'+fmt(c.at)+'</strong> '+esc(c.title)+'</span>'+H.btn('ch-del:'+i,'Delete','danger')+'</li>'}).join('')+'</ul>');
+ return h},
+ bind:function(root){root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+  if(a==='cm-add'){if(!H.val('cm-text'))return H.say('Write the comment first.');
+   S.comments.push({id:H.uid('cm'),rec:H.val('cm-rec'),at:H.num('cm-at'),author:H.val('cm-author')||'Me',text:H.val('cm-text'),resolved:false});
+   S.comments.sort(function(x,y){return x.at-y.at});H.save();H.render()}
+  if(a.indexOf('cm-toggle:')===0){S.comments.forEach(function(c){if(c.id===a.slice(10))c.resolved=!c.resolved});H.save();H.render()}
+  if(a.indexOf('cm-del:')===0){S.comments=S.comments.filter(function(c){return c.id!==a.slice(7)});H.save();H.render()}
+  if(a.indexOf('ch-del:')===0){S.chapters.splice(parseInt(a.slice(7)),1);H.save();H.render()}
+  if(a==='sil-export'){H.dl('chapters.txt',S.chapters.map(function(c){return fmt(c.at)+' '+c.title}).join('\n')||'0:00 Intro')}
+  if(a==='sil-go'){var f=root.querySelector('#sil-file').files[0];var out=root.querySelector('#sil-out');
+   if(!f){out.textContent='Choose a file first.';return}
+   out.textContent='Decoding audio locally…';
+   f.arrayBuffer().then(function(buf){var AC=window.AudioContext||window.webkitAudioContext;var ctx=new AC();
+    return ctx.decodeAudioData(buf)}).then(function(audio){
+    var data=audio.getChannelData(0),rate=audio.sampleRate,win=Math.floor(rate*0.25),th=H.num('sil-th')||0.02;
+    var silences=[],start=null;
+    for(var i=0;i<data.length;i+=win){var sum=0;for(var j=i;j<Math.min(i+win,data.length);j+=16)sum+=data[j]*data[j];
+     var rms=Math.sqrt(sum/Math.max(1,(Math.min(i+win,data.length)-i)/16));
+     var t=i/rate;
+     if(rms<th){if(start===null)start=t}else{if(start!==null&&t-start>=1.2)silences.push({from:start,to:t});start=null}}
+    if(start!==null&&audio.duration-start>=1.2)silences.push({from:start,to:audio.duration});
+    S.chapters=[{at:0,title:'Intro'}].concat(silences.map(function(s,i){return{at:Math.round(s.to),title:'Chapter '+(i+2)+' (after silence '+fmt(s.from)+'–'+fmt(s.to)+')'}}));
+    H.save();
+    out.textContent='Duration '+fmt(audio.duration)+' · '+silences.length+' silence(s) ≥1.2s found.\n'+silences.map(function(s){return '🔇 '+fmt(s.from)+'–'+fmt(s.to)+' ('+(s.to-s.from).toFixed(1)+'s)'}).join('\n')+'\nSuggested chapters saved below.';
+    setTimeout(function(){H.render()},1600);
+   }).catch(function(err){out.textContent='Could not decode that file’s audio ('+err.message+'). Try a WebM/MP4/WAV recording.'})}
+ })}}
+];
+function runAutos(quiet){var fired=0;
+ S.auto.filter(function(r){return r.enabled}).forEach(function(r){
+  if(r.when==='open-comments'){var n=S.comments.filter(function(c){return !c.resolved}).length;
+   if(n){fired++;if(!quiet)H.say('💬 '+n+' unresolved comment(s) waiting.')}}
+  if(r.when==='no-captions'){if(!S.cues.length){fired++;if(!quiet)H.say('♿ No captions yet — import or write SRT cues for accessibility.')}}
+  if(r.when==='no-thumb'){if(!S.thumb){fired++;if(!quiet)H.say('🖼 No thumbnail grabbed yet — pick a strong frame.')}}
+ });
+ if(!quiet&&!fired)H.say('Automations ran: nothing triggered.');return fired}
+return{title:'RecordRoom',tabs:tabs,
+ assistant:function(){var m=M(),tips=[];
+  var open=S.comments.filter(function(c){return !c.resolved}).length;
+  if(open)tips.push({title:open+' unresolved comment(s).',body:'Resolve or reply before sharing the next cut.'});
+  if(!S.cues.length)tips.push({title:'No captions.',body:'Captions lift watch time and are essential for accessibility — import an SRT or add cues in the Player tab.'});
+  if(S.chapters.length>1)tips.push({title:S.chapters.length+' chapters suggested from silences.',body:'Rename them to viewer language (“Pricing”, “Demo”) — chapters are navigation, not decoration.'});
+  var total=m.recordings.reduce(function(a,r){return a+(r.duration||0)},0);
+  tips.push({title:m.recordings.length+' recording(s), '+fmt(total)+' total.',body:'Title generator: “'+(function(){var t=['Walkthrough: the 3-minute tour','What changed and why it matters','From problem to done, live','The honest demo (no cuts)'];return t[new Date().getDate()%t.length]})()+'” — promise + specificity.'});
+  return tips},
+ summary:function(){var m=M();return['RecordRoom — '+H.today(),
+  'Recordings in library: '+m.recordings.length,
+  'Caption cues: '+S.cues.length+' · Chapters: '+S.chapters.length,
+  'Comments: '+S.comments.length+' ('+S.comments.filter(function(c){return !c.resolved}).length+' unresolved)',
+  'Thumbnail: '+(S.thumb?'chosen':'not yet')].join('\n')},
+ analytics:function(){var m=M();return{title:'Recording durations (seconds)',labels:m.recordings.map(function(r){return r.title.slice(0,16)}),values:m.recordings.map(function(r){return r.duration||0})}},
+ automations:{
+  html:function(){return '<div class="v4grid">'+H.field('When',H.sel('au-when',[['open-comments','Unresolved comments exist'],['no-captions','No caption cues yet'],['no-thumb','No thumbnail chosen yet']]))
+   +H.field('Then',H.sel('au-then',[['notify','Notify me in the app'],['queue','Queue for my review']]))+'</div>'
+   +'<div class="v4row">'+H.btn('au-add','Add automation','primary')+H.btn('au-run','Run automations now')+'</div>'
+   +'<ul class="v4list">'+S.auto.map(function(r){return '<li><span class="grow">When <strong>'+esc(r.when)+'</strong> → '+esc(r.then)+'</span>'+H.btn('au-toggle:'+r.id,r.enabled?'Enabled':'Disabled')+H.btn('au-del:'+r.id,'Delete','danger')+'</li>'}).join('')+'</ul>'},
+  bind:function(root){root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+   if(a==='au-add'){S.auto.push({id:H.uid('au'),when:H.val('au-when'),then:H.val('au-then'),enabled:true});H.save();H.render()}
+   if(a==='au-run')runAutos(false);
+   if(a.indexOf('au-toggle:')===0){S.auto.forEach(function(r){if(r.id===a.slice(10))r.enabled=!r.enabled});H.save();H.render()}
+   if(a.indexOf('au-del:')===0){S.auto=S.auto.filter(function(r){return r.id!==a.slice(7)});H.save();H.render()}
+  })},
+  run:function(){runAutos(true)}
+ }};
+};
+
+/* AppForge v4 Pro+ module — original code, MIT, local-first, no external requests except an optional user-configured AI endpoint. */
+(function(){
+'use strict';
+var APP=window.__V4_APP__, SLUG=window.__V4_SLUG__, FEATURES=window.__V4_FEATURES__;
+var KEY='appforge-v4:'+APP, BKEY=KEY+':backups';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+var S=load(); S._v=4;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say('Storage full or blocked — export a backup.')} snapshot();}
+var snapT=0;
+function snapshot(){var now=Date.now(); if(now-snapT<4000)return; snapT=now;
+ try{var b=JSON.parse(localStorage.getItem(BKEY))||[]; b.unshift({at:new Date().toISOString(),data:JSON.stringify(S)}); localStorage.setItem(BKEY,JSON.stringify(b.slice(0,5)))}catch(e){}}
+function main(){try{return JSON.parse(localStorage.getItem('appforge-v2-'+SLUG))||{}}catch(e){return{}}}
+function saveMain(m){try{localStorage.setItem('appforge-v2-'+SLUG,JSON.stringify(m));return true}catch(e){return false}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(p){return p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function today(){return new Date().toISOString().slice(0,10)}
+function money(c,cur){return (c/100).toFixed(2)+' '+(cur||'EUR')}
+function dl(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+var live;
+function say(msg){if(live)live.textContent=msg; var t=document.getElementById('v4-toast'); if(t){t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},3200)}}
+function chart(cv,labels,values,color){if(!cv)return;var dpr=window.devicePixelRatio||1,w=cv.clientWidth||520,h=180;cv.width=w*dpr;cv.height=h*dpr;var x=cv.getContext('2d');x.scale(dpr,dpr);
+ var max=Math.max.apply(null,values.concat([1])),bw=Math.min(56,(w-30)/Math.max(labels.length,1)-10);
+ x.strokeStyle='#ddd5c3';x.beginPath();x.moveTo(24,h-28);x.lineTo(w-8,h-28);x.stroke();
+ labels.forEach(function(l,i){var bh=(h-58)*values[i]/max,bx=30+i*((w-40)/Math.max(labels.length,1));
+  x.fillStyle=color||getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#0f766e';
+  x.beginPath();if(x.roundRect)x.roundRect(bx,h-28-bh,bw,bh,5);else x.rect(bx,h-28-bh,bw,bh);x.fill();
+  x.fillStyle='#191c22';x.font='700 12px system-ui';x.textAlign='center';x.fillText(String(values[i]),bx+bw/2,h-34-bh);
+  x.fillStyle='#5d6470';x.font='11px system-ui';x.fillText(String(l).slice(0,12),bx+bw/2,h-12);});}
+function bars(pairs){var max=Math.max.apply(null,pairs.map(function(p){return p[1]}).concat([1]));
+ return pairs.map(function(p){return '<div class="v4bar-row"><span>'+esc(p[0])+'</span><i><b style="width:'+Math.round(100*p[1]/max)+'%"></b></i><strong>'+esc(p[1])+'</strong></div>'}).join('')||'<p class="v4mut">No data yet.</p>'}
+function field(label,inner){return '<label class="v4f"><span>'+esc(label)+'</span>'+inner+'</label>'}
+function inp(id,val,ph,type){return '<input id="'+id+'" type="'+(type||'text')+'" value="'+esc(val==null?'':val)+'" placeholder="'+esc(ph||'')+'">'}
+function sel(id,opts,val){return '<select id="'+id+'">'+opts.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'}
+function btn(act,label,cls){return '<button type="button" class="v4btn '+(cls||'')+'" data-v4="'+act+'">'+esc(label)+'</button>'}
+function sec(title,body){return '<section class="v4sec"><h3>'+esc(title)+'</h3>'+body+'</section>'}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():''}
+function num(id){return parseFloat(val(id))||0}
+var H={S:S,save:save,main:main,saveMain:saveMain,esc:esc,uid:uid,today:today,money:money,dl:dl,say:say,chart:chart,bars:bars,field:field,inp:inp,sel:sel,btn:btn,sec:sec,val:val,num:num,render:function(){render()}};
+var MOD=window.__V4_MODULE__(H);
+var tabs=MOD.tabs.concat([{id:'boost',label:'★ Boost'}]);
+var cur=tabs[0].id, open=false, lastFocus=null, deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
+/* ---- Boost tab: assistant, AI endpoint, automations, analytics, a11y, offline ---- */
+function boostHTML(){
+ var tips=MOD.assistant?MOD.assistant():[];
+ var series=MOD.analytics?MOD.analytics():{labels:[],values:[],title:'Analytics'};
+ var aiUrl=sessionStorage.getItem(KEY+':ai-url')||'', aiModel=sessionStorage.getItem(KEY+':ai-model')||'';
+ var backups=[];try{backups=JSON.parse(localStorage.getItem(BKEY))||[]}catch(e){}
+ var h='';
+ h+=sec('Local assistant (heuristics, runs in this file)',
+   (tips.length?'<ul class="v4tips">'+tips.map(function(t){return '<li><strong>'+esc(t.title)+'</strong> '+esc(t.body)+(t.action?' '+btn('tip:'+t.action,t.actionLabel||'Apply'):'')+'</li>'}).join('')+'</ul>':'<p class="v4mut">Nothing to flag right now — your data looks healthy.</p>')
+   +'<div class="v4row">'+btn('gen','Generate local summary')+btn('copygen','Copy summary')+'</div><textarea id="v4-gen" rows="5" readonly placeholder="Generated summary appears here"></textarea>');
+ h+=sec('Optional free AI endpoint (your choice, session only)',
+   '<p class="v4mut">Point this at any OpenAI-compatible chat endpoint you already have access to (for example a free tier you signed up for). The key is kept in <strong>sessionStorage only</strong>, never exported, never in backups, and cleared when the tab closes. Nothing is sent until you press Ask.</p>'
+   +'<div class="v4grid">'+field('Endpoint URL',inp('v4-ai-url',aiUrl,'https://…/v1/chat/completions'))+field('Model',inp('v4-ai-model',aiModel,'model name'))+field('API key (session only)','<input id="v4-ai-key" type="password" autocomplete="off" placeholder="••••••••">')+'</div>'
+   +'<div class="v4row">'+btn('aisave','Save for this session')+btn('aiask','Ask AI with local summary')+btn('aiclear','Forget key')+'</div><div id="v4-ai-out" class="v4out" aria-live="polite"></div>');
+ h+=sec('Automations (trigger → action, executed locally)',
+   (MOD.automations?MOD.automations.html():'<p class="v4mut">No automations.</p>'));
+ h+=sec('Advanced analytics — '+series.title,
+   '<canvas id="v4-chart" class="v4canvas" role="img" aria-label="Bar chart: '+esc(series.title)+'"></canvas>'
+   +bars(series.labels.map(function(l,i){return[l,series.values[i]]})));
+ h+=sec('Accessibility',
+   '<ul class="v4keys"><li><kbd>Alt</kbd>+<kbd>P</kbd> open/close Pro+</li><li><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>'+tabs.length+'</kbd> switch tab</li><li><kbd>Esc</kbd> close panel</li><li>Full keyboard navigation: every control is a real button/input with a visible focus ring; results are announced via an aria-live region.</li></ul>'
+   +'<div class="v4row">'+btn('contrast',S.contrast?'High contrast: on':'High contrast: off')+btn('bigtext',S.bigtext?'Large text: on':'Large text: off')+'</div>');
+ h+=sec('Offline / install / backup',
+   '<p class="v4mut">Status: <strong id="v4-net">'+(navigator.onLine?'online':'offline — everything here still works')+'</strong>. This single file is the whole app: save it and it runs offline forever. Auto-backups of the Pro+ data are kept locally (last 5).</p>'
+   +'<div class="v4row">'+btn('install','Install app (if offered)')+btn('exportfile','Download standalone copy')+btn('exportjson','Export Pro+ data (JSON)')+'<label class="v4btn file">Import JSON<input id="v4-import" type="file" accept=".json,application/json" hidden></label></div>'
+   +(backups.length?'<div class="v4row">'+sel('v4-backup',backups.map(function(b,i){return[i,b.at.replace('T',' ').slice(0,16)]}),0)+btn('restore','Restore selected auto-backup')+'</div>':'<p class="v4mut">No auto-backup yet — make a change first.</p>'));
+ return h;
+}
+function boostBind(root){
+ var series=MOD.analytics?MOD.analytics():{labels:[],values:[]};
+ chart(root.querySelector('#v4-chart'),series.labels,series.values);
+ if(MOD.automations&&MOD.automations.bind)MOD.automations.bind(root);
+ root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+  if(a.indexOf('tip:')===0){if(MOD.onTip)MOD.onTip(a.slice(4));return}
+  if(a==='gen'){document.getElementById('v4-gen').value=MOD.summary?MOD.summary():'';say('Summary generated locally.')}
+  if(a==='copygen'){var t=document.getElementById('v4-gen');if(!t.value)t.value=MOD.summary?MOD.summary():'';navigator.clipboard&&navigator.clipboard.writeText(t.value);say('Summary copied.')}
+  if(a==='aisave'){sessionStorage.setItem(KEY+':ai-url',val('v4-ai-url'));sessionStorage.setItem(KEY+':ai-model',val('v4-ai-model'));var k=val('v4-ai-key');if(k)sessionStorage.setItem(KEY+':ai-key',k);say('AI settings kept for this session only.')}
+  if(a==='aiclear'){sessionStorage.removeItem(KEY+':ai-key');say('Key forgotten.')}
+  if(a==='aiask'){askAI()}
+  if(a==='contrast'){S.contrast=!S.contrast;save();applyPrefs();render()}
+  if(a==='bigtext'){S.bigtext=!S.bigtext;save();applyPrefs();render()}
+  if(a==='install'){if(deferredInstall){deferredInstall.prompt()}else say('No install prompt from this browser — use “Download standalone copy” or Add to Home Screen.')}
+  if(a==='exportfile'){dl(APP+'.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML,'text/html');say('Standalone copy downloaded — it works offline.')}
+  if(a==='exportjson'){var copy=JSON.parse(JSON.stringify(S));dl(APP+'-pro-data.json',JSON.stringify(copy,null,2),'application/json')}
+  if(a==='restore'){var b=[];try{b=JSON.parse(localStorage.getItem(BKEY))||[]}catch(e){}var i=parseInt(val('v4-backup'))||0;if(b[i]){localStorage.setItem(KEY,b[i].data);say('Backup restored — reloading.');setTimeout(function(){location.reload()},600)}}
+ });
+ var imp=root.querySelector('#v4-import');
+ if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;f.text().then(function(t){try{var d=JSON.parse(t);localStorage.setItem(KEY,JSON.stringify(d));say('Imported — reloading.');setTimeout(function(){location.reload()},600)}catch(e){say('That file is not valid Pro+ JSON.')}})});
+}
+function askAI(){
+ var url=sessionStorage.getItem(KEY+':ai-url'),model=sessionStorage.getItem(KEY+':ai-model'),key=sessionStorage.getItem(KEY+':ai-key');
+ var out=document.getElementById('v4-ai-out');
+ if(!url||!model){out.textContent='Save an endpoint URL and model first.';return}
+ out.textContent='Asking…';
+ fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(key||'')},
+  body:JSON.stringify({model:model,messages:[{role:'system',content:'You are a concise assistant inside a local-first app. Give practical next steps.'},{role:'user',content:(MOD.summary?MOD.summary():'')+'\n\nSuggest the 3 most useful next actions.'}]})})
+ .then(function(r){return r.json()}).then(function(j){var t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;out.textContent=t||JSON.stringify(j).slice(0,600)})
+ .catch(function(e){out.textContent='Request failed ('+e.message+'). Check the endpoint, model and key — or keep using the local assistant, which needs no network.'});
+}
+function applyPrefs(){document.body.classList.toggle('v4-contrast',!!S.contrast);document.body.classList.toggle('v4-bigtext',!!S.bigtext)}
+/* ---- Panel shell ---- */
+var panel,launcher;
+function render(){
+ if(!panel)return;
+ panel.querySelector('.v4tabs').innerHTML=tabs.map(function(t,i){return '<button type="button" role="tab" aria-selected="'+(t.id===cur)+'" class="'+(t.id===cur?'on':'')+'" data-tab="'+t.id+'">'+esc(t.label)+' <span class="v4kbd">Alt+'+(i+1)+'</span></button>'}).join('');
+ var body=panel.querySelector('.v4body');
+ var tab=tabs.filter(function(t){return t.id===cur})[0];
+ body.innerHTML=cur==='boost'?boostHTML():tab.html();
+ body.scrollTop=0;
+ if(cur==='boost')boostBind(body);else if(tab.bind)tab.bind(body);
+}
+function toggle(force){
+ open=force!=null?force:!open;
+ panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',open);
+ if(open){lastFocus=document.activeElement;render();var f=panel.querySelector('.v4tabs button.on')||panel.querySelector('button');f&&f.focus()}
+ else if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function mount(){
+ launcher=document.createElement('button');launcher.id='v4-launcher';launcher.type='button';
+ launcher.innerHTML='★ Pro+';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-haspopup','dialog');
+ launcher.title='Open the Pro+ module (Alt+P)';
+ launcher.addEventListener('click',function(){toggle()});
+ panel=document.createElement('section');panel.id='v4-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',MOD.title+' Pro+ module');
+ panel.innerHTML='<div class="v4head"><div><strong>'+esc(MOD.title)+' Pro+</strong><span>Local-first · offline · your data never leaves this file</span></div>'
+  +'<button type="button" class="v4btn" id="v4-close" aria-label="Close Pro+ panel">✕</button></div>'
+  +'<nav class="v4tabs" role="tablist" aria-label="Pro+ sections"></nav><div class="v4body"></div>';
+ live=document.createElement('div');live.className='v4sr';live.setAttribute('aria-live','polite');
+ var toast=document.createElement('div');toast.id='v4-toast';toast.setAttribute('role','status');
+ document.body.appendChild(launcher);document.body.appendChild(panel);document.body.appendChild(live);document.body.appendChild(toast);
+ panel.querySelector('#v4-close').addEventListener('click',function(){toggle(false)});
+ panel.querySelector('.v4tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b){cur=b.dataset.tab;render()}});
+ applyPrefs();
+ if(MOD.automations&&MOD.automations.run)try{MOD.automations.run(true)}catch(e){}
+}
+document.addEventListener('keydown',function(e){
+ if(e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();toggle();return}
+ if(e.altKey&&/^[1-9]$/.test(e.key)){var t=tabs[parseInt(e.key)-1];if(t){e.preventDefault();cur=t.id;if(!open)toggle(true);else render()}return}
+ if(e.key==='Escape'&&open)toggle(false);
+});
+window.addEventListener('online',function(){say('Back online — nothing to sync, everything is local.');var n=document.getElementById('v4-net');if(n)n.textContent='online'});
+window.addEventListener('offline',function(){say('Offline — Pro+ keeps working.');var n=document.getElementById('v4-net');if(n)n.textContent='offline — everything here still works'});
+window.__APP_V4__={app:APP,features:FEATURES,open:function(){toggle(true)},store:function(){return S}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+
+</script>
+
+<!-- AppForge v5 module: complaint fixes, original, MIT, autonomous, offline -->
+<style id="appforge-v5-style">
+#v5-launcher{position:fixed;right:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid #191c22;background:#191c22;color:#fff;font:800 15px system-ui;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+#v5-panel{position:fixed;right:14px;bottom:74px;z-index:9998;width:min(96vw,720px);max-height:86vh;display:none;flex-direction:column;background:#fffdf8;color:#191c22;border:1px solid #ddd5c3;border-radius:20px;box-shadow:0 24px 60px rgba(25,28,34,.3);font:15px/1.5 system-ui}
+#v5-panel.open{display:flex}
+.v5head{display:flex;justify-content:space-between;gap:1rem;align-items:start;padding:1rem 1.1rem;border-bottom:1px solid #e5ddcb}
+.v5head span{display:block;color:#5d6470;font-size:.85rem}
+.v5body{overflow:auto;padding:1rem 1.1rem 1.4rem}
+.v5body section{border:1px solid #e5ddcb;border-radius:14px;padding:.9rem 1rem;margin:0 0 .8rem;background:#fff}
+.v5body h3{margin:.1rem 0 .4rem;font-size:1rem}
+.v5body p{margin:.3rem 0;color:#3c424c}
+.v5row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+.v5btn{border:1px solid #cfc6ae;background:#fffdf8;color:#191c22;border-radius:10px;padding:.5rem .8rem;cursor:pointer;font:inherit;min-height:44px}
+.v5btn.primary{background:var(--accent,#0f766e);color:#fff;border-color:transparent;font-weight:700}
+.v5body input,.v5body select,.v5body textarea{border:1px solid #cfc6ae;border-radius:10px;padding:.55rem .7rem;font:inherit;min-height:44px;background:#fff;color:#191c22;max-width:100%}
+.v5body textarea{width:100%;min-height:84px}
+.v5out{white-space:pre-wrap;word-break:break-word;background:#f6f3ec;border:1px solid #e5ddcb;border-radius:10px;padding:.7rem .8rem;font:13px/1.5 ui-monospace,monospace;max-height:300px;overflow:auto}
+.v5tag{display:inline-block;background:#eef6f3;border:1px solid #bcd8cd;border-radius:999px;padding:.15rem .6rem;font-size:.82rem;margin:.15rem .2rem .15rem 0}
+.v5sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.v5-big{font-size:18px}body.v5-contrast{--bg:#fff;--panel:#fff;--ink:#000;--muted:#222;--line:#555}
+body.v5-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media print{#v5-launcher,#v5-panel{display:none!important}}
+@media(max-width:640px){#v5-panel{left:8px;right:8px;width:auto;bottom:70px}}
+</style>
+<script id="appforge-v5-script">
+
+function bindRecordRoom(root,api){
+ var $=api.$;
+ $('#rr-check',root).onclick=function(){var types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+  var lines=['Screen capture API: '+(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia?'available ✓':'NOT available — use a desktop browser over HTTPS/localhost'),
+   'MediaRecorder: '+(typeof MediaRecorder!=='undefined'?'available ✓':'NOT available'),
+   'Supported recording formats here:'];
+  types.forEach(function(t){lines.push('• '+t+': '+(typeof MediaRecorder!=='undefined'&&MediaRecorder.isTypeSupported(t)?'yes':'no'))});
+  lines.push('','No time limit and no watermark are imposed by this file; long recordings are limited only by your disk — see the estimator below, and export promptly.');
+  if(navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(function(e){
+   lines.push('Browser storage: '+((e.usage||0)/1048576).toFixed(1)+' MB used of ~'+((e.quota||0)/1073741824).toFixed(1)+' GB quota.');
+   $('#rr-out',root).textContent=lines.join('\n')})}
+  $('#rr-out',root).textContent=lines.join('\n')};
+ function test(kind){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){api.say('Media devices not available in this browser/context.');return}
+  var constraints=kind==='mic'?{audio:true}:{video:true};
+  navigator.mediaDevices.getUserMedia(constraints).then(function(stream){
+   var tracks=stream.getTracks().map(function(t){return t.label||t.kind}).join(', ');
+   stream.getTracks().forEach(function(t){t.stop()});
+   $('#rr-out',root).textContent=(kind==='mic'?'Microphone':'Camera')+' OK ✓ ('+tracks+'). Test stream stopped immediately; nothing was recorded or sent.';
+   log(kind+' test ok')}).catch(function(e){
+   $('#rr-out',root).textContent=(kind==='mic'?'Microphone':'Camera')+' blocked: '+e.name+'. Check the browser permission icon in the address bar, then retry — do this before the real take, not during it.'})}
+ $('#rr-mic',root).onclick=function(){test('mic')};
+ $('#rr-cam',root).onclick=function(){test('cam')};
+ function log(msg){var l=api.store('sessionLog',[]);l.push({at:new Date().toISOString(),msg:msg});api.save('sessionLog',l.slice(-200))}
+ $('#rr-size',root).onclick=function(){var min=+$('#rr-min',root).value||30,mbps=+$('#rr-res',root).value||5,free=+$('#rr-free',root).value||10;
+  var mb=mbps*60*min/8;
+  $('#rr-sout',root).textContent=min+' min at ~'+mbps+' Mbps ≈ '+(mb>=1024?(mb/1024).toFixed(2)+' GB':mb.toFixed(0)+' MB')
+   +'.\nWith '+free+' GB free you can record ~'+Math.floor(free*1024/(mbps*60/8))+' minutes at this quality.'
+   +(mb/1024>free*0.8?'\n⚠ Close to your free space — lower the resolution or free space first, so a long take is never lost at the end.':'')};
+ function chapters(){return $('#rr-ch',root).value.split('\n').map(function(l){return l.trim()}).filter(Boolean).map(function(l){
+   var m=l.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s+(.*)$/);if(!m)return null;
+   var sec=m[3]!=null?(+m[1])*3600+(+m[2])*60+(+m[3]):(+m[1])*60+(+m[2]);
+   return{sec:sec,title:m[4]}}).filter(Boolean).sort(function(a,b){return a.sec-b.sec})}
+ function ts(sec,sep){var h=String(Math.floor(sec/3600)).padStart(2,'0'),m=String(Math.floor(sec%3600/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');
+  return h+':'+m+':'+s+sep+'000'}
+ $('#rr-vtt',root).onclick=function(){var ch=chapters();if(!ch.length){api.say('Add chapters first, e.g. 00:00 Intro');return}
+  api.save('chapters',ch);
+  var vtt='WEBVTT\n\n'+ch.map(function(c,i){var end=ch[i+1]?ch[i+1].sec:c.sec+30;
+   return ts(c.sec,'.')+' --> '+ts(end,'.')+'\n'+c.title}).join('\n\n');
+  api.download('recordroom-chapters.vtt',vtt,'text/vtt');log('chapters exported ('+ch.length+')')};
+ $('#rr-srt',root).onclick=function(){var ch=chapters();if(!ch.length){api.say('Add chapters first.');return}
+  var srt=ch.map(function(c,i){var end=ch[i+1]?ch[i+1].sec:c.sec+30;
+   return (i+1)+'\n'+ts(c.sec,',')+' --> '+ts(end,',')+'\n'+c.title}).join('\n\n');
+  api.download('recordroom-captions.srt',srt,'text/plain')};
+ $('#rr-trim',root).onclick=function(){var cmd='ffmpeg -i input.webm -ss '+$('#rr-in',root).value+' -to '+$('#rr-outt',root).value+' -c copy output.webm';
+  api.copy(cmd).then(function(){api.say('Trim command copied — ffmpeg is free and open source; -c copy trims without re-encoding.')});
+  $('#rr-chout',root).textContent=cmd};
+ var script=$('#rr-script',root);script.value=api.store('script','');
+ script.addEventListener('input',function(){api.save('script',script.value)});
+ var timer=null;
+ $('#rr-play',root).onclick=function(){var btn=$('#rr-play',root),out=$('#rr-pout',root);
+  if(timer){clearInterval(timer);timer=null;btn.textContent='▶ Scroll script';return}
+  out.textContent=script.value||'Paste a script above first.';out.scrollTop=0;btn.textContent='⏸ Pause';
+  timer=setInterval(function(){out.scrollTop+=(+$('#rr-speed',root).value||4)*0.6;
+   if(out.scrollTop>=out.scrollHeight-out.clientHeight-2){clearInterval(timer);timer=null;btn.textContent='▶ Scroll script'}},50)};
+ $('#rr-privacy',root).onclick=function(){var risky=/(password|mot de passe|iban|card number|api[_ -]?key|secret|token)/i.test(script.value);
+  $('#rr-pout',root).textContent=['Before recording, check:',
+   '☐ Notifications / Do Not Disturb on','☐ Private tabs, chats and email closed or hidden',
+   '☐ No passwords, keys or payment details visible on screen','☐ Record one window/tab, not the whole desktop, when possible',
+   '☐ Say nothing you would not publish — assume the file gets shared',
+   risky?'⚠ Your script mentions a sensitive keyword (password/key/token…) — double-check before recording.':'✓ No sensitive keyword spotted in your script.'].join('\n')};
+ $('#rr-log',root).onclick=function(){log('session log exported');
+  api.download('recordroom-session-log.json',JSON.stringify({exportedAt:new Date().toISOString(),
+   log:api.store('sessionLog',[]),chapters:api.store('chapters',[])},null,2),'application/json')};
+}
+
+
+(function(){
+'use strict';
+var APP="12-recordroom-recorder", TITLE="RecordRoom";
+var V5_FEATURES=["no time limit, no watermark, no account", "pre-flight check: formats and permissions", "file-size and storage estimator", "chapter markers to WebVTT and SRT", "teleprompter with adjustable speed", "privacy checklist before recording", "trim plan with free export command", "session log and crash-safe notes", "project export in open formats", "offline, accessible, local-only"];
+var K='appforge-v5:'+APP+':';
+function $(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function store(k,d){try{var v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch(e){say('Storage full or blocked: export a backup now.');return false}}
+function download(name,content,type){var b=new Blob([content],{type:type||'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();return Promise.resolve()}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(16).padStart(8,'0')}
+function csvCell(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(rows){return rows.map(function(r){return r.map(csvCell).join(',')}).join('\n')}
+function scanData(){var out={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||k.indexOf('appforge')!==0)continue;var raw=localStorage.getItem(k);try{out[k]=JSON.parse(raw)}catch(e){out[k]=raw}}return out}
+function flatten(v,path,acc){acc=acc||[];path=path||'';if(Array.isArray(v)){v.forEach(function(x,i){flatten(x,path+'['+i+']',acc)})}
+ else if(v&&typeof v==='object'){acc.push({path:path,obj:v});Object.keys(v).forEach(function(k){flatten(v[k],path?path+'.'+k:k,acc)})}return acc}
+function allObjects(){var data=scanData(),acc=[];Object.keys(data).forEach(function(k){flatten(data[k],k,acc)});return acc}
+function money(n,c){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c||'EUR'}).format(n)}catch(e){return n.toFixed(2)+' '+(c||'EUR')}}
+var live;
+function say(m){if(live)live.textContent=m;var o=$('#v5-status');if(o)o.textContent=m}
+var api={$:$,esc:esc,store:store,save:save,download:download,copy:copyText,hash:hash,toCSV:toCSV,scanData:scanData,allObjects:allObjects,money:money,say:say,APP:APP};
+function snapshot(label){var data=scanData();var snap={at:new Date().toISOString(),label:label||'manual',checksum:hash(JSON.stringify(data)),data:data};
+ var list=store('snapshots',[]);list.unshift(snap);list=list.slice(0,5);save('snapshots',list);return snap}
+function storageBytes(){var n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);n+=(k.length+(localStorage.getItem(k)||'').length)*2}return n}
+function coreHTML(){
+ var snaps=store('snapshots',[]);
+ return '<section><h3>Free forever, no paywall, no account</h3><p>Every v5 tool below is included. Nothing is metered: no daily cap, no seat, no contact tier, no watermark, no ads. Your data stays in this browser profile and exports in open formats.</p>'
+ +V5_FEATURES.map(function(f){return '<span class="v5tag">'+esc(f)+'</span>'}).join('')
+ +'<p id="v5-status" role="status"></p></section>'
+ +'<section><h3>Data safety: backup, export, restore, undo</h3>'
+ +'<p>Local storage used: <b>'+(storageBytes()/1024).toFixed(1)+' KB</b> · status: <b id="v5-net">'+(navigator.onLine?'online':'offline — everything here still works')+'</b></p>'
+ +'<div class="v5row"><button class="v5btn primary" id="v5-export">Export everything (JSON + checksum)</button>'
+ +'<button class="v5btn" id="v5-snap">Take snapshot</button>'
+ +'<label class="v5btn">Import JSON<input type="file" id="v5-import" accept=".json,application/json" class="v5sr"></label>'
+ +'<button class="v5btn" id="v5-undo">Undo last import</button></div>'
+ +'<div class="v5out" id="v5-snaps">'+(snaps.length?snaps.map(function(s,i){return (i+1)+'. '+s.at+' · '+esc(s.label)+' · checksum '+s.checksum}).join('\n'):'No snapshot yet. One is taken automatically before every import.')+'</div>'
+ +'<div class="v5row"><button class="v5btn" id="v5-restore">Restore newest snapshot</button>'
+ +'<button class="v5btn" id="v5-erase">Erase v5 data only</button></div></section>'
+ +'<section><h3>Accessibility &amp; performance</h3><div class="v5row">'
+ +'<button class="v5btn" data-v5pref="big">Larger text</button><button class="v5btn" data-v5pref="contrast">High contrast</button>'
+ +'<button class="v5btn" data-v5pref="motion">Reduce motion</button><button class="v5btn" id="v5-perf">Measure this page</button></div>'
+ +'<p>Keyboard: <b>Alt+5</b> opens/closes this panel, <b>Esc</b> closes it, Tab reaches every control, focus is always visible. All results are announced to screen readers.</p>'
+ +'<div class="v5out" id="v5-perfout" aria-live="polite"></div></section>';
+}
+function bindCore(root){
+ $('#v5-export',root).onclick=function(){var data=scanData();var payload={app:APP,exportedAt:new Date().toISOString(),checksum:hash(JSON.stringify(data)),data:data};
+  download(APP+'-full-export.json',JSON.stringify(payload,null,2),'application/json');say('Full export downloaded. Checksum '+payload.checksum)};
+ $('#v5-snap',root).onclick=function(){var s=snapshot('manual');say('Snapshot saved, checksum '+s.checksum);render()};
+ $('#v5-import',root).onchange=function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(t){
+   var parsed;try{parsed=JSON.parse(t)}catch(err){say('Import refused: not valid JSON. Nothing changed.');return}
+   var data=parsed&&parsed.data?parsed.data:parsed;
+   if(parsed&&parsed.checksum&&parsed.checksum!==hash(JSON.stringify(data))){say('Import refused: checksum mismatch, file may be corrupted. Nothing changed.');return}
+   snapshot('before-import');
+   Object.keys(data).forEach(function(k){if(k.indexOf('appforge')===0)localStorage.setItem(k,typeof data[k]==='string'?data[k]:JSON.stringify(data[k]))});
+   say('Import complete. Reload the page to see it; Undo restores the pre-import snapshot.');render()})};
+ $('#v5-undo',root).onclick=function(){restoreSnap(0)};
+ function restoreSnap(i){var list=store('snapshots',[]);if(!list[i]){say('No snapshot to restore.');return}
+   Object.keys(list[i].data).forEach(function(k){var v=list[i].data[k];localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))});
+   say('Snapshot from '+list[i].at+' restored. Reload to apply everywhere.')}
+ $('#v5-restore',root).onclick=function(){restoreSnap(0)};
+ $('#v5-erase',root).onclick=function(){if(!confirm('Erase only the v5 module data for '+TITLE+'? Core app data is kept.'))return;
+   Object.keys(localStorage).filter(function(k){return k.indexOf(K)===0}).forEach(function(k){localStorage.removeItem(k)});say('v5 data erased.');render()};
+ root.querySelectorAll('[data-v5pref]').forEach(function(b){b.onclick=function(){var p=store('prefs',{});var key=b.dataset.v5pref;p[key]=!p[key];save('prefs',p);applyPrefs();say(key+(p[key]?' on':' off'))}});
+ $('#v5-perf',root).onclick=function(){var t0=performance.now();var nodes=document.getElementsByTagName('*').length;
+   var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+   $('#v5-perfout',root).textContent='DOM nodes: '+nodes+'\nLocal storage: '+(storageBytes()/1024).toFixed(1)+' KB\nPage load (navigation): '+(nav?Math.round(nav.duration)+' ms':'n/a')+'\nMeasure time: '+(performance.now()-t0).toFixed(1)+' ms\nTip: export + snapshot before clearing browser data; this file itself needs no network.'};
+}
+function applyPrefs(){var p=store('prefs',{});document.body.classList.toggle('v5-big',!!p.big);document.body.classList.toggle('v5-contrast',!!p.contrast);document.body.classList.toggle('v5-motion',!!p.motion)}
+var panel,launcher,open=false,lastFocus=null;
+function render(){var body=$('.v5body',panel);body.innerHTML="\n<section><h3>Pre-flight check (before you record)</h3>\n<div class=\"v5row\"><button class=\"v5btn primary\" id=\"rr-check\">Check this browser</button>\n<button class=\"v5btn\" id=\"rr-mic\">Test microphone</button>\n<button class=\"v5btn\" id=\"rr-cam\">Test camera</button></div>\n<div class=\"v5out\" id=\"rr-out\" aria-live=\"polite\">Recordings stay on this device. Nothing uploads, ever, from this file.</div></section>\n<section><h3>File-size estimator</h3>\n<div class=\"v5row\"><label>Minutes <input id=\"rr-min\" type=\"number\" value=\"30\" min=\"1\" style=\"width:5.5rem\"></label>\n<select id=\"rr-res\" aria-label=\"Resolution\"><option value=\"2.5\">720p</option><option value=\"5\" selected>1080p</option><option value=\"16\">4K</option></select>\n<label>Free space (GB) <input id=\"rr-free\" type=\"number\" value=\"10\" style=\"width:5.5rem\"></label>\n<button class=\"v5btn\" id=\"rr-size\">Estimate</button></div>\n<div class=\"v5out\" id=\"rr-sout\"></div></section>\n<section><h3>Chapters, captions, trim plan</h3>\n<p>One chapter per line: <i>MM:SS Title</i>. Exported as WebVTT/SRT you own \u2014 no paywalled transcript.</p>\n<textarea id=\"rr-ch\" aria-label=\"Chapters\" placeholder=\"00:00 Intro&#10;01:24 The problem&#10;03:10 Demo\"></textarea>\n<div class=\"v5row\"><button class=\"v5btn\" id=\"rr-vtt\">Download chapters (.vtt)</button>\n<button class=\"v5btn\" id=\"rr-srt\">Download captions (.srt)</button>\n<label>Trim from <input id=\"rr-in\" value=\"00:05\" style=\"width:5rem\" aria-label=\"Trim start\"></label>\n<label>to <input id=\"rr-outt\" value=\"02:30\" style=\"width:5rem\" aria-label=\"Trim end\"></label>\n<button class=\"v5btn\" id=\"rr-trim\">Copy free trim command</button></div>\n<div class=\"v5out\" id=\"rr-chout\"></div></section>\n<section><h3>Teleprompter &amp; privacy</h3>\n<textarea id=\"rr-script\" aria-label=\"Script\" placeholder=\"Paste your script\u2026 it autosaves locally as you type.\"></textarea>\n<div class=\"v5row\"><button class=\"v5btn primary\" id=\"rr-play\">\u25b6 Scroll script</button>\n<label>Speed <input id=\"rr-speed\" type=\"range\" min=\"1\" max=\"10\" value=\"4\"></label>\n<button class=\"v5btn\" id=\"rr-privacy\">Privacy checklist</button>\n<button class=\"v5btn\" id=\"rr-log\">Export session log</button></div>\n<div class=\"v5out\" id=\"rr-pout\" style=\"max-height:180px\"></div></section>\n"+coreHTML();bindCore(body);bindRecordRoom(body,api)}
+function toggle(force){open=force!=null?force:!open;panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));
+ if(open){lastFocus=document.activeElement;render();var f=panel.querySelector('button,input,textarea,select');f&&f.focus()}else if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function mount(){
+ launcher=document.createElement('button');launcher.id='v5-launcher';launcher.type='button';launcher.textContent='v5 ✦ Fixes';
+ launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-haspopup','dialog');launcher.title='Open the v5 complaint-fix module (Alt+5)';
+ launcher.addEventListener('click',function(){toggle()});
+ panel=document.createElement('section');panel.id='v5-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',TITLE+' v5 module');
+ panel.innerHTML='<div class="v5head"><div><strong>'+esc(TITLE)+' v5</strong><span>Complaint fixes · free · offline · exportable · no account</span></div>'
+  +'<button type="button" class="v5btn" id="v5-close" aria-label="Close v5 panel">✕</button></div><div class="v5body"></div>';
+ live=document.createElement('div');live.className='v5sr';live.setAttribute('aria-live','polite');
+ document.body.appendChild(launcher);document.body.appendChild(panel);document.body.appendChild(live);
+ $('#v5-close',panel).addEventListener('click',function(){toggle(false)});
+ applyPrefs();
+ if(!store('snapshots',[]).length)snapshot('first-v5-open');
+}
+document.addEventListener('keydown',function(e){
+ if(e.altKey&&e.key==='5'){e.preventDefault();toggle();return}
+ if(e.key==='Escape'&&open)toggle(false)});
+window.addEventListener('online',function(){say('Back online — nothing to sync, everything is local.');var n=$('#v5-net');if(n)n.textContent='online'});
+window.addEventListener('offline',function(){say('Offline — v5 keeps working.');var n=$('#v5-net');if(n)n.textContent='offline — everything here still works'});
+window.__APP_V5__={app:APP,features:V5_FEATURES,open:function(){toggle(true)},api:api};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+
+</script>
+</body>
+</html>

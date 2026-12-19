@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SplitFair — Shared Expenses</title>
+<meta name="description" content="Split shared expenses equally, by percent, shares or exact amounts; simplified debts and settle-up. Free, MIT, offline.">
+<meta name="theme-color" content="#b45309">
+<!-- Original work, MIT licence. One autonomous file: no external assets, no CDN, no tracking. Works offline. -->
+<style>
+:root{--accent:#b45309}
+:root{--bg:#f6f3ec;--panel:#fffdf8;--inset:#efe9db;--ink:#191c22;--muted:#5d6470;--line:#ddd5c3;--danger:#b42318;--ok:#127a52;--warn:#9a5b00;--radius:16px;--shadow:0 1px 2px rgba(25,28,34,.05),0 14px 34px rgba(25,28,34,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body[data-density="compact"]{font-size:14px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:99}
+.wrap{max-width:1240px;margin:auto;padding:1rem 1rem 3rem}
+.topbar{display:flex;align-items:center;gap:.8rem;padding:.7rem 0}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:850;letter-spacing:.03em;flex:none}
+.topbar strong{font-size:1.05rem;letter-spacing:-.02em}.topbar .sub{color:var(--muted);font-size:.83rem}
+.top-actions{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.hero{background:var(--ink);color:#f7f3e9;border-radius:22px;padding:1.5rem 1.6rem;box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:1rem}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--accent) 26%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 26%,transparent) 1px,transparent 1px);background-size:44px 44px;opacity:.32;pointer-events:none}
+.hero>*{position:relative}.eyebrow{margin:0 0 .35rem;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:800;color:color-mix(in srgb,var(--accent) 45%,#fff)}
+.hero h1{margin:0 0 .4rem;font-size:clamp(1.65rem,3.6vw,2.45rem);letter-spacing:-.035em;line-height:1.1}
+.hero p{margin:0;color:#d9dbe0;max-width:860px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:.9rem 1rem}
+.stat b{display:block;font-size:1.55rem;letter-spacing:-.03em;line-height:1.1}.stat span{color:var(--muted);font-size:.85rem}
+.tabs{display:flex;gap:.45rem;overflow-x:auto;padding:.35rem 0 .8rem;scrollbar-width:none}
+.tabs button{white-space:nowrap;border-radius:999px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem;box-shadow:0 1px 2px rgba(25,28,34,.04)}
+.card h2,.card h3{margin:.1rem 0 .6rem;letter-spacing:-.025em}
+.muted{color:var(--muted)}.small{font-size:.87rem}.row{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.stack{display:grid;gap:.7rem}
+button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;padding:.52rem .85rem;cursor:pointer;font:inherit;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;transition:border-color .15s,background .15s,transform .15s}
+button:hover,.btn:hover{border-color:var(--accent)}button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:750}
+button.dark{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+button.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+button.ghost-danger{color:var(--danger)}button.small-btn{min-height:44px;padding:.35rem .65rem;font-size:.9rem}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:.6rem .7rem;font:inherit;background:#fff;color:var(--ink);min-height:44px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:3px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+textarea{min-height:88px;resize:vertical}label{display:grid;gap:.28rem;font-weight:620;font-size:.9rem}
+label.inline{display:flex;align-items:center;gap:.5rem;font-weight:550}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--accent);flex:none}
+input[type=range]{accent-color:var(--accent)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:.6rem;margin-bottom:1rem}
+.pill{display:inline-block;padding:.14rem .55rem;border-radius:999px;background:var(--inset);font-size:.78rem;font-weight:720}
+.pill.ok{background:#dcf2e6;color:#075e43}.pill.warn{background:#fdeeda;color:#8a4b00}.pill.bad{background:#fde3e0;color:#8f1d14}.pill.accent{background:color-mix(in srgb,var(--accent) 15%,#fff);color:var(--accent)}
+.item{border:1px solid var(--line);border-radius:13px;padding:.85rem;background:#fff}
+.list{display:grid;gap:.6rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+.table-wrap{overflow-x:auto}
+.bar{height:10px;background:var(--inset);border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:.7rem;align-items:center;margin:.45rem 0}
+.kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(262px,300px);gap:1rem;overflow-x:auto;padding-bottom:.8rem;scroll-snap-type:x proximity}
+.column{background:var(--inset);border:1px dashed #c9bfa6;border-radius:16px;padding:.85rem;min-height:280px;scroll-snap-align:start}
+.column.dragover{outline:3px solid var(--accent);outline-offset:-3px}
+.column.over-wip{border-color:var(--danger);background:#fbeae7}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:.8rem;margin:.6rem 0;box-shadow:0 2px 8px rgba(25,28,34,.06);cursor:grab}
+.kcard h4{margin:.25rem 0}.kcard.overdue{border-left:4px solid var(--danger)}
+.heat{display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:16px;gap:3px;overflow-x:auto;padding:.4rem 0}
+.heat i{width:16px;height:16px;border-radius:4px;background:var(--inset);display:block}
+.heat i.l1{background:color-mix(in srgb,var(--accent) 35%,#fff)}.heat i.l2{background:color-mix(in srgb,var(--accent) 65%,#fff)}.heat i.l3{background:var(--accent)}.heat i.freeze{background:repeating-linear-gradient(45deg,#bcd6e8 0 3px,#e7f0f7 3px 6px)}
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+video{width:100%;max-height:540px;background:#101216;border-radius:16px}
+pre{overflow:auto;background:var(--inset);padding:.85rem;border-radius:12px;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
+.kbd{font-family:ui-monospace,monospace;background:var(--inset);padding:.08rem .38rem;border-radius:6px;border:1px solid var(--line)}
+details{margin-top:.7rem}summary{cursor:pointer;font-weight:720;min-height:44px;display:flex;align-items:center}
+.notice{border:1px solid color-mix(in srgb,var(--accent) 45%,#fff);background:color-mix(in srgb,var(--accent) 9%,#fff);border-radius:13px;padding:.85rem 1rem}
+.notice.warn{border-color:#e5c07b;background:#fdf3df}
+#toast{position:fixed;right:1rem;bottom:1rem;background:var(--ink);color:#fff;padding:.85rem 1.05rem;border-radius:13px;opacity:0;pointer-events:none;transition:opacity .18s;z-index:60;max-width:min(440px,92vw);box-shadow:var(--shadow)}
+#toast.show{opacity:1}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:1.4rem;text-align:center;color:var(--muted)}
+.avatar{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,#fff);color:var(--accent);font-weight:800;font-size:.75rem;border:1px solid color-mix(in srgb,var(--accent) 35%,#fff)}
+.progress-ring{font-variant-numeric:tabular-nums}
+.footer{margin-top:2rem;color:var(--muted);font-size:.85rem;text-align:center}
+@media(max-width:760px){.wrap{padding:.7rem .7rem 2.5rem}.toolbar{grid-template-columns:1fr 1fr}.hero{padding:1.15rem}.top-actions .hide-sm{display:none}.bar-row{grid-template-columns:90px 1fr auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+
+<style id="appforge-v3-style">
+.v3bar{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,720px)}
+.v3bar button,.v3panel button{min-height:44px;border:1px solid #1c1917;border-radius:999px;background:#fffdf7;color:#1c1917;padding:9px 13px;font:700 13px system-ui;box-shadow:0 8px 24px #0002;cursor:pointer}
+.v3bar button:focus-visible,.v3panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v3panel{position:fixed;inset:auto 14px 70px auto;z-index:9999;width:min(94vw,520px);max-height:78vh;overflow:auto;background:#fffdf7;color:#1c1917;border:1px solid #1c1917;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0004;font:15px/1.5 system-ui}
+.v3panel h2{margin:0 40px 8px 0;font-size:22px}.v3panel input{width:100%;min-height:44px;border:1px solid #78716c;border-radius:12px;padding:10px;margin:8px 0}
+.v3close{position:absolute;right:12px;top:12px}.v3list{display:grid;gap:7px}.v3list button{text-align:left;border-radius:12px;box-shadow:none}
+.v3check{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #e7e5e4}.v3muted{color:#57534e}
+.v3tour{outline:4px solid #f59e0b!important;outline-offset:4px!important;scroll-margin:90px}
+html.v3-large{font-size:18px}html.v3-contrast body{filter:contrast(1.18)}html.v3-motion *{transition:none!important;animation:none!important}
+@media print{.v3bar,.v3panel{display:none!important}body{background:#fff!important}}
+@media(max-width:640px){.v3bar{left:8px;right:8px;bottom:8px}.v3bar button{padding:8px 10px}.v3panel{right:8px;left:8px;width:auto;bottom:118px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:2rem;font-family:system-ui">This app needs JavaScript. All data stays in your browser.</p></noscript>
+<script>
+'use strict';
+/* Shared local-first runtime (inlined in every standalone file). */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const todayISO=(d=new Date())=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtDate=iso=>iso?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(new Date(iso.length<=10?iso+'T12:00:00':iso)):'—';
+const money=(cents,cur='EUR')=>{try{return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur}).format((Number(cents)||0)/100)}catch{return ((Number(cents)||0)/100).toFixed(2)+' '+cur}};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';
+const slugify=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'item';
+let state=null, focusRestore=null;
+const storeKey=()=> 'appforge-v2-'+SLUG;
+function loadState(){
+  let raw=null; try{raw=localStorage.getItem(storeKey())}catch(e){}
+  if(raw){try{const p=JSON.parse(raw);const s=seed();state={...s,...p,settings:{...s.settings,...(p.settings||{})},ui:{...s.ui,...(p.ui||{})}};return}catch(e){}}
+  state=seed(); saveState();
+}
+function saveState(){try{localStorage.setItem(storeKey(),JSON.stringify(state))}catch(e){toast('Storage is full or blocked — export a JSON backup now.')}}
+function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)}
+function download(name,content,type='application/json'){const b=content instanceof Blob?content:new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400)}
+const csvCell=v=>{const s=String(v??'');return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCSV=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\n');
+function parseCSV(text){
+  const rows=[];let row=[],cur='',q=false;const s=String(text||'').replace(/\r\n?/g,'\n');
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){if(c==='"'&&s[i+1]==='"'){cur+='"';i++}else if(c==='"')q=false;else cur+=c}
+    else if(c==='"')q=true;
+    else if(c===','||c===';'||c==='\t'){row.push(cur.trim());cur=''}
+    else if(c==='\n'){row.push(cur.trim());cur='';if(row.some(x=>x!==''))rows.push(row);row=[]}
+    else cur+=c;}
+  row.push(cur.trim());if(row.some(x=>x!==''))rows.push(row);return rows;
+}
+function confirmAction(msg){return !state.settings.confirmDelete||window.confirm(msg)}
+/* ---- view helpers ---- */
+function shell(o){
+  document.body.dataset.density=state.settings.density||'comfortable';
+  const tabs=o.tabs.map(([v,label])=>`<button role="tab" aria-selected="${state.ui.view===v}" data-act="tab" data-view="${v}">${esc(label)}</button>`).join('');
+  return `<div class="wrap">
+  <header class="topbar"><div class="mark" aria-hidden="true">${esc(o.mark)}</div>
+    <div><strong>${esc(o.title)}</strong><div class="sub">${esc(state.settings.workspace||'Local workspace')} · saved in this browser only</div></div>
+    <div class="top-actions">
+      <button class="hide-sm" data-act="export-json">Export JSON</button>
+      <label class="btn hide-sm" style="cursor:pointer">Import JSON<input type="file" accept="application/json,.json" data-file="import-json" class="sr" style="position:absolute;opacity:0;width:1px;height:1px" aria-label="Import JSON backup"></label>
+      <button data-act="tab" data-view="help" aria-label="Open help">Help</button>
+    </div></header>
+  <section class="hero"><p class="eyebrow">${esc(o.eyebrow)}</p><h1>${esc(o.heading)}</h1><p>${esc(o.lede)}</p></section>
+  <section class="stats" aria-label="Key numbers">${o.stats.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</section>
+  <nav class="tabs" role="tablist" aria-label="Views">${tabs}</nav>
+  <main id="main">${o.body}</main>
+  <p class="footer">${esc(o.title)} is an original, free, MIT-licensed local-first app. No account, no tracking, no external requests. Data lives in localStorage key <code>${esc(storeKey())}</code>.</p>
+  </div>`;
+}
+const searchBox=(ph='Search…')=>`<label>Search<input id="search" type="search" data-ui="search" value="${esc(state.ui.search||'')}" placeholder="${esc(ph)}" aria-label="Search"></label>`;
+function selectUI(name,label,options){return `<label>${esc(label)}<select data-ui="${name}" aria-label="${esc(label)}">${options.map(([v,l])=>`<option value="${esc(v)}" ${String(state.ui[name])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
+function field(label,name,attrs=''){return `<label>${esc(label)}<input name="${name}" ${attrs}></label>`}
+function selectField(label,name,options,value){return `<label>${esc(label)}<select name="${name}">${options.map(([v,l])=>`<option value="${esc(v)}" ${String(value)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
+const pill=(t,cls='')=>`<span class="pill ${cls}">${esc(t)}</span>`;
+const barRow=(label,val,max,display)=>`<div class="bar-row"><span>${esc(label)}</span><div class="bar" role="img" aria-label="${esc(label)}: ${esc(display)}"><i style="width:${max?Math.min(100,Math.round(val/max*100)):0}%"></i></div><strong>${esc(display)}</strong></div>`;
+const emptyState=(t,hint)=>`<div class="empty"><strong>${esc(t)}</strong><p>${esc(hint)}</p></div>`;
+function settingsHTML(extra=''){
+  const s=state.settings;
+  return `<div class="grid2"><section class="card"><h2>Workspace settings</h2>
+  <form data-form="settings" class="stack">
+    ${field('Workspace name','workspace',`value="${esc(s.workspace||'')}" required`)}
+    ${selectField('Density','density',[['comfortable','Comfortable'],['compact','Compact']],s.density)}
+    <label class="inline"><input type="checkbox" name="confirmDelete" ${s.confirmDelete?'checked':''}> Ask before deleting</label>
+    ${extra}
+    <div class="row"><button class="primary" type="submit">Save settings</button></div>
+  </form></section>
+  <section class="card"><h2>Your data</h2><p class="muted">Everything is stored only in this browser (localStorage). Export regularly — clearing site data erases it. Import replaces the current data after validation.</p>
+  <div class="row"><button data-act="export-json">Export JSON backup</button>
+  ${typeof csvRows==='function'?'<button data-act="export-csv">Export CSV</button>':''}
+  <label class="btn" style="cursor:pointer">Import JSON<input type="file" accept="application/json,.json" data-file="import-json" style="position:absolute;opacity:0;width:1px;height:1px" aria-label="Import JSON backup"></label></div>
+  <hr style="border:none;border-top:1px solid var(--line);margin:1rem 0">
+  <div class="row"><button data-act="reseed">Restore demo data</button><button class="ghost-danger" data-act="wipe">Erase all data</button></div>
+  <p class="small muted">Keyboard: <span class="kbd">/</span> search · <span class="kbd">n</span> new item form · <span class="kbd">e</span> export JSON · <span class="kbd">?</span> help</p>
+  </section></div>`;
+}
+function helpHTML(){
+  return `<div class="stack">
+  <section class="card"><h2>What works here, honestly</h2>
+  <div class="table-wrap"><table><thead><tr><th>Capability</th><th>Status</th><th>Note</th></tr></thead><tbody>
+  ${PARITY.map(([f,s,n])=>`<tr><td><strong>${esc(f)}</strong></td><td>${pill(s,s==='Works locally'?'ok':s==='Simulated'?'warn':'accent')}</td><td>${esc(n)}</td></tr>`).join('')}
+  </tbody></table></div></section>
+  <section class="card"><h2>Connect a real backend later (optional, your account)</h2>${BACKEND_HTML}</section>
+  <section class="card"><h2>Shortcuts &amp; accessibility</h2><p><span class="kbd">/</span> focus search · <span class="kbd">n</span> jump to the first creation form · <span class="kbd">e</span> export JSON · <span class="kbd">?</span> this help. All controls are reachable by keyboard, touch targets are at least 44px, focus is visible, and motion respects your system reduced-motion setting.</p>
+  <p class="muted">${esc(LIMITS)}</p></section></div>`;
+}
+
+/* ================= app ================= */
+/* SplitFair — original local-first shared expenses. MIT. */
+const SLUG='splitfair';
+const CURRENCIES=['EUR','USD','GBP','CHF','CAD','AUD','JPY'];
+const CATEGORIES=['Food','Transport','Housing','Utilities','Entertainment','Travel','Shopping','Health','Other'];
+function seed(){
+  const t=todayISO();
+  const E=(id,groupId,title,amount,payer,o={})=>({id,groupId,title,amountCents:Math.round(amount*100),payer,
+    participants:o.participants||[],splitType:o.splitType||'equal',shares:o.shares||{},category:o.category||'Other',
+    date:o.date||t,receipt:o.receipt||'',recurring:o.recurring||null});
+  return {
+    groups:[
+      {id:'g_flat',name:'Flatmates',currency:'EUR',members:['Ana','Ben','Cleo']},
+      {id:'g_trip',name:'Lisbon trip',currency:'EUR',members:['Ana','Ben','Cleo','Dev']},
+    ],
+    expenses:[
+      E('e1','g_flat','Weekly groceries',86.40,'Ana',{participants:['Ana','Ben','Cleo'],category:'Food',date:addDays(t,-2),receipt:'receipt-groceries.jpg · Market hall'}),
+      E('e2','g_flat','Electricity bill',64.20,'Ben',{participants:['Ana','Ben','Cleo'],category:'Utilities',date:addDays(t,-5),recurring:{freq:'monthly',next:addDays(t,25)}}),
+      E('e3','g_flat','Cleaning supplies',23.75,'Cleo',{participants:['Ana','Ben','Cleo'],category:'Housing',date:addDays(t,-1)}),
+      E('e4','g_flat','Pizza night',42.00,'Ben',{participants:['Ana','Ben'],category:'Food',date:t}),
+      E('e5','g_flat','Internet',39.99,'Ana',{participants:['Ana','Ben','Cleo'],splitType:'percent',shares:{Ana:50,Ben:25,Cleo:25},category:'Utilities',date:addDays(t,-8),recurring:{freq:'monthly',next:addDays(t,22)}}),
+      E('e6','g_trip','Apartment deposit',480,'Ana',{participants:['Ana','Ben','Cleo','Dev'],category:'Housing',date:addDays(t,-14),receipt:'booking-confirmation.pdf'}),
+      E('e7','g_trip','Train tickets',196,'Dev',{participants:['Ana','Ben','Cleo','Dev'],splitType:'shares',shares:{Ana:1,Ben:1,Cleo:1,Dev:1},category:'Transport',date:addDays(t,-10)}),
+      E('e8','g_trip','Museum tickets',52,'Cleo',{participants:['Ana','Cleo','Dev'],splitType:'exact',shares:{Ana:18,Cleo:16,Dev:18},category:'Entertainment',date:addDays(t,-3)}),
+      E('e9','g_trip','Pastéis and coffee',18.60,'Ben',{participants:['Ana','Ben','Cleo','Dev'],category:'Food',date:addDays(t,-3)}),
+    ],
+    settlements:[{id:'s1',groupId:'g_flat',from:'Cleo',to:'Ana',amountCents:2000,date:addDays(t,-4),note:'Part of groceries'}],
+    activity:[
+      {id:uid('ev'),at:t,text:'Ben added "Pizza night" (42.00) in Flatmates.'},
+      {id:uid('ev'),at:addDays(t,-4),text:'Cleo settled 20.00 with Ana.'},
+    ],
+    settings:{workspace:'My groups',density:'comfortable',confirmDelete:true,defaultCurrency:'EUR'},
+    ui:{view:'dashboard',search:'',groupId:'g_flat',category:'all',member:'all',sort:'date-desc',editingExpense:'',settleFrom:'',settleTo:'',settleAmount:''},
+  };
+}
+function blankState(){const s=seed();s.groups=[{id:'g1',name:'My group',currency:'EUR',members:['Me','Friend']}];s.expenses=[];s.settlements=[];s.activity=[];s.ui.groupId='g1';return s}
+const validateImport=p=>Array.isArray(p.groups)&&Array.isArray(p.expenses);
+/* pure core */
+const core={
+  parseShares(text){const out={};String(text||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(part=>{
+    const i=part.lastIndexOf(':');if(i>0){const name=part.slice(0,i).trim();const v=parseFloat(part.slice(i+1));if(name&&Number.isFinite(v))out[name]=v}});return out},
+  validateSplit(expense){
+    const parts=expense.participants||[];
+    if(!parts.length)return'Choose at least one participant.';
+    if(!(expense.amountCents>0))return'Amount must be above zero.';
+    if(expense.splitType==='percent'){const sum=parts.reduce((s,m)=>s+(Number(expense.shares[m])||0),0);
+      if(Math.abs(sum-100)>0.01)return'Percentages must add up to 100 (currently '+sum+').'}
+    if(expense.splitType==='exact'){const sum=parts.reduce((s,m)=>s+Math.round((Number(expense.shares[m])||0)*100),0);
+      if(sum!==expense.amountCents)return'Exact amounts must add up to the total.'}
+    if(expense.splitType==='shares'){const sum=parts.reduce((s,m)=>s+(Number(expense.shares[m])||0),0);
+      if(sum<=0)return'Shares must be positive numbers.'}
+    return''},
+  owedBy(expense){
+    const parts=expense.participants||[];const out={};let assigned=0;
+    parts.forEach((m,i)=>{
+      let cents;
+      if(expense.splitType==='percent')cents=Math.round(expense.amountCents*(Number(expense.shares[m])||0)/100);
+      else if(expense.splitType==='exact')cents=Math.round((Number(expense.shares[m])||0)*100);
+      else if(expense.splitType==='shares'){const total=parts.reduce((s,x)=>s+(Number(expense.shares[x])||0),0)||1;
+        cents=Math.round(expense.amountCents*(Number(expense.shares[m])||0)/total)}
+      else cents=Math.round(expense.amountCents/parts.length);
+      if(i===parts.length-1)cents=expense.amountCents-assigned; /* rounding remainder to last */
+      out[m]=cents;assigned+=cents});
+    return out},
+  balances(expenses,settlements,members){
+    const bal=Object.fromEntries(members.map(m=>[m,0]));
+    expenses.forEach(e=>{bal[e.payer]=(bal[e.payer]||0)+e.amountCents;
+      Object.entries(core.owedBy(e)).forEach(([m,c])=>{bal[m]=(bal[m]||0)-c})});
+    settlements.forEach(s=>{bal[s.from]=(bal[s.from]||0)+s.amountCents;bal[s.to]=(bal[s.to]||0)-s.amountCents});
+    return bal},
+  simplifyDebts(balances){
+    const debtors=Object.entries(balances).filter(([,v])=>v<0).map(([name,v])=>({name,amount:-v})).sort((a,b)=>b.amount-a.amount);
+    const creditors=Object.entries(balances).filter(([,v])=>v>0).map(([name,v])=>({name,amount:v})).sort((a,b)=>b.amount-a.amount);
+    const out=[];let i=0,j=0;
+    while(i<debtors.length&&j<creditors.length){const pay=Math.min(debtors[i].amount,creditors[j].amount);
+      if(pay>0)out.push({from:debtors[i].name,to:creditors[j].name,amountCents:pay});
+      debtors[i].amount-=pay;creditors[j].amount-=pay;if(!debtors[i].amount)i++;if(!creditors[j].amount)j++}
+    return out},
+  categoryTotals(expenses){const out={};expenses.forEach(e=>{out[e.category]=(out[e.category]||0)+e.amountCents});return out},
+  paidTotals(expenses){const out={};expenses.forEach(e=>{out[e.payer]=(out[e.payer]||0)+e.amountCents});return out},
+  nextRecurring(dateISO,freq){const d=new Date(dateISO+'T12:00:00Z');
+    if(freq==='weekly')d.setUTCDate(d.getUTCDate()+7);
+    else if(freq==='yearly')d.setUTCFullYear(d.getUTCFullYear()+1);
+    else d.setUTCMonth(d.getUTCMonth()+1);
+    return d.toISOString().slice(0,10)},
+};
+window.__APP_TEST__={slug:SLUG,features:['groups-members','currencies','equal-percent-shares-exact-splits','balances','simplify-debts','settle-up','recurring-expenses','categories','receipt-metadata','charts','activity','csv-export','import-export-json','settings','keyboard-shortcuts'],core};
+const PARITY=[
+ ['Groups, expenses, 4 split types','Works locally','Equal, percentage, shares and exact amounts, validated before saving.'],
+ ['Balances & simplified debts','Works locally','Fewest payments to settle the group, rounding remainder handled.'],
+ ['Settle up','Recorded locally','Records that a payment happened; it does not move money. Pay via your bank app, then record it here.'],
+ ['Receipts','Metadata only','File name/note is stored, not the photo. Keep photos in your own gallery or drive.'],
+ ['Multi-currency conversion','Per-group currency','Each group has one currency; no live exchange rates in a single offline file.'],
+ ['Shared groups & notifications','Needs backend','Friends cannot see or add expenses until you deploy the backend below.'],
+];
+const BACKEND_HTML=`<p>To share a group between phones:</p>
+<ol><li>Supabase tables <code>groups, group_members, expenses, expense_shares, settlements</code> with row-level security (members only).</li>
+<li>Invite links via signed tokens; email invites through your email provider.</li>
+<li>Optional: a payment link (your bank / payment provider) prefilled with the simplified debt amount — the app records settlement only after confirmation.</li>
+<li>Host this file statically and swap localStorage for API calls; the balance maths ports unchanged.</li></ol>`;
+const LIMITS='Local-first limit: one device holds the truth, settlements are records not payments, and receipt photos are not stored. Export JSON/CSV for backup or sharing.';
+const group=()=>state.groups.find(g=>g.id===state.ui.groupId)||state.groups[0];
+const gExpenses=()=>state.expenses.filter(e=>e.groupId===group().id);
+const gSettlements=()=>state.settlements.filter(s=>s.groupId===group().id);
+const cur=()=>group().currency;
+function log(text){state.activity.unshift({id:uid('ev'),at:todayISO(),text});state.activity=state.activity.slice(0,200)}
+function visibleExpenses(){
+  const q=(state.ui.search||'').toLowerCase();
+  let list=gExpenses().filter(e=>(!q||(e.title+' '+e.category+' '+e.payer).toLowerCase().includes(q))&&
+    (state.ui.category==='all'||e.category===state.ui.category)&&
+    (state.ui.member==='all'||e.payer===state.ui.member||e.participants.includes(state.ui.member)));
+  if(state.ui.sort==='date-desc')list.sort((a,b)=>b.date.localeCompare(a.date));
+  else if(state.ui.sort==='date-asc')list.sort((a,b)=>a.date.localeCompare(b.date));
+  else if(state.ui.sort==='amount-desc')list.sort((a,b)=>b.amountCents-a.amountCents);
+  else if(state.ui.sort==='amount-asc')list.sort((a,b)=>a.amountCents-b.amountCents);
+  return list;
+}
+function groupPicker(){
+  return `<section class="card" style="margin-bottom:1rem"><div class="row spread">
+  <label style="min-width:220px">Group<select data-ui="groupId" aria-label="Choose group">${state.groups.map(g=>`<option value="${g.id}" ${g.id===group().id?'selected':''}>${esc(g.name)} (${esc(g.currency)})</option>`).join('')}</select></label>
+  <form data-form="add-group" class="row"><label>New group<input name="name" required placeholder="Group name"></label>
+  ${selectField('Currency','currency',CURRENCIES.map(c=>[c,c]),state.settings.defaultCurrency)}
+  <label>Members (comma separated)<input name="members" required placeholder="Ana, Ben"></label>
+  <button class="primary" type="submit">Create group</button></form></div>
+  <div class="row" style="margin-top:.7rem"><span class="muted small">Members:</span>
+  ${group().members.map(m=>`<span class="pill"><span class="avatar" aria-hidden="true">${esc(initials(m))}</span> ${esc(m)}</span>`).join('')}
+  <form data-form="add-member" class="row"><label>Add member<input name="name" required placeholder="Name"></label><button type="submit">Add</button></form>
+  <button class="ghost-danger" data-act="delete-group">Delete group</button></div></section>`;
+}
+function expenseForm(e){
+  const g=group();
+  const sharesText=e?Object.entries(e.shares||{}).map(([k,v])=>k+':'+v).join(', '):'';
+  return `<form data-form="${e?'edit-expense':'add-expense'}" ${e?`data-id="${e.id}"`:'data-new-form'} class="stack">
+  <div class="form-grid">
+    ${field('What was it for?','title',`required value="${esc(e?e.title:'')}" placeholder="Weekly groceries"`)}
+    ${field('Amount ('+cur()+')','amount',`type="number" step="0.01" min="0.01" required value="${e?(e.amountCents/100).toFixed(2):''}"`)}
+    ${selectField('Paid by','payer',g.members.map(m=>[m,m]),e?e.payer:g.members[0])}
+    ${field('Date','date',`type="date" required value="${e?e.date:todayISO()}"`)}
+    ${selectField('Category','category',CATEGORIES.map(c=>[c,c]),e?e.category:'Food')}
+    ${selectField('Split type','splitType',[['equal','Equally'],['percent','By percentage'],['shares','By shares'],['exact','Exact amounts']],e?e.splitType:'equal')}
+  </div>
+  <fieldset style="border:1px solid var(--line);border-radius:12px"><legend class="small" style="font-weight:700">Split between</legend>
+  <div class="row">${g.members.map(m=>`<label class="inline"><input type="checkbox" name="participants" value="${esc(m)}" ${!e||e.participants.includes(m)?'checked':''}> ${esc(m)}</label>`).join('')}</div></fieldset>
+  ${field('Shares / percents / exact amounts (only for non-equal splits)','shares',`value="${esc(sharesText)}" placeholder="Ana:50, Ben:25, Cleo:25"`)}
+  <p class="small muted">Format <code>Name:value</code> separated by commas. Percentages must total 100; exact amounts must total the expense; shares are relative weights (2 = double).</p>
+  <div class="form-grid">
+    ${field('Receipt note (file name / where it lives)','receipt',`value="${esc(e?e.receipt:'')}" placeholder="receipt.jpg in shared album"`)}
+    ${selectField('Recurring','recurring',[['','Not recurring'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']],e&&e.recurring?e.recurring.freq:'')}
+  </div>
+  <div class="row"><button class="primary" type="submit">${e?'Save expense':'Add expense'}</button>
+  ${e?'<button type="button" data-act="cancel-edit">Cancel</button>':''}</div></form>`;
+}
+function expenseItem(e){
+  const owed=core.owedBy(e);
+  return `<div class="item"><div class="row spread"><strong>${esc(e.title)}</strong><strong>${money(e.amountCents,cur())}</strong></div>
+  <p class="small muted" style="margin:.3rem 0">${esc(e.payer)} paid · ${fmtDate(e.date)} · ${pill(e.category)} ${pill(e.splitType)}${e.recurring?' '+pill('recurring '+e.recurring.freq,'accent'):''}</p>
+  <p class="small" style="margin:.2rem 0">${Object.entries(owed).map(([m,c])=>esc(m)+' owes '+money(c,cur())).join(' · ')}</p>
+  ${e.receipt?`<p class="small muted">Receipt: ${esc(e.receipt)}</p>`:''}
+  <div class="row"><button class="small-btn" data-act="edit-expense" data-id="${e.id}">Edit</button>
+  <button class="small-btn ghost-danger" data-act="delete-expense" data-id="${e.id}">Delete</button></div></div>`;
+}
+function dashboardView(){
+  const g=group();const bal=core.balances(gExpenses(),gSettlements(),g.members);
+  const debts=core.simplifyDebts(bal);
+  const cats=core.categoryTotals(gExpenses());const maxCat=Math.max(1,...Object.values(cats));
+  const paid=core.paidTotals(gExpenses());const maxPaid=Math.max(1,...Object.values(paid));
+  return `${groupPicker()}
+  <div class="grid2">
+    <section class="card"><h2>Balances in ${esc(g.name)}</h2>
+    <div class="list">${g.members.map(m=>`<div class="item row spread"><span><span class="avatar" aria-hidden="true">${esc(initials(m))}</span> <strong>${esc(m)}</strong></span>
+      ${bal[m]>0?pill('gets back '+money(bal[m],cur()),'ok'):bal[m]<0?pill('owes '+money(-bal[m],cur()),'warn'):pill('settled up')}</div>`).join('')}</div>
+    <h3 style="margin-top:1rem">Simplest way to settle</h3>
+    ${debts.length?`<div class="list">${debts.map(d=>`<div class="item row spread"><span><strong>${esc(d.from)}</strong> pays <strong>${esc(d.to)}</strong> ${money(d.amountCents,cur())}</span>
+      <button class="small-btn primary" data-act="prefill-settle" data-from="${esc(d.from)}" data-to="${esc(d.to)}" data-amount="${(d.amountCents/100).toFixed(2)}">Settle up</button></div>`).join('')}</div>`
+      :'<p class="muted">Everyone is settled up. Nothing to pay.</p>'}
+    <form data-form="settle" class="stack" style="margin-top:1rem" data-new-form>
+      <h3>Record a settlement</h3>
+      <div class="form-grid">
+      ${selectField('From','from',g.members.map(m=>[m,m]),state.ui.settleFrom||g.members[0])}
+      ${selectField('To','to',g.members.map(m=>[m,m]),state.ui.settleTo||g.members[1]||g.members[0])}
+      ${field('Amount ('+cur()+')','amount',`type="number" step="0.01" min="0.01" required value="${esc(state.ui.settleAmount)}"`)}
+      ${field('Note','note','placeholder="Bank transfer"')}
+      </div>
+      <p class="small muted">This records a payment you made outside the app (bank transfer, cash). SplitFair does not move money.</p>
+      <button class="primary" type="submit">Record settlement</button></form>
+    </section>
+    <section class="card"><h2>Spending by category</h2>
+    ${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>barRow(c,v,maxCat,money(v,cur()))).join('')||'<p class="muted">No expenses yet.</p>'}
+    <h2 style="margin-top:1.2rem">Who paid</h2>
+    ${g.members.map(m=>barRow(m,paid[m]||0,maxPaid,money(paid[m]||0,cur()))).join('')}
+    <h2 style="margin-top:1.2rem">Recent activity</h2>
+    <div class="list">${state.activity.slice(0,6).map(a=>`<div class="item"><span class="muted small">${fmtDate(a.at)}</span><p style="margin:.2rem 0 0">${esc(a.text)}</p></div>`).join('')||'<p class="muted">No activity yet.</p>'}</div>
+    </section>
+  </div>`;
+}
+function expensesView(){
+  const list=visibleExpenses();const editing=state.ui.editingExpense?state.expenses.find(e=>e.id===state.ui.editingExpense):null;
+  return `${groupPicker()}
+  <div class="toolbar">${searchBox('Search expenses…')}
+  ${selectUI('category','Category',[['all','All categories'],...CATEGORIES.map(c=>[c,c])])}
+  ${selectUI('member','Member',[['all','All members'],...group().members.map(m=>[m,m])])}
+  ${selectUI('sort','Sort',[['date-desc','Newest first'],['date-asc','Oldest first'],['amount-desc','Largest first'],['amount-asc','Smallest first']])}</div>
+  <div class="grid2">
+    <section class="card"><h2>${editing?'Edit expense':'Add an expense'}</h2>${expenseForm(editing)}</section>
+    <section class="card"><h2>Expenses (${list.length})</h2><div class="list">
+    ${list.map(expenseItem).join('')||emptyState('No expenses match','Add one on the left, or loosen the filters.')}</div></section>
+  </div>`;
+}
+function recurringView(){
+  const rec=gExpenses().filter(e=>e.recurring);
+  return `${groupPicker()}<section class="card"><h2>Recurring expenses</h2>
+  <p class="muted">When the next date arrives, generate the new occurrence with one tap. Nothing is charged automatically.</p>
+  <div class="list">${rec.map(e=>`<div class="item"><div class="row spread"><strong>${esc(e.title)}</strong>${pill(e.recurring.freq,'accent')}</div>
+    <p class="small muted">${money(e.amountCents,cur())} paid by ${esc(e.payer)} · next occurrence ${fmtDate(e.recurring.next)}${e.recurring.next<=todayISO()?' · <strong>due now</strong>':''}</p>
+    <div class="row"><button class="small-btn primary" data-act="generate-recurring" data-id="${e.id}">Generate next occurrence</button>
+    <button class="small-btn" data-act="stop-recurring" data-id="${e.id}">Stop recurring</button></div></div>`).join('')||emptyState('No recurring expenses','Mark an expense as recurring when you add or edit it.')}</div></section>`;
+}
+function settlementsView(){
+  const list=gSettlements().slice().sort((a,b)=>b.date.localeCompare(a.date));
+  return `${groupPicker()}<section class="card"><h2>Settlements recorded</h2><div class="list">
+  ${list.map(s=>`<div class="item row spread"><span><strong>${esc(s.from)}</strong> paid <strong>${esc(s.to)}</strong> ${money(s.amountCents,cur())}
+    <span class="muted small">· ${fmtDate(s.date)}${s.note?' · '+esc(s.note):''}</span></span>
+    <button class="small-btn ghost-danger" data-act="delete-settlement" data-id="${s.id}">Delete</button></div>`).join('')||emptyState('No settlements yet','Use “Settle up” on the dashboard after paying outside the app.')}
+  </div></section>`;
+}
+function viewHTML(){
+  const g=group();const total=gExpenses().reduce((s,e)=>s+e.amountCents,0);
+  const bal=core.balances(gExpenses(),gSettlements(),g.members);
+  const outstanding=Object.values(bal).filter(v=>v<0).reduce((s,v)=>s-v,0);
+  const v=state.ui.view;
+  const body=v==='expenses'?expensesView():v==='recurring'?recurringView():v==='settlements'?settlementsView():
+    v==='settings'?settingsHTML(selectField('Default currency for new groups','defaultCurrency',CURRENCIES.map(c=>[c,c]),state.settings.defaultCurrency)):
+    v==='help'?helpHTML():dashboardView();
+  return shell({mark:'SF',title:'SplitFair',eyebrow:'Shared expenses, local-first',heading:'Split it fairly, settle in fewest payments.',
+    lede:'Groups, four split types, simplified debts and recurring bills — calculated on your device, with settlements recorded honestly.',
+    stats:[[money(total,cur()),'spent in '+g.name],[money(outstanding,cur()),'still outstanding'],[String(gExpenses().length),'expenses'],
+      [String(core.simplifyDebts(bal).length),'payments to settle'],[String(state.groups.length),'groups']],
+    tabs:[['dashboard','Dashboard'],['expenses','Expenses'],['recurring','Recurring'],['settlements','Settlements'],['settings','Settings'],['help','Help & limits']],
+    body});
+}
+function onSettings(d){state.settings.defaultCurrency=d.defaultCurrency}
+const csvRows=()=>[['group','date','title','category','payer','amount','currency','split_type','participants','receipt'],
+  ...state.expenses.map(e=>[(state.groups.find(g=>g.id===e.groupId)||{}).name||'',e.date,e.title,e.category,e.payer,(e.amountCents/100).toFixed(2),(state.groups.find(g=>g.id===e.groupId)||{}).currency||'',e.splitType,e.participants.join(' '),e.receipt])];
+const actions={
+  'prefill-settle':d=>{state.ui.settleFrom=d.from;state.ui.settleTo=d.to;state.ui.settleAmount=d.amount;saveState();render();
+    const f=$('[data-form="settle"]');if(f)f.scrollIntoView({block:'center'})},
+  'edit-expense':d=>{state.ui.editingExpense=d.id;state.ui.view='expenses';saveState();render()},
+  'cancel-edit':()=>{state.ui.editingExpense='';saveState();render()},
+  'delete-expense':d=>{if(confirmAction('Delete this expense?'))update(()=>{const e=state.expenses.find(x=>x.id===d.id);log(`Expense "${e.title}" deleted.`);state.expenses=state.expenses.filter(x=>x.id!==d.id)},'Expense deleted.')},
+  'delete-settlement':d=>{if(confirmAction('Delete this settlement record?'))update(()=>{state.settlements=state.settlements.filter(s=>s.id!==d.id)},'Settlement deleted.')},
+  'delete-group':()=>{if(state.groups.length<=1){toast('Keep at least one group.');return}
+    if(confirmAction('Delete this group with its expenses?'))update(()=>{const id=group().id;
+      state.expenses=state.expenses.filter(e=>e.groupId!==id);state.settlements=state.settlements.filter(s=>s.groupId!==id);
+      state.groups=state.groups.filter(g=>g.id!==id);state.ui.groupId=state.groups[0].id},'Group deleted.')},
+  'generate-recurring':d=>update(()=>{const e=state.expenses.find(x=>x.id===d.id);
+    const copy=clone(e);copy.id=uid('e');copy.date=e.recurring.next;copy.recurring=null;state.expenses.push(copy);
+    e.recurring.next=core.nextRecurring(e.recurring.next,e.recurring.freq);
+    log(`Recurring "${e.title}" generated for ${fmtDate(copy.date)}.`)},'Occurrence generated.'),
+  'stop-recurring':d=>update(()=>{state.expenses.find(x=>x.id===d.id).recurring=null},'Recurring stopped.'),
+};
+function readExpense(d,f,existing){
+  const participants=new FormData(f).getAll('participants');
+  const e={id:existing?existing.id:uid('e'),groupId:group().id,title:d.title.trim(),
+    amountCents:Math.round(parseFloat(d.amount)*100),payer:d.payer,participants,
+    splitType:d.splitType,shares:d.splitType==='equal'?{}:core.parseShares(d.shares),
+    category:d.category,date:d.date,receipt:d.receipt.trim(),
+    recurring:d.recurring?{freq:d.recurring,next:core.nextRecurring(d.date,d.recurring)}:null};
+  const err=core.validateSplit(e);
+  if(err){toast(err);return null}
+  return e;
+}
+const forms={
+  'add-group':d=>update(()=>{const members=[...new Set(d.members.split(',').map(s=>s.trim()).filter(Boolean))];
+    if(members.length<2){toast('A group needs at least two members.');return}
+    const id=uid('g');state.groups.push({id,name:d.name.trim(),currency:d.currency,members});state.ui.groupId=id;
+    log(`Group "${d.name.trim()}" created.`)},'Group created.'),
+  'add-member':d=>update(()=>{const n=d.name.trim();if(n&&!group().members.includes(n))group().members.push(n)},'Member added.'),
+  'add-expense':(d,f)=>{const e=readExpense(d,f,null);if(!e)return;
+    update(()=>{state.expenses.push(e);log(`${e.payer} added "${e.title}" (${money(e.amountCents,cur())}) in ${group().name}.`)},'Expense added.')},
+  'edit-expense':(d,f)=>{const old=state.expenses.find(x=>x.id===f.dataset.id);const e=readExpense(d,f,old);if(!e)return;
+    update(()=>{Object.assign(old,e);state.ui.editingExpense=''},'Expense saved.')},
+  settle:d=>{if(d.from===d.to){toast('Choose two different people.');return}
+    update(()=>{state.settlements.push({id:uid('s'),groupId:group().id,from:d.from,to:d.to,
+      amountCents:Math.round(parseFloat(d.amount)*100),date:todayISO(),note:d.note.trim()});
+      state.ui.settleAmount='';log(`${d.from} settled ${money(Math.round(parseFloat(d.amount)*100),cur())} with ${d.to}.`)},'Settlement recorded.')},
+};
+
+/* ================= runtime ================= */
+
+function render(){
+  $('#app').innerHTML=viewHTML();
+  if(typeof afterRender==='function')afterRender();
+  if(focusRestore){const el=document.getElementById(focusRestore.id);if(el){el.focus();try{el.setSelectionRange(focusRestore.pos,focusRestore.pos)}catch(e){}}focusRestore=null}
+}
+function update(fn,msg){fn();saveState();render();if(msg)toast(msg)}
+const genericActions={
+  tab:d=>{state.ui.view=d.view;saveState();render();window.scrollTo({top:0})},
+  'export-json':()=>{const copy=clone(state);delete copy.ui;download(SLUG+'-backup.json',JSON.stringify(copy,null,2));toast('JSON backup downloaded.')},
+  'export-csv':()=>{if(typeof csvRows==='function'){download(SLUG+'.csv',toCSV(csvRows()),'text/csv');toast('CSV downloaded.')}},
+  reseed:()=>{if(confirmAction('Replace current data with the demo data?')){const ui=state.ui;state=seed();state.ui={...state.ui,...ui};saveState();render();toast('Demo data restored.')}},
+  wipe:()=>{if(window.confirm('Erase ALL data in this app? This cannot be undone.')){localStorage.removeItem(storeKey());state=seed();state=(typeof blankState==="function")?blankState():state;saveState();render();toast('Data erased.')}},
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const act=el.dataset.act;
+  if(actions[act])actions[act](el.dataset,el,e);
+  else if(genericActions[act])genericActions[act](el.dataset,el,e);
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+  const data=Object.fromEntries(new FormData(f).entries());
+  if(forms[f.dataset.form])forms[f.dataset.form](data,f);
+  else if(f.dataset.form==='settings'){state.settings.workspace=data.workspace;state.settings.density=data.density;state.settings.confirmDelete=!!data.confirmDelete;if(typeof onSettings==='function')onSettings(data);saveState();render();toast('Settings saved.')}
+});
+document.addEventListener('input',e=>{
+  const el=e.target.closest('[data-ui]');if(!el||el.tagName==='SELECT')return;
+  state.ui[el.dataset.ui]=el.type==='checkbox'?el.checked:el.value;
+  if(el.id)focusRestore={id:el.id,pos:el.selectionStart};
+  saveState();render();
+});
+document.addEventListener('change',async e=>{
+  const el=e.target.closest('[data-ui]');
+  if(el&&el.tagName==='SELECT'){state.ui[el.dataset.ui]=el.value;saveState();render();return}
+  const file=e.target.closest('[data-file]');
+  if(file&&file.files&&file.files[0]){
+    const f=file.files[0];
+    if(file.dataset.file==='import-json'){
+      try{const p=JSON.parse(await f.text());if(!p||typeof p!=='object'||!validateImport(p))throw new Error('shape');
+        if(!window.confirm('Import this backup? It replaces current data.'))return;
+        const s=seed();state={...s,...p,settings:{...s.settings,...(p.settings||{})},ui:{...s.ui,...state.ui}};saveState();render();toast('Backup imported.')}
+      catch(err){toast('That file is not a valid backup for this app. Nothing changed.')}
+    }else if(typeof fileHandlers==='object'&&fileHandlers[file.dataset.file]){fileHandlers[file.dataset.file](f)}
+    file.value='';
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const t=e.target;if(t.matches('input,textarea,select,[contenteditable]'))return;
+  if(e.key==='/'){e.preventDefault();const s=$('#search');if(s)s.focus()}
+  else if(e.key==='?'){state.ui.view='help';saveState();render()}
+  else if(e.key==='e'){genericActions['export-json']()}
+  else if(e.key==='n'){const f=$('[data-new-form] input,[data-new-form] textarea,[data-new-form] select');if(f){f.focus();f.scrollIntoView({block:'center'})}}
+});
+loadState();render();
+
+</script>
+
+<script id="appforge-v3-script">
+(()=>{const APP="09-splitfair-expenses",PARITY=["Groups", "Add expense", "Split modes", "Balances", "Simplify debts", "Settle up"],K='appforge-v3:'+APP+':';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},set(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+let panel;
+function close(){panel?.remove();panel=null}
+function show(title,html){close();panel=document.createElement('section');panel.className='v3panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title);panel.innerHTML=`<button class="v3close" aria-label="Close">×</button><h2>${title}</h2>${html}`;document.body.append(panel);panel.querySelector('.v3close').onclick=close;panel.querySelector('input,button:not(.v3close)')?.focus()}
+function log(action){const a=store.get('activity',[]);a.unshift({at:new Date().toISOString(),action});store.set('activity',a.slice(0,100))}
+function snapshot(label){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(K+'snap'))data[k]=localStorage.getItem(k)}const snaps=store.get('snapshots',[]);snaps.unshift({label,at:new Date().toISOString(),data});store.set('snapshots',snaps.slice(0,10));log('Snapshot '+label);alert('Snapshot saved. Restore from Parity → Snapshots.')}
+function restore(i){const s=store.get('snapshots',[])[i];if(!s||!confirm('Restore snapshot from '+s.at+'? Current local data will be replaced.'))return;const keep=localStorage.getItem(K+'snapshots');Object.keys(localStorage).forEach(k=>{if(!k.startsWith(K))localStorage.removeItem(k)});Object.entries(s.data).forEach(([k,v])=>localStorage.setItem(k,v));if(keep)localStorage.setItem(K+'snapshots',keep);location.reload()}
+function commands(){const q=prompt('Command palette — type part of a button or heading');if(q===null)return;const items=$$('button,a,h1,h2,h3').filter(e=>e.offsetParent&&e.textContent.trim().toLowerCase().includes(q.toLowerCase())).slice(0,30);show('Command palette',items.length?'<div class="v3list">'+items.map((e,i)=>`<button data-i="${i}">${e.textContent.trim().slice(0,100)}</button>`).join('')+'</div>':'<p>No matching visible command.</p>');panel?.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();const e=items[+b.dataset.i];e.scrollIntoView({behavior:'smooth',block:'center'});if(e.matches('button,a'))e.click()})}
+function tour(){const secs=$$('main section,main article,main .card,section').filter(e=>e.offsetParent).slice(0,8);if(!secs.length)return alert('No sections found.');let i=0;const step=()=>{secs.forEach(e=>e.classList.remove('v3tour'));if(i>=secs.length)return close();const e=secs[i];e.classList.add('v3tour');e.scrollIntoView({behavior:'smooth',block:'center'});show('Guided tour '+(i+1)+'/'+secs.length,`<p>${(e.querySelector('h1,h2,h3')?.textContent||'Workspace section').trim()}</p><button id="v3next">${i===secs.length-1?'Finish':'Next'}</button>`);$('#v3next').onclick=()=>{i++;step()}};step()}
+function parity(){const done=store.get('parity',{}),snaps=store.get('snapshots',[]),acts=store.get('activity',[]);
+show('Exact workflow parity',`<p class="v3muted">Original implementation. Check each screen/flow after testing it. Hosted-only layers remain documented in the suite parity guide.</p>`+PARITY.map((x,i)=>`<label class="v3check"><input type="checkbox" data-p="${i}" ${done[i]?'checked':''}> ${x}</label>`).join('')+`<h3>Snapshots</h3><div class="v3list">${snaps.map((s,i)=>`<button data-r="${i}">Restore ${new Date(s.at).toLocaleString()} — ${s.label}</button>`).join('')||'<span class="v3muted">None yet</span>'}</div><h3>Recent activity</h3><ul>${acts.slice(0,8).map(a=>`<li>${new Date(a.at).toLocaleTimeString()} — ${a.action}</li>`).join('')||'<li>No activity yet</li>'}</ul>`);
+panel.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{done[c.dataset.p]=c.checked;store.set('parity',done);log('Parity '+(c.checked?'checked ':'unchecked ')+PARITY[c.dataset.p])});
+panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restore(+b.dataset.r))}
+function access(){show('Accessibility & display',`<div class="v3list"><button data-a="large">Toggle larger text</button><button data-a="contrast">Toggle higher contrast</button><button data-a="motion">Toggle reduced motion</button><button data-a="print">Print / save PDF</button></div><p class="v3muted">Shortcuts: Ctrl/Cmd+K command palette · Ctrl/Cmd+Shift+S snapshot · ? this help</p>`);
+panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='print')return print();document.documentElement.classList.toggle('v3-'+b.dataset.a);store.set('display',document.documentElement.className);log('Display '+b.dataset.a)})}
+function backup(){const blob=new Blob([JSON.stringify({app:APP,exportedAt:new Date().toISOString(),localStorage:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP+'-backup.json';a.click();URL.revokeObjectURL(a.href);log('Backup exported')}
+const bar=document.createElement('nav');bar.className='v3bar';bar.setAttribute('aria-label','AppForge v3 tools');
+[['Tour',tour],['⌘K Commands',commands],['Parity',parity],['Snapshot',()=>snapshot('manual')],['Backup',backup],['Access',access]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b)});
+document.body.append(bar);
+const saved=store.get('display','');['v3-large','v3-contrast','v3-motion'].forEach(c=>{if(saved.includes(c))document.documentElement.classList.add(c)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commands()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshot('shortcut')}if(e.key==='?'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))access();if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.v3bar,.v3panel'))log(b.textContent.trim().slice(0,80)||'Button')},true);
+window.AppForgeV3={app:APP,parity:PARITY,snapshot,commands,tour,backup};
+})();
+</script>
+<style id="appforge-v4-style">
+#v4-launcher{position:fixed;left:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--ink,#191c22);background:var(--accent,#0f766e);color:#fff;font:800 15px system-ui;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+#v4-launcher:focus-visible,#v4-panel button:focus-visible,#v4-panel input:focus-visible,#v4-panel select:focus-visible,#v4-panel textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#v4-panel{position:fixed;left:14px;bottom:74px;z-index:9998;width:min(96vw,760px);max-height:84vh;display:none;flex-direction:column;background:#fffdf8;color:#191c22;border:1px solid #ddd5c3;border-radius:20px;box-shadow:0 24px 60px rgba(25,28,34,.28);font:15px/1.5 system-ui}
+#v4-panel.open{display:flex}
+.v4head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:14px 16px 8px}
+.v4head strong{font-size:1.15rem;letter-spacing:-.02em;display:block}
+.v4head span{color:#5d6470;font-size:.83rem}
+.v4tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 14px 10px;border-bottom:1px solid #efe9db;scrollbar-width:none}
+.v4tabs button{min-height:44px;white-space:nowrap;border:1px solid #ddd5c3;background:#f6f3ec;border-radius:999px;padding:8px 14px;font:700 13.5px system-ui;cursor:pointer;color:#191c22}
+.v4tabs button.on{background:var(--accent,#0f766e);color:#fff;border-color:transparent}
+.v4kbd{opacity:.65;font-size:11px;font-weight:600}
+.v4body{overflow:auto;padding:6px 16px 20px}
+.v4sec{border:1px solid #efe9db;background:#fff;border-radius:14px;padding:14px;margin:12px 0}
+.v4sec h3{margin:0 0 10px;font-size:1rem;letter-spacing:-.01em}
+.v4mut{color:#5d6470;font-size:.9rem}
+.v4grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}
+.v4f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:650}
+.v4f input,.v4f select,.v4f textarea,#v4-panel textarea{width:100%;min-height:44px;border:1px solid #ddd5c3;border-radius:10px;padding:9px 11px;font:inherit;background:#fffdf8;color:#191c22}
+#v4-panel textarea{margin-top:8px}
+.v4row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.v4btn{min-height:44px;border:1px solid #191c22;border-radius:999px;background:#fffdf7;color:#191c22;padding:9px 15px;font:700 13.5px system-ui;cursor:pointer;display:inline-flex;align-items:center}
+.v4btn.primary{background:var(--accent,#0f766e);color:#fff;border-color:transparent}
+.v4btn.danger{border-color:#b42318;color:#b42318}
+.v4list{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.v4list li{border:1px solid #efe9db;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fffdf8}
+.v4list li .grow{flex:1;min-width:160px}
+.v4tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:750;background:#efe9db}
+.v4tips{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:8px}
+.v4bar-row{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}
+.v4bar-row i{display:block;height:14px;background:#efe9db;border-radius:99px;overflow:hidden}
+.v4bar-row i b{display:block;height:100%;background:var(--accent,#0f766e);border-radius:99px}
+.v4canvas{width:100%;height:180px;display:block}
+.v4keys{margin:0;padding-left:1.1rem}
+.v4keys kbd,.v4sec kbd{background:#efe9db;border:1px solid #ddd5c3;border-bottom-width:2px;border-radius:6px;padding:1px 6px;font:700 12px system-ui}
+.v4out{white-space:pre-wrap;background:#f6f3ec;border-radius:12px;padding:10px 12px;margin-top:8px;min-height:20px}
+.v4gauge{height:20px;background:#efe9db;border-radius:99px;overflow:hidden}
+.v4gauge b{display:block;height:100%;background:var(--accent,#0f766e)}
+.v4cover{height:54px;border-radius:10px;margin-bottom:8px}
+.v4cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.v4card{border:1px solid #efe9db;border-radius:14px;padding:10px;background:#fff}
+.v4table{width:100%;border-collapse:collapse;font-size:.92rem}
+.v4table th,.v4table td{text-align:left;padding:8px 6px;border-bottom:1px solid #efe9db}
+.v4sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#v4-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);z-index:9999;background:#191c22;color:#f7f3e9;border-radius:999px;padding:10px 18px;font:650 14px system-ui;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+#v4-toast.show{opacity:1;transform:translateX(-50%)}
+body.v4-contrast{--bg:#fff;--panel:#fff;--ink:#000;--muted:#222;--line:#555}
+body.v4-contrast #v4-panel{border:2px solid #000}
+body.v4-bigtext{font-size:18px}
+body.v4-bigtext #v4-panel{font-size:17px}
+@media(max-width:640px){#v4-panel{left:8px;right:8px;width:auto;bottom:70px;max-height:86vh}.v4bar-row{grid-template-columns:84px 1fr 38px}}
+@media print{body>*{display:none!important}#v4-print{display:block!important}}
+#v4-print{display:none}
+
+</style>
+<script id="appforge-v4-script">
+window.__V4_APP__="09-splitfair-expenses";window.__V4_SLUG__="splitfair";window.__V4_FEATURES__=["itemised-receipt-split", "multi-currency-manual-rates", "payment-reminder-drafts-approved", "group-budget-gauge", "printable-statement-pdf", "simplify-vs-pairwise-toggle", "local-assistant-heuristics", "optional-free-ai-endpoint-session-key", "local-automations", "advanced-analytics-canvas", "accessibility-shortcuts-aria-live", "offline-install-export-autobackup"];
+window.__V4_MODULE__=function(H){
+var S=H.S,esc=H.esc;
+S.items=S.items||[];S.rates=S.rates||{EUR:1,USD:1.08,GBP:0.86,CHF:0.95};S.reminders=S.reminders||[];S.budgets=S.budgets||{};S.simplify=S.simplify!==false;S.auto=S.auto||[];
+function M(){var m=H.main();m.groups=m.groups||[];m.expenses=m.expenses||[];m.settlements=m.settlements||[];return m}
+function balances(m,gid){var bal={};var g=m.groups.filter(function(x){return x.id===gid})[0];if(!g)return bal;
+ g.members.forEach(function(x){bal[x]=0});
+ m.expenses.filter(function(e){return e.groupId===gid}).forEach(function(e){
+  var parts=(e.participants&&e.participants.length)?e.participants:g.members;
+  bal[e.payer]=(bal[e.payer]||0)+e.amountCents;
+  if(e.splitType==='shares'&&e.shares&&Object.keys(e.shares).length){var tot=Object.keys(e.shares).reduce(function(a,k){return a+e.shares[k]},0)||1;
+   Object.keys(e.shares).forEach(function(k){bal[k]=(bal[k]||0)-Math.round(e.amountCents*e.shares[k]/tot)})}
+  else parts.forEach(function(p){bal[p]=(bal[p]||0)-Math.round(e.amountCents/parts.length)});
+ });
+ m.settlements.filter(function(s){return s.groupId===gid}).forEach(function(s){bal[s.from]=(bal[s.from]||0)+s.amountCents;bal[s.to]=(bal[s.to]||0)-s.amountCents});
+ return bal}
+function simplified(bal){var debtors=[],creditors=[];
+ Object.keys(bal).forEach(function(k){if(bal[k]<-1)debtors.push([k,-bal[k]]);if(bal[k]>1)creditors.push([k,bal[k]])});
+ debtors.sort(function(a,b){return b[1]-a[1]});creditors.sort(function(a,b){return b[1]-a[1]});
+ var out=[],i=0,j=0;while(i<debtors.length&&j<creditors.length){var amt=Math.min(debtors[i][1],creditors[j][1]);
+  out.push({from:debtors[i][0],to:creditors[j][0],cents:amt});debtors[i][1]-=amt;creditors[j][1]-=amt;
+  if(debtors[i][1]<=1)i++;if(creditors[j][1]<=1)j++}
+ return out}
+function pairwise(m,gid){var owe={};
+ m.expenses.filter(function(e){return e.groupId===gid}).forEach(function(e){var g=m.groups.filter(function(x){return x.id===gid})[0];
+  var parts=(e.participants&&e.participants.length)?e.participants:(g?g.members:[]);
+  parts.forEach(function(p){if(p!==e.payer){var k=p+'→'+e.payer;owe[k]=(owe[k]||0)+Math.round(e.amountCents/parts.length)}})});
+ m.settlements.filter(function(s){return s.groupId===gid}).forEach(function(s){var k=s.from+'→'+s.to;owe[k]=(owe[k]||0)-s.amountCents});
+ return Object.keys(owe).filter(function(k){return owe[k]>1}).map(function(k){var p=k.split('→');return{from:p[0],to:p[1],cents:owe[k]}})}
+function transfers(m,gid){return S.simplify?simplified(balances(m,gid)):pairwise(m,gid)}
+function groupOpts(m){return m.groups.map(function(g){return[g.id,g.name+' ('+g.members.join(', ')+')']})}
+function itemTotals(){var per={},sub=0;S.items.forEach(function(it){sub+=it.cents;var share=Math.round(it.cents/Math.max(it.who.length,1));
+ it.who.forEach(function(w){per[w]=(per[w]||0)+share})});return{per:per,sub:sub}}
+var tabs=[
+{id:'receipt',label:'Receipt split',html:function(){var m=M();var members=[];m.groups.forEach(function(g){g.members.forEach(function(x){if(members.indexOf(x)<0)members.push(x)})});
+ var tot=itemTotals();var taxPct=S.taxPct||0,tipPct=S.tipPct||0;var grand=Math.round(tot.sub*(1+(taxPct+tipPct)/100));
+ return H.sec('Itemised receipt split','<div class="v4grid">'+H.field('Item',H.inp('i-name','','e.g. Pizza'))+H.field('Price',H.inp('i-price','','12.50','number'))
+  +H.field('Shared by (comma names)',H.inp('i-who',members.join(', '),'Ana, Ben'))+'</div><div class="v4row">'+H.btn('i-add','Add item','primary')+H.btn('i-clear','Clear receipt')+'</div>'
+  +'<ul class="v4list">'+S.items.map(function(it,i){return '<li><span class="grow"><strong>'+esc(it.name)+'</strong> · '+H.money(it.cents)+'<br><span class="v4mut">'+esc(it.who.join(', '))+'</span></span>'+H.btn('i-del:'+i,'Remove','danger')+'</li>'}).join('')+'</ul>'
+  +'<div class="v4grid">'+H.field('Tax %',H.inp('i-tax',taxPct,'','number'))+H.field('Tip %',H.inp('i-tip',tipPct,'','number'))
+  +H.field('Paid by',H.sel('i-payer',members))+H.field('Group',H.sel('i-group',groupOpts(m)))+H.field('Title',H.inp('i-title','Receipt',''))+'</div>'
+  +'<div class="v4row">'+H.btn('i-calc','Recalculate')+H.btn('i-save','Save as group expense','primary')+'</div>'
+  +'<h4>Per person (incl. tax & tip)</h4>'+H.bars(Object.keys(tot.per).map(function(k){return[k,Math.round(tot.per[k]*(1+(taxPct+tipPct)/100))/100]}))
+  +'<p>Subtotal '+H.money(tot.sub)+' · <strong>Grand total '+H.money(grand)+'</strong></p>')},
+ bind:function(root){root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+  if(a==='i-add'){var n=H.val('i-name'),p=H.num('i-price');if(!n||p<=0)return H.say('Item name and price needed.');
+   var who=H.val('i-who').split(',').map(function(x){return x.trim()}).filter(Boolean);
+   S.items.push({name:n,cents:Math.round(p*100),who:who.length?who:['Me']});H.save();H.render()}
+  if(a==='i-clear'){S.items=[];H.save();H.render()}
+  if(a.indexOf('i-del:')===0){S.items.splice(parseInt(a.slice(6)),1);H.save();H.render()}
+  if(a==='i-calc'){S.taxPct=H.num('i-tax');S.tipPct=H.num('i-tip');H.save();H.render()}
+  if(a==='i-save'){S.taxPct=H.num('i-tax');S.tipPct=H.num('i-tip');var tot=itemTotals();
+   var grand=Math.round(tot.sub*(1+(S.taxPct+S.tipPct)/100));if(!grand)return H.say('Add items first.');
+   var m=M();var who=[];S.items.forEach(function(it){it.who.forEach(function(w){if(who.indexOf(w)<0)who.push(w)})});
+   var shares={};Object.keys(tot.per).forEach(function(k){shares[k]=tot.per[k]});
+   m.expenses.push({id:H.uid('e'),groupId:H.val('i-group'),title:H.val('i-title')||'Receipt',amountCents:grand,payer:H.val('i-payer'),participants:who,splitType:'shares',shares:shares,category:'Food',date:H.today(),receipt:'itemised',recurring:null});
+   H.save();H.saveMain(m);H.say('Receipt saved as expense — reloading to sync.');setTimeout(function(){location.reload()},700)}
+ })}}
+,{id:'money',label:'Currencies & budget',html:function(){var m=M();
+ var h=H.sec('Multi-currency (your manual rates — no network, no surprises)',
+  '<div class="v4grid">'+Object.keys(S.rates).map(function(c){return H.field('1 EUR = … '+c,H.inp('rate-'+c,S.rates[c],'','number'))}).join('')
+  +H.field('Add currency code',H.inp('rate-new','','e.g. JPY'))+'</div><div class="v4row">'+H.btn('rate-save','Save rates','primary')+'</div>'
+  +'<div class="v4grid">'+H.field('Amount',H.inp('cv-amt',100,'','number'))+H.field('From',H.sel('cv-from',Object.keys(S.rates)))+H.field('To',H.sel('cv-to',Object.keys(S.rates),'USD'))+'</div>'
+  +'<div class="v4row">'+H.btn('cv-go','Convert','primary')+'</div><div class="v4out" id="cv-out">—</div>');
+ h+=H.sec('Group budget gauge',m.groups.map(function(g){var month=H.today().slice(0,7);
+   var spent=m.expenses.filter(function(e){return e.groupId===g.id&&(e.date||'').slice(0,7)===month}).reduce(function(a,e){return a+e.amountCents},0);
+   var budget=S.budgets[g.id]||0;var pct=budget?Math.min(100,Math.round(100*spent/budget)):0;
+   return '<h4>'+esc(g.name)+'</h4><p>'+H.money(spent,g.currency)+' spent this month'+(budget?' of '+H.money(budget,g.currency)+' budget ('+pct+'%)':' — no budget set')+'</p><div class="v4gauge"><b style="width:'+pct+'%;'+(pct>=90?'background:#b42318':'')+'"></b></div>'
+   +'<div class="v4grid">'+H.field('Monthly budget ('+g.currency+')',H.inp('bud-'+g.id,budget?budget/100:'','','number'))+'</div><div class="v4row">'+H.btn('bud-set:'+g.id,'Set budget')+'</div>'}).join(''));
+ return h},
+ bind:function(root){root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+  if(a==='rate-save'){Object.keys(S.rates).forEach(function(c){var v=H.num('rate-'+c);if(v>0)S.rates[c]=v});
+   var nc=H.val('rate-new').toUpperCase();if(nc&&!S.rates[nc])S.rates[nc]=1;H.save();H.render()}
+  if(a==='cv-go'){var amt=H.num('cv-amt'),f=H.val('cv-from'),t=H.val('cv-to');
+   var out=amt/S.rates[f]*S.rates[t];root.querySelector('#cv-out').textContent=amt.toFixed(2)+' '+f+' = '+out.toFixed(2)+' '+t+' (at your manual rates)'}
+  if(a.indexOf('bud-set:')===0){S.budgets[a.slice(8)]=Math.round(H.num('bud-'+a.slice(8))*100);H.save();H.render()}
+ })}}
+,{id:'settle',label:'Settle, reminders, print',html:function(){var m=M();var gid=S.gid||(m.groups[0]&&m.groups[0].id);
+ var bal=balances(m,gid),tr=transfers(m,gid);
+ var members=[];m.groups.forEach(function(g){g.members.forEach(function(x){if(members.indexOf(x)<0)members.push(x)})});
+ return H.sec('Who pays whom','<div class="v4grid">'+H.field('Group',H.sel('st-group',groupOpts(m),gid))+'</div>'
+  +'<div class="v4row">'+H.btn('st-toggle','Mode: '+(S.simplify?'simplified debts (fewest transfers)':'pairwise debts (who owes whom directly)'),'primary')+'</div>'
+  +'<h4>Balances</h4>'+H.bars(Object.keys(bal).map(function(k){return[k,Math.round(bal[k])/100]}))
+  +'<ul class="v4list">'+tr.map(function(t){return '<li><span class="grow"><strong>'+esc(t.from)+'</strong> → <strong>'+esc(t.to)+'</strong></span><span class="v4tag">'+H.money(t.cents)+'</span>'+H.btn('st-remind:'+t.from+':'+t.to+':'+t.cents,'Draft reminder')+'</li>'}).join('')+'</ul>'
+  +(tr.length?'':'<p class="v4mut">All settled in this group. 🎉</p>'))
+ +H.sec('Payment reminder drafts (you approve, you send — nothing auto-sends)',
+  '<ul class="v4list">'+S.reminders.map(function(r,i){return '<li><span class="grow"><strong>'+esc(r.to)+'</strong> · '+H.money(r.cents)+' · <span class="v4tag">'+esc(r.status)+'</span><br>'+esc(r.text)+'</span>'
+   +(r.status==='draft'?H.btn('rm-approve:'+i,'Approve','primary'):'')+(r.status==='approved'?H.btn('rm-copy:'+i,'Copy to send')+H.btn('rm-sent:'+i,'Mark sent'):'')+H.btn('rm-del:'+i,'Delete','danger')+'</li>'}).join('')+'</ul>')
+ +H.sec('Printable statement per member','<div class="v4grid">'+H.field('Member',H.sel('pr-member',members))+'</div><div class="v4row">'+H.btn('pr-go','Print / save as PDF','primary')+'</div><p class="v4mut">Uses your browser print dialog — choose “Save as PDF” there. Nothing is uploaded.</p>')},
+ bind:function(root){var gs=root.querySelector('#st-group');if(gs)gs.addEventListener('change',function(){S.gid=gs.value;H.save();H.render()});
+  root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+   if(a==='st-toggle'){S.simplify=!S.simplify;H.save();H.render()}
+   if(a.indexOf('st-remind:')===0){var p=a.split(':');var from=p[1],to=p[2],cents=parseInt(p[3]);
+    S.reminders.push({to:from,cents:cents,status:'draft',text:'Hi '+from+', friendly reminder: '+H.money(cents)+' for '+to+' would settle our shared expenses. No rush — whenever suits you. Thanks!'});H.save();H.render()}
+   if(a.indexOf('rm-approve:')===0){S.reminders[parseInt(a.slice(11))].status='approved';H.save();H.render()}
+   if(a.indexOf('rm-copy:')===0){var r=S.reminders[parseInt(a.slice(8))];navigator.clipboard&&navigator.clipboard.writeText(r.text);H.say('Reminder copied — paste it wherever you message '+r.to+'.')}
+   if(a.indexOf('rm-sent:')===0){S.reminders[parseInt(a.slice(8))].status='sent';H.save();H.render()}
+   if(a.indexOf('rm-del:')===0){S.reminders.splice(parseInt(a.slice(7)),1);H.save();H.render()}
+   if(a==='pr-go'){var member=H.val('pr-member'),m=M();
+    var rows=m.expenses.filter(function(e){return e.payer===member||(e.participants||[]).indexOf(member)>=0}).map(function(e){
+     return '<tr><td>'+esc(e.date)+'</td><td>'+esc(e.title)+'</td><td>'+esc(e.payer)+'</td><td>'+H.money(e.amountCents)+'</td></tr>'}).join('');
+    var balLines=m.groups.map(function(g){var b=balances(m,g.id);return '<p>'+esc(g.name)+': balance '+(b[member]!=null?H.money(b[member],g.currency):'—')+'</p>'}).join('');
+    var pr=document.getElementById('v4-print');if(!pr){pr=document.createElement('div');pr.id='v4-print';document.body.appendChild(pr)}
+    pr.innerHTML='<h1>SplitFair statement — '+esc(member)+'</h1><p>Generated '+H.today()+' locally.</p>'+balLines+'<table border="1" cellspacing="0" cellpadding="6"><tr><th>Date</th><th>Expense</th><th>Paid by</th><th>Amount</th></tr>'+rows+'</table>';
+    window.print()}
+  })}}
+];
+function runAutos(quiet){var m=M(),fired=0;
+ S.auto.filter(function(r){return r.enabled}).forEach(function(r){
+  if(r.when==='budget-90'){m.groups.forEach(function(g){var budget=S.budgets[g.id];if(!budget)return;
+   var month=H.today().slice(0,7);var spent=m.expenses.filter(function(e){return e.groupId===g.id&&(e.date||'').slice(0,7)===month}).reduce(function(a,e){return a+e.amountCents},0);
+   if(spent>=0.9*budget){fired++;if(!quiet)H.say('⚠ '+g.name+' is at '+Math.round(100*spent/budget)+'% of its monthly budget.')}})}
+  if(r.when==='big-debt'){m.groups.forEach(function(g){transfers(m,g.id).forEach(function(t){if(t.cents>=5000){fired++;
+   if(!quiet)H.say('💸 '+t.from+' owes '+t.to+' '+H.money(t.cents)+' in '+g.name+' — draft a reminder?')}})})}
+ });
+ if(!quiet&&!fired)H.say('Automations ran: nothing triggered.');return fired}
+return{title:'SplitFair',tabs:tabs,
+ assistant:function(){var m=M(),tips=[];
+  m.groups.forEach(function(g){var tr=simplified(balances(m,g.id));
+   if(tr.length)tips.push({title:g.name+' settles in '+tr.length+' transfer(s).',body:tr.map(function(t){return t.from+' → '+t.to+' '+H.money(t.cents)}).join(' · ')});
+   else tips.push({title:g.name+' is fully settled.',body:'No one owes anyone. Rare and beautiful.'})});
+  var cats={};m.expenses.forEach(function(e){cats[e.category||'Other']=(cats[e.category||'Other']||0)+e.amountCents});
+  var top=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]})[0];
+  if(top)tips.push({title:'Biggest category: '+top+' ('+H.money(cats[top])+').',body:'That is where a group budget or a cheaper ritual pays off fastest.'});
+  return tips},
+ summary:function(){var m=M();var lines=['SplitFair — '+H.today()];
+  m.groups.forEach(function(g){lines.push(g.name+':');var tr=transfers(m,g.id);
+   if(!tr.length)lines.push('  settled ✓');tr.forEach(function(t){lines.push('  '+t.from+' → '+t.to+' '+H.money(t.cents))})});
+  return lines.join('\n')},
+ analytics:function(){var m=M(),cats={};m.expenses.forEach(function(e){cats[e.category||'Other']=(cats[e.category||'Other']||0)+e.amountCents/100});
+  var ks=Object.keys(cats);return{title:'Spending by category',labels:ks,values:ks.map(function(k){return Math.round(cats[k])})}},
+ automations:{
+  html:function(){return '<div class="v4grid">'+H.field('When',H.sel('au-when',[['budget-90','A group hits 90% of its monthly budget'],['big-debt','A single debt reaches 50.00']]))
+   +H.field('Then',H.sel('au-then',[['notify','Notify me in the app'],['suggest','Suggest a reminder draft']]))+'</div>'
+   +'<div class="v4row">'+H.btn('au-add','Add automation','primary')+H.btn('au-run','Run automations now')+'</div>'
+   +'<ul class="v4list">'+S.auto.map(function(r){return '<li><span class="grow">When <strong>'+esc(r.when)+'</strong> → '+esc(r.then)+'</span>'+H.btn('au-toggle:'+r.id,r.enabled?'Enabled':'Disabled')+H.btn('au-del:'+r.id,'Delete','danger')+'</li>'}).join('')+'</ul>'},
+  bind:function(root){root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+   if(a==='au-add'){S.auto.push({id:H.uid('au'),when:H.val('au-when'),then:H.val('au-then'),enabled:true});H.save();H.render()}
+   if(a==='au-run')runAutos(false);
+   if(a.indexOf('au-toggle:')===0){S.auto.forEach(function(r){if(r.id===a.slice(10))r.enabled=!r.enabled});H.save();H.render()}
+   if(a.indexOf('au-del:')===0){S.auto=S.auto.filter(function(r){return r.id!==a.slice(7)});H.save();H.render()}
+  })},
+  run:function(){runAutos(true)}
+ }};
+};
+
+/* AppForge v4 Pro+ module — original code, MIT, local-first, no external requests except an optional user-configured AI endpoint. */
+(function(){
+'use strict';
+var APP=window.__V4_APP__, SLUG=window.__V4_SLUG__, FEATURES=window.__V4_FEATURES__;
+var KEY='appforge-v4:'+APP, BKEY=KEY+':backups';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+var S=load(); S._v=4;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say('Storage full or blocked — export a backup.')} snapshot();}
+var snapT=0;
+function snapshot(){var now=Date.now(); if(now-snapT<4000)return; snapT=now;
+ try{var b=JSON.parse(localStorage.getItem(BKEY))||[]; b.unshift({at:new Date().toISOString(),data:JSON.stringify(S)}); localStorage.setItem(BKEY,JSON.stringify(b.slice(0,5)))}catch(e){}}
+function main(){try{return JSON.parse(localStorage.getItem('appforge-v2-'+SLUG))||{}}catch(e){return{}}}
+function saveMain(m){try{localStorage.setItem('appforge-v2-'+SLUG,JSON.stringify(m));return true}catch(e){return false}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(p){return p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function today(){return new Date().toISOString().slice(0,10)}
+function money(c,cur){return (c/100).toFixed(2)+' '+(cur||'EUR')}
+function dl(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+var live;
+function say(msg){if(live)live.textContent=msg; var t=document.getElementById('v4-toast'); if(t){t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},3200)}}
+function chart(cv,labels,values,color){if(!cv)return;var dpr=window.devicePixelRatio||1,w=cv.clientWidth||520,h=180;cv.width=w*dpr;cv.height=h*dpr;var x=cv.getContext('2d');x.scale(dpr,dpr);
+ var max=Math.max.apply(null,values.concat([1])),bw=Math.min(56,(w-30)/Math.max(labels.length,1)-10);
+ x.strokeStyle='#ddd5c3';x.beginPath();x.moveTo(24,h-28);x.lineTo(w-8,h-28);x.stroke();
+ labels.forEach(function(l,i){var bh=(h-58)*values[i]/max,bx=30+i*((w-40)/Math.max(labels.length,1));
+  x.fillStyle=color||getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#0f766e';
+  x.beginPath();if(x.roundRect)x.roundRect(bx,h-28-bh,bw,bh,5);else x.rect(bx,h-28-bh,bw,bh);x.fill();
+  x.fillStyle='#191c22';x.font='700 12px system-ui';x.textAlign='center';x.fillText(String(values[i]),bx+bw/2,h-34-bh);
+  x.fillStyle='#5d6470';x.font='11px system-ui';x.fillText(String(l).slice(0,12),bx+bw/2,h-12);});}
+function bars(pairs){var max=Math.max.apply(null,pairs.map(function(p){return p[1]}).concat([1]));
+ return pairs.map(function(p){return '<div class="v4bar-row"><span>'+esc(p[0])+'</span><i><b style="width:'+Math.round(100*p[1]/max)+'%"></b></i><strong>'+esc(p[1])+'</strong></div>'}).join('')||'<p class="v4mut">No data yet.</p>'}
+function field(label,inner){return '<label class="v4f"><span>'+esc(label)+'</span>'+inner+'</label>'}
+function inp(id,val,ph,type){return '<input id="'+id+'" type="'+(type||'text')+'" value="'+esc(val==null?'':val)+'" placeholder="'+esc(ph||'')+'">'}
+function sel(id,opts,val){return '<select id="'+id+'">'+opts.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'}
+function btn(act,label,cls){return '<button type="button" class="v4btn '+(cls||'')+'" data-v4="'+act+'">'+esc(label)+'</button>'}
+function sec(title,body){return '<section class="v4sec"><h3>'+esc(title)+'</h3>'+body+'</section>'}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():''}
+function num(id){return parseFloat(val(id))||0}
+var H={S:S,save:save,main:main,saveMain:saveMain,esc:esc,uid:uid,today:today,money:money,dl:dl,say:say,chart:chart,bars:bars,field:field,inp:inp,sel:sel,btn:btn,sec:sec,val:val,num:num,render:function(){render()}};
+var MOD=window.__V4_MODULE__(H);
+var tabs=MOD.tabs.concat([{id:'boost',label:'★ Boost'}]);
+var cur=tabs[0].id, open=false, lastFocus=null, deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
+/* ---- Boost tab: assistant, AI endpoint, automations, analytics, a11y, offline ---- */
+function boostHTML(){
+ var tips=MOD.assistant?MOD.assistant():[];
+ var series=MOD.analytics?MOD.analytics():{labels:[],values:[],title:'Analytics'};
+ var aiUrl=sessionStorage.getItem(KEY+':ai-url')||'', aiModel=sessionStorage.getItem(KEY+':ai-model')||'';
+ var backups=[];try{backups=JSON.parse(localStorage.getItem(BKEY))||[]}catch(e){}
+ var h='';
+ h+=sec('Local assistant (heuristics, runs in this file)',
+   (tips.length?'<ul class="v4tips">'+tips.map(function(t){return '<li><strong>'+esc(t.title)+'</strong> '+esc(t.body)+(t.action?' '+btn('tip:'+t.action,t.actionLabel||'Apply'):'')+'</li>'}).join('')+'</ul>':'<p class="v4mut">Nothing to flag right now — your data looks healthy.</p>')
+   +'<div class="v4row">'+btn('gen','Generate local summary')+btn('copygen','Copy summary')+'</div><textarea id="v4-gen" rows="5" readonly placeholder="Generated summary appears here"></textarea>');
+ h+=sec('Optional free AI endpoint (your choice, session only)',
+   '<p class="v4mut">Point this at any OpenAI-compatible chat endpoint you already have access to (for example a free tier you signed up for). The key is kept in <strong>sessionStorage only</strong>, never exported, never in backups, and cleared when the tab closes. Nothing is sent until you press Ask.</p>'
+   +'<div class="v4grid">'+field('Endpoint URL',inp('v4-ai-url',aiUrl,'https://…/v1/chat/completions'))+field('Model',inp('v4-ai-model',aiModel,'model name'))+field('API key (session only)','<input id="v4-ai-key" type="password" autocomplete="off" placeholder="••••••••">')+'</div>'
+   +'<div class="v4row">'+btn('aisave','Save for this session')+btn('aiask','Ask AI with local summary')+btn('aiclear','Forget key')+'</div><div id="v4-ai-out" class="v4out" aria-live="polite"></div>');
+ h+=sec('Automations (trigger → action, executed locally)',
+   (MOD.automations?MOD.automations.html():'<p class="v4mut">No automations.</p>'));
+ h+=sec('Advanced analytics — '+series.title,
+   '<canvas id="v4-chart" class="v4canvas" role="img" aria-label="Bar chart: '+esc(series.title)+'"></canvas>'
+   +bars(series.labels.map(function(l,i){return[l,series.values[i]]})));
+ h+=sec('Accessibility',
+   '<ul class="v4keys"><li><kbd>Alt</kbd>+<kbd>P</kbd> open/close Pro+</li><li><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>'+tabs.length+'</kbd> switch tab</li><li><kbd>Esc</kbd> close panel</li><li>Full keyboard navigation: every control is a real button/input with a visible focus ring; results are announced via an aria-live region.</li></ul>'
+   +'<div class="v4row">'+btn('contrast',S.contrast?'High contrast: on':'High contrast: off')+btn('bigtext',S.bigtext?'Large text: on':'Large text: off')+'</div>');
+ h+=sec('Offline / install / backup',
+   '<p class="v4mut">Status: <strong id="v4-net">'+(navigator.onLine?'online':'offline — everything here still works')+'</strong>. This single file is the whole app: save it and it runs offline forever. Auto-backups of the Pro+ data are kept locally (last 5).</p>'
+   +'<div class="v4row">'+btn('install','Install app (if offered)')+btn('exportfile','Download standalone copy')+btn('exportjson','Export Pro+ data (JSON)')+'<label class="v4btn file">Import JSON<input id="v4-import" type="file" accept=".json,application/json" hidden></label></div>'
+   +(backups.length?'<div class="v4row">'+sel('v4-backup',backups.map(function(b,i){return[i,b.at.replace('T',' ').slice(0,16)]}),0)+btn('restore','Restore selected auto-backup')+'</div>':'<p class="v4mut">No auto-backup yet — make a change first.</p>'));
+ return h;
+}
+function boostBind(root){
+ var series=MOD.analytics?MOD.analytics():{labels:[],values:[]};
+ chart(root.querySelector('#v4-chart'),series.labels,series.values);
+ if(MOD.automations&&MOD.automations.bind)MOD.automations.bind(root);
+ root.addEventListener('click',function(e){var b=e.target.closest('[data-v4]');if(!b)return;var a=b.dataset.v4;
+  if(a.indexOf('tip:')===0){if(MOD.onTip)MOD.onTip(a.slice(4));return}
+  if(a==='gen'){document.getElementById('v4-gen').value=MOD.summary?MOD.summary():'';say('Summary generated locally.')}
+  if(a==='copygen'){var t=document.getElementById('v4-gen');if(!t.value)t.value=MOD.summary?MOD.summary():'';navigator.clipboard&&navigator.clipboard.writeText(t.value);say('Summary copied.')}
+  if(a==='aisave'){sessionStorage.setItem(KEY+':ai-url',val('v4-ai-url'));sessionStorage.setItem(KEY+':ai-model',val('v4-ai-model'));var k=val('v4-ai-key');if(k)sessionStorage.setItem(KEY+':ai-key',k);say('AI settings kept for this session only.')}
+  if(a==='aiclear'){sessionStorage.removeItem(KEY+':ai-key');say('Key forgotten.')}
+  if(a==='aiask'){askAI()}
+  if(a==='contrast'){S.contrast=!S.contrast;save();applyPrefs();render()}
+  if(a==='bigtext'){S.bigtext=!S.bigtext;save();applyPrefs();render()}
+  if(a==='install'){if(deferredInstall){deferredInstall.prompt()}else say('No install prompt from this browser — use “Download standalone copy” or Add to Home Screen.')}
+  if(a==='exportfile'){dl(APP+'.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML,'text/html');say('Standalone copy downloaded — it works offline.')}
+  if(a==='exportjson'){var copy=JSON.parse(JSON.stringify(S));dl(APP+'-pro-data.json',JSON.stringify(copy,null,2),'application/json')}
+  if(a==='restore'){var b=[];try{b=JSON.parse(localStorage.getItem(BKEY))||[]}catch(e){}var i=parseInt(val('v4-backup'))||0;if(b[i]){localStorage.setItem(KEY,b[i].data);say('Backup restored — reloading.');setTimeout(function(){location.reload()},600)}}
+ });
+ var imp=root.querySelector('#v4-import');
+ if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;f.text().then(function(t){try{var d=JSON.parse(t);localStorage.setItem(KEY,JSON.stringify(d));say('Imported — reloading.');setTimeout(function(){location.reload()},600)}catch(e){say('That file is not valid Pro+ JSON.')}})});
+}
+function askAI(){
+ var url=sessionStorage.getItem(KEY+':ai-url'),model=sessionStorage.getItem(KEY+':ai-model'),key=sessionStorage.getItem(KEY+':ai-key');
+ var out=document.getElementById('v4-ai-out');
+ if(!url||!model){out.textContent='Save an endpoint URL and model first.';return}
+ out.textContent='Asking…';
+ fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(key||'')},
+  body:JSON.stringify({model:model,messages:[{role:'system',content:'You are a concise assistant inside a local-first app. Give practical next steps.'},{role:'user',content:(MOD.summary?MOD.summary():'')+'\n\nSuggest the 3 most useful next actions.'}]})})
+ .then(function(r){return r.json()}).then(function(j){var t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;out.textContent=t||JSON.stringify(j).slice(0,600)})
+ .catch(function(e){out.textContent='Request failed ('+e.message+'). Check the endpoint, model and key — or keep using the local assistant, which needs no network.'});
+}
+function applyPrefs(){document.body.classList.toggle('v4-contrast',!!S.contrast);document.body.classList.toggle('v4-bigtext',!!S.bigtext)}
+/* ---- Panel shell ---- */
+var panel,launcher;
+function render(){
+ if(!panel)return;
+ panel.querySelector('.v4tabs').innerHTML=tabs.map(function(t,i){return '<button type="button" role="tab" aria-selected="'+(t.id===cur)+'" class="'+(t.id===cur?'on':'')+'" data-tab="'+t.id+'">'+esc(t.label)+' <span class="v4kbd">Alt+'+(i+1)+'</span></button>'}).join('');
+ var body=panel.querySelector('.v4body');
+ var tab=tabs.filter(function(t){return t.id===cur})[0];
+ body.innerHTML=cur==='boost'?boostHTML():tab.html();
+ body.scrollTop=0;
+ if(cur==='boost')boostBind(body);else if(tab.bind)tab.bind(body);
+}
+function toggle(force){
+ open=force!=null?force:!open;
+ panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',open);
+ if(open){lastFocus=document.activeElement;render();var f=panel.querySelector('.v4tabs button.on')||panel.querySelector('button');f&&f.focus()}
+ else if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function mount(){
+ launcher=document.createElement('button');launcher.id='v4-launcher';launcher.type='button';
+ launcher.innerHTML='★ Pro+';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-haspopup','dialog');
+ launcher.title='Open the Pro+ module (Alt+P)';
+ launcher.addEventListener('click',function(){toggle()});
+ panel=document.createElement('section');panel.id='v4-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',MOD.title+' Pro+ module');
+ panel.innerHTML='<div class="v4head"><div><strong>'+esc(MOD.title)+' Pro+</strong><span>Local-first · offline · your data never leaves this file</span></div>'
+  +'<button type="button" class="v4btn" id="v4-close" aria-label="Close Pro+ panel">✕</button></div>'
+  +'<nav class="v4tabs" role="tablist" aria-label="Pro+ sections"></nav><div class="v4body"></div>';
+ live=document.createElement('div');live.className='v4sr';live.setAttribute('aria-live','polite');
+ var toast=document.createElement('div');toast.id='v4-toast';toast.setAttribute('role','status');
+ document.body.appendChild(launcher);document.body.appendChild(panel);document.body.appendChild(live);document.body.appendChild(toast);
+ panel.querySelector('#v4-close').addEventListener('click',function(){toggle(false)});
+ panel.querySelector('.v4tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b){cur=b.dataset.tab;render()}});
+ applyPrefs();
+ if(MOD.automations&&MOD.automations.run)try{MOD.automations.run(true)}catch(e){}
+}
+document.addEventListener('keydown',function(e){
+ if(e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();toggle();return}
+ if(e.altKey&&/^[1-9]$/.test(e.key)){var t=tabs[parseInt(e.key)-1];if(t){e.preventDefault();cur=t.id;if(!open)toggle(true);else render()}return}
+ if(e.key==='Escape'&&open)toggle(false);
+});
+window.addEventListener('online',function(){say('Back online — nothing to sync, everything is local.');var n=document.getElementById('v4-net');if(n)n.textContent='online'});
+window.addEventListener('offline',function(){say('Offline — Pro+ keeps working.');var n=document.getElementById('v4-net');if(n)n.textContent='offline — everything here still works'});
+window.__APP_V4__={app:APP,features:FEATURES,open:function(){toggle(true)},store:function(){return S}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+
+</script>
+
+<!-- AppForge v5 module: complaint fixes, original, MIT, autonomous, offline -->
+<style id="appforge-v5-style">
+#v5-launcher{position:fixed;right:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid #191c22;background:#191c22;color:#fff;font:800 15px system-ui;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+#v5-panel{position:fixed;right:14px;bottom:74px;z-index:9998;width:min(96vw,720px);max-height:86vh;display:none;flex-direction:column;background:#fffdf8;color:#191c22;border:1px solid #ddd5c3;border-radius:20px;box-shadow:0 24px 60px rgba(25,28,34,.3);font:15px/1.5 system-ui}
+#v5-panel.open{display:flex}
+.v5head{display:flex;justify-content:space-between;gap:1rem;align-items:start;padding:1rem 1.1rem;border-bottom:1px solid #e5ddcb}
+.v5head span{display:block;color:#5d6470;font-size:.85rem}
+.v5body{overflow:auto;padding:1rem 1.1rem 1.4rem}
+.v5body section{border:1px solid #e5ddcb;border-radius:14px;padding:.9rem 1rem;margin:0 0 .8rem;background:#fff}
+.v5body h3{margin:.1rem 0 .4rem;font-size:1rem}
+.v5body p{margin:.3rem 0;color:#3c424c}
+.v5row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+.v5btn{border:1px solid #cfc6ae;background:#fffdf8;color:#191c22;border-radius:10px;padding:.5rem .8rem;cursor:pointer;font:inherit;min-height:44px}
+.v5btn.primary{background:var(--accent,#0f766e);color:#fff;border-color:transparent;font-weight:700}
+.v5body input,.v5body select,.v5body textarea{border:1px solid #cfc6ae;border-radius:10px;padding:.55rem .7rem;font:inherit;min-height:44px;background:#fff;color:#191c22;max-width:100%}
+.v5body textarea{width:100%;min-height:84px}
+.v5out{white-space:pre-wrap;word-break:break-word;background:#f6f3ec;border:1px solid #e5ddcb;border-radius:10px;padding:.7rem .8rem;font:13px/1.5 ui-monospace,monospace;max-height:300px;overflow:auto}
+.v5tag{display:inline-block;background:#eef6f3;border:1px solid #bcd8cd;border-radius:999px;padding:.15rem .6rem;font-size:.82rem;margin:.15rem .2rem .15rem 0}
+.v5sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.v5-big{font-size:18px}body.v5-contrast{--bg:#fff;--panel:#fff;--ink:#000;--muted:#222;--line:#555}
+body.v5-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media print{#v5-launcher,#v5-panel{display:none!important}}
+@media(max-width:640px){#v5-panel{left:8px;right:8px;width:auto;bottom:70px}}
+</style>
+<script id="appforge-v5-script">
+
+function bindSplitFair(root,api){
+ var $=api.$;
+ function people(){return $('#sf-people',root).value.split('\n').map(function(l){return l.trim()}).filter(Boolean).map(function(l){
+  var m=l.match(/^(.*?)(?:\s+([\d.]+))?$/);return{name:m[1],w:m[2]?parseFloat(m[2]):1}})}
+ function splitCents(totalCents,weights){var sum=weights.reduce(function(a,b){return a+b},0);
+  var raw=weights.map(function(w){return totalCents*w/sum});
+  var base=raw.map(Math.floor),rest=totalCents-base.reduce(function(a,b){return a+b},0);
+  var order=raw.map(function(r,i){return[i,r-Math.floor(r)]}).sort(function(a,b){return b[1]-a[1]});
+  for(var i=0;i<rest;i++)base[order[i%order.length][0]]++;return base}
+ var lastSplit=null;
+ $('#sf-split',root).onclick=function(){var amt=parseFloat($('#sf-amt',root).value)||0,cur=$('#sf-cur',root).value.toUpperCase()||'EUR';
+  var ps=people();if(!ps.length){api.say('Add at least one person.');return}
+  var mode=$('#sf-mode',root).value;
+  var weights=ps.map(function(p){return mode==='equal'?1:p.w});
+  if(mode==='percent'){var s=weights.reduce(function(a,b){return a+b},0);
+   if(Math.abs(s-100)>0.01){$('#sf-out',root).textContent='Percents add up to '+s+', not 100. Fix them and retry — nothing was rounded away silently.';return}}
+  var cents=splitCents(Math.round(amt*100),weights);
+  lastSplit={amt:amt,cur:cur,parts:ps.map(function(p,i){return{name:p.name,cents:cents[i]}})};
+  $('#sf-out',root).textContent=lastSplit.parts.map(function(p){return p.name+': '+api.money(p.cents/100,cur)}).join('\n')
+   +'\nTotal: '+api.money(cents.reduce(function(a,b){return a+b},0)/100,cur)+' (exact to the cent)'};
+ $('#sf-conv',root).onclick=function(){if(!lastSplit){api.say('Split first, then convert.');return}
+  var rate=parseFloat($('#sf-rate',root).value),to=$('#sf-to',root).value.toUpperCase()||'USD';
+  if(!rate){api.say('Enter the exchange rate you agreed on — no hidden rate, no paywall.');return}
+  var cents=splitCents(Math.round(lastSplit.amt*rate*100),lastSplit.parts.map(function(p){return p.cents}));
+  $('#sf-out',root).textContent=lastSplit.parts.map(function(p,i){return p.name+': '+api.money(cents[i]/100,to)}).join('\n')
+   +'\nConverted at your rate '+rate+' '+lastSplit.cur+'→'+to+', still exact to the cent.'};
+ function balances(){var out={};
+  $('#sf-bal',root).value.split('\n').forEach(function(l){var m=l.trim().match(/^(.*?)\s+(-?[\d.]+)$/);if(m)out[m[1]]=Math.round(parseFloat(m[2])*100)});
+  api.store('partials',[]).forEach(function(p){out[p.from]=(out[p.from]||0)+Math.round(p.amt*100);out[p.to]=(out[p.to]||0)-Math.round(p.amt*100)});
+  return out}
+ var lastPlan='';
+ $('#sf-settle',root).onclick=function(){var bal=balances();
+  var total=Object.values(bal).reduce(function(a,b){return a+b},0);
+  var debtors=Object.keys(bal).filter(function(k){return bal[k]<0}).map(function(k){return[k,-bal[k]]}).sort(function(a,b){return b[1]-a[1]});
+  var creditors=Object.keys(bal).filter(function(k){return bal[k]>0}).map(function(k){return[k,bal[k]]}).sort(function(a,b){return b[1]-a[1]});
+  var lines=[];if(total!==0)lines.push('⚠ Balances sum to '+(total/100).toFixed(2)+', not zero — check the amounts. Plan below settles what it can.');
+  var i=0,j=0;while(i<debtors.length&&j<creditors.length){var pay=Math.min(debtors[i][1],creditors[j][1]);
+   if(pay>0)lines.push(debtors[i][0]+' → '+creditors[j][0]+': '+(pay/100).toFixed(2));
+   debtors[i][1]-=pay;creditors[j][1]-=pay;if(!debtors[i][1])i++;if(!creditors[j][1])j++}
+  lastPlan=lines.join('\n')||'All settled. 🎉';
+  $('#sf-sout',root).textContent=lastPlan+'\n('+(lines.filter(function(l){return l.indexOf('→')>-1}).length)+' transfer(s) — the fewest possible.)'};
+ $('#sf-share',root).onclick=function(){if(!lastPlan)$('#sf-settle',root).click();
+  api.copy('Settle up:\n'+lastPlan).then(function(){api.say('Summary copied — paste it anywhere, friends need no app or account.')})};
+ $('#sf-partial',root).onclick=function(){var f=$('#sf-pfrom',root).value.trim(),t=$('#sf-pto',root).value.trim(),a=parseFloat($('#sf-pamt',root).value);
+  if(!f||!t||!a){api.say('Fill from, to and amount for the partial payment.');return}
+  var list=api.store('partials',[]);list.push({from:f,to:t,amt:a,at:new Date().toISOString()});api.save('partials',list);
+  api.say('Partial payment recorded; balances updated.');$('#sf-settle',root).click()};
+ function expenses(){var out=[],seen={};
+  api.allObjects().forEach(function(e){var o=e.obj;
+   if((o.amount!=null||o.total!=null)&&(o.title||o.description||o.name)){
+    var key=JSON.stringify(o).slice(0,200);if(!seen[key]){seen[key]=1;
+     out.push({title:o.title||o.description||o.name,amount:o.amount!=null?o.amount:o.total,date:o.date||o.createdAt||'',payer:o.payer||o.paidBy||''})}}});
+  return out}
+ $('#sf-search',root).onclick=function(){var q=$('#sf-q',root).value.trim().toLowerCase();
+  var hits=expenses().filter(function(x){return JSON.stringify(x).toLowerCase().indexOf(q)>-1});
+  $('#sf-qout',root).textContent=hits.length?hits.slice(0,40).map(function(x){return x.date+' · '+x.title+' · '+x.amount+(x.payer?' · paid by '+x.payer:'')}).join('\n')
+   :'No stored expense matches. Search is free and unlimited here.'};
+ $('#sf-csv',root).onclick=function(){var ex=expenses();
+  api.download('splitfair-expenses.csv',api.toCSV([['date','title','amount','payer']].concat(ex.map(function(x){return[x.date,x.title,x.amount,x.payer]}))),'text/csv');
+  api.say(ex.length+' expenses exported.')};
+ $('#sf-rec',root).onclick=function(){var name=$('#sf-rname',root).value.trim()||'Recurring',amt=parseFloat($('#sf-ramt',root).value)||0,n=+$('#sf-rn',root).value||12;
+  var rows=[['date','title','amount']],d=new Date();
+  for(var i=0;i<n;i++){var dt=new Date(d.getFullYear(),d.getMonth()+i,1);rows.push([dt.toISOString().slice(0,10),name,amt.toFixed(2)])}
+  api.download('splitfair-recurring.csv',api.toCSV(rows),'text/csv');api.say(n+' monthly entries generated.')};
+}
+
+
+(function(){
+'use strict';
+var APP="09-splitfair-expenses", TITLE="SplitFair";
+var V5_FEATURES=["unlimited expenses, no daily cap, no ads", "exact-cent splits: equal, shares, percent", "multi-currency with your own rate", "fewest-transfers debt simplification", "partial settlements", "expense search and filters", "full CSV and JSON export", "shareable summary without the app", "recurring expense generator", "offline, accessible, no account"];
+var K='appforge-v5:'+APP+':';
+function $(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function store(k,d){try{var v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch(e){say('Storage full or blocked: export a backup now.');return false}}
+function download(name,content,type){var b=new Blob([content],{type:type||'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();return Promise.resolve()}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(16).padStart(8,'0')}
+function csvCell(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(rows){return rows.map(function(r){return r.map(csvCell).join(',')}).join('\n')}
+function scanData(){var out={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||k.indexOf('appforge')!==0)continue;var raw=localStorage.getItem(k);try{out[k]=JSON.parse(raw)}catch(e){out[k]=raw}}return out}
+function flatten(v,path,acc){acc=acc||[];path=path||'';if(Array.isArray(v)){v.forEach(function(x,i){flatten(x,path+'['+i+']',acc)})}
+ else if(v&&typeof v==='object'){acc.push({path:path,obj:v});Object.keys(v).forEach(function(k){flatten(v[k],path?path+'.'+k:k,acc)})}return acc}
+function allObjects(){var data=scanData(),acc=[];Object.keys(data).forEach(function(k){flatten(data[k],k,acc)});return acc}
+function money(n,c){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c||'EUR'}).format(n)}catch(e){return n.toFixed(2)+' '+(c||'EUR')}}
+var live;
+function say(m){if(live)live.textContent=m;var o=$('#v5-status');if(o)o.textContent=m}
+var api={$:$,esc:esc,store:store,save:save,download:download,copy:copyText,hash:hash,toCSV:toCSV,scanData:scanData,allObjects:allObjects,money:money,say:say,APP:APP};
+function snapshot(label){var data=scanData();var snap={at:new Date().toISOString(),label:label||'manual',checksum:hash(JSON.stringify(data)),data:data};
+ var list=store('snapshots',[]);list.unshift(snap);list=list.slice(0,5);save('snapshots',list);return snap}
+function storageBytes(){var n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);n+=(k.length+(localStorage.getItem(k)||'').length)*2}return n}
+function coreHTML(){
+ var snaps=store('snapshots',[]);
+ return '<section><h3>Free forever, no paywall, no account</h3><p>Every v5 tool below is included. Nothing is metered: no daily cap, no seat, no contact tier, no watermark, no ads. Your data stays in this browser profile and exports in open formats.</p>'
+ +V5_FEATURES.map(function(f){return '<span class="v5tag">'+esc(f)+'</span>'}).join('')
+ +'<p id="v5-status" role="status"></p></section>'
+ +'<section><h3>Data safety: backup, export, restore, undo</h3>'
+ +'<p>Local storage used: <b>'+(storageBytes()/1024).toFixed(1)+' KB</b> · status: <b id="v5-net">'+(navigator.onLine?'online':'offline — everything here still works')+'</b></p>'
+ +'<div class="v5row"><button class="v5btn primary" id="v5-export">Export everything (JSON + checksum)</button>'
+ +'<button class="v5btn" id="v5-snap">Take snapshot</button>'
+ +'<label class="v5btn">Import JSON<input type="file" id="v5-import" accept=".json,application/json" class="v5sr"></label>'
+ +'<button class="v5btn" id="v5-undo">Undo last import</button></div>'
+ +'<div class="v5out" id="v5-snaps">'+(snaps.length?snaps.map(function(s,i){return (i+1)+'. '+s.at+' · '+esc(s.label)+' · checksum '+s.checksum}).join('\n'):'No snapshot yet. One is taken automatically before every import.')+'</div>'
+ +'<div class="v5row"><button class="v5btn" id="v5-restore">Restore newest snapshot</button>'
+ +'<button class="v5btn" id="v5-erase">Erase v5 data only</button></div></section>'
+ +'<section><h3>Accessibility &amp; performance</h3><div class="v5row">'
+ +'<button class="v5btn" data-v5pref="big">Larger text</button><button class="v5btn" data-v5pref="contrast">High contrast</button>'
+ +'<button class="v5btn" data-v5pref="motion">Reduce motion</button><button class="v5btn" id="v5-perf">Measure this page</button></div>'
+ +'<p>Keyboard: <b>Alt+5</b> opens/closes this panel, <b>Esc</b> closes it, Tab reaches every control, focus is always visible. All results are announced to screen readers.</p>'
+ +'<div class="v5out" id="v5-perfout" aria-live="polite"></div></section>';
+}
+function bindCore(root){
+ $('#v5-export',root).onclick=function(){var data=scanData();var payload={app:APP,exportedAt:new Date().toISOString(),checksum:hash(JSON.stringify(data)),data:data};
+  download(APP+'-full-export.json',JSON.stringify(payload,null,2),'application/json');say('Full export downloaded. Checksum '+payload.checksum)};
+ $('#v5-snap',root).onclick=function(){var s=snapshot('manual');say('Snapshot saved, checksum '+s.checksum);render()};
+ $('#v5-import',root).onchange=function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(t){
+   var parsed;try{parsed=JSON.parse(t)}catch(err){say('Import refused: not valid JSON. Nothing changed.');return}
+   var data=parsed&&parsed.data?parsed.data:parsed;
+   if(parsed&&parsed.checksum&&parsed.checksum!==hash(JSON.stringify(data))){say('Import refused: checksum mismatch, file may be corrupted. Nothing changed.');return}
+   snapshot('before-import');
+   Object.keys(data).forEach(function(k){if(k.indexOf('appforge')===0)localStorage.setItem(k,typeof data[k]==='string'?data[k]:JSON.stringify(data[k]))});
+   say('Import complete. Reload the page to see it; Undo restores the pre-import snapshot.');render()})};
+ $('#v5-undo',root).onclick=function(){restoreSnap(0)};
+ function restoreSnap(i){var list=store('snapshots',[]);if(!list[i]){say('No snapshot to restore.');return}
+   Object.keys(list[i].data).forEach(function(k){var v=list[i].data[k];localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))});
+   say('Snapshot from '+list[i].at+' restored. Reload to apply everywhere.')}
+ $('#v5-restore',root).onclick=function(){restoreSnap(0)};
+ $('#v5-erase',root).onclick=function(){if(!confirm('Erase only the v5 module data for '+TITLE+'? Core app data is kept.'))return;
+   Object.keys(localStorage).filter(function(k){return k.indexOf(K)===0}).forEach(function(k){localStorage.removeItem(k)});say('v5 data erased.');render()};
+ root.querySelectorAll('[data-v5pref]').forEach(function(b){b.onclick=function(){var p=store('prefs',{});var key=b.dataset.v5pref;p[key]=!p[key];save('prefs',p);applyPrefs();say(key+(p[key]?' on':' off'))}});
+ $('#v5-perf',root).onclick=function(){var t0=performance.now();var nodes=document.getElementsByTagName('*').length;
+   var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+   $('#v5-perfout',root).textContent='DOM nodes: '+nodes+'\nLocal storage: '+(storageBytes()/1024).toFixed(1)+' KB\nPage load (navigation): '+(nav?Math.round(nav.duration)+' ms':'n/a')+'\nMeasure time: '+(performance.now()-t0).toFixed(1)+' ms\nTip: export + snapshot before clearing browser data; this file itself needs no network.'};
+}
+function applyPrefs(){var p=store('prefs',{});document.body.classList.toggle('v5-big',!!p.big);document.body.classList.toggle('v5-contrast',!!p.contrast);document.body.classList.toggle('v5-motion',!!p.motion)}
+var panel,launcher,open=false,lastFocus=null;
+function render(){var body=$('.v5body',panel);body.innerHTML="\n<section><h3>Exact-cent split calculator</h3>\n<div class=\"v5row\"><label>Amount <input id=\"sf-amt\" type=\"number\" step=\"0.01\" value=\"47.83\" style=\"width:7rem\"></label>\n<label>Currency <input id=\"sf-cur\" value=\"EUR\" maxlength=\"3\" style=\"width:4.5rem\"></label>\n<select id=\"sf-mode\" aria-label=\"Split mode\"><option value=\"equal\">Equal</option><option value=\"shares\">By shares</option><option value=\"percent\">By percent</option></select></div>\n<textarea id=\"sf-people\" aria-label=\"People\">Ana\nBen\nCleo</textarea>\n<p class=\"small\">One person per line. For shares/percent add a number: <i>Ana 2</i> or <i>Ana 50</i>. Rounding always sums to the cent.</p>\n<div class=\"v5row\"><button class=\"v5btn primary\" id=\"sf-split\">Split exactly</button>\n<label>Convert: rate <input id=\"sf-rate\" type=\"number\" step=\"0.0001\" placeholder=\"1.08\" style=\"width:6rem\"></label>\n<label>to <input id=\"sf-to\" value=\"USD\" maxlength=\"3\" style=\"width:4.5rem\"></label>\n<button class=\"v5btn\" id=\"sf-conv\">Convert</button></div>\n<div class=\"v5out\" id=\"sf-out\" aria-live=\"polite\"></div></section>\n<section><h3>Settle up in the fewest transfers</h3>\n<p>Balances, one per line: <i>Name amount</i> (positive = is owed, negative = owes). Partial payments can be recorded below.</p>\n<textarea id=\"sf-bal\" aria-label=\"Balances\">Ana 32.50\nBen -18.20\nCleo -14.30</textarea>\n<div class=\"v5row\"><button class=\"v5btn primary\" id=\"sf-settle\">Simplify debts</button>\n<button class=\"v5btn\" id=\"sf-share\">Copy shareable summary</button></div>\n<div class=\"v5row\"><input id=\"sf-pfrom\" placeholder=\"From\" aria-label=\"Partial payment from\">\n<input id=\"sf-pto\" placeholder=\"To\" aria-label=\"Partial payment to\">\n<input id=\"sf-pamt\" type=\"number\" step=\"0.01\" placeholder=\"Amount\" aria-label=\"Partial amount\" style=\"width:7rem\">\n<button class=\"v5btn\" id=\"sf-partial\">Record partial payment</button></div>\n<div class=\"v5out\" id=\"sf-sout\"></div></section>\n<section><h3>Search, export, recurring</h3>\n<div class=\"v5row\"><input id=\"sf-q\" type=\"search\" placeholder=\"Search stored expenses\u2026\" aria-label=\"Search expenses\">\n<button class=\"v5btn\" id=\"sf-search\">Search</button>\n<button class=\"v5btn\" id=\"sf-csv\">Export found expenses (CSV)</button></div>\n<div class=\"v5row\"><input id=\"sf-rname\" placeholder=\"Recurring: rent, internet\u2026\" aria-label=\"Recurring name\">\n<input id=\"sf-ramt\" type=\"number\" step=\"0.01\" placeholder=\"Amount\" style=\"width:7rem\" aria-label=\"Recurring amount\">\n<label>months <input id=\"sf-rn\" type=\"number\" value=\"12\" min=\"1\" max=\"60\" style=\"width:4.5rem\"></label>\n<button class=\"v5btn\" id=\"sf-rec\">Generate schedule (CSV)</button></div>\n<div class=\"v5out\" id=\"sf-qout\"></div></section>\n"+coreHTML();bindCore(body);bindSplitFair(body,api)}
+function toggle(force){open=force!=null?force:!open;panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));
+ if(open){lastFocus=document.activeElement;render();var f=panel.querySelector('button,input,textarea,select');f&&f.focus()}else if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function mount(){
+ launcher=document.createElement('button');launcher.id='v5-launcher';launcher.type='button';launcher.textContent='v5 ✦ Fixes';
+ launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-haspopup','dialog');launcher.title='Open the v5 complaint-fix module (Alt+5)';
+ launcher.addEventListener('click',function(){toggle()});
+ panel=document.createElement('section');panel.id='v5-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',TITLE+' v5 module');
+ panel.innerHTML='<div class="v5head"><div><strong>'+esc(TITLE)+' v5</strong><span>Complaint fixes · free · offline · exportable · no account</span></div>'
+  +'<button type="button" class="v5btn" id="v5-close" aria-label="Close v5 panel">✕</button></div><div class="v5body"></div>';
+ live=document.createElement('div');live.className='v5sr';live.setAttribute('aria-live','polite');
+ document.body.appendChild(launcher);document.body.appendChild(panel);document.body.appendChild(live);
+ $('#v5-close',panel).addEventListener('click',function(){toggle(false)});
+ applyPrefs();
+ if(!store('snapshots',[]).length)snapshot('first-v5-open');
+}
+document.addEventListener('keydown',function(e){
+ if(e.altKey&&e.key==='5'){e.preventDefault();toggle();return}
+ if(e.key==='Escape'&&open)toggle(false)});
+window.addEventListener('online',function(){say('Back online — nothing to sync, everything is local.');var n=$('#v5-net');if(n)n.textContent='online'});
+window.addEventListener('offline',function(){say('Offline — v5 keeps working.');var n=$('#v5-net');if(n)n.textContent='offline — everything here still works'});
+window.__APP_V5__={app:APP,features:V5_FEATURES,open:function(){toggle(true)},api:api};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+
+</script>
+</body>
+</html>

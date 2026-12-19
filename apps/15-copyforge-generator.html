@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="CopyForge — Copy templates, voices & scoring. A free, offline, single-file AppForge app.">
+<title>CopyForge — AppForge</title>
+<style>:root{--accent:#b45309}
+:root{--bg:#f6f3ec;--panel:#fffdf8;--inset:#efe9dc;--ink:#171a21;--muted:#5c6270;--line:#ddd5c4;--danger:#b42318;--ok:#12805c;--radius:14px;--shadow:0 1px 2px rgba(23,26,33,.05),0 12px 30px rgba(23,26,33,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.55}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.15;margin:.2em 0 .45em}h1{font-size:clamp(1.55rem,3vw,2.2rem)}h2{font-size:1.25rem}h3{font-size:1.02rem}
+a{color:var(--accent)}:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:99}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.8rem;padding:.55rem 1rem;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.mono{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:var(--accent);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.03em;flex:none}
+.brand strong{display:block;letter-spacing:-.02em;line-height:1.1}.brand span{color:var(--muted);font-size:.78rem}
+.top .spacer{flex:1}.pill{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:.3rem .7rem;font-size:.82rem;font-weight:650;min-height:36px}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 57px)}
+nav.side{padding:1rem .75rem;border-right:1px solid var(--line);background:#f0ebdf;position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto}
+nav.side h2{font-size:.7rem;text-transform:uppercase;letter-spacing:.11em;color:var(--muted);margin:.4rem .5rem .5rem}
+.nav-item{display:flex;width:100%;gap:.55rem;align-items:center;text-align:left;border:1px solid transparent;background:transparent;padding:.45rem .6rem;border-radius:10px;cursor:pointer;color:var(--ink);min-height:44px;font:inherit;font-size:.94rem}
+.nav-item:hover{background:var(--panel);border-color:var(--line)}.nav-item.active{background:var(--ink);color:#fff;font-weight:700}
+.nav-item .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}.nav-item.active .dot{background:#fff}
+main{padding:1.4rem;max-width:1240px;width:100%;margin:0 auto}
+.hero{background:var(--ink);color:#f7f4ec;border-radius:20px;padding:1.5rem 1.6rem;margin-bottom:1rem;box-shadow:var(--shadow);border-top:5px solid var(--accent)}
+.hero .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:800;color:color-mix(in srgb,var(--accent) 45%,#fff);margin:0 0 .35rem}
+.hero p{color:#d6d9e0;max-width:820px;margin:.2rem 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem;box-shadow:0 1px 2px rgba(23,26,33,.04);margin-bottom:1rem}
+.card.flush{padding:0;overflow:hidden}.card.flush>.pad{padding:1.05rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:.85rem .95rem}
+.stat b{font-size:1.55rem;letter-spacing:-.03em;display:block;line-height:1.1}.stat span{color:var(--muted);font-size:.82rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,#fff)}.btn.small{min-height:38px;padding:.3rem .7rem;font-size:.88rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}.small{font-size:.86rem}.tag{display:inline-flex;padding:.12rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,#fff);color:color-mix(in srgb,var(--accent) 80%,#000);font-size:.76rem;font-weight:700;border:1px solid color-mix(in srgb,var(--accent) 28%,#fff)}
+.tag.grey{background:var(--inset);color:var(--muted);border-color:var(--line)}.tag.bad{background:#fdecea;color:var(--danger);border-color:#f3c2bd}.tag.good{background:#e6f4ee;color:var(--ok);border-color:#bfe3d2}
+label{display:block;font-weight:650;font-size:.88rem;margin:.7rem 0 .3rem}
+input,select,textarea{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}input[type=checkbox],input[type=radio]{width:20px;min-height:20px;accent-color:var(--accent)}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin-bottom:1rem}.toolbar .field{flex:1;min-width:160px}.toolbar label{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+.progress{height:10px;background:var(--inset);border-radius:999px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+.bars{display:flex;align-items:end;gap:.5rem;height:130px;padding-top:.5rem}.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;justify-content:end}
+.bar i{display:block;width:100%;max-width:44px;background:var(--accent);border-radius:6px 6px 0 0;min-height:3px}.bar span{font-size:.72rem;color:var(--muted)}
+.list{display:grid;gap:.55rem}.item{display:flex;gap:.7rem;align-items:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:.65rem .8rem;text-align:left;width:100%;font:inherit;color:var(--ink)}
+button.item{cursor:pointer;min-height:44px}button.item:hover{border-color:var(--accent)}.item.active{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.avatar{width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,#fff);color:color-mix(in srgb,var(--accent) 82%,#000);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex:none;position:relative}
+.presence{width:11px;height:11px;border-radius:50%;background:#22a06b;border:2px solid #fff;position:absolute;right:-1px;bottom:-1px}.presence.away{background:#d97706}.presence.off{background:#b6bcc7}
+.msg{border:1px solid var(--line);background:#fff;border-radius:12px;padding:.7rem .85rem;margin-bottom:.55rem}.msg.me{border-color:color-mix(in srgb,var(--accent) 45%,#fff);background:color-mix(in srgb,var(--accent) 6%,#fff)}
+.msg .meta{font-size:.78rem;color:var(--muted);display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+pre{background:#14171d;color:#e8eaf0;border-radius:10px;padding:.85rem;overflow:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:var(--inset);padding:.08rem .35rem;border-radius:6px}
+.kbd{font-family:ui-monospace,monospace;background:var(--inset);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:.05rem .4rem;font-size:.82rem}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.modal-back{position:fixed;inset:0;background:rgba(20,22,28,.55);z-index:70;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal{background:var(--panel);border-radius:16px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:1.3rem;box-shadow:var(--shadow)}
+.split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:1rem;align-items:start}
+.choice{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:.8rem 1rem;min-height:52px;font:inherit;cursor:pointer;margin-bottom:.55rem}
+.choice:hover{border-color:var(--accent)}.choice.right{border-color:var(--ok);background:#e9f6f0}.choice.wrong{border-color:var(--danger);background:#fdecea}
+.notice{border:1px solid color-mix(in srgb,var(--accent) 35%,#fff);background:color-mix(in srgb,var(--accent) 7%,#fff);border-radius:12px;padding:.8rem 1rem;margin-bottom:1rem}
+.warn{border-color:#ecc9a3;background:#fdf3e3}
+details{border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem;background:#fff;margin-bottom:.6rem}summary{cursor:pointer;font-weight:700;min-height:32px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav.side{position:sticky;top:57px;height:auto;display:flex;gap:.35rem;overflow-x:auto;padding:.5rem;border-right:0;border-bottom:1px solid var(--line);z-index:25}
+nav.side h2{display:none}.nav-item{width:auto;white-space:nowrap}main{padding:1rem .8rem 2.5rem}.split{grid-template-columns:1fr}.brand span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+
+<style id="appforge-v3-style">
+.v3bar{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,720px)}
+.v3bar button,.v3panel button{min-height:44px;border:1px solid #1c1917;border-radius:999px;background:#fffdf7;color:#1c1917;padding:9px 13px;font:700 13px system-ui;box-shadow:0 8px 24px #0002;cursor:pointer}
+.v3bar button:focus-visible,.v3panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v3panel{position:fixed;inset:auto 14px 70px auto;z-index:9999;width:min(94vw,520px);max-height:78vh;overflow:auto;background:#fffdf7;color:#1c1917;border:1px solid #1c1917;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0004;font:15px/1.5 system-ui}
+.v3panel h2{margin:0 40px 8px 0;font-size:22px}.v3panel input{width:100%;min-height:44px;border:1px solid #78716c;border-radius:12px;padding:10px;margin:8px 0}
+.v3close{position:absolute;right:12px;top:12px}.v3list{display:grid;gap:7px}.v3list button{text-align:left;border-radius:12px;box-shadow:none}
+.v3check{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #e7e5e4}.v3muted{color:#57534e}
+.v3tour{outline:4px solid #f59e0b!important;outline-offset:4px!important;scroll-margin:90px}
+html.v3-large{font-size:18px}html.v3-contrast body{filter:contrast(1.18)}html.v3-motion *{transition:none!important;animation:none!important}
+@media print{.v3bar,.v3panel{display:none!important}body{background:#fff!important}}
+@media(max-width:640px){.v3bar{left:8px;right:8px;bottom:8px}.v3bar button{padding:8px 10px}.v3panel{right:8px;left:8px;width:auto;bottom:118px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="top">
+  <span class="mono" aria-hidden="true">CF</span>
+  <div class="brand"><strong>CopyForge</strong><span>Copy templates, voices & scoring</span></div>
+  <div class="spacer"></div>
+  <span class="pill" id="top-pill">Offline-ready · local data</span>
+</header>
+<div class="layout">
+  <nav class="side" id="nav" aria-label="App views"></nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const SLUG='copyforge', TITLE='CopyForge';
+
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtDate=iso=>{if(!iso)return '—';const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});};
+const fmtTime=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});};
+const money=(cents,cur='EUR')=>new Intl.NumberFormat('en-GB',{style:'currency',currency:cur}).format((Number(cents)||0)/100);
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const KEY='appforge-v2-'+SLUG;
+let S=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function loadState(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&d.__v===2){S=d;return;}}}catch(e){}S=seed();save();}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400);}
+function download(name,text,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsText(file);});}
+async function copyText(text,label='Copied to clipboard'){try{await navigator.clipboard.writeText(text);toast(label);}catch(e){toast('Copy failed — select the text manually.');}}
+function openModal(html){$('#modal-root').innerHTML='<div class="modal-back" data-act="modal-back"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';const f=$('.modal input,.modal textarea,.modal select,.modal button');if(f)f.focus();}
+function closeModal(){$('#modal-root').innerHTML='';}
+function statCard(label,value,sub=''){return '<div class="stat"><b>'+esc(value)+'</b><span>'+esc(label)+(sub?' · '+esc(sub):'')+'</span></div>';}
+function barChart(data){const max=Math.max(1,...data.map(d=>d.value));return '<div class="bars" role="img" aria-label="Bar chart: '+esc(data.map(d=>d.label+' '+d.value).join(', '))+'">'+data.map(d=>'<div class="bar"><span>'+esc(d.value)+'</span><i style="height:'+Math.max(3,Math.round(d.value/max*78))+'%"></i><span>'+esc(d.label)+'</span></div>').join('')+'</div>';}
+function hero(eyebrow,title,text){return '<section class="hero"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(title)+'</h1><p>'+esc(text)+'</p></section>';}
+function progressBar(pct){return '<div class="progress" role="progressbar" aria-valuenow="'+Math.round(pct)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>';}
+function helpHTML(parity,backend,shortcuts){
+ return hero('Help & honest limits','What works here — and what needs a backend','Everything on this page runs locally in one file, offline, with your data in this browser (localStorage key '+KEY+'). Nothing is sent anywhere unless you explicitly configure an endpoint and press a send/test button.')
+ +'<div class="card"><h2>Parity map</h2><div class="table-wrap"><table><thead><tr><th>Capability</th><th>Status in this file</th><th>Notes</th></tr></thead><tbody>'
+ +parity.map(r=>'<tr><td><strong>'+esc(r[0])+'</strong></td><td><span class="tag '+(r[1]==='Works'?'good':r[1]==='Partial'?'':'bad')+'">'+esc(r[1])+'</span></td><td>'+esc(r[2])+'</td></tr>').join('')
+ +'</tbody></table></div></div>'
+ +'<div class="card"><h2>Backend / going further</h2>'+backend+'</div>'
+ +'<div class="card"><h2>Keyboard shortcuts</h2><div class="table-wrap"><table><tbody>'
+ +[['/','Focus the search box'],['Alt + 1…9','Switch view'],['?','Open this help'],['Esc','Close dialog'],...(shortcuts||[])].map(r=>'<tr><td><span class="kbd">'+esc(r[0])+'</span></td><td>'+esc(r[1])+'</td></tr>').join('')
+ +'</tbody></table></div><p class="muted small">Free and open: MIT-licensed original code, no accounts, no tracking, no external assets. Export your data any time from Settings.</p></div>';
+}
+function dataToolsHTML(extra=''){
+ return '<div class="card"><h2>Your data</h2><p class="muted">Stored only in this browser under <code>'+KEY+'</code>. Export before clearing browser data. API keys are never stored here — they live in session storage only and vanish when the tab closes.</p><div class="row">'
+ +'<button class="btn" data-act="export-json">Export JSON</button>'
+ +'<label class="btn" style="margin:0">Import JSON<input type="file" accept="application/json,.json" data-change="import-json" hidden></label>'
+ +extra+'<button class="btn danger" data-act="reset-data">Reset to sample data</button></div></div>';
+}
+function settingsShell(inner){return hero('Settings','Make it yours','Preferences save instantly to this browser.')+inner+dataToolsHTML(window.__extraDataTools||'');}
+const COMMON_ACT={
+ 'nav':el=>{S.ui.view=el.dataset.view;save();render();window.scrollTo(0,0);},
+ 'export-json':()=>download(SLUG+'-export.json',JSON.stringify(S,null,2)),
+ 'reset-data':()=>{if(confirm('Replace all local data with the original sample data?')){S=seed();save();render();toast('Sample data restored.');}},
+ 'close-modal':()=>closeModal(),
+ 'modal-back':(el,ev)=>{if(ev.target===el)closeModal();},
+};
+const COMMON_CHG={
+ 'import-json':async el=>{const f=el.files[0];if(!f)return;try{const d=JSON.parse(await readFile(f));if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('bad');d.__v=2;d.ui=d.ui||{view:'dashboard'};S=d;save();render();toast('Import complete.');}catch(e){toast('That file is not a valid export.');}el.value='';},
+};
+function render(){
+ document.title=TITLE+' — AppForge';
+ $('#nav').innerHTML='<h2>Views</h2>'+VIEWS.map((v,i)=>'<button class="nav-item'+(S.ui.view===v.id?' active':'')+'" data-act="nav" data-view="'+v.id+'" aria-current="'+(S.ui.view===v.id)+'"><span class="dot"></span>'+esc(v.label)+'</button>').join('')
+  +'<h2 style="margin-top:1.2rem">Local-first</h2><p class="small muted" style="padding:0 .5rem">One file. Works offline.<br>Data stays in this browser.</p>';
+ $('#view').innerHTML=renderView(S.ui.view);
+ if(window.__afterRender)window.__afterRender();
+}
+function boot(){
+ loadState(); if(!S.ui)S.ui={view:'dashboard'};
+ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el)return;const fn=(window.ACT&&ACT[el.dataset.act])||COMMON_ACT[el.dataset.act];if(fn)fn(el,ev);});
+ document.addEventListener('change',ev=>{const el=ev.target.closest('[data-change]');if(!el)return;const fn=(window.CHG&&CHG[el.dataset.change])||COMMON_CHG[el.dataset.change];if(fn)fn(el,ev);});
+ document.addEventListener('input',ev=>{const el=ev.target.closest('[data-input]');if(!el)return;const fn=window.INP&&INP[el.dataset.input];if(fn)fn(el,ev);});
+ document.addEventListener('submit',ev=>{const el=ev.target.closest('[data-form]');if(!el)return;ev.preventDefault();const fn=window.FORM&&FORM[el.dataset.form];if(fn)fn(el,new FormData(el),ev);});
+ document.addEventListener('keydown',ev=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||'');
+  if(ev.key==='Escape')closeModal();
+  if(typing)return;
+  if(ev.key==='/'){const s=$('[data-search]');if(s){ev.preventDefault();s.focus();}}
+  else if(ev.key==='?'){S.ui.view='help';save();render();}
+  else if(ev.altKey&&/^[1-9]$/.test(ev.key)){const v=VIEWS[Number(ev.key)-1];if(v){S.ui.view=v.id;save();render();}}
+  else if(window.__keys)window.__keys(ev);
+ });
+ render();
+ if(window.__onBoot)window.__onBoot();
+}
+
+
+const VIEWS=[{id:'dashboard',label:'Dashboard'},{id:'templates',label:'Templates'},{id:'studio',label:'Studio'},{id:'voices',label:'Brand voices'},{id:'history',label:'History'},{id:'settings',label:'Settings'},{id:'help',label:'Help & limits'}];
+function fillTemplate(body,vars){return String(body||'').replace(/\{\{(\w+)\}\}/g,(m,k)=>vars&&vars[k]!=null&&vars[k]!==''?vars[k]:'['+k+']');}
+function templateVars(body){return [...new Set([...String(body||'').matchAll(/\{\{(\w+)\}\}/g)].map(m=>m[1]))];}
+function syllables(w){w=w.toLowerCase().replace(/[^a-z]/g,'');if(w.length<=3)return 1;return Math.max(1,(w.replace(/e$/,'').match(/[aeiouy]+/g)||[]).length);}
+function flesch(text){const words=String(text||'').trim().split(/\s+/).filter(Boolean);const sentences=Math.max(1,(String(text).match(/[.!?]+/g)||[]).length);
+ if(!words.length)return 0;const syl=words.reduce((n,w)=>n+syllables(w),0);
+ return Math.round(Math.max(0,Math.min(100,206.835-1.015*(words.length/sentences)-84.6*(syl/words.length))));}
+function keywordDensity(text,kw){if(!kw)return 0;const words=String(text||'').toLowerCase().split(/\s+/).filter(Boolean);if(!words.length)return 0;
+ const hits=String(text).toLowerCase().split(kw.toLowerCase()).length-1;return Math.round(hits/words.length*1000)/10;}
+function scoreCopy(text,opts={}){
+ const t=String(text||'');const words=t.trim().split(/\s+/).filter(Boolean);
+ const checks=[];
+ const add=(label,ok,detail)=>checks.push({label,ok,detail});
+ add('Length',words.length>=30&&words.length<=400,words.length+' words (aim 30–400 for short copy)');
+ const read=flesch(t);add('Readability',read>=55,'Flesch '+read+' (55+ reads easily)');
+ const sentences=t.split(/[.!?]+/).filter(s=>s.trim());const avg=sentences.length?words.length/sentences.length:0;
+ add('Sentence length',avg>0&&avg<=22,'avg '+avg.toFixed(1)+' words/sentence');
+ add('Has a call to action',/\b(click|buy|start|join|try|get|book|sign up|order|download|discover)\b/i.test(t),'looks for an action verb');
+ add('Specific numbers',/\d/.test(t),'numbers build credibility');
+ add('No shouting',!/[A-Z]{6,}/.test(t),'avoids ALL-CAPS runs');
+ add('No placeholder left',!/\[[a-z_]+\]/.test(t),'all {{variables}} filled');
+ if(opts.keyword){const d=keywordDensity(t,opts.keyword);add('Keyword density',d>=0.5&&d<=3.5,d+'% for “'+opts.keyword+'” (aim 0.5–3.5%)');}
+ if(opts.headline){add('Headline length',opts.headline.length>=20&&opts.headline.length<=70,opts.headline.length+' chars (aim 20–70)');}
+ const score=Math.round(checks.filter(c=>c.ok).length/checks.length*100);
+ return{score,checks,readability:read,words:words.length};
+}
+function makeVariants(text,voice){
+ const t=String(text||'').trim();if(!t)return[];
+ const first=t.split(/(?<=[.!?])\s+/)[0]||t;
+ const rest=t.slice(first.length).trim();
+ const openers={bold:'Stop scrolling. ',friendly:'Good news — ',premium:'Introducing a quieter standard. ',playful:'Plot twist: ',direct:''};
+ const closers={bold:' Act now — this will not wait.',friendly:' We would love you to try it.',premium:' Considered, crafted, ready when you are.',playful:' Your future self says thanks.',direct:' Start today.'};
+ const v=(voice&&voice.tone)||'direct';
+ return[
+  {label:'Original polish',text:t},
+  {label:'Hook-first',text:(openers[v]||'')+first.charAt(0).toLowerCase()+first.slice(1)+(rest?' '+rest:'')},
+  {label:'Benefit-led',text:first.replace(/\.$/,'')+' — so you get results without the busywork.'+(rest?' '+rest:'')},
+  {label:'Short & punchy',text:first+(closers[v]||'')},
+  {label:'Question hook',text:'What if '+first.charAt(0).toLowerCase()+first.slice(1).replace(/\.$/,'')+'? '+(rest||'Here is how.')},
+ ];
+}
+function localGenerate(tpl,vars,voice){
+ let text=fillTemplate(tpl.body,vars);
+ const tone=voice?voice.tone:'direct';
+ const sign=voice&&voice.signoff?'\n\n'+voice.signoff:'';
+ const banned=voice&&voice.banned?voice.banned.split(',').map(s=>s.trim()).filter(Boolean):[];
+ banned.forEach(b=>{text=text.replace(new RegExp(b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'[removed: '+b+']');});
+ return text+sign;
+}
+window.__CORE__={fillTemplate,templateVars,flesch,keywordDensity,scoreCopy,makeVariants,localGenerate};
+
+const TEMPLATES=[
+ ['Product description','E-commerce','Meet {{product}} — {{benefit}} without {{pain}}. Built for {{audience}}, it {{feature}} so you can {{outcome}}. Order today and feel the difference in {{timeframe}}.'],
+ ['Landing hero','Web','{{headline}} — {{product}} helps {{audience}} {{outcome}} in {{timeframe}}, no {{pain}} required. Start free today.'],
+ ['Email subject lines','Email','{{benefit}} in {{timeframe}} (no {{pain}})\n{{audience}}: your {{product}} checklist inside\nWe fixed {{pain}} — here is how'],
+ ['Cold outreach email','Email','Hi {{name}}, noticed {{observation}}. Teams like yours use {{product}} to {{outcome}}. Open to a 15-minute look this week? — {{sender}}'],
+ ['Welcome email','Email','Welcome to {{product}}, {{name}}. Your first win: {{first_step}}. It takes two minutes and unlocks {{benefit}}. Questions? Just reply.'],
+ ['Abandoned cart','E-commerce','Still thinking about {{product}}? It {{benefit}} and ships free over {{threshold}}. Your cart is saved — complete your order before {{deadline}}.'],
+ ['Instagram caption','Social','{{hook}} That is why we built {{product}}: {{benefit}}, minus the {{pain}}. Link in bio to try it. #{{hashtag}}'],
+ ['LinkedIn post','Social','Most {{audience}} lose hours to {{pain}}. We changed one thing: {{insight}}. Result: {{outcome}}. Here is the playbook we used.'],
+ ['TikTok hook script','Social','POV: you finally stop {{pain}}. Watch: {{product}} does {{feature}} in {{timeframe}}. Follow for part two.'],
+ ['Ad headline set','Ads','{{product}}: {{benefit}} Fast\nStop {{pain}} Today\n{{audience}} Love {{product}} — Try Free'],
+ ['Google ad description','Ads','{{product}} helps {{audience}} {{outcome}}. {{feature}}. No {{pain}}. Start your free trial today.'],
+ ['Blog intro','SEO','If you have ever struggled with {{pain}}, this guide is for you. We break down {{topic}} step by step, with examples from {{audience}} who achieved {{outcome}}.'],
+ ['Meta description','SEO','Learn how {{product}} helps {{audience}} {{outcome}} without {{pain}}. Practical steps, examples and a free checklist.'],
+ ['Press release','PR','{{city}} — {{company}} today announced {{product}}, designed to help {{audience}} {{outcome}}. “{{quote}},” said {{spokesperson}}. Available {{date}}.'],
+ ['Testimonial request','Email','Hi {{name}}, glad {{product}} helped you {{outcome}}. Would you share two sentences we can quote? It helps other {{audience}} decide.'],
+ ['Pricing page blurb','Web','Simple pricing for {{audience}}. Every plan includes {{feature}}. Start free, upgrade when {{outcome}} matters more than {{price}} a month.'],
+ ['FAQ answer','Web','How does {{product}} handle {{concern}}? Short answer: {{answer}}. In practice, {{audience}} see {{outcome}} within {{timeframe}}.'],
+ ['Push notification','Mobile','{{name}}, your {{product}} streak is at risk. Two minutes now keeps {{benefit}} going. Tap to continue.'],
+ ['YouTube description','Social','In this video: how {{audience}} can {{outcome}} without {{pain}}. Chapters, links and the free {{lead_magnet}} are below.'],
+ ['Sales one-pager','Sales','Problem: {{pain}}. Solution: {{product}} — {{feature}}. Proof: {{proof}}. Next step: book a demo and see {{outcome}} in {{timeframe}}.'],
+];
+function seed(){
+ return{__v:2,ui:{view:'dashboard',q:'',cat:'all',sort:'name',activeTemplate:null,activeVoice:null},
+  templates:TEMPLATES.map((t,i)=>({id:'tpl'+i,title:t[0],category:t[1],body:t[2],fav:i<3,uses:[14,11,9,6,8,4,7,5,3,6,4,9,8,2,3,5,4,2,3,4][i]})),
+  voices:[
+   {id:'v1',name:'House voice',tone:'friendly',audience:'busy founders',signoff:'— The team',banned:'synergy, leverage, game-changer'},
+   {id:'v2',name:'Bold launch',tone:'bold',audience:'early adopters',signoff:'',banned:'maybe, hopefully'},
+   {id:'v3',name:'Premium calm',tone:'premium',audience:'design-conscious buyers',signoff:'Considered by us, made for you.',banned:'cheap, deal, hurry'},
+  ],
+  history:[
+   {id:uid('h'),title:'Landing hero — notes app',template:'Landing hero',text:'Notes that organise themselves — Notely helps busy founders capture ideas in seconds, no folders required. Start free today.',score:86,fav:true,at:new Date().toISOString()},
+   {id:uid('h'),title:'Welcome email — beta',template:'Welcome email',text:'Welcome to Notely, Alex. Your first win: capture one idea. It takes two minutes and unlocks instant search. Questions? Just reply.',score:78,fav:false,at:new Date().toISOString()},
+  ],
+  draft:{vars:{},output:'',variants:[],keyword:'',headline:''},
+  settings:{endpoint:'https://api.openai.com/v1',model:'gpt-4o-mini',temperature:0.8}};
+}
+function activeTemplate(){return S.templates.find(t=>t.id===S.ui.activeTemplate)||S.templates[0];}
+function activeVoice(){return S.voices.find(v=>v.id===S.ui.activeVoice)||S.voices[0];}
+function scorePanel(text){
+ if(!text)return '';
+ const r=scoreCopy(text,{keyword:S.draft.keyword,headline:S.draft.headline});
+ return '<div class="card"><h2>Quality score: '+r.score+'/100</h2>'+progressBar(r.score)
+ +'<p class="small muted">'+r.words+' words · Flesch readability '+r.readability+(S.draft.keyword?' · keyword “'+esc(S.draft.keyword)+'” density '+keywordDensity(text,S.draft.keyword)+'%':'')+'</p>'
+ +'<div class="table-wrap"><table><tbody>'+r.checks.map(c=>'<tr><td>'+(c.ok?'<span class="tag good">Pass</span>':'<span class="tag bad">Fix</span>')+'</td><td><strong>'+esc(c.label)+'</strong></td><td class="muted">'+esc(c.detail)+'</td></tr>').join('')+'</tbody></table></div></div>';
+}
+function renderView(v){
+ if(v==='dashboard'){
+  const avg=S.history.length?Math.round(S.history.reduce((n,h)=>n+h.score,0)/S.history.length):0;
+  return hero('CopyForge','Marketing copy, forged locally','20 templates, brand voices, variants and honest scoring. Optional AI endpoint — never required, never faked.')
+  +'<div class="stats">'+statCard('Templates',S.templates.length)+statCard('Brand voices',S.voices.length)+statCard('Pieces generated',S.history.length)+statCard('Average score',avg+'/100')+statCard('Favourites',S.history.filter(h=>h.fav).length+S.templates.filter(t=>t.fav).length)+'</div>'
+  +'<div class="grid2"><div class="card"><h2>Most used templates</h2><div class="list">'
+  +S.templates.slice().sort((a,b)=>b.uses-a.uses).slice(0,5).map(t=>'<button class="item" data-act="open-template" data-id="'+t.id+'"><span class="grow"><strong>'+esc(t.title)+'</strong><br><span class="small muted">'+esc(t.category)+' · used '+t.uses+'×</span></span></button>').join('')
+  +'</div></div><div class="card"><h2>Recent generations</h2>'+(S.history.length?'<div class="list">'+S.history.slice(0,5).map(h=>'<div class="item"><div class="grow"><strong>'+esc(h.title)+'</strong><div class="small muted">Score '+h.score+' · '+fmtTime(h.at)+'</div></div><button class="btn small" data-act="copy-history" data-id="'+h.id+'">Copy</button></div>').join('')+'</div>':'<p class="muted">Nothing yet — open the Studio.</p>')
+  +'<button class="btn primary" style="margin-top:.8rem" data-act="nav" data-view="studio">Open Studio</button></div></div>';
+ }
+ if(v==='templates'){
+  const cats=['all',...new Set(S.templates.map(t=>t.category))];
+  let list=S.templates.filter(t=>(S.ui.cat==='all'||t.category===S.ui.cat)&&(t.title+' '+t.category+' '+t.body).toLowerCase().includes(S.ui.q.toLowerCase()));
+  list=list.slice().sort((a,b)=>S.ui.sort==='uses'?b.uses-a.uses:a.title.localeCompare(b.title));
+  return hero('Templates','Start from proven structures','Every template uses {{variables}} you fill in the Studio. Edit, duplicate or write your own.')
+  +'<div class="toolbar"><div class="field"><label for="tq">Search</label><input id="tq" data-search data-input="q" value="'+esc(S.ui.q)+'" placeholder="Search templates…  ( / )"></div>'
+  +'<div class="field"><label for="tcat">Category</label><select id="tcat" data-change="cat">'+cats.map(c=>'<option value="'+esc(c)+'"'+(S.ui.cat===c?' selected':'')+'>'+(c==='all'?'All categories':esc(c))+'</option>').join('')+'</select></div>'
+  +'<div class="field"><label for="tsort">Sort</label><select id="tsort" data-change="sort"><option value="name"'+(S.ui.sort==='name'?' selected':'')+'>Name</option><option value="uses"'+(S.ui.sort==='uses'?' selected':'')+'>Most used</option></select></div></div>'
+  +'<div class="grid">'+list.map(t=>'<div class="card" style="margin:0"><div class="row between"><h3>'+esc(t.title)+'</h3><button class="btn small" data-act="fav-template" data-id="'+t.id+'">'+(t.fav?'★':'☆')+'</button></div>'
+   +'<span class="tag">'+esc(t.category)+'</span> <span class="small muted">'+templateVars(t.body).length+' variables · used '+t.uses+'×</span><pre style="white-space:pre-wrap">'+esc(t.body)+'</pre>'
+   +'<div class="row"><button class="btn primary small" data-act="open-template" data-id="'+t.id+'">Use</button><button class="btn small" data-act="edit-template" data-id="'+t.id+'">Edit</button><button class="btn small" data-act="dup-template" data-id="'+t.id+'">Duplicate</button><button class="btn danger small" data-act="del-template" data-id="'+t.id+'">Delete</button></div></div>').join('')+'</div>'
+  +'<div class="card" style="margin-top:1rem"><h2>New template</h2><form data-form="new-template"><label for="nt-t">Title</label><input id="nt-t" name="title" required>'
+  +'<label for="nt-c">Category</label><input id="nt-c" name="category" value="Custom"><label for="nt-b">Body with {{variables}}</label><textarea id="nt-b" name="body" required placeholder="Hi {{name}}, {{product}} helps you {{outcome}}."></textarea>'
+  +'<button class="btn primary" style="margin-top:.7rem" type="submit">Save template</button></form></div>';
+ }
+ if(v==='studio'){
+  const tpl=activeTemplate(),voice=activeVoice(),vars=templateVars(tpl.body);
+  const keySet=!!sessionStorage.getItem('copyforge-key');
+  return hero('Studio',tpl.title,'Fill the variables, pick a voice, generate — then score and spin variants.')
+  +'<div class="split"><div class="card"><h2>Inputs</h2><form data-form="generate">'
+  +'<label for="st-tpl">Template</label><select id="st-tpl" data-change="pick-template">'+S.templates.map(t=>'<option value="'+t.id+'"'+(t.id===tpl.id?' selected':'')+'>'+esc(t.title)+' ('+esc(t.category)+')</option>').join('')+'</select>'
+  +'<label for="st-voice">Brand voice</label><select id="st-voice" data-change="pick-voice">'+S.voices.map(x=>'<option value="'+x.id+'"'+(voice&&x.id===voice.id?' selected':'')+'>'+esc(x.name)+' · '+esc(x.tone)+'</option>').join('')+'</select>'
+  +vars.map(k=>'<label for="var-'+k+'">{{'+k+'}}</label><input id="var-'+k+'" name="var_'+k+'" value="'+esc(S.draft.vars[k]||'')+'" placeholder="'+k.replace(/_/g,' ')+'">').join('')
+  +'<label for="st-kw">SEO keyword (optional)</label><input id="st-kw" name="keyword" value="'+esc(S.draft.keyword)+'" placeholder="e.g. notes app">'
+  +'<label for="st-hl">Headline to check (optional)</label><input id="st-hl" name="headline" value="'+esc(S.draft.headline)+'">'
+  +'<div class="row" style="margin-top:1rem"><button class="btn primary" type="submit">Generate locally</button>'
+  +'<button class="btn" type="button" data-act="generate-ai" '+(keySet?'':'disabled title="Add an endpoint key in Settings"')+'>Generate with AI endpoint</button></div>'
+  +'<p class="small muted">'+(keySet?'AI endpoint configured ('+esc(S.settings.model)+').':'No AI key this session — local generation only. Add one in Settings if you want model-written copy.')+'</p></form></div>'
+  +'<div><div class="card"><h2>Output</h2>'
+  +(S.draft.output?'<textarea id="output" rows="7" aria-label="Generated copy">'+esc(S.draft.output)+'</textarea><div class="row" style="margin-top:.7rem"><button class="btn" data-act="copy-output">Copy</button><button class="btn" data-act="save-history">Save to history</button><button class="btn" data-act="make-variants">Make 5 variants</button><button class="btn" data-act="download-output">Download .txt</button></div>'
+    :'<p class="muted">Your generated copy will appear here. Try the seeded example: product = Notely, audience = busy founders, outcome = capture ideas in seconds.</p>')
+  +'</div>'+scorePanel(S.draft.output)
+  +(S.draft.variants.length?'<div class="card"><h2>Variants</h2>'+S.draft.variants.map((x,i)=>{const r=scoreCopy(x.text);return '<div class="item" style="align-items:start;margin-bottom:.55rem"><div class="grow"><strong>'+esc(x.label)+'</strong> <span class="tag">score '+r.score+'</span><p style="margin:.35rem 0">'+esc(x.text)+'</p></div><button class="btn small" data-act="use-variant" data-i="'+i+'">Use</button></div>';}).join('')+'</div>':'')
+  +'</div></div>';
+ }
+ if(v==='voices'){
+  return hero('Brand voices','Sound like you, every time','Tone shapes variants; banned words are stripped from local generation; sign-offs are appended.')
+  +'<div class="grid">'+S.voices.map(x=>'<div class="card" style="margin:0"><h3>'+esc(x.name)+'</h3><span class="tag">'+esc(x.tone)+'</span><p class="small muted">Audience: '+esc(x.audience)+'<br>Banned: '+esc(x.banned||'—')+'<br>Sign-off: '+esc(x.signoff||'—')+'</p>'
+   +'<div class="row"><button class="btn small" data-act="pick-voice-btn" data-id="'+x.id+'">Use in Studio</button><button class="btn danger small" data-act="del-voice" data-id="'+x.id+'">Delete</button></div></div>').join('')+'</div>'
+  +'<div class="card" style="margin-top:1rem"><h2>New voice</h2><form data-form="new-voice"><label for="nv-n">Name</label><input id="nv-n" name="name" required>'
+  +'<label for="nv-t">Tone</label><select id="nv-t" name="tone"><option>friendly</option><option>bold</option><option>premium</option><option>playful</option><option>direct</option></select>'
+  +'<label for="nv-a">Audience</label><input id="nv-a" name="audience"><label for="nv-s">Sign-off</label><input id="nv-s" name="signoff">'
+  +'<label for="nv-b">Banned words (comma separated)</label><input id="nv-b" name="banned" placeholder="synergy, leverage">'
+  +'<button class="btn primary" style="margin-top:.7rem" type="submit">Save voice</button></form></div>';
+ }
+ if(v==='history'){
+  let list=S.history.filter(h=>(h.title+' '+h.text).toLowerCase().includes(S.ui.q.toLowerCase()));
+  if(S.ui.sort==='score')list=list.slice().sort((a,b)=>b.score-a.score);
+  return hero('History','Everything you forged','Favourite, copy, export or delete. Stored locally only.')
+  +'<div class="toolbar"><div class="field"><label for="hq">Search history</label><input id="hq" data-search data-input="q" value="'+esc(S.ui.q)+'" placeholder="Search…"></div>'
+  +'<div class="field"><label for="hsort">Sort</label><select id="hsort" data-change="sort"><option value="recent"'+(S.ui.sort!=='score'?' selected':'')+'>Most recent</option><option value="score"'+(S.ui.sort==='score'?' selected':'')+'>Best score</option></select></div>'
+  +'<button class="btn" data-act="export-history-csv">Export CSV</button><button class="btn" data-act="export-history-md">Export Markdown</button></div>'
+  +'<div class="card">'+(list.length?list.map(h=>'<div class="item" style="align-items:start;margin-bottom:.55rem"><div class="grow"><strong>'+esc(h.title)+'</strong> <span class="tag">score '+h.score+'</span> <span class="small muted">'+fmtTime(h.at)+'</span><p style="margin:.35rem 0">'+esc(h.text)+'</p></div>'
+    +'<div class="row"><button class="btn small" data-act="fav-history" data-id="'+h.id+'">'+(h.fav?'★':'☆')+'</button><button class="btn small" data-act="copy-history" data-id="'+h.id+'">Copy</button><button class="btn danger small" data-act="del-history" data-id="'+h.id+'">Delete</button></div></div>').join(''):'<p class="muted">No matches.</p>')+'</div>';
+ }
+ if(v==='settings'){
+  const keySet=!!sessionStorage.getItem('copyforge-key');
+  return settingsShell('<div class="card"><h2>Optional AI endpoint</h2><p class="muted">OpenAI-compatible <code>/chat/completions</code>. Key stays in session storage only. Without it, local generation still works fully.</p>'
+  +'<form data-form="ai-settings"><label for="ai-ep">Endpoint</label><input id="ai-ep" name="endpoint" value="'+esc(S.settings.endpoint)+'">'
+  +'<label for="ai-m">Model</label><input id="ai-m" name="model" value="'+esc(S.settings.model)+'">'
+  +'<label for="ai-k">API key (session only)'+(keySet?' — set':'')+'</label><input id="ai-k" name="key" type="password" autocomplete="off" placeholder="'+(keySet?'••••••••':'sk-…')+'">'
+  +'<label for="ai-t">Temperature ('+S.settings.temperature+')</label><input id="ai-t" name="temperature" type="range" min="0" max="2" step="0.05" value="'+S.settings.temperature+'">'
+  +'<div class="row" style="margin-top:.8rem"><button class="btn primary" type="submit">Save</button><button class="btn danger" type="button" data-act="clear-key">Forget key</button></div></form></div>');
+ }
+ return helpHTML([
+  ['Templates & variables','Works','20 seeded templates, full CRUD, duplicate, favourites.'],
+  ['Brand voices','Works','Tone, audience, sign-off, banned-word stripping.'],
+  ['Variants & scoring','Works','5 deterministic variants; readability, CTA, SEO density checks.'],
+  ['AI generation','Works with your key','Any OpenAI-compatible endpoint; failures are reported, never faked.'],
+  ['Plagiarism / fact-check','Needs backend','Requires external corpora and search APIs.'],
+  ['Team collaboration','Needs backend','Accounts, sharing and approvals need a server.'],
+ ],'<p>Hosted version: add accounts, a template marketplace, brand-voice training on approved copy, and server-side generation so keys are never in the browser.</p>');
+}
+function collectVars(form){const fd=new FormData(form);const vars={};templateVars(activeTemplate().body).forEach(k=>vars[k]=String(fd.get('var_'+k)||''));S.draft.vars=vars;S.draft.keyword=String(fd.get('keyword')||'');S.draft.headline=String(fd.get('headline')||'');return vars;}
+const ACT={
+ 'open-template':el=>{S.ui.activeTemplate=el.dataset.id;S.ui.view='studio';save();render();},
+ 'fav-template':el=>{const t=S.templates.find(x=>x.id===el.dataset.id);t.fav=!t.fav;save();render();},
+ 'dup-template':el=>{const t=S.templates.find(x=>x.id===el.dataset.id);S.templates.unshift({...clone(t),id:uid('tpl'),title:t.title+' copy',uses:0});save();render();},
+ 'del-template':el=>{if(confirm('Delete this template?')){S.templates=S.templates.filter(x=>x.id!==el.dataset.id);save();render();}},
+ 'edit-template':el=>{const t=S.templates.find(x=>x.id===el.dataset.id);
+   openModal('<h2>Edit template</h2><form data-form="edit-template"><input type="hidden" name="id" value="'+t.id+'"><label for="et-t">Title</label><input id="et-t" name="title" value="'+esc(t.title)+'"><label for="et-c">Category</label><input id="et-c" name="category" value="'+esc(t.category)+'"><label for="et-b">Body</label><textarea id="et-b" name="body" rows="6">'+esc(t.body)+'</textarea><div class="row" style="margin-top:.8rem"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" data-act="close-modal">Cancel</button></div></form>');},
+ 'pick-voice-btn':el=>{S.ui.activeVoice=el.dataset.id;S.ui.view='studio';save();render();},
+ 'del-voice':el=>{S.voices=S.voices.filter(x=>x.id!==el.dataset.id);save();render();},
+ 'copy-output':()=>copyText($('#output').value),
+ 'download-output':()=>download('copyforge-output.txt',$('#output').value,'text/plain'),
+ 'save-history':()=>{const text=$('#output').value;S.history.unshift({id:uid('h'),title:activeTemplate().title+' — '+(S.draft.vars.product||S.draft.vars.topic||'draft'),template:activeTemplate().title,text,score:scoreCopy(text,{keyword:S.draft.keyword}).score,fav:false,at:new Date().toISOString()});save();toast('Saved to history.');},
+ 'make-variants':()=>{S.draft.output=$('#output').value;S.draft.variants=makeVariants(S.draft.output,activeVoice());save();render();},
+ 'use-variant':el=>{S.draft.output=S.draft.variants[Number(el.dataset.i)].text;S.draft.variants=[];save();render();},
+ 'generate-ai':async()=>{const form=document.querySelector('[data-form="generate"]');const vars=collectVars(form);
+   const tpl=activeTemplate(),voice=activeVoice();const key=sessionStorage.getItem('copyforge-key');
+   S.draft.output='Generating via '+S.settings.model+'…';render();
+   try{const res=await fetch(S.settings.endpoint.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+     body:JSON.stringify({model:S.settings.model,temperature:S.settings.temperature,messages:[
+      {role:'system',content:'You are a senior copywriter. Tone: '+(voice?voice.tone:'direct')+'. Audience: '+(voice?voice.audience:'general')+'. Avoid: '+(voice?voice.banned:'')+'. Return only the copy.'},
+      {role:'user',content:'Template: '+tpl.title+'\nStructure: '+tpl.body+'\nValues: '+JSON.stringify(vars)}]})});
+    if(!res.ok)throw new Error('HTTP '+res.status+': '+(await res.text()).slice(0,200));
+    const j=await res.json();S.draft.output=j.choices[0].message.content.trim();tpl.uses++;
+   }catch(e){S.draft.output='AI generation failed: '+e.message+'\n\nLocal generation still works — press “Generate locally”.';}
+   save();render();},
+ 'copy-history':el=>copyText(S.history.find(h=>h.id===el.dataset.id).text),
+ 'fav-history':el=>{const h=S.history.find(x=>x.id===el.dataset.id);h.fav=!h.fav;save();render();},
+ 'del-history':el=>{S.history=S.history.filter(x=>x.id!==el.dataset.id);save();render();},
+ 'export-history-csv':()=>download('copyforge-history.csv','title,template,score,at,text\n'+S.history.map(h=>[h.title,h.template,h.score,h.at,'"'+h.text.replace(/"/g,'""')+'"'].join(',')).join('\n'),'text/csv'),
+ 'export-history-md':()=>download('copyforge-history.md',S.history.map(h=>'## '+h.title+' (score '+h.score+')\n\n'+h.text).join('\n\n'),'text/markdown'),
+ 'clear-key':()=>{sessionStorage.removeItem('copyforge-key');render();toast('Key forgotten.');},
+};
+const INP={'q':el=>{S.ui.q=el.value;const pos=el.selectionStart;render();const n=$('[data-search]');if(n){n.focus();n.setSelectionRange(pos,pos);}}};
+const CHG={
+ 'cat':el=>{S.ui.cat=el.value;save();render();},
+ 'sort':el=>{S.ui.sort=el.value;save();render();},
+ 'pick-template':el=>{S.ui.activeTemplate=el.value;save();render();},
+ 'pick-voice':el=>{S.ui.activeVoice=el.value;save();render();},
+};
+const FORM={
+ 'generate':el=>{const vars=collectVars(el);const tpl=activeTemplate();S.draft.output=localGenerate(tpl,vars,activeVoice());S.draft.variants=[];tpl.uses++;save();render();},
+ 'new-template':(el,fd)=>{S.templates.unshift({id:uid('tpl'),title:String(fd.get('title')),category:String(fd.get('category'))||'Custom',body:String(fd.get('body')),fav:false,uses:0});save();render();toast('Template saved.');},
+ 'edit-template':(el,fd)=>{const t=S.templates.find(x=>x.id===fd.get('id'));t.title=String(fd.get('title'));t.category=String(fd.get('category'));t.body=String(fd.get('body'));save();closeModal();render();},
+ 'new-voice':(el,fd)=>{S.voices.unshift({id:uid('v'),name:String(fd.get('name')),tone:String(fd.get('tone')),audience:String(fd.get('audience')),signoff:String(fd.get('signoff')),banned:String(fd.get('banned'))});save();render();toast('Voice saved.');},
+ 'ai-settings':(el,fd)=>{S.settings.endpoint=String(fd.get('endpoint')).trim();S.settings.model=String(fd.get('model')).trim();S.settings.temperature=Number(fd.get('temperature'));const k=String(fd.get('key')).trim();if(k)sessionStorage.setItem('copyforge-key',k);save();render();toast('Saved. Key is session-only.');},
+};
+
+window.__APP_TEST__={slug:SLUG,features:['templates-categories', 'brand-voices', 'variables', 'variants', 'scoring-readability-seo', 'history-favorites', 'optional-ai-endpoint', 'local-generator', 'export-txt-md-csv-json', 'search-filter-sort', 'settings'],core:window.__CORE__||{}};
+boot();
+</script>
+
+<script id="appforge-v3-script">
+(()=>{const APP="15-copyforge-generator",PARITY=["Template gallery", "Brand voice", "Variables", "Variants", "Quality scoring", "History favourites"],K='appforge-v3:'+APP+':';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},set(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+let panel;
+function close(){panel?.remove();panel=null}
+function show(title,html){close();panel=document.createElement('section');panel.className='v3panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title);panel.innerHTML=`<button class="v3close" aria-label="Close">×</button><h2>${title}</h2>${html}`;document.body.append(panel);panel.querySelector('.v3close').onclick=close;panel.querySelector('input,button:not(.v3close)')?.focus()}
+function log(action){const a=store.get('activity',[]);a.unshift({at:new Date().toISOString(),action});store.set('activity',a.slice(0,100))}
+function snapshot(label){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(K+'snap'))data[k]=localStorage.getItem(k)}const snaps=store.get('snapshots',[]);snaps.unshift({label,at:new Date().toISOString(),data});store.set('snapshots',snaps.slice(0,10));log('Snapshot '+label);alert('Snapshot saved. Restore from Parity → Snapshots.')}
+function restore(i){const s=store.get('snapshots',[])[i];if(!s||!confirm('Restore snapshot from '+s.at+'? Current local data will be replaced.'))return;const keep=localStorage.getItem(K+'snapshots');Object.keys(localStorage).forEach(k=>{if(!k.startsWith(K))localStorage.removeItem(k)});Object.entries(s.data).forEach(([k,v])=>localStorage.setItem(k,v));if(keep)localStorage.setItem(K+'snapshots',keep);location.reload()}
+function commands(){const q=prompt('Command palette — type part of a button or heading');if(q===null)return;const items=$$('button,a,h1,h2,h3').filter(e=>e.offsetParent&&e.textContent.trim().toLowerCase().includes(q.toLowerCase())).slice(0,30);show('Command palette',items.length?'<div class="v3list">'+items.map((e,i)=>`<button data-i="${i}">${e.textContent.trim().slice(0,100)}</button>`).join('')+'</div>':'<p>No matching visible command.</p>');panel?.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();const e=items[+b.dataset.i];e.scrollIntoView({behavior:'smooth',block:'center'});if(e.matches('button,a'))e.click()})}
+function tour(){const secs=$$('main section,main article,main .card,section').filter(e=>e.offsetParent).slice(0,8);if(!secs.length)return alert('No sections found.');let i=0;const step=()=>{secs.forEach(e=>e.classList.remove('v3tour'));if(i>=secs.length)return close();const e=secs[i];e.classList.add('v3tour');e.scrollIntoView({behavior:'smooth',block:'center'});show('Guided tour '+(i+1)+'/'+secs.length,`<p>${(e.querySelector('h1,h2,h3')?.textContent||'Workspace section').trim()}</p><button id="v3next">${i===secs.length-1?'Finish':'Next'}</button>`);$('#v3next').onclick=()=>{i++;step()}};step()}
+function parity(){const done=store.get('parity',{}),snaps=store.get('snapshots',[]),acts=store.get('activity',[]);
+show('Exact workflow parity',`<p class="v3muted">Original implementation. Check each screen/flow after testing it. Hosted-only layers remain documented in the suite parity guide.</p>`+PARITY.map((x,i)=>`<label class="v3check"><input type="checkbox" data-p="${i}" ${done[i]?'checked':''}> ${x}</label>`).join('')+`<h3>Snapshots</h3><div class="v3list">${snaps.map((s,i)=>`<button data-r="${i}">Restore ${new Date(s.at).toLocaleString()} — ${s.label}</button>`).join('')||'<span class="v3muted">None yet</span>'}</div><h3>Recent activity</h3><ul>${acts.slice(0,8).map(a=>`<li>${new Date(a.at).toLocaleTimeString()} — ${a.action}</li>`).join('')||'<li>No activity yet</li>'}</ul>`);
+panel.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{done[c.dataset.p]=c.checked;store.set('parity',done);log('Parity '+(c.checked?'checked ':'unchecked ')+PARITY[c.dataset.p])});
+panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restore(+b.dataset.r))}
+function access(){show('Accessibility & display',`<div class="v3list"><button data-a="large">Toggle larger text</button><button data-a="contrast">Toggle higher contrast</button><button data-a="motion">Toggle reduced motion</button><button data-a="print">Print / save PDF</button></div><p class="v3muted">Shortcuts: Ctrl/Cmd+K command palette · Ctrl/Cmd+Shift+S snapshot · ? this help</p>`);
+panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='print')return print();document.documentElement.classList.toggle('v3-'+b.dataset.a);store.set('display',document.documentElement.className);log('Display '+b.dataset.a)})}
+function backup(){const blob=new Blob([JSON.stringify({app:APP,exportedAt:new Date().toISOString(),localStorage:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP+'-backup.json';a.click();URL.revokeObjectURL(a.href);log('Backup exported')}
+const bar=document.createElement('nav');bar.className='v3bar';bar.setAttribute('aria-label','AppForge v3 tools');
+[['Tour',tour],['⌘K Commands',commands],['Parity',parity],['Snapshot',()=>snapshot('manual')],['Backup',backup],['Access',access]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b)});
+document.body.append(bar);
+const saved=store.get('display','');['v3-large','v3-contrast','v3-motion'].forEach(c=>{if(saved.includes(c))document.documentElement.classList.add(c)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commands()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshot('shortcut')}if(e.key==='?'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))access();if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.v3bar,.v3panel'))log(b.textContent.trim().slice(0,80)||'Button')},true);
+window.AppForgeV3={app:APP,parity:PARITY,snapshot,commands,tour,backup};
+})();
+</script>
+<style id="appforge-v4-style">
+/* AppForge v4 Pro module — warm paper, existing accent, 44px targets */
+.v4-fab{position:fixed;left:14px;bottom:14px;z-index:9997;min-height:48px;padding:.6rem 1rem;border-radius:999px;border:1px solid var(--ink);background:var(--accent);color:#fff;font:700 .9rem system-ui;box-shadow:0 10px 26px rgba(23,26,33,.25);cursor:pointer}
+.v4-fab:hover{filter:brightness(1.08)}
+.v4-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v4-hero{background:var(--ink);color:#f7f4ec;border-radius:20px;padding:1.3rem 1.5rem;margin-bottom:1rem;border-top:5px solid var(--accent);box-shadow:var(--shadow)}
+.v4-hero h1{margin:.1rem 0 .3rem}.v4-hero p{color:#d6d9e0;margin:.2rem 0;max-width:860px}
+.v4-eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:800;color:color-mix(in srgb,var(--accent) 45%,#fff);margin:0}
+.v4-tabs{display:flex;gap:.45rem;flex-wrap:wrap;margin:0 0 1rem}
+.v4-tab{min-height:44px;padding:.5rem .95rem;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+.v4-tab:hover{border-color:var(--accent)}
+.v4-tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.v4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.v4-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:1rem}
+.v4-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.05rem 1.15rem;box-shadow:var(--shadow);min-width:0}
+.v4-card h2{margin-top:0}.v4-card h3{margin:.9rem 0 .35rem}
+.v4-row{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+.v4-row.between{justify-content:space-between}
+.v4-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
+.v4-btn:hover{border-color:var(--accent)}
+.v4-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.v4-btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.v4-btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,#fff)}
+.v4-btn[disabled]{opacity:.5;cursor:not-allowed}
+.v4-in,.v4-sel,.v4-ta{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.v4-ta{min-height:96px;resize:vertical}
+.v4-lab{display:block;font-weight:650;font-size:.88rem;margin:.65rem 0 .25rem}
+.v4-muted{color:var(--muted)}.v4-small{font-size:.86rem}
+.v4-tag{display:inline-flex;padding:.14rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,#fff);color:color-mix(in srgb,var(--accent) 82%,#000);font-size:.76rem;font-weight:700;border:1px solid color-mix(in srgb,var(--accent) 28%,#fff)}
+.v4-tag.grey{background:var(--inset);color:var(--muted);border-color:var(--line)}
+.v4-tag.bad{background:#fdecea;color:var(--danger);border-color:#f3c2bd}
+.v4-tag.good{background:#e6f4ee;color:var(--ok);border-color:#bfe3d2}
+.v4-list{display:grid;gap:.55rem;margin:.6rem 0}
+.v4-item{border:1px solid var(--line);background:#fff;border-radius:12px;padding:.7rem .85rem;min-width:0;overflow-wrap:anywhere}
+.v4-item.active{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.v4-bar{height:12px;border-radius:999px;background:var(--inset);overflow:hidden;border:1px solid var(--line)}
+.v4-bar>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+.v4-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}
+.v4-kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}
+.v4-kpi b{display:block;font-size:1.5rem;letter-spacing:-.02em}
+.v4-kpi span{color:var(--muted);font-size:.84rem}
+.v4-tablewrap{overflow-x:auto}
+.v4-table{border-collapse:collapse;width:100%;font-size:.92rem}
+.v4-table th,.v4-table td{border-bottom:1px solid var(--line);padding:.5rem .6rem;text-align:left;vertical-align:top}
+.v4-out{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;margin:.6rem 0}
+.v4-chart{width:100%;height:auto;display:block}
+.v4-check{display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer}
+.v4-check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+input[type=range].v4-range{width:100%;min-height:44px;accent-color:var(--accent)}
+.v4-img{max-width:100%;border-radius:12px;border:1px solid var(--line)}
+.v4-kbd{font:700 .82rem ui-monospace,monospace;background:var(--inset);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:.1rem .45rem}
+.v4-audio{width:100%;min-height:44px}
+html.v4-large{font-size:118%}
+html.v4-contrast{--muted:#333a45;--line:#8a7f63;--panel:#ffffff;--bg:#fbf7ea}
+html.v4-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media(max-width:640px){.v4-grid,.v4-grid2{grid-template-columns:1fr}.v4-hero{padding:1rem}.v4-fab{bottom:76px}}
+@media(prefers-reduced-motion:reduce){.v4-bar>i{transition:none}}
+
+</style>
+<script id="appforge-v4-script">
+/* AppForge v4 Pro module — local-first, offline, no external dependencies. */
+(function(){
+'use strict';
+var APP='CopyForge', SLUG='copyforge';
+var KEY='appforge-v4-'+SLUG, SNAPKEY=KEY+'-snapshots', AIKEY='appforge-v4-ai-'+SLUG;
+var D=null, T={}, currentTab=null, proOpen=false, installPrompt=null, aiAbort=null;
+var APP_TABS=[], APP_ACTIONS={}, AUTO_TRIGGERS=[], AUTO_ACTIONS={}, DEFAULTS={}, hooks={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(p){return (p||'id')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function today(){return new Date().toISOString().slice(0,10);}
+function fmtDate(iso){try{return new Date(iso).toLocaleString();}catch(e){return String(iso||'');}}
+function money(cents,cur){return (cur||'€')+(Number(cents||0)/100).toFixed(2);}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+function num(id,d){var v=parseFloat(val(id));return isNaN(v)?(d||0):v;}
+function checked(id){var e=document.getElementById(id);return !!(e&&e.checked);}
+function readV2(){try{var r=localStorage.getItem('appforge-v2-'+SLUG);return r?JSON.parse(r):null;}catch(e){return null;}}
+function announce(msg){
+  var live=document.getElementById('v4-live'); if(live)live.textContent=msg;
+  var t=document.getElementById('toast');
+  if(t){t.textContent=msg;t.classList.add('show');clearTimeout(t._v4h);t._v4h=setTimeout(function(){t.classList.remove('show');},3200);}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){announce('Local storage is full — export a backup, then remove large attachments.');}
+  snapshot();
+}
+var snapTimer=null;
+function snapshot(){
+  clearTimeout(snapTimer);
+  snapTimer=setTimeout(function(){
+    try{
+      var arr=JSON.parse(localStorage.getItem(SNAPKEY)||'[]');
+      arr.unshift({at:new Date().toISOString(),data:clone(D)});
+      localStorage.setItem(SNAPKEY,JSON.stringify(arr.slice(0,5)));
+    }catch(e){}
+  },800);
+}
+function load(){
+  try{var r=localStorage.getItem(KEY); if(r){var d=JSON.parse(r); if(d&&d.__v4===1){D=d;}}}catch(e){}
+  if(!D)D={__v4:1,app:SLUG};
+  Object.keys(DEFAULTS).forEach(function(k){if(D[k]===undefined)D[k]=clone(DEFAULTS[k]);});
+  if(!D.rules)D.rules=[]; if(!D.autoLog)D.autoLog=[];
+  if(!D.a11y)D.a11y={large:false,contrast:false,motion:false};
+  if(!D.aiCfg)D.aiCfg={url:'',model:''};
+  applyA11y();
+}
+function applyA11y(){
+  document.documentElement.classList.toggle('v4-large',!!D.a11y.large);
+  document.documentElement.classList.toggle('v4-contrast',!!D.a11y.contrast);
+  document.documentElement.classList.toggle('v4-motion',!!D.a11y.motion);
+}
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function copyText(text,label){
+  function done(){announce((label||'Text')+' copied to clipboard.');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){announce('Copy failed — select the text manually.');}ta.remove();}
+}
+function csvCell(v){var s=String(v==null?'':v);return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function toCSV(rows){return rows.map(function(r){return r.map(csvCell).join(',');}).join('\n');}
+/* ---- local SVG charts ---- */
+function chartBar(data,title){
+  if(!data||!data.length)return '<p class="v4-muted">No data yet.</p>';
+  var max=Math.max.apply(null,data.map(function(d){return d.v;}).concat([1]));
+  var W=640,H=220,pad=34,bw=(W-pad*2)/data.length;
+  var s='<svg class="v4-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title||'Bar chart')+'">';
+  s+='<line x1="'+pad+'" y1="'+(H-30)+'" x2="'+(W-pad)+'" y2="'+(H-30)+'" stroke="var(--line)"/>';
+  data.forEach(function(d,i){
+    var h=Math.max(2,(H-70)*d.v/max),x=pad+i*bw+bw*0.18,y=H-30-h;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+(bw*0.64)+'" height="'+h+'" rx="5" fill="var(--accent)"><title>'+esc(d.k)+': '+d.v+'</title></rect>';
+    s+='<text x="'+(x+bw*0.32)+'" y="'+(y-6)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">'+d.v+'</text>';
+    s+='<text x="'+(x+bw*0.32)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(String(d.k).slice(0,12))+'</text>';
+  });
+  return s+'</svg>';
+}
+function chartLine(data,title){
+  if(!data||data.length<2)return '<p class="v4-muted">Not enough points for a trend line yet.</p>';
+  var max=Math.max.apply(null,data.map(function(d){return d.v;}).concat([1]));
+  var W=640,H=220,pad=34;
+  var pts=data.map(function(d,i){return [pad+i*(W-pad*2)/(data.length-1),H-30-(H-70)*d.v/max];});
+  var s='<svg class="v4-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title||'Trend chart')+'">';
+  s+='<line x1="'+pad+'" y1="'+(H-30)+'" x2="'+(W-pad)+'" y2="'+(H-30)+'" stroke="var(--line)"/>';
+  s+='<polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>';
+  pts.forEach(function(p,i){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="var(--accent)"><title>'+esc(data[i].k)+': '+data[i].v+'</title></circle>';
+    s+='<text x="'+p[0]+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(String(data[i].k).slice(0,10))+'</text>';});
+  return s+'</svg>';
+}
+function kpis(list){return '<div class="v4-kpis">'+list.map(function(k){return '<div class="v4-kpi"><b>'+esc(k[1])+'</b><span>'+esc(k[0])+'</span></div>';}).join('')+'</div>';}
+function progress(pct,label){var p=Math.max(0,Math.min(100,Math.round(pct)));return '<div class="v4-bar" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+esc(label||'Progress')+'"><i style="width:'+p+'%"></i></div>';}
+/* ---- optional AI endpoint (key in sessionStorage only, never exported) ---- */
+function aiKey(){try{return sessionStorage.getItem(AIKEY)||'';}catch(e){return '';}}
+function askAI(prompt,system){
+  var url=(D.aiCfg.url||'').replace(/\/+$/,''), model=D.aiCfg.model||'';
+  if(!url||!model)return Promise.reject(new Error('Configure an endpoint URL and model first (Access & offline tab). The local assistant works without it.'));
+  aiAbort=('AbortController' in window)?new AbortController():null;
+  return fetch(url+'/chat/completions',{method:'POST',
+    headers:Object.assign({'Content-Type':'application/json'},aiKey()?{Authorization:'Bearer '+aiKey()}:{}),
+    body:JSON.stringify({model:model,temperature:0.7,messages:[{role:'system',content:system||('You are a helpful assistant inside '+APP+'. Answer concisely.')},{role:'user',content:prompt}]}),
+    signal:aiAbort?aiAbort.signal:undefined
+  }).then(function(r){if(!r.ok)throw new Error('Endpoint answered HTTP '+r.status);return r.json();})
+    .then(function(j){var m=j&&j.choices&&j.choices[0]&&j.choices[0].message;if(!m)throw new Error('Unexpected endpoint response shape.');return m.content||'';});
+}
+/* ---- local automations engine ---- */
+function fireAuto(trigger,payload){
+  payload=payload||{};
+  var ran=0;
+  D.rules.filter(function(r){return r.enabled&&r.trigger===trigger;}).forEach(function(r){
+    if(r.keyword){
+      var hay=JSON.stringify(payload).toLowerCase();
+      if(hay.indexOf(String(r.keyword).toLowerCase())<0)return;
+    }
+    var act=AUTO_ACTIONS[r.action]; if(!act)return;
+    try{
+      var res=act.run(r.param||'',payload)||'done';
+      r.runs=(r.runs||0)+1; r.lastRun=new Date().toISOString(); ran++;
+      D.autoLog.unshift({at:new Date().toISOString(),rule:r.name,trigger:trigger,result:String(res)});
+    }catch(e){
+      D.autoLog.unshift({at:new Date().toISOString(),rule:r.name,trigger:trigger,result:'Error: '+e.message});
+    }
+  });
+  if(ran){D.autoLog=D.autoLog.slice(0,80);save();}
+  return ran;
+}
+/* ---- shared tabs ---- */
+function tabAssistant(){
+  var sug=hooks.assistantSuggest?hooks.assistantSuggest():[];
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Local assistant</h2>'+
+    '<p class="v4-muted">Runs entirely in this file with real rules over your local data — no account, no network. '+
+    'Suggestions below are computed now; applying one really changes your data.</p><div class="v4-list">';
+  if(!sug.length)h+='<div class="v4-item">Nothing urgent detected. Ask a question, or keep using the app — new suggestions appear as data grows.</div>';
+  sug.forEach(function(s,i){
+    h+='<div class="v4-item"><strong>'+esc(s.title)+'</strong><div class="v4-small v4-muted">'+esc(s.body)+'</div>'+
+      (s.action?'<div class="v4-row" style="margin-top:.5rem"><button class="v4-btn primary" data-v4-act="suggest" data-arg="'+i+'">'+esc(s.actionLabel||'Apply')+'</button></div>':'')+'</div>';
+  });
+  h+='</div></section><section class="v4-card"><h2>Ask</h2>'+
+    '<label class="v4-lab" for="v4-ask">Your question</label><textarea class="v4-ta" id="v4-ask" placeholder="Ask about your data in this app…">'+esc(T.ask||'')+'</textarea>'+
+    '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="ask-local">Answer locally</button>'+
+    '<button class="v4-btn" data-v4-act="ask-ai">Ask optional AI endpoint</button>'+
+    '<button class="v4-btn danger" data-v4-act="ask-stop">Stop</button></div>'+
+    '<p class="v4-small v4-muted">The optional endpoint is yours to configure (Access &amp; offline). Its key stays in session storage only and is never exported.</p>'+
+    (T.askOut?'<div class="v4-out" aria-live="polite">'+esc(T.askOut)+'</div>':'')+
+    '</section></div>';
+  return h;
+}
+function tabAutomations(){
+  var trig=AUTO_TRIGGERS.concat([{id:'open',label:'When the app opens'},{id:'daily',label:'First open of the day'},{id:'manual',label:'Manual only (Run now)'}]);
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>New local automation</h2>'+
+    '<p class="v4-muted">Trigger → action, executed inside this file. Rules and their run log persist locally.</p>'+
+    '<label class="v4-lab" for="v4-rname">Rule name</label><input class="v4-in" id="v4-rname" placeholder="e.g. Flag big orders">'+
+    '<label class="v4-lab" for="v4-rtrig">Trigger</label><select class="v4-sel" id="v4-rtrig">'+trig.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.label)+'</option>';}).join('')+'</select>'+
+    '<label class="v4-lab" for="v4-rkw">Only if payload contains (optional keyword / threshold text)</label><input class="v4-in" id="v4-rkw" placeholder="optional filter">'+
+    '<label class="v4-lab" for="v4-ract">Action</label><select class="v4-sel" id="v4-ract">'+Object.keys(AUTO_ACTIONS).map(function(k){return '<option value="'+esc(k)+'">'+esc(AUTO_ACTIONS[k].label)+'</option>';}).join('')+'</select>'+
+    '<label class="v4-lab" for="v4-rparam">Action parameter</label><input class="v4-in" id="v4-rparam" placeholder="text, tag, amount… depending on action">'+
+    '<div class="v4-row" style="margin-top:.7rem"><button class="v4-btn primary" data-v4-act="rule-add">Create rule</button></div></section>'+
+    '<section class="v4-card"><h2>Rules ('+D.rules.length+')</h2><div class="v4-list">';
+  if(!D.rules.length)h+='<div class="v4-item v4-muted">No rules yet. Create one — it runs for real on its trigger.</div>';
+  D.rules.forEach(function(r){
+    var tl=(trig.find(function(t){return t.id===r.trigger;})||{}).label||r.trigger;
+    var al=(AUTO_ACTIONS[r.action]||{}).label||r.action;
+    h+='<div class="v4-item"><div class="v4-row between"><strong>'+esc(r.name)+'</strong><span class="v4-tag '+(r.enabled?'good':'grey')+'">'+(r.enabled?'on':'off')+'</span></div>'+
+      '<div class="v4-small v4-muted">'+esc(tl)+(r.keyword?' · contains “'+esc(r.keyword)+'”':'')+' → '+esc(al)+(r.param?' (“'+esc(r.param)+'”)':'')+' · runs: '+(r.runs||0)+(r.lastRun?' · last '+fmtDate(r.lastRun):'')+'</div>'+
+      '<div class="v4-row" style="margin-top:.45rem"><button class="v4-btn" data-v4-act="rule-run" data-arg="'+esc(r.id)+'">Run now</button>'+
+      '<button class="v4-btn" data-v4-act="rule-toggle" data-arg="'+esc(r.id)+'">'+(r.enabled?'Disable':'Enable')+'</button>'+
+      '<button class="v4-btn danger" data-v4-act="rule-del" data-arg="'+esc(r.id)+'">Delete</button></div></div>';
+  });
+  h+='</div><h3>Run log</h3><div class="v4-list">';
+  if(!D.autoLog.length)h+='<div class="v4-item v4-muted">No runs yet.</div>';
+  D.autoLog.slice(0,12).forEach(function(l){h+='<div class="v4-item v4-small"><strong>'+esc(l.rule)+'</strong> · '+esc(l.trigger)+' · '+fmtDate(l.at)+'<br>'+esc(l.result)+'</div>';});
+  return h+'</div></section></div>';
+}
+function tabAnalytics(){
+  var a=hooks.analyticsData?hooks.analyticsData():{kpis:[],bars:[],line:[],notes:[]};
+  var h=kpis(a.kpis||[]);
+  h+='<div class="v4-grid2"><section class="v4-card"><h2>'+esc(a.barTitle||'Breakdown')+'</h2>'+chartBar(a.bars,a.barTitle)+'</section>'+
+     '<section class="v4-card"><h2>'+esc(a.lineTitle||'Trend')+'</h2>'+chartLine(a.line,a.lineTitle)+'</section></div>';
+  h+='<section class="v4-card" style="margin-top:1rem"><h2>Insights (computed locally)</h2><div class="v4-list">';
+  (a.notes||[]).forEach(function(n){h+='<div class="v4-item">'+esc(n)+'</div>';});
+  if(!(a.notes||[]).length)h+='<div class="v4-item v4-muted">Use the app a little — insights are computed from your real local data.</div>';
+  h+='</div><div class="v4-row"><button class="v4-btn" data-v4-act="analytics-csv">Export chart data CSV</button></div></section>';
+  return h;
+}
+function tabAccess(){
+  var snaps=[]; try{snaps=JSON.parse(localStorage.getItem(SNAPKEY)||'[]');}catch(e){}
+  var online=navigator.onLine;
+  var h='<div class="v4-grid2">';
+  h+='<section class="v4-card"><h2>Offline &amp; install</h2>'+
+    '<p><span class="v4-tag '+(online?'good':'bad')+'" id="v4-net">'+(online?'Online':'Offline — everything here still works')+'</span></p>'+
+    '<p class="v4-muted">This app is one self-contained file: no CDN, no account. Save it anywhere and open it offline. '+
+    'If your browser offers installation it will use that prompt; otherwise use “Add to Home Screen / Install” in the browser menu, or keep the exported file.</p>'+
+    '<div class="v4-row"><button class="v4-btn primary" data-v4-act="install">Install app</button>'+
+    '<button class="v4-btn" data-v4-act="export-standalone">Export standalone HTML copy</button></div>'+
+    '<h3>Backup &amp; restore (Pro data)</h3><p class="v4-muted v4-small">Auto-saved locally on every change; the last 5 snapshots are kept. Exports never contain your AI key.</p>'+
+    '<div class="v4-row"><button class="v4-btn" data-v4-act="export-json">Export Pro data JSON</button>'+
+    '<label class="v4-btn" for="v4-import-file">Import JSON<input id="v4-import-file" type="file" accept="application/json,.json" class="v4-sr"></label>'+
+    '<button class="v4-btn danger" data-v4-act="reset-v4">Erase Pro data</button></div>'+
+    '<div class="v4-list">'+(snaps.length?snaps.map(function(s,i){return '<div class="v4-item v4-row between"><span class="v4-small">Snapshot '+fmtDate(s.at)+'</span><button class="v4-btn" data-v4-act="restore-snap" data-arg="'+i+'">Restore</button></div>';}).join(''):'<div class="v4-item v4-muted">No snapshots yet — make a change in Pro studio.</div>')+'</div></section>';
+  h+='<section class="v4-card"><h2>Accessibility</h2>'+
+    '<label class="v4-check"><input type="checkbox" id="v4-a11y-large" '+(D.a11y.large?'checked':'')+'> Larger text</label>'+
+    '<label class="v4-check"><input type="checkbox" id="v4-a11y-contrast" '+(D.a11y.contrast?'checked':'')+'> Higher contrast</label>'+
+    '<label class="v4-check"><input type="checkbox" id="v4-a11y-motion" '+(D.a11y.motion?'checked':'')+'> Reduce motion</label>'+
+    '<div class="v4-row"><button class="v4-btn primary" data-v4-act="a11y-save">Apply display options</button></div>'+
+    '<h3>Keyboard shortcuts</h3><div class="v4-tablewrap"><table class="v4-table">'+
+    '<tr><td><span class="v4-kbd">Alt</span>+<span class="v4-kbd">P</span></td><td>Open / close Pro studio</td></tr>'+
+    '<tr><td><span class="v4-kbd">Alt</span>+<span class="v4-kbd">1</span>…<span class="v4-kbd">9</span></td><td>Jump to a Pro tab</td></tr>'+
+    '<tr><td><span class="v4-kbd">Tab</span> / <span class="v4-kbd">Shift</span>+<span class="v4-kbd">Tab</span></td><td>Move through every control (all targets ≥ 44px)</td></tr>'+
+    '<tr><td><span class="v4-kbd">Enter</span> / <span class="v4-kbd">Space</span></td><td>Activate the focused control</td></tr>'+
+    '<tr><td><span class="v4-kbd">Esc</span></td><td>Leave Pro studio back to the app</td></tr></table></div>'+
+    '<p class="v4-small v4-muted">Status changes are announced through a polite live region for screen readers.</p></section>';
+  h+='<section class="v4-card"><h2>Optional AI endpoint (free choice)</h2>'+
+    '<p class="v4-muted">Point the assistant at any chat-completions-compatible endpoint you control or a free tier you chose. '+
+    'The URL and model persist locally; the key is kept in <strong>session storage only</strong> — it disappears when the tab closes and is never written into exports or backups.</p>'+
+    '<label class="v4-lab" for="v4-ai-url">Endpoint base URL</label><input class="v4-in" id="v4-ai-url" placeholder="https://your-endpoint.example/v1" value="'+esc(D.aiCfg.url||'')+'">'+
+    '<label class="v4-lab" for="v4-ai-model">Model name</label><input class="v4-in" id="v4-ai-model" placeholder="model-name" value="'+esc(D.aiCfg.model||'')+'">'+
+    '<label class="v4-lab" for="v4-ai-key">API key (session only)</label><input class="v4-in" id="v4-ai-key" type="password" autocomplete="off" placeholder="'+(aiKey()?'Key set for this session':'No key set')+'">'+
+    '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="ai-save">Save endpoint</button>'+
+    '<button class="v4-btn" data-v4-act="ai-test">Test connection</button>'+
+    '<button class="v4-btn danger" data-v4-act="ai-clear-key">Forget key</button></div>'+
+    (T.aiTest?'<div class="v4-out" aria-live="polite">'+esc(T.aiTest)+'</div>':'')+'</section>';
+  h+='<section class="v4-card"><h2>About this module</h2><p class="v4-muted">Pro studio extends '+esc(APP)+' with local-first power features. '+
+    'Everything is computed and stored in your browser (localStorage key <code>'+esc(KEY)+'</code>). Nothing is uploaded unless you configure your own AI endpoint above and press “Ask”.</p></section>';
+  return h+'</div>';
+}
+var SHARED_TABS=[
+  {id:'v4-assistant',label:'Assistant',render:tabAssistant},
+  {id:'v4-auto',label:'Automations',render:tabAutomations},
+  {id:'v4-analytics',label:'Analytics',render:tabAnalytics},
+  {id:'v4-access',label:'Access & offline',render:tabAccess}
+];
+function allTabs(){return APP_TABS.concat(SHARED_TABS);}
+function renderPro(tabId){
+  var tabs=allTabs();
+  currentTab=tabId&&tabs.some(function(t){return t.id===tabId;})?tabId:(currentTab&&tabs.some(function(t){return t.id===currentTab;})?currentTab:tabs[0].id);
+  proOpen=true;
+  var main=document.getElementById('view'); if(!main)return;
+  var tab=tabs.find(function(t){return t.id===currentTab;});
+  var h='<section class="v4-hero"><p class="v4-eyebrow">'+esc(APP)+' · Pro studio</p><h1>Pro studio</h1>'+
+    '<p>Boosted local-first tools: everything runs and persists in this file, offline. Press <span class="v4-kbd">Alt</span>+<span class="v4-kbd">P</span> to toggle.</p></section>';
+  h+='<div class="v4-tabs" role="tablist" aria-label="Pro studio sections">'+tabs.map(function(t,i){
+    return '<button class="v4-tab" role="tab" aria-selected="'+(t.id===currentTab)+'" data-v4-act="tab" data-arg="'+esc(t.id)+'" title="Alt+'+(i+1)+'">'+esc(t.label)+'</button>';
+  }).join('')+'</div>';
+  h+='<div id="v4-body">'+tab.render()+'</div>';
+  main.innerHTML=h;
+  markNav();
+  if(hooks.onRender)hooks.onRender(currentTab);
+  var imp=document.getElementById('v4-import-file');
+  if(imp)imp.addEventListener('change',importJSON);
+}
+function refresh(){if(proOpen)renderPro(currentTab);}
+function markNav(){
+  document.querySelectorAll('#nav .nav-item').forEach(function(b){
+    var isPro=b.getAttribute('data-v4-nav')==='1';
+    b.classList.toggle('active',proOpen?isPro:false);
+    if(proOpen&&!isPro)b.classList.remove('active');
+  });
+}
+function ensureNav(){
+  var nav=document.getElementById('nav'); if(!nav)return;
+  if(nav.querySelector('[data-v4-nav]')){markNav();return;}
+  var h=document.createElement('h2');h.textContent='Pro';h.setAttribute('data-v4-nav-h','1');
+  var b=document.createElement('button');
+  b.className='nav-item';b.setAttribute('data-v4-nav','1');b.type='button';
+  b.innerHTML='<span class="dot" aria-hidden="true"></span>★ Pro studio';
+  b.addEventListener('click',function(){renderPro();document.getElementById('view').focus({preventScroll:true});window.scrollTo({top:0});});
+  nav.appendChild(h);nav.appendChild(b);markNav();
+}
+function importJSON(e){
+  var f=e.target.files&&e.target.files[0]; if(!f)return;
+  f.text().then(function(txt){
+    var d=JSON.parse(txt);
+    if(!d||d.__v4!==1||d.app!==SLUG)throw new Error('This file is not a '+APP+' Pro backup.');
+    D=d; save(); refresh(); announce('Pro data imported.');
+  }).catch(function(err){announce('Import failed: '+err.message);});
+}
+var SHARED_ACTIONS={
+  'tab':function(arg){renderPro(arg);},
+  'suggest':function(arg){var s=(hooks.assistantSuggest?hooks.assistantSuggest():[])[Number(arg)];if(s&&s.action){s.action();save();refresh();announce('Applied: '+s.title);}},
+  'ask-local':function(){T.ask=val('v4-ask');T.askOut=hooks.assistantAnswer?hooks.assistantAnswer(T.ask):'No local answer engine for that yet — try the suggestions.';refresh();},
+  'ask-ai':function(){T.ask=val('v4-ask');T.askOut='Asking your endpoint…';refresh();
+    askAI(T.ask).then(function(r){T.askOut=r;refresh();announce('AI answer received.');})
+    .catch(function(e){T.askOut='Endpoint error: '+e.message+'\n\nLocal answer instead:\n'+(hooks.assistantAnswer?hooks.assistantAnswer(T.ask):'');refresh();});},
+  'ask-stop':function(){if(aiAbort)aiAbort.abort();T.askOut='Stopped.';refresh();announce('Request stopped.');},
+  'rule-add':function(){
+    var name=val('v4-rname')||'Untitled rule';
+    D.rules.unshift({id:uid('rule'),name:name,trigger:val('v4-rtrig'),keyword:val('v4-rkw'),action:val('v4-ract'),param:val('v4-rparam'),enabled:true,runs:0,lastRun:null});
+    save();refresh();announce('Automation “'+name+'” created.');
+  },
+  'rule-toggle':function(arg){var r=D.rules.find(function(x){return x.id===arg;});if(r){r.enabled=!r.enabled;save();refresh();}},
+  'rule-del':function(arg){D.rules=D.rules.filter(function(x){return x.id!==arg;});save();refresh();announce('Rule deleted.');},
+  'rule-run':function(arg){var r=D.rules.find(function(x){return x.id===arg;});if(!r)return;
+    var act=AUTO_ACTIONS[r.action];var res='done';
+    try{res=act?act.run(r.param||'',{manual:true,text:r.param||''}):'unknown action';}catch(e){res='Error: '+e.message;}
+    r.runs=(r.runs||0)+1;r.lastRun=new Date().toISOString();
+    D.autoLog.unshift({at:new Date().toISOString(),rule:r.name,trigger:'manual',result:String(res)});
+    save();refresh();announce('Ran “'+r.name+'”: '+res);},
+  'analytics-csv':function(){var a=hooks.analyticsData?hooks.analyticsData():{};
+    var rows=[['section','label','value']];
+    (a.bars||[]).forEach(function(d){rows.push(['breakdown',d.k,d.v]);});
+    (a.line||[]).forEach(function(d){rows.push(['trend',d.k,d.v]);});
+    download(SLUG+'-analytics.csv',toCSV(rows),'text/csv;charset=utf-8');announce('Analytics CSV downloaded.');},
+  'install':function(){
+    if(installPrompt){installPrompt.prompt();installPrompt.userChoice.then(function(c){announce(c.outcome==='accepted'?'Installing…':'Install dismissed. The file also works fully offline as-is.');installPrompt=null;});}
+    else announce('No install prompt from this browser: use its “Add to Home Screen / Install app” menu, or export the standalone HTML copy — it works offline.');
+  },
+  'export-standalone':function(){
+    var cloneEl=document.documentElement.cloneNode(true);
+    var v=cloneEl.querySelector('#view'); if(v)v.innerHTML='';
+    cloneEl.querySelectorAll('.v4-fab,#v4-live,[data-v4-nav],[data-v4-nav-h]').forEach(function(n){n.remove();});
+    download(SLUG+'-standalone.html','<!DOCTYPE html>\n'+cloneEl.outerHTML,'text/html;charset=utf-8');
+    announce('Standalone copy downloaded — open it anywhere, offline.');
+  },
+  'export-json':function(){download(SLUG+'-pro-data.json',JSON.stringify(D,null,2),'application/json');announce('Pro data exported (no AI key inside).');},
+  'reset-v4':function(){if(confirm('Erase all Pro studio data for '+APP+'? The main app data is untouched.')){
+    localStorage.removeItem(KEY);localStorage.removeItem(SNAPKEY);D=null;load();refresh();announce('Pro data erased.');}},
+  'restore-snap':function(arg){try{var arr=JSON.parse(localStorage.getItem(SNAPKEY)||'[]');var s=arr[Number(arg)];
+    if(s&&s.data){D=s.data;save();refresh();announce('Snapshot from '+fmtDate(s.at)+' restored.');}}catch(e){announce('Restore failed.');}},
+  'a11y-save':function(){D.a11y={large:checked('v4-a11y-large'),contrast:checked('v4-a11y-contrast'),motion:checked('v4-a11y-motion')};
+    applyA11y();save();refresh();announce('Display options applied.');},
+  'ai-save':function(){D.aiCfg={url:val('v4-ai-url'),model:val('v4-ai-model')};
+    var k=val('v4-ai-key'); if(k){try{sessionStorage.setItem(AIKEY,k);}catch(e){}}
+    save();refresh();announce('Endpoint saved. Key kept for this session only.');},
+  'ai-clear-key':function(){try{sessionStorage.removeItem(AIKEY);}catch(e){}refresh();announce('Session key forgotten.');},
+  'ai-test':function(){D.aiCfg={url:val('v4-ai-url'),model:val('v4-ai-model')};var k=val('v4-ai-key');
+    if(k){try{sessionStorage.setItem(AIKEY,k);}catch(e){}}
+    save();T.aiTest='Testing…';refresh();
+    askAI('Reply with the single word: ready').then(function(r){T.aiTest='Endpoint OK — replied: '+r.slice(0,200);refresh();})
+    .catch(function(e){T.aiTest='Test failed: '+e.message;refresh();});}
+};
+function boot(){
+  load();
+  var live=document.createElement('div');
+  live.id='v4-live';live.className='v4-sr';live.setAttribute('aria-live','polite');live.setAttribute('role','status');
+  document.body.appendChild(live);
+  var fab=document.createElement('button');
+  fab.className='v4-fab';fab.type='button';fab.textContent='★ Pro studio';
+  fab.setAttribute('aria-label','Open '+APP+' Pro studio (Alt+P)');
+  fab.addEventListener('click',function(){renderPro();window.scrollTo({top:0});});
+  document.body.appendChild(fab);
+  ensureNav();
+  var nav=document.getElementById('nav');
+  if(nav&&window.MutationObserver){
+    new MutationObserver(function(){ensureNav();}).observe(nav,{childList:true});
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-v4-act]'); if(!b)return;
+    var act=b.getAttribute('data-v4-act'),arg=b.getAttribute('data-arg');
+    var fn=APP_ACTIONS[act]||SHARED_ACTIONS[act];
+    if(fn){e.preventDefault();fn(arg,b,e);}
+  });
+  document.addEventListener('click',function(e){
+    var n=e.target.closest('#nav .nav-item');
+    if(n&&n.getAttribute('data-v4-nav')!=='1')proOpen=false;
+  },true);
+  document.addEventListener('keydown',function(e){
+    var tag=(document.activeElement||{}).tagName||'';
+    if(e.altKey&&!e.ctrlKey&&!e.metaKey){
+      if(e.key.toLowerCase()==='p'){e.preventDefault();if(proOpen){proOpen=false;announce('Pro studio closed — pick a section in the menu.');var first=document.querySelector('#nav .nav-item:not([data-v4-nav])');if(first)first.click();}else{renderPro();window.scrollTo({top:0});}return;}
+      var n=parseInt(e.key,10);
+      if(proOpen&&n>=1&&n<=9){var tabs=allTabs();if(tabs[n-1]){e.preventDefault();renderPro(tabs[n-1].id);}return;}
+    }
+    if(e.key==='Escape'&&proOpen&&!/INPUT|TEXTAREA|SELECT/.test(tag)){
+      proOpen=false;var f=document.querySelector('#nav .nav-item:not([data-v4-nav])');if(f)f.click();
+    }
+  });
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;});
+  window.addEventListener('online',function(){announce('Back online. Pro studio also works fully offline.');if(currentTab==='v4-access')refresh();});
+  window.addEventListener('offline',function(){announce('You are offline — Pro studio keeps working, data stays local.');if(currentTab==='v4-access')refresh();});
+  if(hooks.init)hooks.init();
+  fireAuto('open',{app:APP,at:new Date().toISOString()});
+  if(D.lastOpenDay!==today()){var first=D.lastOpenDay;D.lastOpenDay=today();save();
+    if(first)fireAuto('daily',{app:APP,date:today()});}
+  window.__APP_V4__={app:'CopyForge',features:["long-form outline \u2192 generated sections", "multi-channel campaign pack (ad + email + social)", "brand-voice analysis from a pasted sample", "rewrite modes (shorter/formal/punchy)", "SEO keyword density", "headline A/B scoring", "local intelligent assistant (heuristics over local data)", "optional free AI endpoint (session-only key, never exported)", "local trigger\u2192action automations", "advanced analytics with locally drawn SVG charts", "enhanced accessibility (documented keyboard shortcuts, full keyboard navigation, aria-live)", "offline/PWA: install prompt, standalone export, auto-backup snapshots + restore, explicit offline mode"]};
+}
+/* registry used by the app module below */
+window.__V4REG__={
+  register:function(cfg){
+    APP_TABS=cfg.tabs||[];APP_ACTIONS=cfg.actions||{};
+    AUTO_TRIGGERS=cfg.triggers||[];AUTO_ACTIONS=cfg.autoActions||{};
+    DEFAULTS=cfg.defaults||{};hooks=cfg.hooks||{};
+  },
+  boot:boot,
+  api:{esc:esc,uid:uid,today:today,fmtDate:fmtDate,money:money,clone:clone,val:val,num:num,checked:checked,
+    readV2:readV2,announce:announce,save:save,download:download,copyText:copyText,toCSV:toCSV,
+    chartBar:chartBar,chartLine:chartLine,kpis:kpis,progress:progress,askAI:askAI,fireAuto:fireAuto,
+    refresh:refresh,renderPro:renderPro,
+    get D(){return D;},get T(){return T;}}
+};
+})();
+
+/* CopyForge Pro: long-form outline, campaign pack, brand-voice analysis, rewrites, SEO density, headline A/B */
+(function(){
+'use strict';
+var A=window.__V4REG__.api, esc=A.esc, uid=A.uid, today=A.today;
+function D(){return A.D;} function T(){return A.T;}
+var POWER=['free','proven','instant','guaranteed','exclusive','secret','effortless','powerful','ultimate','new','discover','unlock','boost','save','win','easy','fast','simple','trusted','limited'];
+function words(t){return String(t||'').trim().split(/\s+/).filter(Boolean);}
+function sentences(t){return String(t||'').split(/[.!?]+/).map(function(s){return s.trim();}).filter(Boolean);}
+function syllables(w){w=w.toLowerCase().replace(/[^a-z]/g,'');if(!w)return 0;var m=w.match(/[aeiouy]+/g);return Math.max(1,m?m.length:1);}
+function readability(t){
+  var w=words(t),s=sentences(t);if(!w.length||!s.length)return{score:0,grade:'—',avgSentence:0};
+  var syl=w.reduce(function(a,x){return a+syllables(x);},0);
+  var score=Math.round(206.835-1.015*(w.length/s.length)-84.6*(syl/w.length));
+  score=Math.max(0,Math.min(100,score));
+  return{score:score,avgSentence:Math.round(w.length/s.length*10)/10,
+    grade:score>=80?'Very easy':score>=65?'Easy':score>=50?'Fairly difficult':score>=35?'Difficult':'Very difficult'};
+}
+function topWords(t,n){
+  var stop='the a an and or of to in for on with is are be your you we our it this that as at by from will can'.split(' ');
+  var freq={};words(t.toLowerCase().replace(/[^a-zà-ÿ\s-]/g,'')).forEach(function(w){
+    if(w.length>3&&stop.indexOf(w)<0)freq[w]=(freq[w]||0)+1;});
+  return Object.keys(freq).sort(function(a,b){return freq[b]-freq[a];}).slice(0,n||8).map(function(k){return{k:k,v:freq[k]};});
+}
+/* ---------- long-form ---------- */
+function outlineFor(topic,audience,goal){
+  return[
+   {h:'Introduction: the problem '+audience+' feel every day',points:['Open with a concrete scene','Name the cost of doing nothing','Promise: '+goal]},
+   {h:'Why the usual fixes fail',points:['The three common approaches','Where each one breaks','The missing ingredient']},
+   {h:'The core idea behind '+topic,points:['Explain it in one sentence','A small example','What changes immediately']},
+   {h:'Step by step: putting it into practice',points:['Step 1 — start small','Step 2 — build the habit','Step 3 — measure and adjust']},
+   {h:'Objections, answered honestly',points:['“I have no time”','“It sounds too simple”','“What if it does not work for me?”']},
+   {h:'Conclusion and next step',points:['Recap in three lines','One clear call to action','A final encouraging line']}
+  ];
+}
+function draftSection(topic,audience,goal,sec){
+  var lines=[];
+  lines.push(sec.h.replace(/^[^:]+:\s*/,'')+' matters because '+audience+' do not need more theory — they need a result they can feel this week.');
+  sec.points.forEach(function(p,i){
+    lines.push(p.replace(/[.“”]/g,'')+': start from what you already have, keep it deliberately small, and write down what changes. '+
+      (i===0?'Most people skip this and wonder why nothing sticks.':i===1?'This is where '+topic+' earns its keep — it removes friction instead of adding steps.':'Done consistently, this alone moves you closer to '+goal+'.'));
+  });
+  lines.push('The takeaway is simple: progress beats perfection, and a clear next step beats a perfect plan.');
+  return lines.join(' ');
+}
+function tabLongForm(){
+  var d=D().longForm;
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Long-form builder</h2>'+
+   '<label class="v4-lab" for="cf-topic">Topic</label><input class="v4-in" id="cf-topic" value="'+esc(d.topic)+'" placeholder="e.g. Focused mornings for founders">'+
+   '<label class="v4-lab" for="cf-aud">Audience</label><input class="v4-in" id="cf-aud" value="'+esc(d.audience)+'" placeholder="busy founders">'+
+   '<label class="v4-lab" for="cf-goal">Goal of the piece</label><input class="v4-in" id="cf-goal" value="'+esc(d.goal)+'" placeholder="get readers to try the 10-minute routine">'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="lf-outline">Build outline</button>'+
+   '<button class="v4-btn" data-v4-act="lf-generate-all" '+(d.sections.length?'':'disabled')+'>Generate all sections</button>'+
+   '<button class="v4-btn" data-v4-act="lf-export" '+(d.sections.length?'':'disabled')+'>Export article Markdown</button></div>'+
+   '<p class="v4-small v4-muted">Outline first, then generate section by section — edit any heading or point before generating. Drafts are local templates you then make yours.</p></section>'+
+   '<section class="v4-card"><h2>Outline &amp; draft</h2>';
+  if(!d.sections.length)h+='<p class="v4-muted">No outline yet. Fill the three fields and build one.</p>';
+  var total=0;
+  d.sections.forEach(function(s,i){
+    total+=words(s.body||'').length;
+    h+='<div class="v4-item"><label class="v4-lab" for="cf-sec-h-'+i+'">Section '+(i+1)+' heading</label>'+
+       '<input class="v4-in" id="cf-sec-h-'+i+'" value="'+esc(s.h)+'">'+
+       '<div class="v4-small v4-muted" style="margin:.35rem 0">'+s.points.map(esc).join(' · ')+'</div>'+
+       '<textarea class="v4-ta" id="cf-sec-b-'+i+'" placeholder="Not generated yet">'+esc(s.body||'')+'</textarea>'+
+       '<div class="v4-row" style="margin-top:.45rem"><button class="v4-btn" data-v4-act="lf-gen-one" data-arg="'+i+'">Generate this section</button>'+
+       '<span class="v4-tag grey">'+words(s.body||'').length+' words</span></div></div>';
+  });
+  if(d.sections.length)h+='<p class="v4-small"><strong>Total draft: '+total+' words</strong> · readability '+readability(d.sections.map(function(s){return s.body||'';}).join(' ')).score+'/100</p>'+
+    '<div class="v4-row"><button class="v4-btn primary" data-v4-act="lf-save">Save edits</button></div>';
+  return h+'</section></div>';
+}
+/* ---------- campaign ---------- */
+function tabCampaign(){
+  var c=D().campaign;
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Campaign pack (multi-channel)</h2>'+
+   '<p class="v4-muted">One hook, one promise, one call to action — adapted to ad, email and social so the campaign sounds like one voice.</p>'+
+   '<label class="v4-lab" for="cf-c-product">Product</label><input class="v4-in" id="cf-c-product" value="'+esc(c.product)+'" placeholder="Notely">'+
+   '<label class="v4-lab" for="cf-c-offer">Offer / promise</label><input class="v4-in" id="cf-c-offer" value="'+esc(c.offer)+'" placeholder="organise your notes automatically">'+
+   '<label class="v4-lab" for="cf-c-aud">Audience</label><input class="v4-in" id="cf-c-aud" value="'+esc(c.audience)+'" placeholder="busy founders">'+
+   '<label class="v4-lab" for="cf-c-cta">Call to action</label><input class="v4-in" id="cf-c-cta" value="'+esc(c.cta)+'" placeholder="Start free today">'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="camp-gen">Generate pack</button>'+
+   '<button class="v4-btn" data-v4-act="camp-export" '+(c.pack?'':'disabled')+'>Download pack</button></div></section>'+
+   '<section class="v4-card"><h2>Your pack</h2>';
+  if(c.pack){
+    [['Ad (short)','ad'],['Email','email'],['Social post','social']].forEach(function(pair){
+      h+='<h3>'+pair[0]+'</h3><div class="v4-out">'+esc(c.pack[pair[1]])+'</div>'+
+         '<div class="v4-row"><button class="v4-btn" data-v4-act="camp-copy" data-arg="'+pair[1]+'">Copy '+pair[0].toLowerCase()+'</button>'+
+         '<span class="v4-tag grey">'+c.pack[pair[1]].length+' chars</span></div>';
+    });
+  }else h+='<p class="v4-muted">Fill the brief and generate — ad, email and post stay coherent by construction.</p>';
+  return h+'</section></div>';
+}
+/* ---------- brand voice ---------- */
+function analyseVoice(text){
+  var w=words(text),s=sentences(text),r=readability(text);
+  var lower=text.toLowerCase();
+  var pronouns=(lower.match(/\b(you|your|we|our|i|my)\b/g)||[]).length;
+  var power=POWER.filter(function(p){return lower.indexOf(p)>=0;});
+  var questions=(text.match(/\?/g)||[]).length, excl=(text.match(/!/g)||[]).length;
+  var avgWord=w.length?Math.round(w.join('').length/w.length*10)/10:0;
+  var tone=r.avgSentence<=11?'punchy & direct':r.avgSentence>=20?'measured & editorial':'balanced & clear';
+  return{words:w.length,sentences:s.length,avgSentence:r.avgSentence,avgWord:avgWord,readability:r.score,grade:r.grade,
+    pronounRatio:w.length?Math.round(pronouns/w.length*1000)/10:0,powerWords:power,questions:questions,exclamations:excl,
+    top:topWords(text,8),tone:tone};
+}
+function tabVoice(){
+  var v=D().voiceProfile;
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Brand-voice analysis</h2>'+
+   '<p class="v4-muted">Paste a sample of writing you love (yours or a reference). CopyForge measures its rhythm and vocabulary, then scores new drafts against it.</p>'+
+   '<textarea class="v4-ta" id="cf-voice-sample" style="min-height:150px" placeholder="Paste at least 80 words…">'+esc(T().voiceSample||'')+'</textarea>'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="voice-analyse">Analyse sample</button></div>';
+  if(v){
+    h+='<h3>Voice profile: '+esc(v.tone)+'</h3>'+A.kpis([['Readability',v.readability+'/100'],['Avg sentence',v.avgSentence+' words'],['Avg word',v.avgWord+' chars'],['Pronouns',v.pronounRatio+'%']])+
+       '<p class="v4-small">Power words used: '+(v.powerWords.length?v.powerWords.map(esc).join(', '):'none detected')+
+       '<br>Questions: '+v.questions+' · exclamations: '+v.exclamations+
+       '<br>Signature words: '+v.top.map(function(t){return esc(t.k)+' ('+t.v+')';}).join(', ')+'</p>';
+  }
+  h+='</section><section class="v4-card"><h2>Check a draft against the voice</h2>'+
+   '<textarea class="v4-ta" id="cf-voice-draft" style="min-height:150px" placeholder="Paste your draft…">'+esc(T().voiceDraft||'')+'</textarea>'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="voice-check" '+(v?'':'disabled')+'>Score voice match</button></div>'+
+   (T().voiceCheck?'<div class="v4-out" aria-live="polite">'+esc(T().voiceCheck)+'</div>':'<p class="v4-muted v4-small">Analyse a sample first, then score drafts here.</p>')+
+   '</section></div>';
+  return h;
+}
+/* ---------- rewrite ---------- */
+function rewrite(text,mode){
+  var t=text.trim();
+  if(mode==='shorter'){
+    var fillers=[/\b(really|very|just|actually|basically|literally|quite|rather|in order to)\b/gi,/\b(it is important to note that|please note that|as a matter of fact)\b/gi];
+    fillers.forEach(function(r){t=t.replace(r,'');});
+    t=t.replace(/\bin order to\b/gi,'to').replace(/\bdue to the fact that\b/gi,'because')
+       .replace(/\ba lot of\b/gi,'many').replace(/\s+/g,' ').replace(/\s+([,.!?])/g,'$1');
+    var s=sentences(t);
+    if(s.length>3)s=s.filter(function(x,i){return i===0||i===s.length-1||x.length>40;});
+    return s.join('. ')+'.';
+  }
+  if(mode==='formal'){
+    var map={"don't":'do not',"can't":'cannot',"won't":'will not',"it's":'it is',"you're":'you are',"we're":'we are',
+      "let's":'let us','gonna':'going to','wanna':'want to','kids':'children','buy':'purchase','get':'obtain','help':'assist','thanks':'thank you','hi':'hello','yeah':'yes'};
+    Object.keys(map).forEach(function(k){t=t.replace(new RegExp('\\b'+k.replace("'","\\'")+'\\b','gi'),map[k]);});
+    t=t.replace(/!/g,'.').replace(/\s+/g,' ');
+    return t.charAt(0).toUpperCase()+t.slice(1);
+  }
+  /* punchy */
+  var verbs={'utilize':'use','leverage':'use','facilitate':'help','demonstrate':'show','purchase':'buy','approximately':'about','numerous':'many','in order to':'to'};
+  Object.keys(verbs).forEach(function(k){t=t.replace(new RegExp('\\b'+k+'\\b','gi'),verbs[k]);});
+  t=t.replace(/\b(really|very|just|actually|basically)\b/gi,'');
+  var parts=sentences(t).map(function(s){
+    var chunks=s.split(/,\s+(?:and|but|which|while)\s+/i);
+    return chunks.map(function(c){c=c.trim();return c.charAt(0).toUpperCase()+c.slice(1);}).join('. ');
+  });
+  var out=parts.join('. ').replace(/\s+/g,' ').replace(/\.\./g,'.');
+  if(!/[.!?]$/.test(out))out+='.';
+  return out;
+}
+function tabRewrite(){
+  var h='<section class="v4-card"><h2>Rewrite modes</h2>'+
+   '<textarea class="v4-ta" id="cf-rw-in" style="min-height:130px" placeholder="Paste text to rewrite…">'+esc(T().rwIn||'')+'</textarea>'+
+   '<div class="v4-row" style="margin-top:.6rem">'+
+   '<button class="v4-btn primary" data-v4-act="rw" data-arg="shorter">Shorter</button>'+
+   '<button class="v4-btn primary" data-v4-act="rw" data-arg="formal">More formal</button>'+
+   '<button class="v4-btn primary" data-v4-act="rw" data-arg="punchy">More punchy</button></div>';
+  if(T().rwOut){
+    var before=words(T().rwIn).length,after=words(T().rwOut).length;
+    h+='<h3>'+esc(T().rwMode)+' version</h3><div class="v4-out" aria-live="polite">'+esc(T().rwOut)+'</div>'+
+       '<p class="v4-small v4-muted">'+before+' → '+after+' words · readability '+readability(T().rwIn).score+' → '+readability(T().rwOut).score+'/100</p>'+
+       '<div class="v4-row"><button class="v4-btn" data-v4-act="rw-copy">Copy result</button>'+
+       '<button class="v4-btn" data-v4-act="rw-use">Use as new input</button></div>';
+  }
+  return h+'</section>';
+}
+/* ---------- SEO ---------- */
+function tabSeo(){
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>SEO keyword density</h2>'+
+   '<label class="v4-lab" for="cf-seo-kw">Target keyword(s), comma-separated</label><input class="v4-in" id="cf-seo-kw" value="'+esc(T().seoKw||'')+'" placeholder="note taking app, organise notes">'+
+   '<label class="v4-lab" for="cf-seo-title">Title / H1</label><input class="v4-in" id="cf-seo-title" value="'+esc(T().seoTitle||'')+'" placeholder="The note taking app that organises itself">'+
+   '<label class="v4-lab" for="cf-seo-text">Body text</label><textarea class="v4-ta" id="cf-seo-text" style="min-height:170px" placeholder="Paste the article…">'+esc(T().seoText||'')+'</textarea>'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="seo-analyse">Analyse density</button></div></section>'+
+   '<section class="v4-card"><h2>Report</h2>';
+  if(T().seoReport){
+    h+=T().seoReport;
+  }else h+='<p class="v4-muted">Density, placement (title, first 100 words, headings) and stuffing warnings appear here.</p>';
+  h+='<h3>Top words in text</h3><div class="v4-list">'+
+     (T().seoTop?T().seoTop.map(function(t){return '<div class="v4-item v4-row between"><span>'+esc(t.k)+'</span><span class="v4-tag grey">'+t.v+'×</span></div>';}).join(''):'<div class="v4-item v4-muted">Run an analysis first.</div>')+
+     '</div></section></div>';
+  return h;
+}
+/* ---------- headline A/B ---------- */
+function scoreHeadline(h){
+  var w=words(h),lower=h.toLowerCase(),score=40,reasons=[];
+  if(h.length>=30&&h.length<=70){score+=15;reasons.push('ideal length');}
+  else if(h.length<20){score-=8;reasons.push('very short');}
+  else if(h.length>90){score-=10;reasons.push('too long for feeds');}
+  if(/\d/.test(h)){score+=12;reasons.push('contains a number');}
+  var pw=POWER.filter(function(p){return lower.indexOf(p)>=0;});
+  if(pw.length){score+=Math.min(15,pw.length*6);reasons.push('power words: '+pw.join(', '));}
+  if(/\?/.test(h)){score+=6;reasons.push('question hook');}
+  if(/\b(you|your)\b/.test(lower)){score+=8;reasons.push('speaks to “you”');}
+  if(/\b(how|why|what)\b/.test(lower)){score+=5;reasons.push('curiosity opener');}
+  if(w.length>=5&&w.length<=12){score+=8;reasons.push('scannable word count');}
+  if(/[!]{2,}/.test(h)||h===h.toUpperCase()&&h.length>12){score-=12;reasons.push('shouting punctuation/caps');}
+  score=Math.max(5,Math.min(98,score));
+  return{score:score,reasons:reasons,ctr:Math.round(score*0.09*10)/10};
+}
+function tabHeadlines(){
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Headline A/B scoring</h2>'+
+   '<p class="v4-muted">One headline per line. Scored on length, numbers, power words, direct address and curiosity — with a clearly-labelled CTR estimate, not a promise.</p>'+
+   '<textarea class="v4-ta" id="cf-hl-in" style="min-height:140px" placeholder="10 ways to organise your notes&#10;Notes that organise themselves&#10;Why your notes are a mess (and the fix)">'+esc(T().hlIn||'')+'</textarea>'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="hl-score">Score &amp; rank</button>'+
+   '<button class="v4-btn" data-v4-act="hl-variants">Generate variants from first line</button></div></section>'+
+   '<section class="v4-card"><h2>Ranking</h2><div class="v4-list">';
+  if(T().hlResults&&T().hlResults.length){
+    T().hlResults.forEach(function(r,i){
+      h+='<div class="v4-item'+(i===0?' active':'')+'"><div class="v4-row between"><strong>'+(i===0?'🏆 ':'')+esc(r.h)+'</strong><span class="v4-tag '+(r.score>=70?'good':r.score>=50?'':'bad')+'">'+r.score+'/100</span></div>'+
+         A.progress(r.score,'Headline score')+
+         '<div class="v4-small v4-muted">Est. CTR ≈ '+r.ctr+'% (heuristic) · '+esc(r.reasons.join(' · ')||'no strong signals')+'</div>'+
+         '<div class="v4-row" style="margin-top:.4rem"><button class="v4-btn" data-v4-act="hl-pick" data-arg="'+esc(r.h)+'">Save as winner</button></div></div>';
+    });
+  }else h+='<div class="v4-item v4-muted">No scores yet.</div>';
+  h+='</div><h3>Saved winners</h3><div class="v4-list">'+
+     (D().winners.slice(0,6).map(function(w){return '<div class="v4-item v4-small">🏆 '+esc(w.h)+' · '+w.score+'/100 · '+esc(w.at)+'</div>';}).join('')||'<div class="v4-item v4-muted">None saved yet.</div>')+
+     '</div></section></div>';
+  return h;
+}
+function saveLongFormInputs(){
+  var d=D().longForm;
+  d.topic=A.val('cf-topic')||d.topic;d.audience=A.val('cf-aud')||d.audience;d.goal=A.val('cf-goal')||d.goal;
+  d.sections.forEach(function(s,i){
+    var he=document.getElementById('cf-sec-h-'+i),be=document.getElementById('cf-sec-b-'+i);
+    if(he)s.h=he.value;if(be)s.body=be.value;
+  });
+}
+var actions={
+ 'lf-outline':function(){var d=D().longForm;saveLongFormInputs();
+   if(!d.topic||!d.audience){A.announce('Topic and audience are needed for a useful outline.');return;}
+   d.sections=outlineFor(d.topic,d.audience,d.goal||'take the next step').map(function(s){return{h:s.h,points:s.points,body:''};});
+   A.save();A.refresh();A.announce('Outline built: '+d.sections.length+' sections.');},
+ 'lf-gen-one':function(arg){saveLongFormInputs();var d=D().longForm,i=Number(arg);
+   d.sections[i].body=draftSection(d.topic,d.audience,d.goal,d.sections[i]);
+   A.save();A.refresh();A.announce('Section '+(i+1)+' drafted ('+words(d.sections[i].body).length+' words).');},
+ 'lf-generate-all':function(){saveLongFormInputs();var d=D().longForm;
+   d.sections.forEach(function(s){if(!s.body)s.body=draftSection(d.topic,d.audience,d.goal,s);});
+   A.fireAuto('longform',{topic:d.topic,sections:d.sections.length});
+   A.save();A.refresh();A.announce('All sections drafted. Edit freely, then export.');},
+ 'lf-save':function(){saveLongFormInputs();A.save();A.refresh();A.announce('Edits saved locally.');},
+ 'lf-export':function(){saveLongFormInputs();var d=D().longForm;
+   var md='# '+d.topic+'\n\n_For '+d.audience+' · goal: '+d.goal+'_\n\n'+
+     d.sections.map(function(s){return '## '+s.h+'\n\n'+(s.body||'_(to write: '+s.points.join('; ')+')_')+'\n';}).join('\n');
+   A.download(d.topic.replace(/[^\w-]+/g,'-').toLowerCase()+'.md',md,'text/markdown;charset=utf-8');
+   A.save();A.announce('Article exported as Markdown.');},
+ 'camp-gen':function(){var c=D().campaign;
+   c.product=A.val('cf-c-product');c.offer=A.val('cf-c-offer');c.audience=A.val('cf-c-aud');c.cta=A.val('cf-c-cta');
+   if(!c.product||!c.offer){A.announce('Product and offer are required.');return;}
+   var hook=c.product+' helps '+c.audience+' '+c.offer;
+   c.pack={
+     ad:hook+' — without the busywork. '+c.cta+'.',
+     email:'Subject: '+c.audience.charAt(0).toUpperCase()+c.audience.slice(1)+', meet '+c.product+'\n\nHi there,\n\n'+hook+'. No new habits, no migration weekend: connect what you already use and watch it organise itself.\n\n'+c.cta+' — it takes two minutes, and your first week is on us.\n\n— The '+c.product+' team',
+     social:hook+'. ✨\n\nWe built '+c.product+' for '+c.audience+' who are done with busywork.\n\n'+c.cta+' 👇\n#productivity #'+c.product.replace(/\s+/g,'')};
+   D().campaigns.unshift({product:c.product,at:today()});
+   A.fireAuto('campaign',{product:c.product});
+   A.save();A.refresh();A.announce('Campaign pack generated: ad + email + social, one voice.');},
+ 'camp-copy':function(arg){var c=D().campaign;if(c.pack)A.copyText(c.pack[arg],arg);},
+ 'camp-export':function(){var c=D().campaign;if(!c.pack)return;
+   A.download(c.product.replace(/[^\w-]+/g,'-').toLowerCase()+'-campaign.txt',
+     'AD\n'+c.pack.ad+'\n\nEMAIL\n'+c.pack.email+'\n\nSOCIAL\n'+c.pack.social);},
+ 'voice-analyse':function(){T().voiceSample=A.val('cf-voice-sample');
+   if(words(T().voiceSample).length<40){A.announce('Paste at least ~40 words for a reliable profile.');return;}
+   D().voiceProfile=analyseVoice(T().voiceSample);
+   A.fireAuto('voice',{tone:D().voiceProfile.tone});
+   A.save();A.refresh();A.announce('Voice profile: '+D().voiceProfile.tone+', readability '+D().voiceProfile.readability+'/100.');},
+ 'voice-check':function(){T().voiceDraft=A.val('cf-voice-draft');
+   var v=D().voiceProfile,d=analyseVoice(T().voiceDraft);
+   var parts=[];
+   var sentDiff=Math.abs(d.avgSentence-v.avgSentence);
+   parts.push('Sentence rhythm: draft '+d.avgSentence+' vs voice '+v.avgSentence+' words — '+(sentDiff<=2?'match ✓':d.avgSentence>v.avgSentence?'draft sentences are longer; split some.':'draft is choppier; merge some.'));
+   var readDiff=Math.abs(d.readability-v.readability);
+   parts.push('Readability: '+d.readability+' vs '+v.readability+' — '+(readDiff<=10?'match ✓':'adjust vocabulary complexity.'));
+   var sig=v.top.slice(0,5).map(function(t){return t.k;});
+   var present=sig.filter(function(k){return T().voiceDraft.toLowerCase().indexOf(k)>=0;});
+   parts.push('Signature words present: '+(present.length?present.join(', '):'none of '+sig.join(', ')));
+   var score=Math.max(5,100-Math.round(sentDiff*4)-Math.round(readDiff*0.8)-(sig.length-present.length)*6);
+   T().voiceCheck='Voice match: '+score+'/100\n'+parts.join('\n');
+   A.refresh();},
+ 'rw':function(arg){T().rwIn=A.val('cf-rw-in');
+   if(!T().rwIn){A.announce('Paste some text first.');return;}
+   T().rwMode=arg==='shorter'?'Shorter':arg==='formal'?'More formal':'More punchy';
+   T().rwOut=rewrite(T().rwIn,arg);
+   D().rewrites.unshift({mode:arg,before:words(T().rwIn).length,after:words(T().rwOut).length,at:today()});
+   A.fireAuto('rewrite',{mode:arg});A.save();A.refresh();},
+ 'rw-copy':function(){A.copyText(T().rwOut||'','Rewritten text');},
+ 'rw-use':function(){T().rwIn=T().rwOut;T().rwOut='';A.refresh();},
+ 'seo-analyse':function(){
+   T().seoKw=A.val('cf-seo-kw');T().seoTitle=A.val('cf-seo-title');T().seoText=A.val('cf-seo-text');
+   var text=T().seoText,total=words(text).length;
+   if(!total){A.announce('Paste body text first.');return;}
+   T().seoTop=topWords(text,10);
+   var first100=words(text).slice(0,100).join(' ').toLowerCase();
+   var headings=(text.match(/^#{1,3}\s+.+$/gm)||[]).join(' ').toLowerCase();
+   var html=A.kpis([['Words',total],['Readability',readability(text).score+'/100'],['Avg sentence',readability(text).avgSentence+' w']]);
+   html+='<div class="v4-list">';
+   T().seoKw.split(',').map(function(k){return k.trim().toLowerCase();}).filter(Boolean).forEach(function(kw){
+     var count=(text.toLowerCase().split(kw).length-1);
+     var density=total?Math.round(count*words(kw).length/total*1000)/10:0;
+     var verdict=density===0?'missing — add it naturally':density<0.5?'a bit thin':density<=2.5?'healthy range ✓':density<=4?'heavy — watch repetition':'keyword stuffing ⚠️';
+     html+='<div class="v4-item"><div class="v4-row between"><strong>“'+esc(kw)+'”</strong><span class="v4-tag '+(density>=0.5&&density<=2.5?'good':density>4?'bad':'grey')+'">'+density+'% density</span></div>'+
+       '<div class="v4-small v4-muted">'+count+' occurrences · '+verdict+'<br>In title: '+(T().seoTitle.toLowerCase().indexOf(kw)>=0?'yes ✓':'no')+
+       ' · in first 100 words: '+(first100.indexOf(kw)>=0?'yes ✓':'no')+' · in headings: '+(headings.indexOf(kw)>=0?'yes ✓':'no (add ## headings)')+'</div></div>';
+   });
+   T().seoReport=html+'</div>';
+   A.fireAuto('seo',{words:total});A.refresh();},
+ 'hl-score':function(){T().hlIn=A.val('cf-hl-in');
+   var lines=T().hlIn.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+   if(!lines.length){A.announce('Enter at least one headline.');return;}
+   T().hlResults=lines.map(function(h){var s=scoreHeadline(h);return{h:h,score:s.score,reasons:s.reasons,ctr:s.ctr};})
+     .sort(function(a,b){return b.score-a.score;});
+   A.fireAuto('headlines',{count:lines.length,best:T().hlResults[0].score});
+   A.refresh();A.announce('Ranked '+lines.length+' headlines. Winner: '+T().hlResults[0].h);},
+ 'hl-variants':function(){T().hlIn=A.val('cf-hl-in');
+   var base=(T().hlIn.split('\n')[0]||'').trim();
+   if(!base){A.announce('Write a base headline on the first line.');return;}
+   var topic=base.replace(/^(how to|why|the|\d+\s+ways to)\s+/i,'').replace(/[?.!]$/,'');
+   var variants=[base,
+     'How to '+topic.charAt(0).toLowerCase()+topic.slice(1),
+     '7 proven ways to '+topic.charAt(0).toLowerCase()+topic.slice(1),
+     'Why '+topic.charAt(0).toLowerCase()+topic.slice(1)+' (and what to do instead)',
+     topic.charAt(0).toUpperCase()+topic.slice(1)+': the simple guide for busy people',
+     'Stop struggling: '+topic.charAt(0).toLowerCase()+topic.slice(1)+' in minutes'];
+   T().hlIn=variants.join('\n');actions['hl-score']();},
+ 'hl-pick':function(arg){var s=scoreHeadline(arg);
+   D().winners.unshift({h:arg,score:s.score,at:today()});A.save();A.refresh();
+   A.announce('Winner saved: '+arg);}
+};
+window.__V4REG__.register({
+ tabs:[
+  {id:'cf-long',label:'Long-form',render:tabLongForm},
+  {id:'cf-campaign',label:'Campaign pack',render:tabCampaign},
+  {id:'cf-voice',label:'Brand voice',render:tabVoice},
+  {id:'cf-rewrite',label:'Rewrite',render:tabRewrite},
+  {id:'cf-seo',label:'SEO density',render:tabSeo},
+  {id:'cf-headlines',label:'Headline A/B',render:tabHeadlines}
+ ],
+ actions:actions,
+ triggers:[
+  {id:'longform',label:'Long-form article generated'},{id:'campaign',label:'Campaign pack generated'},
+  {id:'voice',label:'Brand voice analysed'},{id:'rewrite',label:'Text rewritten'},
+  {id:'seo',label:'SEO analysis run'},{id:'headlines',label:'Headlines scored'}],
+ autoActions:{
+  'save-winner':{label:'Save parameter as headline winner',run:function(p){if(!p)throw new Error('parameter required');var s=scoreHeadline(p);D().winners.unshift({h:p,score:s.score,at:today()});return 'Winner saved ('+s.score+'/100)';}},
+  'rewrite-note':{label:'Log a rewrite note (parameter = text)',run:function(p){D().rewrites.unshift({mode:'note',before:0,after:words(p||'').length,at:today()});return 'Note logged';}},
+  'announce':{label:'Announce a message (parameter = text)',run:function(p){A.announce(p||'Automation ran');return 'Announced';}}
+ },
+ defaults:{longForm:{topic:'',audience:'',goal:'',sections:[]},
+   campaign:{product:'',offer:'',audience:'',cta:'Start free today',pack:null},campaigns:[],
+   voiceProfile:null,rewrites:[],winners:[]},
+ hooks:{
+  assistantSuggest:function(){
+    var out=[],d=D();
+    if(d.longForm.sections.length&&d.longForm.sections.some(function(s){return !s.body;}))
+      out.push({title:'Unfinished article draft',body:d.longForm.sections.filter(function(s){return !s.body;}).length+' section(s) of “'+d.longForm.topic+'” still empty.',actionLabel:'Generate the rest',action:function(){actions['lf-generate-all']();}});
+    if(!d.voiceProfile)out.push({title:'No brand-voice profile',body:'Analyse a sample once, then score every draft against it.',actionLabel:'Analyse voice',action:function(){A.renderPro('cf-voice');}});
+    if(!d.campaign.pack)out.push({title:'No campaign pack yet',body:'One brief → coherent ad, email and social post.',actionLabel:'Build a pack',action:function(){A.renderPro('cf-campaign');}});
+    if(d.winners.length)out.push({title:'Reuse your winning headline pattern',body:'“'+d.winners[0].h+'” scored '+d.winners[0].score+'/100. Generate variants in that shape.',actionLabel:'Open headline lab',action:function(){A.renderPro('cf-headlines');}});
+    var v2=A.readV2();
+    if(v2&&v2.history&&v2.history.length){var low=v2.history.slice().sort(function(a,b){return (a.score||0)-(b.score||0);})[0];
+      if(low&&(low.score||0)<60)out.push({title:'Weakest past copy: “'+low.title+'”',body:'Scored '+low.score+'. A punchy rewrite is a fast fix.',actionLabel:'Open rewrite',action:function(){T().rwIn=low.text||'';A.renderPro('cf-rewrite');}});}
+    return out;
+  },
+  assistantAnswer:function(q){
+    var s=String(q||'').toLowerCase(),d=D();
+    if(/headline|title|ctr/.test(s))return d.winners.length?('Best saved headline: “'+d.winners[0].h+'” ('+d.winners[0].score+'/100). Score new variants in Headline A/B.'):'No winners saved yet — score a few headlines in the Headline A/B tab.';
+    if(/voice|tone|brand/.test(s))return d.voiceProfile?('Your voice profile: '+d.voiceProfile.tone+', readability '+d.voiceProfile.readability+'/100, avg sentence '+d.voiceProfile.avgSentence+' words, signature words: '+d.voiceProfile.top.slice(0,5).map(function(t){return t.k;}).join(', ')+'.'):'No voice profile yet — paste a sample in Brand voice.';
+    if(/seo|keyword|density/.test(s))return 'Healthy keyword density is roughly 0.5–2.5%, with the keyword in the title, first 100 words and a heading. Run the SEO density tab on your draft for exact numbers.';
+    if(/campaign|ad|email|social/.test(s))return d.campaign.pack?('Latest pack for '+d.campaign.product+': ad, email and social share the hook “'+d.campaign.product+' helps '+d.campaign.audience+' '+d.campaign.offer+'”.'):'No campaign pack yet — one brief generates ad + email + social.';
+    if(/article|long|outline|blog/.test(s))return d.longForm.sections.length?('Article “'+d.longForm.topic+'”: '+d.longForm.sections.length+' sections, '+d.longForm.sections.reduce(function(a,x){return a+words(x.body||'').length;},0)+' words drafted.'):'No article yet — the Long-form tab builds outline → sections → Markdown.';
+    if(/rewrite|shorter|formal|punchy/.test(s))return 'Paste text in Rewrite and pick shorter / more formal / more punchy — word count and readability deltas are shown.';
+    return 'Ask me about headlines, brand voice, SEO density, campaigns or your article draft — all computed from your local CopyForge data.';
+  },
+  analyticsData:function(){
+    var v2=A.readV2(),d=D();
+    var hist=(v2&&v2.history)||[];
+    var byDay={};hist.forEach(function(h){var day=String(h.at||h.date||today()).slice(0,10);byDay[day]=(byDay[day]||0)+1;});
+    var notes=[];
+    if(hist.length)notes.push('Average copy score in history: '+Math.round(hist.reduce(function(s,h){return s+(h.score||0);},0)/hist.length)+'/100 over '+hist.length+' pieces.');
+    if(d.winners.length)notes.push('Best headline so far: “'+d.winners[0].h+'” ('+d.winners[0].score+'/100).');
+    if(d.voiceProfile)notes.push('Voice profile: '+d.voiceProfile.tone+', readability '+d.voiceProfile.readability+'/100.');
+    notes.push(d.campaigns.length+' campaign pack(s) generated locally.');
+    return{kpis:[['Copy pieces',hist.length],['Campaigns',d.campaigns.length],['Rewrites',d.rewrites.length],
+      ['Headline winners',d.winners.length],['Article words',d.longForm.sections.reduce(function(a,s){return a+words(s.body||'').length;},0)]],
+      bars:[{k:'Long-form',v:d.longForm.sections.length},{k:'Campaigns',v:d.campaigns.length},{k:'Rewrites',v:d.rewrites.length},{k:'Winners',v:d.winners.length}],
+      barTitle:'Pro output by type',
+      line:Object.keys(byDay).sort().map(function(k){return{k:k.slice(5),v:byDay[k]};}),lineTitle:'Copy pieces per day',
+      notes:notes};
+  }
+ }
+});
+})();
+
+window.__V4REG__.boot();
+</script>
+<style id="appforge-v5-style">
+/* AppForge v5 complaint-fix module — original, MIT, no paywall */
+.v5-fab{position:fixed;right:14px;bottom:14px;z-index:9998;min-height:48px;padding:.6rem 1rem;border-radius:999px;border:2px solid var(--ink,#222);background:var(--ink,#222);color:#fff;font:700 .9rem system-ui;box-shadow:0 10px 26px rgba(0,0,0,.28);cursor:pointer}
+.v5-fab:focus-visible,.v5-panel :focus-visible{outline:3px solid var(--accent,#06c);outline-offset:2px}
+.v5-panel{position:fixed;right:12px;bottom:74px;z-index:9998;width:min(760px,calc(100vw - 24px));max-height:min(86vh,920px);overflow:auto;background:var(--panel,#fff);color:var(--ink,#222);border:1px solid var(--line,#ccc);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.32);padding:1rem;font:1rem/1.5 system-ui}
+.v5-panel[hidden]{display:none}
+.v5-panel.v5-large{font-size:1.14rem}
+.v5-panel.v5-contrast{background:#fff;color:#000;border:3px solid #000}
+.v5-panel.v5-contrast .v5-card{border:2px solid #000;background:#fff}
+.v5-panel.v5-contrast .v5-muted{color:#222}
+.v5-panel.v5-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){.v5-panel *{transition:none!important;animation:none!important}}
+.v5-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.v5-head h2{margin:.1rem 0}.v5-eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.7rem;font-weight:800;color:var(--accent,#06c);margin:0}
+.v5-muted{color:var(--muted,#555)}.v5-small{font-size:.87rem}
+.v5-tabs,.v5-row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.v5-tab,.v5-btn{min-height:44px;padding:.5rem .95rem;border-radius:999px;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:inherit;font:inherit;font-weight:650;cursor:pointer}
+.v5-tab[aria-selected="true"]{background:var(--ink,#222);color:#fff}
+.v5-btn.primary{background:var(--accent,#06c);border-color:var(--accent,#06c);color:#fff}
+.v5-btn.danger{color:var(--danger,#b00);border-color:var(--danger,#b00)}
+.v5-card{border:1px solid var(--line,#ccc);border-radius:14px;padding:.95rem 1rem;margin:.8rem 0;background:var(--panel,#fff)}
+.v5-card h3{margin:.1rem 0 .35rem}
+.v5-lab{display:block;font-weight:650;font-size:.9rem;margin:.6rem 0 .25rem}
+.v5-in,.v5-sel,.v5-ta{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line,#bbb);border-radius:10px;background:#fff;color:#111;font:inherit;box-sizing:border-box}
+.v5-ta{min-height:92px;resize:vertical}
+.v5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.7rem}
+.v5-out{white-space:pre-wrap;word-break:break-word;background:var(--inset,#f4f1ea);border:1px solid var(--line,#ddd);border-radius:10px;padding:.7rem;margin-top:.6rem;min-height:2.6rem}
+.v5-tag{display:inline-block;padding:.1rem .55rem;border-radius:999px;border:1px solid var(--line,#ccc);font-size:.78rem;font-weight:700}
+.v5-list{margin:.4rem 0;padding-left:1.2rem}.v5-list li{margin:.25rem 0}
+.v5-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin:.7rem 0}
+.v5-kpi{border:1px solid var(--line,#ddd);border-radius:12px;padding:.6rem}.v5-kpi b{display:block;font-size:1.25rem}
+@media(max-width:560px){.v5-panel{right:6px;bottom:68px;width:calc(100vw - 12px)}}
+</style>
+<script id="appforge-v5-script">
+(function(){'use strict';
+var APP="15-copyforge-generator";
+var V5_FEATURES=["Unlimited local variants: no credits, no word quota, no paywall", "Cliche and banned-word detector for generic-sounding copy", "Brand-voice profile measured from your own sample", "Fact-claim scanner so invented stats get caught before publishing", "Originality self-check against your own drafts and references", "SEO and readability checker with concrete fixes", "Headline A/B scorer and version diff", "Export packs in Markdown/CSV, snapshots and redacted export"];
+var KEY='appforge-v5:'+APP;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(id){return document.getElementById(id);}
+function uid(p){return (p||'id')+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
+function today(){return new Date().toISOString().slice(0,10);}
+function words(t){return String(t||'').trim().split(/\s+/).filter(Boolean);}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+function num(v,d){var n=parseFloat(v);return isFinite(n)?n:(d||0);}
+function download(name,text,type){try{var b=new Blob([text],{type:type||'text/plain'});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},800);}catch(e){}}
+function toCSV(rows){return rows.map(function(r){return r.map(function(c){var s=String(c==null?'':c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');}).join('\n');}
+function parseCSV(text){var rows=[],row=[],cur='',q=false,i,c; text=String(text||'').replace(/\r\n/g,'\n');
+ for(i=0;i<text.length;i++){c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+  else if(c==='"')q=true; else if(c===','||c==='\t'){row.push(cur);cur='';}
+  else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else cur+=c;}
+ if(cur!==''||row.length){row.push(cur);rows.push(row);}
+ return rows.filter(function(r){return r.some(function(x){return String(x).trim()!=='';});});}
+function csvObjects(text){var r=parseCSV(text);if(r.length<2)return[];var h=r[0].map(function(x){return String(x).trim().toLowerCase();});
+ return r.slice(1).map(function(row){var o={};h.forEach(function(k,i){o[k]=row[i]==null?'':String(row[i]).trim();});return o;});}
+var SECRET_RE=/\b(sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|Bearer\s+[A-Za-z0-9._-]{16,}|(?:api[_-]?key|password|passwd|secret|token)\s*[:=]\s*\S{6,})/gi;
+function scanSecrets(text){var m=String(text||'').match(SECRET_RE);return m?m.length:0;}
+function redact(text){return String(text||'')
+ .replace(SECRET_RE,'[REDACTED-SECRET]')
+ .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,'[email]')
+ .replace(/\b(?:\+?\d[\s.-]?){8,15}\d\b/g,function(m){return m.replace(/\D/g,'').length>=9?'[phone]':m;})
+ .replace(/\b(?:\d[ -]?){13,19}\b/g,function(m){return m.replace(/\D/g,'').length>=13?'[card-number]':m;});}
+function piiScan(text){var t=String(text||'');return{secrets:scanSecrets(t),
+ emails:(t.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g)||[]).length,
+ urls:(t.match(/https?:\/\/\S+/g)||[]).length};}
+function tokenEst(text){var t=String(text||'');return Math.max(0,Math.ceil(t.length/4)+words(t).length*0.15)|0;}
+function syllables(w){w=String(w).toLowerCase().replace(/[^a-zà-ÿ]/g,'');if(!w)return 0;
+ var g=w.match(/[aeiouyàâéèêëîïôöùûü]+/g);var n=g?g.length:1;if(/e$/.test(w)&&n>1)n--;return Math.max(1,n);}
+function readability(text){var ws=words(text);if(!ws.length)return{score:0,grade:'—',words:0,sentences:0,avgSentence:0};
+ var sents=String(text).split(/[.!?]+/).filter(function(s){return s.trim();}).length||1;
+ var syl=ws.reduce(function(a,w){return a+syllables(w);},0);
+ var score=clamp(Math.round(206.835-1.015*(ws.length/sents)-84.6*(syl/ws.length)),0,100);
+ return{score:score,grade:score>=80?'very easy':score>=65?'easy':score>=50?'medium':score>=35?'hard':'very hard',
+  words:ws.length,sentences:sents,avgSentence:+(ws.length/sents).toFixed(1)};}
+function ngrams(text,n){var ws=words(String(text).toLowerCase().replace(/[^a-z0-9à-ÿ\s]/g,''));var s={};
+ for(var i=0;i+n<=ws.length;i++)s[ws.slice(i,i+n).join(' ')]=1;return s;}
+function overlap(a,b,n){n=n||5;var A=ngrams(a,n),B=ngrams(b,n);var ka=Object.keys(A);if(!ka.length)return 0;
+ var hit=ka.filter(function(k){return B[k];}).length;return Math.round(hit/ka.length*100);}
+function claims(text){return String(text||'').split(/(?<=[.!?])\s+/).map(function(s){return s.trim();})
+ .filter(function(s){return /\d|%|best|fastest|cheapest|guarantee|proven|always|never|#1|number one/i.test(s);});}
+function topKeywords(text,n){var stop={the:1,and:1,for:1,with:1,this:1,that:1,from:1,have:1,will:1,your:1,you:1,are:1,not:1,but:1,all:1,can:1,les:1,des:1,une:1,est:1,pour:1,dans:1,qui:1,sur:1,plus:1,pas:1};
+ var c={};words(String(text).toLowerCase().replace(/[^a-zà-ÿ0-9\s-]/g,'')).forEach(function(w){if(w.length>3&&!stop[w])c[w]=(c[w]||0)+1;});
+ return Object.keys(c).sort(function(a,b){return c[b]-c[a];}).slice(0,n||8).map(function(k){return{k:k,v:c[k]};});}
+function extractiveSummary(text,max){var sents=String(text||'').split(/(?<=[.!?\n])\s+/).map(function(s){return s.trim();}).filter(function(s){return s.length>25;});
+ var kw=topKeywords(text,12).map(function(x){return x.k;});
+ var scored=sents.map(function(s,i){var low=s.toLowerCase();var sc=kw.reduce(function(a,k){return a+(low.indexOf(k)>=0?1:0);},0);
+  if(/\b(decided|decision|todo|action|deadline|question|\?)\b/i.test(s))sc+=2;return{s:s,i:i,sc:sc};});
+ return scored.sort(function(a,b){return b.sc-a.sc;}).slice(0,max||5).sort(function(a,b){return a.i-b.i;}).map(function(x){return x.s;});}
+function diffWords(a,b){var A=words(a),B=words(b),setB={},setA={};B.forEach(function(w){setB[w.toLowerCase()]=1;});A.forEach(function(w){setA[w.toLowerCase()]=1;});
+ return{added:B.filter(function(w){return !setA[w.toLowerCase()];}).slice(0,60),
+        removed:A.filter(function(w){return !setB[w.toLowerCase()];}).slice(0,60),
+        similarity:100-overlap(a,b,3)};}
+var state={prefs:{large:false,contrast:false,motion:false,calm:false},items:{},snapshots:[],created:today()};
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);
+ if(d&&typeof d==='object'){state.prefs=Object.assign(state.prefs,d.prefs||{});state.items=d.items||{};state.snapshots=Array.isArray(d.snapshots)?d.snapshots.slice(0,5):[];}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){announce('Storage full: export your v5 data, then trim snapshots.');}}
+function items(tool){if(!Array.isArray(state.items[tool]))state.items[tool]=[];return state.items[tool];}
+function addItem(tool,obj){obj.id=obj.id||uid(tool);obj.at=obj.at||new Date().toISOString();
+ var list=items(tool);list.unshift(obj);if(list.length>300)list.length=300;save();return obj;}
+function storageBytes(){var n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);n+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){}return n;}
+var live=null;
+function announce(msg){if(live)live.textContent=msg;}
+function out(id,text){var el=$(id);if(el)el.textContent=text;}
+function val(id){var el=$(id);return el?el.value:'';}
+function checked(id){var el=$(id);return !!(el&&el.checked);}
+var H={esc:esc,$:$,uid:uid,today:today,words:words,clamp:clamp,num:num,download:download,toCSV:toCSV,
+ parseCSV:parseCSV,csvObjects:csvObjects,scanSecrets:scanSecrets,redact:redact,piiScan:piiScan,tokenEst:tokenEst,
+ readability:readability,overlap:overlap,claims:claims,topKeywords:topKeywords,extractiveSummary:extractiveSummary,
+ diffWords:diffWords,items:items,addItem:addItem,save:save,announce:announce,out:out,val:val,checked:checked,
+ get state(){return state;}};
+
+
+var APP_TITLE='CopyForge';
+var CLICHES=['game-changer','game changer','revolutionary','cutting-edge','cutting edge','leverage','synergy','unlock','supercharge','in today\'s fast-paced world','delve','elevate your','seamless','robust solution','world-class','best-in-class','take it to the next level','look no further'];
+function clicheScan(text,extra){var low=String(text||'').toLowerCase();var list=CLICHES.concat(extra||[]);
+ return list.filter(function(c){return low.indexOf(c)>=0;});}
+function voiceProfile(text){var ws=words(text);var r=readability(text);
+ var excl=(String(text).match(/!/g)||[]).length,ques=(String(text).match(/\?/g)||[]).length;
+ return{words:ws.length,avgSentence:r.avgSentence,readability:r.score,
+  exclamationsPer100:ws.length?+(excl/ws.length*100).toFixed(1):0,
+  questionsPer100:ws.length?+(ques/ws.length*100).toFixed(1):0,
+  top:topKeywords(text,6).map(function(x){return x.k;})};}
+function voiceScore(sample,draft){var a=voiceProfile(sample),b=voiceProfile(draft);
+ var d=Math.abs(a.avgSentence-b.avgSentence)*4+Math.abs(a.readability-b.readability)*0.6
+      +Math.abs(a.exclamationsPer100-b.exclamationsPer100)*3;
+ return{score:clamp(Math.round(100-d),0,100),sample:a,draft:b};}
+function seoCheck(text,keyword,title,meta){var ws=words(text);var low=String(text).toLowerCase();
+ var kw=String(keyword||'').toLowerCase();var hits=kw?low.split(kw).length-1:0;
+ var heads=(String(text).match(/^#{1,3}\s/gm)||[]).length;
+ var notes=[];
+ if(kw)notes.push('Keyword "'+kw+'": '+hits+' use(s), density '+(ws.length?(hits/ws.length*100).toFixed(1):0)+'% (aim roughly 0.5–2%).');
+ notes.push('Headings found: '+heads+(heads?'':' — add H2/H3 structure.'));
+ notes.push('Title length: '+String(title||'').length+' chars (aim 30–60).');
+ notes.push('Meta description: '+String(meta||'').length+' chars (aim 120–160).');
+ notes.push('Words: '+ws.length+'. Readability: '+readability(text).score+'/100 ('+readability(text).grade+').');
+ return{notes:notes,hits:hits,headings:heads};}
+function headlineScore(h){var ws=words(h);var sc=50;
+ if(ws.length>=5&&ws.length<=12)sc+=20; if(/\d/.test(h))sc+=12;
+ if(/\?/.test(h))sc+=6; if(clicheScan(h).length)sc-=18;
+ if(/\b(you|your|how|why|free|without)\b/i.test(h))sc+=12;
+ return clamp(sc,0,100);}
+var PURE={clicheScan:clicheScan,voiceProfile:voiceProfile,voiceScore:voiceScore,seoCheck:seoCheck,headlineScore:headlineScore};
+var TOOLS=[
+{id:'variants',title:'Unlimited local variants (no credits)',
+ desc:'Fixes credit burn: generate structured variants locally from your brief, in several angles, as often as you like.',
+ html:function(){return '<div class="v5-grid"><div><label class="v5-lab" for="cf-product">Product / offer</label><input class="v5-in" id="cf-product" placeholder="meal-planning app"></div>'
+  +'<div><label class="v5-lab" for="cf-audience">Audience</label><input class="v5-in" id="cf-audience" placeholder="busy parents"></div>'
+  +'<div><label class="v5-lab" for="cf-benefit">Main benefit</label><input class="v5-in" id="cf-benefit" placeholder="dinner decided in 2 minutes"></div>'
+  +'<div><label class="v5-lab" for="cf-proof">Real proof (only if true)</label><input class="v5-in" id="cf-proof" placeholder="used by 300 families"></div></div>'
+  +'<div class="v5-row" style="margin-top:.6rem"><button class="v5-btn primary" id="cf-gen">Generate 6 angles</button>'
+  +'<button class="v5-btn" id="cf-gen-dl">Download pack (.md)</button></div>'
+  +'<div class="v5-out" id="cf-gen-out" aria-live="polite">Local templates, not magic: edit them into your voice. Proof is only used if you typed it.</div>';},
+ bind:function(){var pack='';
+  function gen(){var p=H.val('cf-product')||'your product',a=H.val('cf-audience')||'your audience',
+   b=H.val('cf-benefit')||'save time every day',pr=H.val('cf-proof').trim();
+   var lines=['Problem: '+a+', still deciding at the last minute? '+p+' helps you '+b+'.',
+    'Outcome: Imagine '+b+' — that is what '+p+' is built for, made for '+a+'.',
+    'How: Three steps, no setup marathon: open '+p+', pick your preferences, get a plan you can actually follow.',
+    'Objection: No time to learn another tool? '+p+' is designed to '+b+', starting today.',
+    'Question: What would change if you could '+b+'? For '+a+', '+p+' makes it routine.',
+    'Direct: '+p+' for '+a+': '+b+'.'+(pr?' '+pr+'.':'')];
+   pack=lines.map(function(l,i){return (i+1)+'. '+l+'  [headline score '+headlineScore(l)+']';}).join('\n\n');
+   H.addItem('variants',{product:p,pack:pack});H.out('cf-gen-out',pack);}
+  $('cf-gen').addEventListener('click',gen);
+  $('cf-gen-dl').addEventListener('click',function(){if(!pack)gen();download('copyforge-pack.md','# Copy pack\n\n'+pack,'text/markdown');});}},
+{id:'quality',title:'Generic-copy detector & readability',
+ desc:'Fixes robotic output: flag cliches and your banned words, measure readability, and list claims that need a source.',
+ html:function(){return '<label class="v5-lab" for="cf-q-in">Draft to check</label><textarea class="v5-ta" id="cf-q-in"></textarea>'
+  +'<label class="v5-lab" for="cf-q-banned">Your banned words (comma separated)</label><input class="v5-in" id="cf-q-banned" placeholder="synergy, holistic">'
+  +'<div class="v5-row"><button class="v5-btn primary" id="cf-q-check">Check draft</button></div>'
+  +'<div class="v5-out" id="cf-q-out" aria-live="polite">Aim: concrete nouns, real numbers you can prove, sentences a human would say.</div>';},
+ bind:function(){$('cf-q-check').addEventListener('click',function(){var t=H.val('cf-q-in');
+   var banned=H.val('cf-q-banned').split(',').map(function(s){return s.trim().toLowerCase();}).filter(Boolean);
+   var found=clicheScan(t,banned),r=readability(t),c=claims(t);
+   H.out('cf-q-out','Readability '+r.score+'/100 ('+r.grade+') · '+r.words+' words · avg sentence '+r.avgSentence+' words'
+    +'\nCliches/banned found: '+(found.length?found.join(', '):'none — good')
+    +'\nClaims to verify before publishing: '+(c.length?'\n- '+c.join('\n- '):'none detected'));});}},
+{id:'voice',title:'Brand-voice profile & match score',
+ desc:'Fixes off-brand output: measure your real writing sample, then score any draft against it.',
+ html:function(){return '<label class="v5-lab" for="cf-v-sample">Your writing sample (150+ words works best)</label><textarea class="v5-ta" id="cf-v-sample"></textarea>'
+  +'<label class="v5-lab" for="cf-v-draft">Draft to score</label><textarea class="v5-ta" id="cf-v-draft"></textarea>'
+  +'<div class="v5-row"><button class="v5-btn primary" id="cf-v-score">Score voice match</button>'
+  +'<button class="v5-btn" id="cf-v-save">Save voice profile</button></div>'
+  +'<div class="v5-out" id="cf-v-out" aria-live="polite">Profiles are simple local statistics, stored only here.</div>';},
+ bind:function(){
+  $('cf-v-score').addEventListener('click',function(){var s=voiceScore(H.val('cf-v-sample'),H.val('cf-v-draft'));
+   H.out('cf-v-out','Voice match '+s.score+'/100\nSample: avg sentence '+s.sample.avgSentence+' words, readability '+s.sample.readability+', top words: '+s.sample.top.join(', ')
+    +'\nDraft: avg sentence '+s.draft.avgSentence+' words, readability '+s.draft.readability+', top words: '+s.draft.top.join(', '));});
+  $('cf-v-save').addEventListener('click',function(){var p=voiceProfile(H.val('cf-v-sample'));
+   H.addItem('voices',{profile:p});H.out('cf-v-out','Voice profile saved locally: '+JSON.stringify(p));});}},
+{id:'originality',title:'Originality self-check & version diff',
+ desc:'Honest scope: compares your draft with a reference you paste (your old copy, a source) using 5-word overlap. It is not a web plagiarism verdict.',
+ html:function(){return '<label class="v5-lab" for="cf-o-draft">Draft</label><textarea class="v5-ta" id="cf-o-draft"></textarea>'
+  +'<label class="v5-lab" for="cf-o-ref">Reference / previous version</label><textarea class="v5-ta" id="cf-o-ref"></textarea>'
+  +'<div class="v5-row"><button class="v5-btn primary" id="cf-o-check">Check overlap & diff</button></div>'
+  +'<div class="v5-out" id="cf-o-out" aria-live="polite">High overlap with your own old copy is fine; high overlap with someone else\'s is a rewrite signal.</div>';},
+ bind:function(){$('cf-o-check').addEventListener('click',function(){var a=H.val('cf-o-draft'),b=H.val('cf-o-ref');
+   var ov=overlap(a,b,5),d=diffWords(b,a);
+   H.out('cf-o-out','5-word overlap with reference: '+ov+'%'+(ov>25?' — rewrite the matching passages in your own words.':' — low overlap.')
+    +'\nAdded words: '+(d.added.slice(0,25).join(', ')||'none')+'\nRemoved words: '+(d.removed.slice(0,25).join(', ')||'none'));});}},
+{id:'seo',title:'SEO & headline A/B scorer',
+ desc:'Fixes missing SEO checks: keyword density, headings, title/meta lengths, and a transparent headline score.',
+ html:function(){return '<div class="v5-grid"><div><label class="v5-lab" for="cf-s-kw">Keyword</label><input class="v5-in" id="cf-s-kw"></div>'
+  +'<div><label class="v5-lab" for="cf-s-title">Page title</label><input class="v5-in" id="cf-s-title"></div>'
+  +'<div><label class="v5-lab" for="cf-s-meta">Meta description</label><input class="v5-in" id="cf-s-meta"></div></div>'
+  +'<label class="v5-lab" for="cf-s-body">Body (Markdown headings count)</label><textarea class="v5-ta" id="cf-s-body"></textarea>'
+  +'<label class="v5-lab" for="cf-s-heads">Headlines to rank (one per line)</label><textarea class="v5-ta" id="cf-s-heads"></textarea>'
+  +'<div class="v5-row"><button class="v5-btn primary" id="cf-s-check">Run SEO check & rank headlines</button></div>'
+  +'<div class="v5-out" id="cf-s-out" aria-live="polite">Scores are heuristics to compare options, not ranking promises.</div>';},
+ bind:function(){$('cf-s-check').addEventListener('click',function(){
+   var s=seoCheck(H.val('cf-s-body'),H.val('cf-s-kw'),H.val('cf-s-title'),H.val('cf-s-meta'));
+   var heads=H.val('cf-s-heads').split(/\n+/).map(function(x){return x.trim();}).filter(Boolean)
+    .map(function(h){return{h:h,score:headlineScore(h)};}).sort(function(a,b){return b.score-a.score;});
+   H.out('cf-s-out',s.notes.join('\n')+(heads.length?'\n\nHeadlines ranked:\n'+heads.map(function(x){return x.score+' — '+x.h;}).join('\n'):''));});}}
+];
+
+
+/* ---- v5 shell: data safety, accessibility, performance (common, functional) ---- */
+var panel=null,fab=null,tab='tools',lastFocus=null;
+function featureList(){return '<ul class="v5-list">'+V5_FEATURES.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>';}
+function dataHTML(){
+ var bytes=storageBytes(),snap=state.snapshots.length;
+ return '<div class="v5-card"><h3>Your data, no lock-in</h3>'
+ +'<p class="v5-muted">Everything in v5 is stored only in this browser (<code>'+esc(KEY)+'</code>), works offline, and exports in open formats. No account, no paywall, no credits, no history expiry. API keys are never asked for or stored here.</p>'
+ +'<div class="v5-kpis"><div class="v5-kpi"><b>'+(navigator.onLine?'Online':'Offline')+'</b><span class="v5-muted">connection (app works either way)</span></div>'
+ +'<div class="v5-kpi"><b>'+Math.round(bytes/102.4)/10+' KB</b><span class="v5-muted">browser storage used by this origin</span></div>'
+ +'<div class="v5-kpi"><b>'+snap+'/5</b><span class="v5-muted">v5 snapshots kept</span></div></div>'
+ +'<div class="v5-row"><button class="v5-btn primary" id="v5-export">Export v5 JSON</button>'
+ +'<button class="v5-btn" id="v5-export-redacted">Export redacted JSON</button>'
+ +'<button class="v5-btn" id="v5-snapshot">Take snapshot</button>'
+ +'<button class="v5-btn" id="v5-restore" '+(snap?'':'disabled')+'>Restore latest snapshot</button></div>'
+ +'<label class="v5-lab" for="v5-import">Import v5 JSON (validated, 2 MB max, replaces v5 data only)</label>'
+ +'<input class="v5-in" type="file" id="v5-import" accept=".json,application/json">'
+ +'<div class="v5-row" style="margin-top:.6rem"><button class="v5-btn" id="v5-scan">Scan v5 data for secrets</button>'
+ +'<button class="v5-btn danger" id="v5-wipe">Erase v5 data</button></div>'
+ +'<div class="v5-out" id="v5-data-out" aria-live="polite">Tip: export before switching browser or device. Redacted export masks emails, phones, card-like numbers and secret-looking strings.</div></div>'
+ +'<div class="v5-card"><h3>Complaint fixes in this module</h3>'+featureList()+'</div>';}
+function accessHTML(){
+ var p=state.prefs;
+ function tog(id,label,on){return '<label class="v5-row" style="margin:.45rem 0"><input type="checkbox" id="'+id+'" '+(on?'checked':'')+' style="width:22px;height:22px"> '+label+'</label>';}
+ return '<div class="v5-card"><h3>Accessibility</h3>'
+ +tog('v5-pref-large','Larger text in this panel',p.large)
+ +tog('v5-pref-contrast','Higher contrast in this panel',p.contrast)
+ +tog('v5-pref-motion','Reduce motion',p.motion)
+ +'<p class="v5-muted v5-small">Keyboard: <b>Alt+5</b> opens/closes v5, <b>Esc</b> closes and returns focus, Tab moves through 44px+ targets. Status messages use a polite live region. Your system reduced-motion setting is always respected.</p></div>'
+ +'<div class="v5-card"><h3>Performance &amp; offline</h3><p class="v5-muted">Single file, zero network requests from v5, lists capped at 300 entries per tool, snapshots capped at 5 so storage cannot grow without bound.</p>'
+ +'<div class="v5-row"><button class="v5-btn" id="v5-diag">Run local diagnostics</button>'
+ +'<button class="v5-btn" id="v5-trim">Trim snapshots &amp; old entries</button></div>'
+ +'<div class="v5-out" id="v5-diag-out" aria-live="polite">Diagnostics measure this page only; nothing is sent anywhere.</div></div>';}
+function render(){
+ if(!panel)return;
+ panel.className='v5-panel'+(state.prefs.large?' v5-large':'')+(state.prefs.contrast?' v5-contrast':'')+(state.prefs.motion?' v5-motion':'');
+ var body='';
+ if(tab==='tools')body=TOOLS.map(function(t){return '<section class="v5-card" aria-label="'+esc(t.title)+'"><h3>'+esc(t.title)+'</h3><p class="v5-muted v5-small">'+esc(t.desc)+'</p>'+t.html(H)+'</section>';}).join('');
+ else if(tab==='data')body=dataHTML(); else body=accessHTML();
+ panel.innerHTML='<div class="v5-head"><div><p class="v5-eyebrow">AppForge v5 · free forever · offline</p>'
+  +'<h2>'+esc(APP_TITLE)+' — complaint fixes</h2><p class="v5-muted v5-small">No paywall, no credits, no expiry. Every tool below runs locally on your data.</p></div>'
+  +'<button class="v5-btn" id="v5-close" aria-label="Close v5 panel">✕</button></div>'
+  +'<div class="v5-tabs" role="tablist" aria-label="v5 sections">'
+  +[['tools','Tools'],['data','Data & safety'],['access','Access & speed']].map(function(t){
+     return '<button class="v5-tab" role="tab" aria-selected="'+(tab===t[0])+'" data-v5tab="'+t[0]+'">'+t[1]+'</button>';}).join('')
+  +'</div><div id="v5-body">'+body+'</div>'
+  +'<p class="v5-sr" id="v5-live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden"></p>';
+ live=$('v5-live');
+ $('v5-close').addEventListener('click',close);
+ Array.prototype.forEach.call(panel.querySelectorAll('[data-v5tab]'),function(b){
+   b.addEventListener('click',function(){tab=b.getAttribute('data-v5tab');render();});});
+ if(tab==='tools')TOOLS.forEach(function(t){if(t.bind)t.bind(H);});
+ if(tab==='data')bindData(); if(tab==='access')bindAccess();
+}
+function bindData(){
+ $('v5-export').addEventListener('click',function(){download(APP+'-v5.json',JSON.stringify({app:APP,version:5,exported:new Date().toISOString(),state:state},null,2),'application/json');announce('Exported.');});
+ $('v5-export-redacted').addEventListener('click',function(){download(APP+'-v5-redacted.json',redact(JSON.stringify({app:APP,version:5,state:state},null,2)),'application/json');announce('Redacted export downloaded.');});
+ $('v5-snapshot').addEventListener('click',function(){state.snapshots.unshift({at:new Date().toISOString(),items:JSON.parse(JSON.stringify(state.items))});
+   state.snapshots=state.snapshots.slice(0,5);save();render();announce('Snapshot taken.');});
+ var r=$('v5-restore');if(r)r.addEventListener('click',function(){var s=state.snapshots[0];if(!s)return;
+   state.items=JSON.parse(JSON.stringify(s.items||{}));save();render();announce('Snapshot restored.');});
+ $('v5-scan').addEventListener('click',function(){var n=scanSecrets(JSON.stringify(state.items));
+   out('v5-data-out',n?('Warning: '+n+' secret-looking string(s) found in v5 data. Use the redacted export and remove them before sharing.')
+                      :'No secret-looking strings found in v5 data.');});
+ $('v5-wipe').addEventListener('click',function(){if(!confirm('Erase all v5 data for this app in this browser? Export first if unsure.'))return;
+   state.items={};state.snapshots=[];save();render();announce('v5 data erased.');});
+ $('v5-import').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;
+   if(f.size>2*1024*1024){out('v5-data-out','Import refused: file over 2 MB.');return;}
+   f.text().then(function(txt){var d=JSON.parse(txt);var s=d.state||d;
+     if(!s||typeof s!=='object'||typeof s.items!=='object')throw new Error('missing items object');
+     state.items=s.items;state.prefs=Object.assign(state.prefs,s.prefs||{});
+     state.snapshots=Array.isArray(s.snapshots)?s.snapshots.slice(0,5):[];save();render();announce('Import complete.');
+   }).catch(function(err){out('v5-data-out','Import failed safely, nothing changed: '+err.message);});});
+}
+function bindAccess(){
+ [['v5-pref-large','large'],['v5-pref-contrast','contrast'],['v5-pref-motion','motion']].forEach(function(pair){
+   var el=$(pair[0]);if(el)el.addEventListener('change',function(){state.prefs[pair[1]]=el.checked;save();render();});});
+ $('v5-diag').addEventListener('click',function(){var t0=performance.now();
+   var nodes=document.getElementsByTagName('*').length;
+   var entries=Object.keys(state.items).reduce(function(a,k){return a+(state.items[k]||[]).length;},0);
+   out('v5-diag-out','DOM nodes: '+nodes+'\nOrigin storage: '+(Math.round(storageBytes()/102.4)/10)+' KB\nv5 entries: '+entries
+     +'\nConnection: '+(navigator.onLine?'online':'offline (fully usable)')
+     +'\nDiagnostics took '+(performance.now()-t0).toFixed(1)+' ms. No network request was made.');});
+ $('v5-trim').addEventListener('click',function(){state.snapshots=state.snapshots.slice(0,2);
+   Object.keys(state.items).forEach(function(k){if(state.items[k].length>100)state.items[k]=state.items[k].slice(0,100);});
+   save();out('v5-diag-out','Trimmed to 2 snapshots and 100 entries per tool. Export first if you need the rest.');});
+}
+function open(){lastFocus=document.activeElement;panel.hidden=false;render();
+ var c=$('v5-close');if(c)c.focus();}
+function close(){panel.hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus();else if(fab)fab.focus();}
+function boot(){load();
+ fab=document.createElement('button');fab.className='v5-fab';fab.type='button';
+ fab.textContent='✦ v5 fixes · free';fab.setAttribute('aria-haspopup','dialog');
+ fab.addEventListener('click',function(){panel.hidden?open():close();});
+ panel=document.createElement('section');panel.className='v5-panel';panel.hidden=true;
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-label',APP_TITLE+' v5 complaint fixes');
+ document.body.appendChild(fab);document.body.appendChild(panel);
+ document.addEventListener('keydown',function(e){
+   if(e.altKey&&(e.key==='5')){e.preventDefault();panel.hidden?open():close();}
+   else if(e.key==='Escape'&&!panel.hidden)close();});
+ window.addEventListener('online',function(){if(!panel.hidden&&tab==='data')render();});
+ window.addEventListener('offline',function(){if(!panel.hidden&&tab==='data')render();});
+}
+window.__APP_V5__={app:APP,version:5,features:V5_FEATURES,helpers:H,pure:(typeof PURE!=='undefined'?PURE:{}),
+ open:function(){if(panel)open();},close:function(){if(panel)close();}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+</body>
+</html>

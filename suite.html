@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AppForge Suite — 18 local-first apps</title>
+<meta name="description" content="Free open-source suite of 18 local-first productivity, commerce, communication and AI apps.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to app</a>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" aria-label="Open navigation">☰</button>
+  <div class="brand"><img src="assets/icon.svg" alt=""><div><strong>AppForge Suite</strong><span>18 apps · local-first · MIT</span></div></div>
+  <div class="top-actions">
+    <label class="profile">Profile <input id="profileName" autocomplete="name" placeholder="Your name"></label>
+    <button id="exportBtn">Export</button>
+    <label class="buttonlike">Import<input id="importFile" type="file" accept="application/json" hidden></label>
+    <button id="resetBtn" class="danger-outline">Reset demo</button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" aria-label="Applications"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

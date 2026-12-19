@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FormFlow — Forms people actually finish</title>
+<meta name="description" content="FormFlow: Forms people actually finish. A single self-contained HTML file (MIT). Works offline, data stays in your browser.">
+<style>:root{--accent:#155e75;--accent-ink:#164e63}</style>
+<style>
+:root{--paper:#f6f1e7;--paper2:#efe8da;--card:#fffdf8;--ink:#1a1d24;--ink2:#3c4250;--muted:#6b7280;--line:#ddd3bf;--line2:#e9e1cf;--danger:#b42318;--ok:#12734a;--warn:#b45309;--r:14px;--shadow:0 1px 2px rgba(26,29,36,.05),0 12px 32px rgba(26,29,36,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3,h4{letter-spacing:-.025em;line-height:1.15;margin:0 0 .5rem}
+h1{font-size:clamp(1.55rem,3vw,2.15rem)}h2{font-size:1.25rem}h3{font-size:1.02rem}
+p{margin:0 0 .7rem}.muted{color:var(--muted)}.small{font-size:.85rem}.tiny{font-size:.76rem}
+a{color:var(--accent-ink)}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:99}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.8rem;padding:.55rem 1rem;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:.65rem;align-items:center;min-width:0}
+.mark{width:40px;height:40px;flex:none;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:.02em;box-shadow:var(--shadow)}
+.brand strong{display:block;letter-spacing:-.02em;line-height:1.1}.brand span{display:block;color:var(--muted);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{margin-left:auto;display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 58px)}
+#sidebar{padding:1rem .7rem;border-right:1px solid var(--line);background:var(--paper2);position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto}
+#sidebar h2{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:1rem .5rem .35rem}
+.nav-item{display:flex;width:100%;gap:.55rem;align-items:center;text-align:left;border:1px solid transparent;background:transparent;padding:.5rem .55rem;border-radius:10px;cursor:pointer;min-height:44px}
+.nav-item:hover{background:var(--card);border-color:var(--line)}
+.nav-item.active{background:var(--ink);color:#fff;font-weight:650}
+.nav-item .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.nav-item.active .dot{background:#fff}.nav-item .count{margin-left:auto;font-size:.75rem;color:var(--muted)}
+.nav-item.active .count{color:#d6d9e0}
+main{padding:1.4rem;max-width:1240px;width:100%;margin:0 auto;min-width:0}
+.hero{background:var(--ink);color:#f7f3ea;border-radius:18px;padding:1.5rem 1.6rem;margin-bottom:1rem;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;border:34px solid color-mix(in srgb,var(--accent) 55%,transparent);opacity:.5}
+.hero>*{position:relative;z-index:1}.hero .eyebrow{margin:0 0 .35rem;text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:750;color:color-mix(in srgb,var(--accent) 45%,#fff)}
+.hero p{color:#d9dce3;max-width:820px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.05rem;box-shadow:0 1px 2px rgba(26,29,36,.04);min-width:0}
+.card.flat{box-shadow:none}.stack{display:grid;gap:1rem}.stack-s{display:grid;gap:.55rem}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem .95rem;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;text-decoration:none}
+.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink)}.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,#fff)}
+.btn.small{min-height:36px;padding:.3rem .65rem;font-size:.86rem}.btn.icon{min-width:44px;padding:.4rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=search],input[type=email],input[type=url],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=password],input[type=tel],select,textarea{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:84px;resize:vertical}input[type=color]{width:56px;height:44px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+label.f{display:grid;gap:.3rem;font-weight:600;font-size:.9rem}label.f>span{color:var(--ink2)}
+label.check{display:flex;gap:.55rem;align-items:center;min-height:44px;cursor:pointer}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.8rem}
+.chip{display:inline-flex;align-items:center;gap:.3rem;padding:.14rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,#fff);border:1px solid color-mix(in srgb,var(--accent) 35%,#fff);color:var(--accent-ink);font-size:.78rem;font-weight:650}
+.chip.gray{background:var(--paper2);border-color:var(--line);color:var(--ink2)}
+.chip.red{background:#fdf0ee;border-color:#f2c6c0;color:var(--danger)}.chip.green{background:#e9f6ef;border-color:#bfe3d2;color:var(--ok)}
+.chip.amber{background:#fdf3e3;border-color:#f0d9ae;color:var(--warn)}
+.stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r);padding:.95rem 1rem}
+.stat b{display:block;font-size:1.65rem;letter-spacing:-.03em;line-height:1.1}.stat span{color:var(--muted);font-size:.83rem}
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.toolbar .search{flex:1;min-width:min(260px,100%)}.toolbar select{width:auto;min-width:150px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.table-wrap table{min-width:560px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr 44px;gap:.6rem;align-items:center;padding:.28rem 0;font-size:.9rem}
+.bar-track{height:12px;background:var(--paper2);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:999px;min-width:2px}
+.progress{height:10px;background:var(--paper2);border-radius:999px;overflow:hidden}
+.progress>div{height:100%;background:var(--accent);transition:width .3s}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:1.6rem;text-align:center;color:var(--muted);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.list-item{display:flex;gap:.7rem;align-items:flex-start;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.list-item:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.drag{cursor:grab;color:var(--muted);padding:.4rem .2rem;user-select:none;touch-action:none}
+.dragging{opacity:.45}.drop-hint{outline:2px dashed var(--accent);outline-offset:2px}
+kbd{background:var(--ink);color:#fff;border-radius:5px;padding:.05rem .4rem;font-size:.78rem;font-family:ui-monospace,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--paper2);padding:.08rem .35rem;border-radius:5px;word-break:break-all}
+pre{background:var(--ink);color:#e8e6df;border-radius:12px;padding:1rem;overflow:auto;font-size:.85rem;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(92vw,560px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.notice{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,#fff);padding:.8rem 1rem;border-radius:0 12px 12px 0}
+.notice.warn{border-color:var(--warn);background:#fdf6e9}
+.phone{width:min(340px,100%);margin:0 auto;border:10px solid var(--ink);border-radius:38px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
+.phone-inner{padding:1.4rem 1.1rem 1.8rem;min-height:480px}
+.avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;font-weight:800;color:#fff;margin:0 auto .7rem}
+.public-link{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:54px;padding:.7rem 1rem;margin:.6rem 0;text-decoration:none;font-weight:650;text-align:center;border:1.5px solid}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:center;padding:.3rem 0}
+.cal .day{min-height:76px;border:1px solid var(--line2);border-radius:10px;padding:.4rem;background:var(--card);font-size:.85rem;overflow:hidden}
+.cal .day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cal .day.off{opacity:.45;background:var(--paper2)}
+.cal .ev{display:block;background:color-mix(in srgb,var(--accent) 14%,#fff);color:var(--accent-ink);border-radius:5px;padding:.05rem .35rem;margin-top:.25rem;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:1rem;align-items:start}
+.board-col{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);padding:.8rem;display:grid;gap:.6rem}
+details.card summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.block-row{display:flex;gap:.45rem;align-items:flex-start;padding:.35rem;border-radius:10px}
+.block-row:hover{background:var(--paper2)}
+.block-row textarea,.block-row input{border-color:transparent;background:transparent;min-height:44px}
+.block-row textarea:focus,.block-row input:focus{border-color:var(--line);background:#fff}
+.slash-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.45rem;padding:.7rem;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+.slash-menu button{text-align:left;min-height:44px;border:1px solid var(--line2);background:#fff;border-radius:9px;padding:.45rem .6rem;cursor:pointer}
+.slash-menu button:hover{border-color:var(--accent)}
+.tree-item{display:flex;align-items:center;gap:.3rem;width:100%;text-align:left;border:0;background:transparent;padding:.35rem .45rem;border-radius:8px;cursor:pointer;min-height:40px}
+.tree-item:hover{background:var(--card)}.tree-item.active{background:var(--ink);color:#fff}
+.footer{padding:1.4rem;text-align:center;color:var(--muted);font-size:.82rem}
+@media(max-width:860px){
+ .layout{grid-template-columns:1fr}
+ #sidebar{position:sticky;top:58px;height:auto;z-index:25;border-right:0;border-bottom:1px solid var(--line);padding:.45rem .6rem;overflow-x:auto}
+ #sidebar nav{display:flex;gap:.35rem}#sidebar h2{display:none}
+ .nav-item{width:auto;white-space:nowrap;padding:.45rem .7rem}.nav-item .count{display:none}
+ main{padding:1rem .8rem}.brand span{display:none}
+ .cal .day{min-height:56px;font-size:.78rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+
+<style id="appforge-v3-style">
+.v3bar{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,720px)}
+.v3bar button,.v3panel button{min-height:44px;border:1px solid #1c1917;border-radius:999px;background:#fffdf7;color:#1c1917;padding:9px 13px;font:700 13px system-ui;box-shadow:0 8px 24px #0002;cursor:pointer}
+.v3bar button:focus-visible,.v3panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v3panel{position:fixed;inset:auto 14px 70px auto;z-index:9999;width:min(94vw,520px);max-height:78vh;overflow:auto;background:#fffdf7;color:#1c1917;border:1px solid #1c1917;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0004;font:15px/1.5 system-ui}
+.v3panel h2{margin:0 40px 8px 0;font-size:22px}.v3panel input{width:100%;min-height:44px;border:1px solid #78716c;border-radius:12px;padding:10px;margin:8px 0}
+.v3close{position:absolute;right:12px;top:12px}.v3list{display:grid;gap:7px}.v3list button{text-align:left;border-radius:12px;box-shadow:none}
+.v3check{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #e7e5e4}.v3muted{color:#57534e}
+.v3tour{outline:4px solid #f59e0b!important;outline-offset:4px!important;scroll-margin:90px}
+html.v3-large{font-size:18px}html.v3-contrast body{filter:contrast(1.18)}html.v3-motion *{transition:none!important;animation:none!important}
+@media print{.v3bar,.v3panel{display:none!important}body{background:#fff!important}}
+@media(max-width:640px){.v3bar{left:8px;right:8px;bottom:8px}.v3bar button{padding:8px 10px}.v3panel{right:8px;left:8px;width:auto;bottom:118px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="topbar">
+  <div class="brand" id="brand"></div>
+  <div class="top-actions" id="top-actions"></div>
+</header>
+<div class="layout">
+  <aside id="sidebar" aria-label="Navigation"></aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+<footer class="footer">FormFlow · AppForge Suite · MIT licence · Single file, works offline · Your data never leaves this browser</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+var UI={view:'home',query:'',sort:'recent',filter:'all'};
+
+/* ===== AppForge common runtime (embedded, works offline) ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const clean=v=>String(v??'').trim();
+const slugify=v=>clean(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'item';
+const todayISO=(d=new Date())=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtDate=iso=>{if(!iso)return '—';const d=new Date(String(iso).length<=10?iso+'T12:00:00':iso);return isNaN(d)?String(iso):d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const fmtDT=iso=>{if(!iso)return '—';const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const initials=n=>clean(n).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+function toCSV(rows){return rows.map(r=>r.map(c=>{const s=String(c??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n')}
+function parseCSV(text){const rows=[];let row=[],cur='',q=false;const s=String(text||'');for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===','){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x!==''))rows.push(row);row=[]}else cur+=c}row.push(cur);if(row.some(x=>x!==''))rows.push(row);return rows}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function bars(obj,empty='No data yet'){const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]);if(!e.length)return '<p class="muted">'+esc(empty)+'</p>';const max=Math.max(...e.map(x=>x[1]),1);return e.map(([k,v])=>'<div class="bar-row"><span>'+esc(k)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(v/max*100)+'%"></div></div><b>'+esc(v)+'</b></div>').join('')}
+function stat(label,value,sub=''){return '<div class="stat"><span>'+esc(label)+'</span><b>'+esc(value)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'}
+function chip(t,cls=''){return '<span class="chip '+cls+'">'+esc(t)+'</span>'}
+function btn(act,label,cls='',data=''){return '<button type="button" class="btn '+cls+'" data-act="'+act+'" '+data+'>'+esc(label)+'</button>'}
+function field(label,inner){return '<label class="f"><span>'+esc(label)+'</span>'+inner+'</label>'}
+function opts(list,val){return list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'}).join('')}
+function deviceOf(ua=navigator.userAgent){return /iPad|Tablet/i.test(ua)?'Tablet':/Mobi|Android|iPhone/i.test(ua)?'Mobile':'Desktop'}
+function referrerOf(ref=document.referrer){if(!ref)return 'Direct';try{const h=new URL(ref).hostname;if(/google/.test(h))return 'Google';if(/instagram/.test(h))return 'Instagram';if(/tiktok/.test(h))return 'TikTok';if(/youtube/.test(h))return 'YouTube';if(/twitter|x\.com/.test(h))return 'X';return h}catch(e){return 'Direct'}}
+
+
+/* ===== FormFlow — form builder & responses ===== */
+const CONFIG={slug:'formflow',name:'FormFlow',mark:'FF',tagline:'Forms people actually finish',csv:true,topAction:'+ New form',
+ views:[['home','Dashboard'],['forms','Forms'],['builder','Builder'],['respond','Respond'],['responses','Responses'],['insights','Insights'],['templates','Templates']],
+ features:['Builder with 14 question types','Logic jumps (if answer = X, go to…)','Required fields & validation','One-question-at-a-time respondent flow','Partial save & resume (draft)','Responses table with search','Insights charts per question','CSV / JSON export','Ready-made templates'],
+ limits:['Responses are stored in this browser. Collecting from other people needs this file hosted/shared, or a backend endpoint.','File-upload questions need server storage and are not faked here.','Email notifications need a server; export CSV/JSON instead.','Spam protection (captcha) needs an external service.']};
+const QTYPES=[['short','Short text'],['long','Long text'],['email','Email'],['number','Number'],['phone','Phone'],['url','URL'],['date','Date'],['choice','Single choice'],['multiple','Multiple choice'],['dropdown','Dropdown'],['rating','Rating (stars 1–5)'],['scale','Scale 1–10'],['yesno','Yes / No'],['section','Section / statement']];
+function seedData(){const now=new Date().toISOString();
+ const q=(id,type,label,extra={})=>Object.assign({id,type,label,help:'',required:false,options:[],logic:{value:'',goto:''}},extra);
+ const resp=(id,answers,daysAgo)=>({id,at:new Date(Date.now()-daysAgo*86400000).toISOString(),answers,completed:true,durationSec:60+Math.floor(Math.random()*180)});
+ return {settings:{workspace:'My forms',owner:'You',confirmDelete:true},savedAt:now,activeForm:'fm_feedback',
+ forms:[{id:'fm_feedback',title:'Customer feedback',desc:'Tell us how we did — 2 minutes, promise.',created:now,
+   settings:{onePerPage:true,progress:true,allowPartial:true,thankYou:'Thanks! Your feedback helps us improve.',closeDate:'',maxResponses:0},
+   questions:[
+    q('q_name','short','Your name',{required:true}),
+    q('q_email','email','Your email',{required:true,help:'Only used to reply to your feedback.'}),
+    q('q_rating','rating','How would you rate your experience?',{required:true}),
+    q('q_recommend','yesno','Would you recommend us?',{required:true,logic:{value:'No',goto:'q_improve'}}),
+    q('q_best','choice','What did you like most?',{options:['Quality','Price','Support','Speed']}),
+    q('q_improve','long','What should we improve?'),
+    q('q_source','dropdown','How did you hear about us?',{options:['Search','Friend','Social media','Advertisement']}),
+   ],
+   responses:[
+    resp('rs1',{q_name:'Alex Martin',q_email:'alex@example.com',q_rating:'5',q_recommend:'Yes',q_best:'Quality',q_improve:'Nothing, great!',q_source:'Friend'},1),
+    resp('rs2',{q_name:'Sam Chen',q_email:'sam@example.com',q_rating:'4',q_recommend:'Yes',q_best:'Support',q_improve:'Faster replies please',q_source:'Search'},2),
+    resp('rs3',{q_name:'Jamie Lee',q_email:'jamie@example.com',q_rating:'2',q_recommend:'No',q_best:'Price',q_improve:'Checkout was confusing',q_source:'Social media'},3),
+    resp('rs4',{q_name:'Robin Diaz',q_email:'robin@example.com',q_rating:'5',q_recommend:'Yes',q_best:'Speed',q_improve:'',q_source:'Search'},4),
+    resp('rs5',{q_name:'Noa Petit',q_email:'noa@example.com',q_rating:'3',q_recommend:'Yes',q_best:'Quality',q_improve:'More colours',q_source:'Friend'},5),
+   ]},
+  {id:'fm_rsvp',title:'Event RSVP',desc:'Save your seat.',created:now,
+   settings:{onePerPage:true,progress:true,allowPartial:true,thankYou:'See you there!',closeDate:'',maxResponses:100},
+   questions:[q('q_guest','short','Full name',{required:true}),q('q_attend','yesno','Will you attend?',{required:true,logic:{value:'No',goto:'end'}}),q('q_plus','number','How many extra guests?'),q('q_diet','multiple','Dietary needs',{options:['Vegetarian','Vegan','Gluten-free','None']})],
+   responses:[resp('rs6',{q_guest:'Alex Martin',q_attend:'Yes',q_plus:'1',q_diet:'Vegetarian'},1),resp('rs7',{q_guest:'Sam Chen',q_attend:'No'},2)]}],
+ templates:[
+  {id:'tpl_fb',name:'Customer feedback',title:'Customer feedback',desc:'Rate, recommend, improve.',questions:[q('t1','rating','How would you rate us?',{required:true}),q('t2','yesno','Would you recommend us?'),q('t3','long','Anything else?')]},
+  {id:'tpl_rsvp',name:'Event RSVP',title:'Event RSVP',desc:'Who is coming?',questions:[q('t1','short','Full name',{required:true}),q('t2','yesno','Will you attend?',{required:true,logic:{value:'No',goto:'end'}}),q('t3','number','Extra guests')]},
+  {id:'tpl_job',name:'Job application',title:'Job application',desc:'Apply in 3 minutes.',questions:[q('t1','short','Full name',{required:true}),q('t2','email','Email',{required:true}),q('t3','url','Portfolio / LinkedIn URL'),q('t4','long','Why this role?',{required:true}),q('t5','date','Earliest start date')]},
+  {id:'tpl_survey',name:'Quick survey',title:'Quick survey',desc:'Five questions.',questions:[q('t1','scale','How satisfied are you (1–10)?'),q('t2','choice','Favourite feature?',{options:['Speed','Design','Price','Support']}),q('t3','multiple','What do you use weekly?',{options:['Email','Chat','Docs','Calendar']})]},
+ ]}}
+/* pure core */
+function validateAnswer(question,value){
+ const empty=value===undefined||value===null||clean(Array.isArray(value)?value.join(','):value)==='';
+ if(question.required&&empty)return 'This question is required';
+ if(empty)return '';
+ if(question.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))return 'Enter a valid email address';
+ if(question.type==='number'&&Number.isNaN(Number(value)))return 'Enter a number';
+ if(question.type==='url'){try{new URL(value)}catch(e){return 'Enter a valid URL (https://…)'} }
+ if(question.type==='phone'&&!/^[+()\-.\s\d]{6,}$/.test(value))return 'Enter a valid phone number';
+ if((question.type==='choice'||question.type==='dropdown')&&question.options.length&&!question.options.includes(value))return 'Pick one of the options';
+ if(question.type==='rating'&&!(Number(value)>=1&&Number(value)<=5))return 'Pick 1–5 stars';
+ if(question.type==='scale'&&!(Number(value)>=1&&Number(value)<=10))return 'Pick a value 1–10';
+ return ''}
+function nextQuestionIndex(form,index,answers){
+ const q=form.questions[index];
+ if(q&&q.logic&&q.logic.value!==''&&q.logic.goto&&String(answers[q.id]??'')===String(q.logic.value)){
+  if(q.logic.goto==='end')return form.questions.length;
+  const target=form.questions.findIndex(x=>x.id===q.logic.goto);
+  if(target>index)return target}
+ return index+1}
+function formResults(form,responses){
+ return form.questions.filter(q=>q.type!=='section').map(q=>{
+  const vals=responses.map(r=>r.answers[q.id]).filter(v=>v!==undefined&&v!=='');
+  const counts={};vals.forEach(v=>String(v).split(', ').forEach(part=>counts[part]=(counts[part]||0)+1));
+  const numeric=['number','rating','scale'].includes(q.type)?vals.map(Number).filter(Number.isFinite):[];
+  return{question:q.label,type:q.type,total:vals.length,counts,average:numeric.length?Math.round(numeric.reduce((a,b)=>a+b,0)/numeric.length*100)/100:null}})}
+function completionStats(form){const total=form.responses.length;const done=form.responses.filter(r=>r.completed).length;
+ const durations=form.responses.map(r=>r.durationSec).filter(Boolean);
+ return{total,completed:done,partial:total-done,avgDurationSec:durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length):0}}
+function responsesToCsv(form){const qs=form.questions.filter(q=>q.type!=='section');
+ return toCSV([['submitted_at','completed'].concat(qs.map(q=>q.label))].concat(form.responses.map(r=>[r.at,r.completed?'yes':'no'].concat(qs.map(q=>r.answers[q.id]??'')))))}
+const CORE={validateAnswer,nextQuestionIndex,formResults,completionStats,responsesToCsv};
+/* ui */
+UI.selQ=null;UI.respIndex=0;UI.respAnswers=null;UI.respStarted=null;UI.respDone=false;UI.respError='';
+const form=()=>S.forms.find(f=>f.id===S.activeForm)||S.forms[0];
+function persist2(){S.savedAt=new Date().toISOString();persist()}
+function navCounts(){const f=form();return{forms:S.forms.length,responses:f?f.responses.length:0,templates:S.templates.length}}
+function formBar(){return '<div class="toolbar"><label class="f" style="min-width:220px"><span>Form</span><select data-form-switch aria-label="Active form">'+opts(S.forms.map(f=>[f.id,f.title]),S.activeForm)+'</select></label>'
+ +btn('new-item','+ New form')+btn('dup-form','Duplicate')+(S.forms.length>1?btn('del-form','Delete form','danger'):'')
+ +'<span class="grow"></span>'+btn('go','Respond','primary','data-view="respond"')+'</div>'}
+function questionInput(q,value){
+ const v=value??'';
+ switch(q.type){
+  case 'long':return '<textarea data-answer-input placeholder="Type your answer…">'+esc(v)+'</textarea>';
+  case 'email':return '<input type="email" data-answer-input value="'+esc(v)+'" autocomplete="email" placeholder="you@example.com">';
+  case 'number':return '<input type="number" data-answer-input value="'+esc(v)+'">';
+  case 'phone':return '<input type="tel" data-answer-input value="'+esc(v)+'" autocomplete="tel">';
+  case 'url':return '<input type="url" data-answer-input value="'+esc(v)+'" placeholder="https://…">';
+  case 'date':return '<input type="date" data-answer-input value="'+esc(v)+'">';
+  case 'choice':case 'yesno':{const options=q.type==='yesno'?['Yes','No']:q.options;
+   return '<div class="stack-s" role="radiogroup" aria-label="'+esc(q.label)+'">'+options.map(o=>'<label class="list-item" style="cursor:pointer"><input type="radio" name="ans" data-answer-choice value="'+esc(o)+'" '+(v===o?'checked':'')+'> <b>'+esc(o)+'</b></label>').join('')+'</div>'}
+  case 'multiple':{const chosen=String(v).split(', ').filter(Boolean);
+   return '<div class="stack-s">'+q.options.map(o=>'<label class="list-item" style="cursor:pointer"><input type="checkbox" data-answer-multi value="'+esc(o)+'" '+(chosen.includes(o)?'checked':'')+'> <b>'+esc(o)+'</b></label>').join('')+'</div>'}
+  case 'dropdown':return '<select data-answer-input><option value="">Choose…</option>'+opts(q.options,v)+'</select>';
+  case 'rating':return '<div class="row" role="radiogroup" aria-label="Rating 1 to 5">'+[1,2,3,4,5].map(n=>'<button type="button" class="btn icon" data-act="rate" data-n="'+n+'" aria-label="'+n+' star'+(n>1?'s':'')+'" style="font-size:1.3rem;color:'+(Number(v)>=n?'#d97706':'var(--muted)')+'">★</button>').join('')+'<span class="muted">'+esc(v?v+' / 5':'')+'</span></div>';
+  case 'scale':return '<div class="row" role="radiogroup" aria-label="Scale 1 to 10">'+Array.from({length:10},(_,i)=>i+1).map(n=>'<button type="button" class="btn icon'+(Number(v)===n?' primary':'')+'" data-act="rate" data-n="'+n+'" aria-label="'+n+'">'+n+'</button>').join('')+'</div>';
+  case 'section':return '<p class="muted">'+esc(q.help||'Press Continue when ready.')+'</p>';
+  default:return '<input type="text" data-answer-input value="'+esc(v)+'" placeholder="Type your answer…">'}
+}
+const VIEWS={
+ home(){const f=form();const st=f?completionStats(f):{total:0,completed:0,avgDurationSec:0};
+  return hero('FormFlow','Forms people actually finish','One question at a time, logic jumps, partial save — responses stored in this browser.')
+  +formBar()
+  +'<div class="grid3" style="margin-bottom:1rem">'+stat('Forms',S.forms.length)+stat('Responses (active form)',st.total,st.completed+' completed')+stat('Avg. completion',st.avgDurationSec?st.avgDurationSec+'s':'—')+stat('Questions',f?f.questions.length:0)+'</div>'
+  +'<div class="grid">'+S.forms.map(x=>{const s=completionStats(x);return '<div class="card stack-s"><h3>'+esc(x.title)+'</h3><p class="muted small">'+esc(x.desc)+'</p><p class="small">'+x.questions.length+' questions · '+s.total+' responses</p><div class="row">'+btn('open-form','Open','small primary','data-id="'+x.id+'"')+btn('respond-form','Respond','small','data-id="'+x.id+'"')+btn('insights-form','Insights','small','data-id="'+x.id+'"')+'</div></div>'}).join('')+'</div>'},
+ forms(){return hero('FormFlow','Forms','Create, duplicate and configure forms. Settings apply to the respondent flow.')
+  +formBar()
+  +'<div class="stack-s">'+S.forms.map(x=>'<div class="list-item"><div class="grow"><b>'+esc(x.title)+'</b><div class="small muted">'+esc(x.desc)+' · '+x.questions.length+' questions · '+x.responses.length+' responses · created '+esc(fmtDate(x.created))+'</div></div>'
+   +btn('open-form','Builder','small','data-id="'+x.id+'"')+btn('respond-form','Respond','small','data-id="'+x.id+'"')+btn('dup-form-id','Duplicate','small','data-id="'+x.id+'"')+(S.forms.length>1?btn('del-form-id','Delete','small danger','data-id="'+x.id+'"'):'')+'</div>').join('')+'</div>'
+  +(form()?'<div class="card stack-s" style="margin-top:1rem"><h2>Settings — '+esc(form().title)+'</h2><div class="form-grid">'
+   +field('Title','<input type="text" data-fset="title" value="'+esc(form().title)+'">')
+   +field('Description','<input type="text" data-fset="desc" value="'+esc(form().desc)+'">')
+   +field('Thank-you message','<input type="text" data-fset="thankYou" value="'+esc(form().settings.thankYou)+'">')
+   +field('Close date (optional)','<input type="date" data-fset="closeDate" value="'+esc(form().settings.closeDate||'')+'">')
+   +field('Max responses (0 = unlimited)','<input type="number" min="0" data-fset="maxResponses" value="'+form().settings.maxResponses+'">')
+   +'<label class="check"><input type="checkbox" data-fset="onePerPage" '+(form().settings.onePerPage?'checked':'')+'> One question per page</label>'
+   +'<label class="check"><input type="checkbox" data-fset="progress" '+(form().settings.progress?'checked':'')+'> Show progress bar</label>'
+   +'<label class="check"><input type="checkbox" data-fset="allowPartial" '+(form().settings.allowPartial?'checked':'')+'> Allow partial save &amp; resume</label>'
+   +'</div></div>':'')},
+ builder(){const f=form();if(!f)return '<div class="empty">Create a form first.</div>';
+  const sel=f.questions.find(q=>q.id===UI.selQ);
+  return hero('FormFlow','Builder — '+f.title,'Add questions, reorder by drag, set logic jumps. Preview in Respond.')
+  +formBar()
+  +'<div class="grid2" style="grid-template-columns:minmax(240px,340px) 1fr;align-items:start"><div class="card stack-s"><h2>Add question</h2><div class="slash-menu">'
+  +QTYPES.map(t=>'<button type="button" data-act="add-question" data-type="'+t[0]+'"><b>'+esc(t[1])+'</b></button>').join('')+'</div></div>'
+  +'<div class="stack"><div class="stack-s">'+f.questions.map((q,i)=>'<div class="list-item" data-q-row="'+q.id+'"><span class="drag" draggable="true" data-drag-q="'+q.id+'" aria-hidden="true">⠿</span>'
+   +'<div class="grow"><b>'+(i+1)+'. '+esc(q.label)+'</b> '+chip((QTYPES.find(t=>t[0]===q.type)||[])[1]||q.type,'gray')+(q.required?' '+chip('Required','amber'):'')
+   +(q.logic&&q.logic.goto?'<div class="small muted">Logic: if answer = “'+esc(q.logic.value)+'” → '+(q.logic.goto==='end'?'end of form':'“'+esc((f.questions.find(x=>x.id===q.logic.goto)||{}).label||'?')+'”')+'</div>':'')
+   +'</div>'+btn('q-up','↑','small icon','data-id="'+q.id+'" aria-label="Move up"')+btn('q-down','↓','small icon','data-id="'+q.id+'" aria-label="Move down"')
+   +btn('edit-question','Edit','small','data-id="'+q.id+'"')+btn('dup-question','Duplicate','small','data-id="'+q.id+'"')+btn('del-question','Delete','small danger','data-id="'+q.id+'"')+'</div>').join('')
+  +(f.questions.length?'':'<div class="empty">No questions yet — add one from the palette.</div>')+'</div>'
+  +(sel?'<form id="q-form" class="card stack-s"><h2>Edit question</h2><div class="form-grid">'
+   +field('Label','<input type="text" id="qf-label" value="'+esc(sel.label)+'" required>')
+   +field('Type','<select id="qf-type">'+opts(QTYPES,sel.type)+'</select>')
+   +field('Help text','<input type="text" id="qf-help" value="'+esc(sel.help||'')+'">')
+   +field('Options (comma separated, for choice types)','<input type="text" id="qf-options" value="'+esc((sel.options||[]).join(', '))+'">')
+   +'<label class="check"><input type="checkbox" id="qf-required" '+(sel.required?'checked':'')+'> Required</label></div>'
+   +'<h3>Logic jump</h3><div class="form-grid">'
+   +field('If answer equals','<input type="text" id="qf-logic-value" value="'+esc(sel.logic.value||'')+'" placeholder="e.g. No">')
+   +field('Then go to','<select id="qf-logic-goto"><option value="">Next question (default)</option><option value="end" '+(sel.logic.goto==='end'?'selected':'')+'>End of form</option>'
+   +f.questions.filter(x=>x.id!==sel.id).map(x=>'<option value="'+x.id+'" '+(sel.logic.goto===x.id?'selected':'')+'>'+esc(x.label)+'</option>').join('')+'</select>')
+   +'</div><div class="row"><button class="btn primary" type="submit">Save question</button>'+btn('close-question','Cancel')+'</div></form>':'')
+  +'</div></div>'},
+ respond(){const f=form();if(!f)return '<div class="empty">Create a form first.</div>';
+  if(f.settings.closeDate&&todayISO()>f.settings.closeDate)return hero('FormFlow',f.title,'This form closed on '+fmtDate(f.settings.closeDate)+'.');
+  if(f.settings.maxResponses&&f.responses.filter(r=>r.completed).length>=f.settings.maxResponses)return hero('FormFlow',f.title,'This form has reached its response limit.');
+  if(UI.respDone)return '<div class="card" style="max-width:640px;margin:2rem auto;text-align:center"><div class="avatar" style="background:var(--accent)">✓</div><h1>'+esc(f.settings.thankYou||'Thank you!')+'</h1><p class="muted">Your response was saved in this browser.</p><div class="row" style="justify-content:center">'+btn('respond-again','Submit another response','primary')+btn('go','View responses','','data-view="responses"')+'</div></div>';
+  if(!UI.respAnswers){const draft=f.settings.allowPartial?loadDraft(f.id):null;
+   return hero('FormFlow',f.title,f.desc)+formBar()
+   +'<div class="card stack-s" style="max-width:640px"><p>'+f.questions.filter(q=>q.type!=='section').length+' questions · about '+Math.max(1,Math.round(f.questions.length*0.4))+' min'+(f.settings.allowPartial?' · progress auto-saves in this browser':'')+'</p>'
+   +(draft?'<div class="notice">You have a saved partial response ('+Object.keys(draft.answers).length+' answers). <div class="row" style="margin-top:.5rem">'+btn('resume-draft','Resume where I left off','primary')+btn('discard-draft','Start fresh')+'</div></div>'
+     :btn('start-respond','Start','primary'))+'</div>'}
+  const idx=Math.min(UI.respIndex,f.questions.length-1);const q=f.questions[idx];
+  const pct=f.questions.length?Math.round(idx/f.questions.length*100):0;
+  if(!f.settings.onePerPage){
+   return hero('FormFlow',f.title,f.desc)+formBar()
+   +'<form id="respond-all" class="card stack" style="max-width:760px">'
+   +f.questions.map((qq,i)=>'<div><h3>'+(i+1)+'. '+esc(qq.label)+(qq.required?' *':'')+'</h3>'+(qq.help?'<p class="muted small">'+esc(qq.help)+'</p>':'')+'<div data-all-q="'+qq.id+'">'+questionInput(qq,UI.respAnswers[qq.id])+'</div></div>').join('')
+   +(UI.respError?'<div class="notice warn">'+esc(UI.respError)+'</div>':'')
+   +'<div class="row"><button class="btn primary" type="submit">Submit</button>'+btn('save-partial','Save partial & exit')+'</div></form>'}
+  return '<div style="max-width:680px;margin:1.5rem auto" class="stack">'
+  +(f.settings.progress?'<div><div class="row between small muted"><span>'+esc(f.title)+'</span><span>Question '+(idx+1)+' of '+f.questions.length+'</span></div><div class="progress" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><div style="width:'+pct+'%"></div></div></div>':'')
+  +'<form id="respond-one" class="card stack-s"><h1 style="font-size:1.5rem">'+esc(q.label)+(q.required?' *':'')+'</h1>'
+  +(q.help?'<p class="muted">'+esc(q.help)+'</p>':'')
+  +questionInput(q,UI.respAnswers[q.id])
+  +(UI.respError?'<div class="notice warn" role="alert">'+esc(UI.respError)+'</div>':'')
+  +'<div class="row" style="margin-top:.6rem">'+(idx>0?btn('resp-back','← Back'):'')+'<span class="grow"></span>'
+  +(f.settings.allowPartial?btn('save-partial','Save & exit','small'):'')
+  +'<button class="btn primary" type="submit">'+(idx===f.questions.length-1?'Submit':'Continue →')+'</button></div>'
+  +'<p class="tiny muted">Press Enter to continue. Answers auto-save locally as a draft.</p></form></div>'},
+ responses(){const f=form();if(!f)return '<div class="empty">Create a form first.</div>';
+  let rows=f.responses.slice().reverse();
+  if(UI.query){const q=UI.query.toLowerCase();rows=rows.filter(r=>JSON.stringify(r.answers).toLowerCase().includes(q))}
+  if(UI.filter!=='all')rows=rows.filter(r=>UI.filter==='completed'?r.completed:!r.completed);
+  const qs=f.questions.filter(q=>q.type!=='section');
+  return hero('FormFlow','Responses — '+f.title,rows.length+' shown · export CSV/JSON any time.')
+  +formBar()+toolbar('Search answers…','<select data-ui="filter" aria-label="Status filter">'+opts([['all','All'],['completed','Completed'],['partial','Partial']],UI.filter)+'</select>'+btn('export-csv','Export CSV','primary')+btn('export-json','Export JSON'))
+  +(rows.length?'<div class="table-wrap"><table><thead><tr><th>Submitted</th><th>Status</th>'+qs.map(q=>'<th>'+esc(q.label)+'</th>').join('')+'<th></th></tr></thead><tbody>'
+   +rows.map(r=>'<tr><td>'+esc(fmtDT(r.at))+'</td><td>'+chip(r.completed?'Completed':'Partial',r.completed?'green':'amber')+'</td>'
+    +qs.map(q=>'<td>'+esc(r.answers[q.id]??'')+'</td>').join('')
+    +'<td>'+btn('del-response','Delete','small danger','data-id="'+r.id+'"')+'</td></tr>').join('')
+   +'</tbody></table></div>':'<div class="empty">No responses match. Try the Respond view.</div>')},
+ insights(){const f=form();if(!f)return '<div class="empty">Create a form first.</div>';
+  const results=formResults(f,f.responses.filter(r=>r.completed));const st=completionStats(f);
+  return hero('FormFlow','Insights — '+f.title,'Per-question breakdowns from completed responses.')
+  +formBar()
+  +'<div class="grid3" style="margin-bottom:1rem">'+stat('Responses',st.total)+stat('Completed',st.completed)+stat('Partial',st.partial)+stat('Avg. duration',st.avgDurationSec?st.avgDurationSec+'s':'—')+'</div>'
+  +'<div class="grid2">'+results.map(r=>'<div class="card"><h3>'+esc(r.question)+'</h3><p class="small muted">'+r.total+' answers'+(r.average!==null?' · average <b>'+r.average+'</b>':'')+'</p>'+bars(r.counts,'No answers yet')+'</div>').join('')+'</div>'},
+ templates(){return hero('FormFlow','Templates','Start from a proven structure, then make it yours in the Builder.')
+  +'<div class="grid">'+S.templates.map(t=>'<div class="card stack-s"><h3>'+esc(t.name)+'</h3><p class="muted small">'+esc(t.desc)+' · '+t.questions.length+' questions</p><div class="row">'+btn('use-template','Use template','primary','data-id="'+t.id+'"')+'</div></div>').join('')+'</div>'}
+};
+function draftKey(id){return STORE_KEY+'-draft-'+id}
+function loadDraft(id){try{const r=localStorage.getItem(draftKey(id));return r?JSON.parse(r):null}catch(e){return null}}
+function saveDraft(){const f=form();if(!f||!f.settings.allowPartial||!UI.respAnswers)return;try{localStorage.setItem(draftKey(f.id),JSON.stringify({answers:UI.respAnswers,index:UI.respIndex,at:new Date().toISOString()}))}catch(e){}}
+function clearDraft(){const f=form();if(f)try{localStorage.removeItem(draftKey(f.id))}catch(e){}}
+function currentAnswer(q){const root=$('#respond-one')||document;
+ const multi=$$('[data-answer-multi]:checked',root);if(multi.length||q.type==='multiple')return multi.map(x=>x.value).join(', ');
+ const choice=$('[data-answer-choice]:checked',root);if(choice)return choice.value;
+ const inp=$('[data-answer-input]',root);if(inp)return inp.value;
+ return UI.respAnswers[q.id]??''}
+function submitResponse(){const f=form();
+ f.responses.push({id:uid('rs'),at:new Date().toISOString(),answers:clone(UI.respAnswers),completed:true,durationSec:UI.respStarted?Math.max(1,Math.round((Date.now()-UI.respStarted)/1000)):0});
+ persist2();clearDraft();UI.respAnswers=null;UI.respIndex=0;UI.respDone=true;UI.respError='';render()}
+const ACTIONS={
+ 'new-item':()=>{const f={id:uid('fm'),title:'Untitled form',desc:'',created:new Date().toISOString(),settings:{onePerPage:true,progress:true,allowPartial:true,thankYou:'Thank you!',closeDate:'',maxResponses:0},questions:[{id:uid('q'),type:'short',label:'Your name',help:'',required:true,options:[],logic:{value:'',goto:''}}],responses:[]};S.forms.push(f);S.activeForm=f.id;persist2();go('builder')},
+ 'open-form':d=>{S.activeForm=d.id;persist2();go('builder')},
+ 'respond-form':d=>{S.activeForm=d.id;UI.respAnswers=null;UI.respDone=false;persist2();go('respond')},
+ 'insights-form':d=>{S.activeForm=d.id;persist2();go('insights')},
+ 'dup-form':()=>ACTIONS['dup-form-id']({id:S.activeForm}),
+ 'dup-form-id':d=>{const c=clone(S.forms.find(f=>f.id===d.id));c.id=uid('fm');c.title=c.title+' (copy)';c.responses=[];S.forms.push(c);S.activeForm=c.id;persist2();render();toast('Form duplicated (responses not copied)')},
+ 'del-form':()=>ACTIONS['del-form-id']({id:S.activeForm}),
+ 'del-form-id':d=>{const f=S.forms.find(x=>x.id===d.id);if(f&&confirmDo('Delete form “'+f.title+'” and its '+f.responses.length+' responses?')){S.forms=S.forms.filter(x=>x.id!==d.id);S.activeForm=S.forms[0].id;persist2();render();toast('Form deleted')}},
+ 'add-question':d=>{const f=form();const q={id:uid('q'),type:d.type,label:(QTYPES.find(t=>t[0]===d.type)||[])[1]||'Question',help:'',required:false,options:['choice','multiple','dropdown'].includes(d.type)?['Option 1','Option 2']:[],logic:{value:'',goto:''}};f.questions.push(q);UI.selQ=q.id;persist2();render()},
+ 'edit-question':d=>{UI.selQ=d.id;render()},
+ 'close-question':()=>{UI.selQ=null;render()},
+ 'dup-question':d=>{const f=form();const i=f.questions.findIndex(q=>q.id===d.id);const c=clone(f.questions[i]);c.id=uid('q');f.questions.splice(i+1,0,c);persist2();render()},
+ 'del-question':d=>{const f=form();const q=f.questions.find(x=>x.id===d.id);if(q&&confirmDo('Delete question “'+q.label+'”?')){f.questions=f.questions.filter(x=>x.id!==d.id);persist2();render()}},
+ 'q-up':d=>{const f=form();const i=f.questions.findIndex(q=>q.id===d.id);if(i>0){[f.questions[i-1],f.questions[i]]=[f.questions[i],f.questions[i-1]];persist2();render()}},
+ 'q-down':d=>{const f=form();const i=f.questions.findIndex(q=>q.id===d.id);if(i>=0&&i<f.questions.length-1){[f.questions[i+1],f.questions[i]]=[f.questions[i],f.questions[i+1]];persist2();render()}},
+ 'use-template':d=>{const t=S.templates.find(x=>x.id===d.id);const questions=clone(t.questions);questions.forEach(q=>{const old=q.id;q.id=uid('q');questions.forEach(x=>{if(x.logic&&x.logic.goto===old)x.logic.goto=q.id})});
+  const f={id:uid('fm'),title:t.title,desc:t.desc,created:new Date().toISOString(),settings:{onePerPage:true,progress:true,allowPartial:true,thankYou:'Thank you!',closeDate:'',maxResponses:0},questions,responses:[]};
+  S.forms.push(f);S.activeForm=f.id;persist2();go('builder');toast('Form created from template')},
+ 'start-respond':()=>{UI.respAnswers={};UI.respIndex=0;UI.respStarted=Date.now();UI.respError='';render()},
+ 'resume-draft':()=>{const d=loadDraft(form().id);UI.respAnswers=d?d.answers:{};UI.respIndex=d?d.index:0;UI.respStarted=Date.now();render()},
+ 'discard-draft':()=>{clearDraft();UI.respAnswers={};UI.respIndex=0;UI.respStarted=Date.now();render()},
+ 'respond-again':()=>{UI.respDone=false;UI.respAnswers=null;render()},
+ 'resp-back':()=>{const f=form();const q=f.questions[UI.respIndex];if(q)UI.respAnswers[q.id]=currentAnswer(q);UI.respIndex=Math.max(0,UI.respIndex-1);UI.respError='';saveDraft();render()},
+ 'rate':d=>{const f=form();const q=f.questions[UI.respIndex];if(q&&UI.respAnswers){UI.respAnswers[q.id]=d.n;saveDraft();render()}},
+ 'save-partial':()=>{const f=form();
+  if(f.settings.onePerPage&&UI.respAnswers){const q=f.questions[UI.respIndex];if(q)UI.respAnswers[q.id]=currentAnswer(q)}
+  saveDraft();
+  if(UI.respAnswers&&Object.values(UI.respAnswers).some(v=>clean(v))){f.responses.push({id:uid('rs'),at:new Date().toISOString(),answers:clone(UI.respAnswers),completed:false,durationSec:UI.respStarted?Math.round((Date.now()-UI.respStarted)/1000):0});persist2()}
+  UI.respAnswers=null;UI.respIndex=0;toast('Partial response saved — resume any time from Respond');go('forms')},
+ 'del-response':d=>{const f=form();if(confirmDo('Delete this response?')){f.responses=f.responses.filter(r=>r.id!==d.id);persist2();render()}},
+};
+function exportCSV(){const f=form();download(slugify(f.title)+'-responses.csv',responsesToCsv(f),'text/csv');toast('CSV downloaded')}
+function onChange(el){
+ if(el.dataset.ui){UI[el.dataset.ui]=el.value;render();return}
+ if(el.hasAttribute('data-form-switch')){S.activeForm=el.value;UI.respAnswers=null;UI.respDone=false;UI.selQ=null;persist2();render();return}
+ if(el.dataset.fset){const f=form();const k=el.dataset.fset;
+  if(k==='title'||k==='desc')f[k]=el.value;
+  else if(['onePerPage','progress','allowPartial'].includes(k))f.settings[k]=el.checked;
+  else if(k==='maxResponses')f.settings[k]=Number(el.value)||0;
+  else f.settings[k]=el.value;
+  persist2();render();return}
+}
+function onRender(){
+ const qf=$('#q-form');if(qf)qf.addEventListener('submit',e=>{e.preventDefault();const q=form().questions.find(x=>x.id===UI.selQ);if(!q)return;
+  Object.assign(q,{label:clean($('#qf-label').value),type:$('#qf-type').value,help:clean($('#qf-help').value),
+   options:$('#qf-options').value.split(',').map(s=>s.trim()).filter(Boolean),required:$('#qf-required').checked,
+   logic:{value:clean($('#qf-logic-value').value),goto:$('#qf-logic-goto').value}});
+  persist2();render();toast('Question saved')});
+ const one=$('#respond-one');if(one)one.addEventListener('submit',e=>{e.preventDefault();const f=form();const q=f.questions[UI.respIndex];
+  const value=currentAnswer(q);UI.respAnswers[q.id]=value;
+  const err=q.type==='section'?'':validateAnswer(q,value);
+  if(err){UI.respError=err;render();return}
+  UI.respError='';const next=nextQuestionIndex(f,UI.respIndex,UI.respAnswers);saveDraft();
+  if(next>=f.questions.length)submitResponse();else{UI.respIndex=next;render();const inp=$('[data-answer-input]');if(inp)inp.focus()}});
+ const all=$('#respond-all');if(all)all.addEventListener('submit',e=>{e.preventDefault();const f=form();let firstErr='';
+  f.questions.forEach(q=>{const wrap=document.querySelector('[data-all-q="'+q.id+'"]');if(!wrap)return;
+   const multi=$$('[data-answer-multi]:checked',wrap);const choice=$('[data-answer-choice]:checked',wrap);const inp=$('[data-answer-input]',wrap);
+   const value=q.type==='multiple'?multi.map(x=>x.value).join(', '):choice?choice.value:inp?inp.value:(UI.respAnswers[q.id]??'');
+   UI.respAnswers[q.id]=value;const err=q.type==='section'?'':validateAnswer(q,value);if(err&&!firstErr)firstErr=q.label+': '+err});
+  if(firstErr){UI.respError=firstErr;render();return}
+  UI.respError='';submitResponse()});
+ let dragId=null;
+ $$('[data-drag-q]').forEach(h=>h.addEventListener('dragstart',()=>{dragId=h.dataset.dragQ}));
+ $$('[data-q-row]').forEach(row=>{row.addEventListener('dragover',e=>{e.preventDefault();row.classList.add('drop-hint')});row.addEventListener('dragleave',()=>row.classList.remove('drop-hint'));
+  row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drop-hint');const f=form();const from=f.questions.findIndex(q=>q.id===dragId),to=f.questions.findIndex(q=>q.id===row.dataset.qRow);if(from<0||to<0)return;const[m]=f.questions.splice(from,1);f.questions.splice(to,0,m);persist2();render()})});
+}
+
+let S=null;
+const STORE_KEY='appforge-v2-'+CONFIG.slug;
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const raw=localStorage.getItem(STORE_KEY);if(raw){const p=JSON.parse(raw);if(p&&p.__app===CONFIG.slug&&p.data)return p.data}}catch(e){}return null}
+function persist(){S={__app:CONFIG.slug,version:2,savedAt:new Date().toISOString(),data:S};save();S=S.data}
+function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)}
+function go(view){UI.view=view;render();window.scrollTo({top:0})}
+function confirmDo(msg){return !S.settings||S.settings.confirmDelete===false?true:window.confirm(msg)}
+function genericSettings(){
+ const st=S.settings||{};
+ return '<div class="stack"><div class="card"><h2>Settings</h2><div class="form-grid">'
+ +field('Workspace name','<input type="text" data-bind="settings.workspace" value="'+esc(st.workspace||'')+'" aria-label="Workspace name">')
+ +field('Owner display name','<input type="text" data-bind="settings.owner" value="'+esc(st.owner||'')+'" aria-label="Owner display name">')
+ +'<label class="check"><input type="checkbox" data-bind="settings.confirmDelete" '+(st.confirmDelete!==false?'checked':'')+'> Ask before deleting</label>'
+ +'<label class="check"><input type="checkbox" data-bind="settings.compact" '+(st.compact?'checked':'')+'> Compact lists</label>'
+ +'</div><p class="small muted">Settings and all data are stored only in this browser (localStorage key <code>'+esc(STORE_KEY)+'</code>). Nothing is sent anywhere.</p></div>'
+ +'<div class="card"><h2>Import / export</h2><p class="muted">Export a full JSON backup, restore one, or reset to the demo seed data. Importing replaces current data.</p><div class="row">'
+ +btn('export-json','Export JSON backup','primary')+(CONFIG.csv?btn('export-csv','Export CSV'):'')
+ +'<label class="btn" for="import-file">Import JSON…</label><input id="import-file" type="file" accept="application/json,.json" hidden>'
+ +btn('reset-seed','Reset to demo data','danger')+btn('wipe','Erase all data','danger')+'</div>'
+ +'<p class="small muted" style="margin-top:.6rem">Last saved: '+esc(fmtDT(S.savedAt))+' · Storage used: ~'+Math.round(JSON.stringify(S).length/102.4)/10+' KB</p></div></div>';
+}
+function genericHelp(){
+ return '<div class="stack"><div class="card"><h2>What '+esc(CONFIG.name)+' does</h2><div class="grid2">'
+ +CONFIG.features.map(f=>'<div class="row"><span class="chip">✓</span><span>'+esc(f)+'</span></div>').join('')
+ +'</div></div><div class="grid2"><div class="card"><h2>Keyboard shortcuts</h2><table>'
+ +[['/','Focus search'],['n','New item (when not typing)'],['?','Open this help'],['Alt + 1…9','Switch view'],['Esc','Close / back']].concat(CONFIG.shortcuts||[]).map(r=>'<tr><td><kbd>'+esc(r[0])+'</kbd></td><td>'+esc(r[1])+'</td></tr>').join('')
+ +'</table></div><div class="card"><h2>Honest limits &amp; backend</h2><p class="muted">This is a single self-contained file (MIT, original code, no account, no tracking). It runs fully offline in your browser.</p><ul>'
+ +CONFIG.limits.map(l=>'<li>'+esc(l)+'</li>').join('')
+ +'</ul><p class="small muted">To go multi-device / multi-user you would add a backend (auth + database + API) and sync the same JSON model exported from Settings. The data shapes here are designed to map 1:1 to tables.</p></div></div></div>';
+}
+function hero(eyebrow,title,text){return '<section class="hero"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(title)+'</h1><p>'+esc(text)+'</p></section>'}
+function toolbar(ph,extra=''){return '<div class="toolbar"><input class="search" type="search" id="global-search" placeholder="'+esc(ph)+'" value="'+esc(UI.query)+'" aria-label="Search" data-search>'+extra+'</div>'}
+function render(){
+ const pub=typeof publicRoute==='function'?publicRoute():null;
+ const main=$('#view'),side=$('#sidebar');
+ if(pub!==null&&pub!==undefined){document.body.classList.add('public');side.style.display='none';$('.layout').style.gridTemplateColumns='1fr';main.innerHTML=pub;afterRender();return}
+ document.body.classList.remove('public');side.style.display='';$('.layout').style.gridTemplateColumns='';
+ const counts=typeof navCounts==='function'?navCounts():{};
+ side.innerHTML='<nav aria-label="Views"><h2>'+esc(CONFIG.name)+'</h2>'+CONFIG.views.map((v,i)=>'<button type="button" class="nav-item'+(UI.view===v[0]?' active':'')+'" data-act="go" data-view="'+v[0]+'"><span class="dot"></span>'+esc(v[1])+(counts[v[0]]!==undefined?'<span class="count">'+esc(counts[v[0]])+'</span>':'')+'</button>').join('')
+ +'<h2>Workspace</h2><button type="button" class="nav-item'+(UI.view==='settings'?' active':'')+'" data-act="go" data-view="settings"><span class="dot"></span>Settings &amp; data</button>'
+ +'<button type="button" class="nav-item'+(UI.view==='help'?' active':'')+'" data-act="go" data-view="help"><span class="dot"></span>Help &amp; limits</button></nav>';
+ let html='';
+ if(UI.view==='settings')html=hero(CONFIG.name,'Settings & data','Your data lives in this browser only. Back it up as JSON any time.')+genericSettings();
+ else if(UI.view==='help')html=hero(CONFIG.name,'Help, parity & honest limits','Everything this file can do — and the few things that genuinely need a server.')+genericHelp();
+ else html=VIEWS[UI.view]?VIEWS[UI.view]():VIEWS.home();
+ main.innerHTML=html;afterRender();
+}
+function afterRender(){if(typeof onRender==='function')onRender()}
+const COMMON_ACTIONS={
+ 'go':d=>go(d.view),
+ 'export-json':()=>{download(CONFIG.slug+'-backup.json',JSON.stringify({__app:CONFIG.slug,version:2,exportedAt:new Date().toISOString(),data:S},null,2),'application/json');toast('JSON backup downloaded')},
+ 'export-csv':()=>{if(typeof exportCSV==='function')exportCSV()},
+ 'reset-seed':()=>{if(confirmDo('Replace all data with the demo seed?')){S=seedData();persist();UI={view:'home',query:'',sort:'recent',filter:'all'};render();toast('Demo data restored')}},
+ 'wipe':()=>{if(window.confirm('Erase ALL data for '+CONFIG.name+' in this browser?')){try{localStorage.removeItem(STORE_KEY)}catch(e){}S=seedData();persist();go('home');toast('Data erased — fresh demo loaded')}},
+ 'copy':(d,el)=>{const t=d.copy||'';if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied to clipboard'));else toast(t)},
+};
+function setPath(obj,path,val){const parts=path.split('.');let o=obj;for(let i=0;i<parts.length-1;i++){if(o[parts[i]]===undefined)o[parts[i]]={};o=o[parts[i]]}o[parts[parts.length-1]]=val}
+function getPath(obj,path){return path.split('.').reduce((o,k)=>o==null?o:o[k],obj)}
+function initApp(){
+ const loaded=load();S=loaded||seedData(); if(!S.settings)S.settings={}; if(!loaded)persist(); S.savedAt=S.savedAt||new Date().toISOString();
+ document.title=CONFIG.name+' — '+CONFIG.tagline;
+ const b=$('#brand');if(b)b.innerHTML='<div class="mark" aria-hidden="true">'+esc(CONFIG.mark)+'</div><div><strong>'+esc(CONFIG.name)+'</strong><span>'+esc(CONFIG.tagline)+'</span></div>';
+ const ta=$('#top-actions');if(ta)ta.innerHTML=(CONFIG.topAction?btn('new-item',CONFIG.topAction,'primary'):'')+btn('go','Help','small','data-view="help"');
+ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const fn=(typeof ACTIONS!=='undefined'&&ACTIONS[el.dataset.act])||COMMON_ACTIONS[el.dataset.act];if(fn){fn(el.dataset,el,e)}});
+ document.addEventListener('change',e=>{
+   const el=e.target;
+   if(el.id==='import-file'&&el.files&&el.files[0]){const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);const data=p.data||p;if(!data||typeof data!=='object')throw new Error('bad');S=data;if(!S.settings)S.settings={};persist();go('home');toast('Import complete')}catch(err){toast('Import failed: not a valid '+CONFIG.name+' JSON backup')}};r.readAsText(el.files[0]);return}
+   if(el.dataset&&el.dataset.bind){let v=el.type==='checkbox'?el.checked:el.value;if(el.dataset.type==='number')v=Number(v);setPath(S,el.dataset.bind,v);S.savedAt=new Date().toISOString();persist();if(el.dataset.norender===undefined)render();return}
+   if(typeof onChange==='function')onChange(el,e);
+ });
+ document.addEventListener('input',e=>{const el=e.target;
+   if(el.dataset&&el.dataset.search!==undefined){UI.query=el.value;const pos=el.selectionStart;render();const n=$('#global-search');if(n){n.focus();n.setSelectionRange(pos,pos)}return}
+   if(typeof onInput==='function')onInput(el,e);
+ });
+ document.addEventListener('keydown',e=>{
+   const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||'');
+   if(e.key==='Escape'&&typeof onEscape==='function'){onEscape();return}
+   if(typing)return;
+   if(e.key==='/'){e.preventDefault();const s=$('#global-search');if(s)s.focus()}
+   else if(e.key==='?'){go('help')}
+   else if(e.key==='n'&&typeof ACTIONS!=='undefined'&&ACTIONS['new-item']){ACTIONS['new-item']({})}
+   else if(e.altKey&&/^[1-9]$/.test(e.key)){const v=CONFIG.views[Number(e.key)-1];if(v)go(v[0])}
+ });
+ window.addEventListener('hashchange',()=>render());
+ render();
+}
+
+globalThis.__APP_TEST__={slug:CONFIG.slug,features:CONFIG.features,core:CORE,seedData:seedData};
+if(typeof document!=="undefined"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initApp);else initApp();}
+</script>
+
+<script id="appforge-v3-script">
+(()=>{const APP="06-formflow-forms",PARITY=["Form builder", "Logic jumps", "One-question flow", "Responses", "Insights charts", "CSV export"],K='appforge-v3:'+APP+':';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},set(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+let panel;
+function close(){panel?.remove();panel=null}
+function show(title,html){close();panel=document.createElement('section');panel.className='v3panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title);panel.innerHTML=`<button class="v3close" aria-label="Close">×</button><h2>${title}</h2>${html}`;document.body.append(panel);panel.querySelector('.v3close').onclick=close;panel.querySelector('input,button:not(.v3close)')?.focus()}
+function log(action){const a=store.get('activity',[]);a.unshift({at:new Date().toISOString(),action});store.set('activity',a.slice(0,100))}
+function snapshot(label){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(K+'snap'))data[k]=localStorage.getItem(k)}const snaps=store.get('snapshots',[]);snaps.unshift({label,at:new Date().toISOString(),data});store.set('snapshots',snaps.slice(0,10));log('Snapshot '+label);alert('Snapshot saved. Restore from Parity → Snapshots.')}
+function restore(i){const s=store.get('snapshots',[])[i];if(!s||!confirm('Restore snapshot from '+s.at+'? Current local data will be replaced.'))return;const keep=localStorage.getItem(K+'snapshots');Object.keys(localStorage).forEach(k=>{if(!k.startsWith(K))localStorage.removeItem(k)});Object.entries(s.data).forEach(([k,v])=>localStorage.setItem(k,v));if(keep)localStorage.setItem(K+'snapshots',keep);location.reload()}
+function commands(){const q=prompt('Command palette — type part of a button or heading');if(q===null)return;const items=$$('button,a,h1,h2,h3').filter(e=>e.offsetParent&&e.textContent.trim().toLowerCase().includes(q.toLowerCase())).slice(0,30);show('Command palette',items.length?'<div class="v3list">'+items.map((e,i)=>`<button data-i="${i}">${e.textContent.trim().slice(0,100)}</button>`).join('')+'</div>':'<p>No matching visible command.</p>');panel?.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();const e=items[+b.dataset.i];e.scrollIntoView({behavior:'smooth',block:'center'});if(e.matches('button,a'))e.click()})}
+function tour(){const secs=$$('main section,main article,main .card,section').filter(e=>e.offsetParent).slice(0,8);if(!secs.length)return alert('No sections found.');let i=0;const step=()=>{secs.forEach(e=>e.classList.remove('v3tour'));if(i>=secs.length)return close();const e=secs[i];e.classList.add('v3tour');e.scrollIntoView({behavior:'smooth',block:'center'});show('Guided tour '+(i+1)+'/'+secs.length,`<p>${(e.querySelector('h1,h2,h3')?.textContent||'Workspace section').trim()}</p><button id="v3next">${i===secs.length-1?'Finish':'Next'}</button>`);$('#v3next').onclick=()=>{i++;step()}};step()}
+function parity(){const done=store.get('parity',{}),snaps=store.get('snapshots',[]),acts=store.get('activity',[]);
+show('Exact workflow parity',`<p class="v3muted">Original implementation. Check each screen/flow after testing it. Hosted-only layers remain documented in the suite parity guide.</p>`+PARITY.map((x,i)=>`<label class="v3check"><input type="checkbox" data-p="${i}" ${done[i]?'checked':''}> ${x}</label>`).join('')+`<h3>Snapshots</h3><div class="v3list">${snaps.map((s,i)=>`<button data-r="${i}">Restore ${new Date(s.at).toLocaleString()} — ${s.label}</button>`).join('')||'<span class="v3muted">None yet</span>'}</div><h3>Recent activity</h3><ul>${acts.slice(0,8).map(a=>`<li>${new Date(a.at).toLocaleTimeString()} — ${a.action}</li>`).join('')||'<li>No activity yet</li>'}</ul>`);
+panel.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{done[c.dataset.p]=c.checked;store.set('parity',done);log('Parity '+(c.checked?'checked ':'unchecked ')+PARITY[c.dataset.p])});
+panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restore(+b.dataset.r))}
+function access(){show('Accessibility & display',`<div class="v3list"><button data-a="large">Toggle larger text</button><button data-a="contrast">Toggle higher contrast</button><button data-a="motion">Toggle reduced motion</button><button data-a="print">Print / save PDF</button></div><p class="v3muted">Shortcuts: Ctrl/Cmd+K command palette · Ctrl/Cmd+Shift+S snapshot · ? this help</p>`);
+panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='print')return print();document.documentElement.classList.toggle('v3-'+b.dataset.a);store.set('display',document.documentElement.className);log('Display '+b.dataset.a)})}
+function backup(){const blob=new Blob([JSON.stringify({app:APP,exportedAt:new Date().toISOString(),localStorage:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP+'-backup.json';a.click();URL.revokeObjectURL(a.href);log('Backup exported')}
+const bar=document.createElement('nav');bar.className='v3bar';bar.setAttribute('aria-label','AppForge v3 tools');
+[['Tour',tour],['⌘K Commands',commands],['Parity',parity],['Snapshot',()=>snapshot('manual')],['Backup',backup],['Access',access]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b)});
+document.body.append(bar);
+const saved=store.get('display','');['v3-large','v3-contrast','v3-motion'].forEach(c=>{if(saved.includes(c))document.documentElement.classList.add(c)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commands()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshot('shortcut')}if(e.key==='?'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))access();if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.v3bar,.v3panel'))log(b.textContent.trim().slice(0,80)||'Button')},true);
+window.AppForgeV3={app:APP,parity:PARITY,snapshot,commands,tour,backup};
+})();
+</script>
+<style id="appforge-v4-style">
+/* ===== AppForge v4 Pro module (local-first, no external assets) ===== */
+.v4fab{position:fixed;left:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border:2px solid var(--ink,#1a1d24);border-radius:999px;background:var(--accent,#0f766e);color:#fff;font:700 15px system-ui,sans-serif;box-shadow:0 10px 28px #0003;cursor:pointer}
+.v4fab:hover{filter:brightness(1.08)}
+.v4fab .v4dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4ade80;margin-right:7px;vertical-align:1px}
+.v4fab.offline .v4dot{background:#f59e0b}
+.v4wrap{position:fixed;inset:0;z-index:10000;background:rgba(26,29,36,.55);display:flex;align-items:flex-start;justify-content:center;padding:18px 12px;overflow:auto}
+.v4panel{background:var(--paper,#f6f1e7);color:var(--ink,#1a1d24);width:min(1020px,100%);border:2px solid var(--ink,#1a1d24);border-radius:20px;box-shadow:0 30px 80px #0006;font:15px/1.5 system-ui,sans-serif;margin:auto 0}
+.v4head{display:flex;align-items:center;gap:12px;padding:16px 18px 10px;flex-wrap:wrap}
+.v4head h2{margin:0;font-size:23px;letter-spacing:-.02em}
+.v4head .v4sub{color:var(--muted,#6b7280);font-size:13px;width:100%}
+.v4close{margin-left:auto;min-width:48px;min-height:48px;border-radius:50%;border:2px solid var(--ink,#1a1d24);background:var(--card,#fffdf8);font-size:20px;cursor:pointer;color:inherit}
+.v4tabs{display:flex;gap:6px;flex-wrap:wrap;padding:4px 18px 12px;border-bottom:1px solid var(--line,#ddd3bf)}
+.v4tabs button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}
+.v4tabs button[aria-selected="true"]{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v4body{padding:16px 18px 22px}
+.v4body h3{margin:18px 0 8px;font-size:17px}
+.v4body h3:first-child{margin-top:0}
+.v4body p{margin:6px 0}
+.v4muted{color:var(--muted,#6b7280);font-size:13.5px}
+.v4grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.v4grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.v4card{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:14px}
+.v4card h4{margin:0 0 8px;font-size:15px}
+.v4row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v4row.between{justify-content:space-between}
+.v4stack{display:grid;gap:10px}
+.v4btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--ink,#1a1d24);background:var(--card,#fffdf8);color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}
+.v4btn.primary{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v4btn.danger{border-color:var(--danger,#b42318);color:var(--danger,#b42318)}
+.v4btn.small{min-height:44px;padding:6px 11px;font-size:13px}
+.v4btn:disabled{opacity:.45;cursor:not-allowed}
+.v4chip{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);font-size:13px;cursor:pointer;color:inherit}
+button.v4chip{min-height:44px}
+.v4badge{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--accent,#0f766e);color:#fff;font-size:12px;font-weight:700}
+.v4badge.warn{background:var(--warn,#b45309)}
+.v4badge.bad{background:var(--danger,#b42318)}
+.v4badge.ok{background:var(--ok,#12734a)}
+.v4badge.grey{background:var(--muted,#6b7280)}
+.v4body input[type="text"],.v4body input[type="url"],.v4body input[type="email"],.v4body input[type="number"],.v4body input[type="date"],.v4body input[type="time"],.v4body input[type="password"],.v4body select,.v4body textarea{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line,#ddd3bf);border-radius:12px;background:var(--card,#fffdf8);color:inherit;font:inherit;box-sizing:border-box}
+.v4body textarea{min-height:84px;resize:vertical}
+.v4body label.v4lab{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}
+.v4body input[type="checkbox"],.v4body input[type="radio"]{width:22px;height:22px;accent-color:var(--accent,#0f766e);vertical-align:-5px}
+.v4body input[type="file"]{min-height:44px;padding:8px 0}
+.v4table{width:100%;border-collapse:collapse;font-size:14px}
+.v4table th,.v4table td{border-bottom:1px solid var(--line,#ddd3bf);padding:8px 6px;text-align:left;vertical-align:top}
+.v4table th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#6b7280)}
+.v4scroll{overflow:auto;max-height:420px}
+.v4board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+.v4col{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:10px;min-height:140px}
+.v4col.dragover{outline:3px dashed var(--accent,#0f766e);outline-offset:-6px}
+.v4col h4{margin:2px 0 10px;display:flex;justify-content:space-between}
+.v4pcard{background:var(--paper,#f6f1e7);border:1px solid var(--line,#ddd3bf);border-radius:12px;padding:10px;margin-bottom:8px;cursor:grab}
+.v4pcard b{display:block}
+.v4cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.v4cal .v4dow{font-size:12px;font-weight:700;text-align:center;color:var(--muted,#6b7280);padding:4px 0}
+.v4day{min-height:74px;border:1px solid var(--line,#ddd3bf);border-radius:10px;padding:5px;background:var(--card,#fffdf8);font-size:12.5px;overflow:hidden}
+.v4day.today{outline:2.5px solid var(--accent,#0f766e)}
+.v4day.dim{opacity:.4}
+.v4day .v4ev{display:block;background:var(--accent,#0f766e);color:#fff;border-radius:6px;padding:1px 6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v4gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.v4gcard{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);overflow:hidden}
+.v4cover{height:96px;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;font-weight:800}
+.v4gcard .v4gbody{padding:10px 12px}
+.v4bar-row{display:grid;grid-template-columns:minmax(90px,160px) 1fr 44px;gap:8px;align-items:center;margin:5px 0;font-size:13.5px}
+.v4bar-track{height:16px;background:var(--line,#ddd3bf);border-radius:8px;overflow:hidden}
+.v4bar-fill{height:100%;background:var(--accent,#0f766e);border-radius:8px}
+.v4canvas{width:100%;max-width:640px;height:auto;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px)}
+.v4qr{background:#fff;border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:12px;display:inline-block}
+.v4code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:12px;padding:10px;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto}
+.v4kbd{display:inline-block;border:1.5px solid var(--muted,#6b7280);border-bottom-width:3px;border-radius:6px;padding:0 7px;font-family:ui-monospace,monospace;font-size:12.5px;background:var(--card,#fffdf8)}
+.v4alert{border:1.5px solid var(--warn,#b45309);background:#fff7e8;color:#5b3a08;border-radius:12px;padding:12px 14px}
+.v4alert.bad{border-color:var(--danger,#b42318);background:#fdf0ef;color:#5f130d}
+.v4alert.good{border-color:var(--ok,#12734a);background:#ecf7f0;color:#0b3d26}
+.v4stat{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.v4sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v4panel :focus-visible,.v4fab:focus-visible{outline:3px solid var(--accent,#0f766e);outline-offset:2px}
+html.v4-large{font-size:18px}
+html.v4-contrast{--paper:#ffffff;--card:#ffffff;--ink:#000000;--muted:#333333;--line:#555555}
+html.v4-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media(max-width:640px){.v4wrap{padding:8px 4px}.v4body{padding:12px}.v4head{padding:12px 12px 6px}.v4tabs{padding:4px 12px 10px}.v4fab{left:8px;bottom:8px}.v4day{min-height:56px}}
+@media print{.v4fab,.v4wrap{display:none!important}}
+</style>
+<script id="appforge-v4-script">
+/* ===== AppForge v4 core: Pro panel, QR encoder, charts, assistant, automations, a11y, offline ===== */
+const V4=(()=>{"use strict";
+const SLUG=(typeof CONFIG!=="undefined"&&CONFIG.slug)||"app";
+const APPNAME=(typeof CONFIG!=="undefined"&&CONFIG.name)||"App";
+const K="appforge-v4:"+SLUG+":";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=(p="id")=>p+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const todayISO=(d=new Date())=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtD=iso=>{if(!iso)return"—";const d=new Date(String(iso).length<=10?iso+"T12:00:00":iso);return isNaN(d)?String(iso):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+const fmtDT=iso=>{if(!iso)return"—";const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})};
+function download(name,text,type="text/plain"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function storeGet(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
+function storeSet(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
+let ST=storeGet("state",null);
+if(!ST||typeof ST!=="object")ST={rules:[],log:[],prefs:{},data:{}};
+ST.rules=ST.rules||[];ST.log=ST.log||[];ST.prefs=ST.prefs||{};ST.data=ST.data||{};
+function saveST(){storeSet("state",ST)}
+function def(key,dflt){if(ST.data[key]===undefined){ST.data[key]=clone(dflt);saveST()}return ST.data[key]}
+function logEvent(text){ST.log.unshift({at:new Date().toISOString(),text});ST.log=ST.log.slice(0,120);saveST()}
+let liveRegion=null;
+function announce(msg){if(liveRegion)liveRegion.textContent=msg}
+function toast4(msg){announce(msg);try{if(typeof toast==="function")toast(msg)}catch(e){}}
+function persistApp(){try{if(typeof persist==="function")persist()}catch(e){}}
+function renderApp(){try{if(typeof render==="function")render()}catch(e){}}
+function syncApp(msg){persistApp();renderApp();if(msg)toast4(msg)}
+/* ---------- CSV ---------- */
+function toCSV(rows){return rows.map(r=>r.map(c=>{const s=String(c??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")).join("\n")}
+function parseCSV(text){const rows=[];let row=[],cur="",q=false;const s=String(text||"");for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===","){row.push(cur);cur=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&s[i+1]==="\n")i++;row.push(cur);cur="";if(row.some(x=>x!==""))rows.push(row);row=[]}else cur+=c}row.push(cur);if(row.some(x=>x!==""))rows.push(row);return rows}
+/* ---------- ICS parsing ---------- */
+function parseICS(text){const lines=String(text||"").replace(/\r\n[ \t]/g,"").replace(/\n[ \t]/g,"").split(/\r?\n/);const events=[];let cur=null;
+ const parseDT=v=>{v=String(v||"").trim();let m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);if(!m)return null;if(!m[4])return{date:m[1]+"-"+m[2]+"-"+m[3],time:"",allDay:true};const d=m[7]?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))):new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));return{date:todayISO(d),time:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),allDay:false,iso:d.toISOString()}};
+ for(const line of lines){if(line==="BEGIN:VEVENT")cur={};else if(line==="END:VEVENT"){if(cur&&cur.start)events.push(cur);cur=null}else if(cur){const i=line.indexOf(":");if(i<0)continue;const key=line.slice(0,i).split(";")[0].toUpperCase(),val=line.slice(i+1).replace(/\\n/g," ").replace(/\\,/g,",");
+  if(key==="SUMMARY")cur.summary=val;else if(key==="DTSTART")cur.start=parseDT(val);else if(key==="DTEND")cur.end=parseDT(val);else if(key==="LOCATION")cur.location=val;else if(key==="UID")cur.uid=val}}
+ return events}
+/* ---------- CSS sanitiser (for user custom CSS) ---------- */
+function sanitizeCSS(css){const removed=[];let out=String(css||"");
+ const kill=(re,label)=>{if(re.test(out)){removed.push(label);out=out.replace(re,"")}};
+ kill(/@import[^;]+;/gi,"@import");kill(/@font-face\s*\{[^}]*\}/gi,"@font-face");
+ kill(/url\s*\([^)]*\)/gi,"url()");kill(/expression\s*\([^)]*\)/gi,"expression()");
+ kill(/javascript\s*:/gi,"javascript:");kill(/behavior\s*:[^;]+;?/gi,"behavior");
+ kill(/-moz-binding\s*:[^;]+;?/gi,"-moz-binding");kill(/<\/?\s*style[^>]*>/gi,"style tags");
+ kill(/position\s*:\s*fixed/gi,"position:fixed");
+ return{css:out.trim(),removed}}
+function scopeCSS(css,scope){return css.replace(/(^|\})\s*([^{}@]+)\{/g,(m,p1,sel)=>{const scoped=sel.split(",").map(s=>scope+" "+s.trim()).join(", ");return p1+"\n"+scoped+" {"})}
+/* ---------- QR Code encoder (byte mode, EC level L, versions 1-10, original implementation) ---------- */
+const GF_EXP=new Array(512),GF_LOG=new Array(256);
+(()=>{let x=1;for(let i=0;i<255;i++){GF_EXP[i]=x;GF_LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d}for(let i=255;i<512;i++)GF_EXP[i]=GF_EXP[i-255]})();
+const gfMul=(a,b)=>(a&&b)?GF_EXP[GF_LOG[a]+GF_LOG[b]]:0;
+function rsDivisor(deg){const res=new Array(deg).fill(0);res[deg-1]=1;let root=1;
+ for(let i=0;i<deg;i++){for(let j=0;j<res.length;j++){res[j]=gfMul(res[j],root);if(j+1<res.length)res[j]^=res[j+1]}root=gfMul(root,2)}return res}
+function rsRemainder(data,div){const res=new Array(div.length).fill(0);
+ for(const b of data){const factor=b^res.shift();res.push(0);for(let i=0;i<res.length;i++)res[i]^=gfMul(div[i],factor)}return res}
+function qrMatrix(text){
+ const bytes=typeof TextEncoder!=="undefined"?[...new TextEncoder().encode(String(text))]:[...unescape(encodeURIComponent(String(text)))].map(c=>c.charCodeAt(0));
+ const ECC=[0,7,10,15,20,26,18,20,24,30,18],BLK=[0,1,1,1,1,1,2,2,2,2,4],TOT=[0,26,44,70,100,134,172,196,242,292,346],REM=[0,0,7,7,7,7,7,0,0,0,0];
+ let ver=0;for(let v=1;v<=10;v++){const dcw=TOT[v]-ECC[v]*BLK[v];const cap=Math.floor((dcw*8-(v<10?12:20))/8);if(bytes.length<=cap){ver=v;break}}
+ if(!ver)throw new Error("Text too long for a QR code (max 271 bytes). Shorten the URL.");
+ const dataCw=TOT[ver]-ECC[ver]*BLK[ver];
+ const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+ push(0x4,4);push(bytes.length,ver<10?8:16);bytes.forEach(b=>push(b,8));
+ const capBits=dataCw*8;push(0,Math.min(4,capBits-bits.length));
+ while(bits.length%8)bits.push(0);
+ const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+ for(let pad=0xec;data.length<dataCw;pad^=0xec^0x11)data.push(pad);
+ const numBlocks=BLK[ver],eccLen=ECC[ver],div=rsDivisor(eccLen);
+ const shortLen=Math.floor(TOT[ver]/numBlocks)-eccLen,numShort=numBlocks-(TOT[ver]%numBlocks);
+ const blocks=[];let k=0;
+ for(let i=0;i<numBlocks;i++){const len=shortLen+(i<numShort?0:1);const block=data.slice(k,k+len);k+=len;blocks.push({data:block,ecc:rsRemainder(block,div)})}
+ const result=[];const maxData=Math.max(...blocks.map(b=>b.data.length));
+ for(let i=0;i<maxData;i++)for(const b of blocks)if(i<b.data.length)result.push(b.data[i]);
+ for(let i=0;i<eccLen;i++)for(const b of blocks)result.push(b.ecc[i]);
+ const finalBits=[];result.forEach(b=>{for(let i=7;i>=0;i--)finalBits.push((b>>>i)&1)});
+ for(let i=0;i<REM[ver];i++)finalBits.push(0);
+ const size=ver*4+17;
+ const base=Array.from({length:size},()=>new Array(size).fill(0));
+ const isFunc=Array.from({length:size},()=>new Array(size).fill(false));
+ const setF=(x,y,v)=>{if(x>=0&&x<size&&y>=0&&y<size){base[y][x]=v;isFunc[y][x]=true}};
+ for(let i=0;i<size;i++){setF(6,i,i%2===0?1:0);setF(i,6,i%2===0?1:0)}
+ const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const dist=Math.max(Math.abs(dx),Math.abs(dy));setF(cx+dx,cy+dy,(dist!==2&&dist!==4)?1:0)}};
+ finder(3,3);finder(size-4,3);finder(3,size-4);
+ let align=[];
+ if(ver>=2){const num=Math.floor(ver/7)+2;const step=Math.floor((ver*4+num*2+1)/(num*2-2))*2;align=[6];for(let pos=size-7;align.length<num;pos-=step)align.splice(1,0,pos)}
+ for(const ay of align)for(const ax of align){
+   if(!((ax===align[0]&&ay===align[0])||(ax===align[0]&&ay===align[align.length-1])||(ax===align[align.length-1]&&ay===align[0])))
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setF(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1?1:0)}
+ for(let i=0;i<6;i++){setF(8,i,0);setF(i,8,0)}
+ setF(8,7,0);setF(8,8,0);setF(7,8,0);
+ for(let i=0;i<8;i++){setF(size-1-i,8,0);setF(8,size-1-i,0)}
+ setF(8,size-8,1);
+ if(ver>=7){let rem=ver;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1f25);const vb=(ver<<12)|rem;
+  for(let i=0;i<18;i++){const bit=(vb>>>i)&1;setF(size-11+i%3,Math.floor(i/3),bit);setF(Math.floor(i/3),size-11+i%3,bit)}}
+ const drawData=(modules,mask)=>{let i=0;
+  for(let right=size-1;right>=1;right-=2){if(right===6)right=5;
+   for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j;const upward=((right+1)&2)===0;const y=upward?size-1-vert:vert;
+    if(!isFunc[y][x]){let bit=i<finalBits.length?finalBits[i++]:0;
+     const r=y,c=x;let invert=false;
+     switch(mask){case 0:invert=(r+c)%2===0;break;case 1:invert=r%2===0;break;case 2:invert=c%3===0;break;
+      case 3:invert=(r+c)%3===0;break;case 4:invert=(Math.floor(r/2)+Math.floor(c/3))%2===0;break;
+      case 5:invert=((r*c)%2+(r*c)%3)===0;break;case 6:invert=(((r*c)%2+(r*c)%3)%2)===0;break;
+      case 7:invert=(((r+c)%2+(r*c)%3)%2)===0;break}
+     modules[y][x]=invert?bit^1:bit}}}};
+ const drawFormat=(modules,mask)=>{const data=(1<<3)|mask;let rem=data;
+  for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+  const fb=((data<<10)|rem)^0x5412;const bit=i=>(fb>>>i)&1;
+  for(let i=0;i<6;i++)modules[i][8]=bit(i);
+  modules[7][8]=bit(6);modules[8][8]=bit(7);modules[8][7]=bit(8);
+  for(let i=9;i<15;i++)modules[8][14-i]=bit(i);
+  for(let i=0;i<8;i++)modules[8][size-1-i]=bit(i);
+  for(let i=8;i<15;i++)modules[size-15+i][8]=bit(i);
+  modules[size-8][8]=1};
+ const penalty=m=>{let p=0;
+  const lines=[];for(let y=0;y<size;y++)lines.push(m[y]);for(let x=0;x<size;x++)lines.push(m.map(r=>r[x]));
+  for(const line of lines){let run=1;for(let i=1;i<=size;i++){if(i<size&&line[i]===line[i-1])run++;else{if(run>=5)p+=3+(run-5);run=1}}
+   const s=line.join("");for(const pat of["10111010000","00001011101"]){let idx=0;while((idx=s.indexOf(pat,idx))>=0){p+=40;idx++}}}
+  for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)if(m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])p+=3;
+  let dark=0;m.forEach(r=>r.forEach(v=>dark+=v));const pct=dark*100/(size*size);
+  p+=Math.floor(Math.abs(pct-50)/5)*10;return p};
+ let best=null,bestP=Infinity,bestMask=0;
+ for(let mask=0;mask<8;mask++){const modules=base.map(r=>r.slice());drawData(modules,mask);drawFormat(modules,mask);
+  const p=penalty(modules);if(p<bestP){bestP=p;best=modules;bestMask=mask}}
+ return{size,version:ver,mask:bestMask,modules:best}}
+function drawQR(canvas,text,opts={}){const{size,modules,version}=qrMatrix(text);const scale=opts.scale||8,quiet=4;
+ const dim=(size+quiet*2)*scale;canvas.width=dim;canvas.height=dim;
+ const ctx=canvas.getContext("2d");ctx.fillStyle=opts.light||"#ffffff";ctx.fillRect(0,0,dim,dim);
+ ctx.fillStyle=opts.dark||"#1a1d24";
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(modules[y][x])ctx.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+ return{size,version}}
+/* ---------- charts (canvas, local) ---------- */
+function chart(canvas,labels,values,opts={}){if(!canvas||!canvas.getContext)return;
+ const W=canvas.width=opts.width||620,H=canvas.height=opts.height||260;const ctx=canvas.getContext("2d");
+ const accent=opts.color||getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#0f766e";
+ ctx.clearRect(0,0,W,H);ctx.font="12px system-ui";ctx.fillStyle="#6b7280";
+ const max=Math.max(...values,1),padL=38,padB=34,padT=14,iw=W-padL-12,ih=H-padT-padB;
+ ctx.strokeStyle="#ddd3bf";ctx.beginPath();ctx.moveTo(padL,padT);ctx.lineTo(padL,padT+ih);ctx.lineTo(padL+iw,padT+ih);ctx.stroke();
+ for(let g=0;g<=4;g++){const y=padT+ih-(ih*g/4);ctx.strokeStyle="#eee4d2";ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+iw,y);ctx.stroke();
+  ctx.fillStyle="#6b7280";ctx.textAlign="right";ctx.fillText(String(Math.round(max*g/4)),padL-5,y+4)}
+ const n=Math.max(labels.length,1),step=iw/n;
+ if(opts.type==="line"){ctx.strokeStyle=accent;ctx.lineWidth=2.5;ctx.beginPath();
+  values.forEach((v,i)=>{const x=padL+step*(i+.5),y=padT+ih-(v/max)*ih;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  ctx.stroke();ctx.fillStyle=accent;
+  values.forEach((v,i)=>{const x=padL+step*(i+.5),y=padT+ih-(v/max)*ih;ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill()});
+ }else{ctx.fillStyle=accent;const bw=Math.min(46,step*.62);
+  values.forEach((v,i)=>{const x=padL+step*(i+.5)-bw/2,h=(v/max)*ih;ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(x,padT+ih-h,bw,h,4);else ctx.rect(x,padT+ih-h,bw,h);ctx.fill();
+   ctx.fillStyle="#1a1d24";ctx.textAlign="center";ctx.fillText(String(v),padL+step*(i+.5),padT+ih-h-5);ctx.fillStyle=accent})}
+ ctx.fillStyle="#6b7280";ctx.textAlign="center";
+ labels.forEach((l,i)=>{if(n>14&&i%Math.ceil(n/14))return;ctx.fillText(String(l).slice(0,12),padL+step*(i+.5),H-12)})}
+function barsHtml(obj,empty){const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]);
+ if(!e.length)return'<p class="v4muted">'+esc(empty||"No data yet")+"</p>";
+ const max=Math.max(...e.map(x=>x[1]),1);
+ return e.map(([k,v])=>'<div class="v4bar-row"><span>'+esc(k)+'</span><div class="v4bar-track"><div class="v4bar-fill" style="width:'+Math.round(v/max*100)+'%"></div></div><b>'+v+"</b></div>").join("")}
+function countBy(items,fn){const o={};items.forEach(it=>{const k=fn(it);if(k!==null&&k!==undefined&&k!=="")o[k]=(o[k]||0)+1});return o}
+function lastDaysSeries(items,dateFn,days){const labels=[],values=[];const t=todayISO();
+ for(let i=days-1;i>=0;i--){const d=addDays(t,-i);labels.push(d.slice(5));values.push(items.filter(it=>String(dateFn(it)||"").slice(0,10)===d).length)}
+ return{labels,values}}
+/* ---------- optional AI endpoint (session-only key, never exported) ---------- */
+function aiConfig(){try{return JSON.parse(sessionStorage.getItem(K+"ai")||"null")}catch(e){return null}}
+function setAiConfig(cfg){try{if(cfg)sessionStorage.setItem(K+"ai",JSON.stringify(cfg));else sessionStorage.removeItem(K+"ai")}catch(e){}}
+async function aiAsk(prompt,context){const cfg=aiConfig();if(!cfg||!cfg.endpoint)throw new Error("No AI endpoint configured.");
+ const res=await fetch(cfg.endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(cfg.key?{"Authorization":"Bearer "+cfg.key}:{})},
+  body:JSON.stringify({model:cfg.model||"default",messages:[{role:"system",content:"You are a concise assistant inside "+APPNAME+", an offline local-first app. Context:\n"+(context||"")},{role:"user",content:prompt}]})});
+ if(!res.ok)throw new Error("Endpoint answered "+res.status);
+ const data=await res.json();
+ const text=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+ if(!text)throw new Error("Unexpected endpoint response shape (expected OpenAI-compatible chat completions).");
+ return text}
+/* ---------- backup / offline ---------- */
+function mainStoreKey(){return"appforge-v2-"+SLUG}
+function snapshotData(){return{app:SLUG,at:new Date().toISOString(),main:localStorage.getItem(mainStoreKey()),v4:clone(ST)}}
+function autoBackup(force){try{const snap=snapshotData();const hash=JSON.stringify(snap.main)+JSON.stringify(snap.v4.data);
+ if(!force&&storeGet("backupHash","")===hash)return false;
+ const backups=storeGet("backups",[]);backups.unshift(snap);storeSet("backups",backups.slice(0,5));storeSet("backupHash",hash);return true}catch(e){return false}}
+function restoreBackup(index){const b=storeGet("backups",[])[index];if(!b)return false;
+ if(b.main)localStorage.setItem(mainStoreKey(),b.main);if(b.v4)storeSet("state",b.v4);return true}
+function exportBackup(){download(SLUG+"-backup-"+todayISO()+".json",JSON.stringify(snapshotData(),null,2),"application/json");logEvent("Backup exported")}
+function exportStandalone(){const cloneDoc=document.documentElement.cloneNode(true);
+ cloneDoc.querySelectorAll(".v4wrap,.v4fab,.v3panel").forEach(el=>el.remove());
+ download(SLUG+".html","<!DOCTYPE html>\n"+cloneDoc.outerHTML,"text/html");logEvent("Standalone copy exported")}
+/* ---------- panel UI ---------- */
+let appDef=null,panelWrap=null,currentTab=null,lastFocus=null,deferredInstall=null;
+function allTabs(){if(!appDef)return[];
+ return[...appDef.tabs,
+  {id:"__assistant",label:"Assistant",html:assistantHtml,mount:mountAssistant},
+  {id:"__auto",label:"Automations",html:autoHtml,mount:mountAuto},
+  {id:"__analytics",label:"Analytics+",html:()=>'<div id="v4-analytics"></div>',mount:el=>{try{appDef.analytics(el.querySelector("#v4-analytics"))}catch(e){el.innerHTML='<div class="v4alert bad">Analytics error: '+esc(e.message)+"</div>"}}},
+  {id:"__access",label:"Access & offline",html:accessHtml,mount:mountAccess}]}
+function openPanel(tabId){if(!appDef)return;closePanel(true);
+ lastFocus=document.activeElement;
+ panelWrap=document.createElement("div");panelWrap.className="v4wrap";
+ panelWrap.innerHTML='<section class="v4panel" role="dialog" aria-modal="true" aria-label="'+esc(APPNAME)+' Pro module">'
+  +'<div class="v4head"><h2>✦ '+esc(APPNAME)+' Pro</h2><span class="v4badge">v4 · local-first</span>'
+  +'<span class="v4badge '+(navigator.onLine?"ok":"warn")+'" id="v4-net">'+(navigator.onLine?"Online":"Offline — fully usable")+"</span>"
+  +'<button class="v4close" id="v4-close" aria-label="Close Pro module">×</button>'
+  +'<div class="v4sub">Everything here runs in this file and stores data in this browser (localStorage). No account, no tracking, no external assets. Shortcut: <span class="v4kbd">Alt</span>+<span class="v4kbd">P</span></div></div>'
+  +'<div class="v4tabs" role="tablist" aria-label="Pro sections">'+allTabs().map(t=>'<button role="tab" data-tab="'+t.id+'" aria-selected="false">'+esc(t.label)+"</button>").join("")+"</div>"
+  +'<div class="v4body" role="tabpanel" id="v4-body"></div></section>';
+ document.body.append(panelWrap);
+ panelWrap.addEventListener("mousedown",e=>{if(e.target===panelWrap)closePanel()});
+ panelWrap.querySelector("#v4-close").onclick=()=>closePanel();
+ panelWrap.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+ panelWrap.addEventListener("keydown",trapKeys);
+ showTab(tabId||currentTab||allTabs()[0].id);
+ autoBackup(false);checkAutomations(false);
+ const first=panelWrap.querySelector('[data-tab][aria-selected="true"]');if(first)first.focus()}
+function closePanel(silent){if(panelWrap){panelWrap.remove();panelWrap=null}
+ if(!silent&&lastFocus&&lastFocus.focus)lastFocus.focus()}
+function isOpen(){return!!panelWrap}
+function showTab(id){if(!panelWrap)return;const tab=allTabs().find(t=>t.id===id)||allTabs()[0];currentTab=tab.id;
+ panelWrap.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab.id?"true":"false"));
+ const body=panelWrap.querySelector("#v4-body");body.innerHTML="";
+ const container=document.createElement("div");body.append(container);
+ try{container.innerHTML=tab.html()}catch(e){container.innerHTML='<div class="v4alert bad">This section hit an error: '+esc(e.message)+"</div>"}
+ if(tab.mount)try{tab.mount(container)}catch(e){container.insertAdjacentHTML("beforeend",'<div class="v4alert bad">Interactive error: '+esc(e.message)+"</div>")}
+ announce(tab.label+" section open")}
+function refresh(){if(panelWrap)showTab(currentTab)}
+function trapKeys(e){if(e.key==="Escape"){e.preventDefault();closePanel();return}
+ if(e.altKey&&(e.key===","||e.key===".")){e.preventDefault();const tabs=allTabs();let i=tabs.findIndex(t=>t.id===currentTab);
+  i=(i+(e.key==="."?1:-1)+tabs.length)%tabs.length;showTab(tabs[i].id);
+  const b=panelWrap.querySelector('[data-tab="'+currentTab+'"]');if(b)b.focus();return}
+ if(e.key!=="Tab")return;
+ const focusables=[...panelWrap.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
+ if(!focusables.length)return;const first=focusables[0],last=focusables[focusables.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+function on(el,selector,event,handler){el.addEventListener(event,e=>{const t=e.target.closest(selector);if(t&&el.contains(t))handler(t,e)})}
+function readFile(input){return new Promise((resolve,reject)=>{const f=input.files&&input.files[0];if(!f)return reject(new Error("No file chosen"));
+ const r=new FileReader();r.onload=()=>resolve({name:f.name,text:String(r.result||""),size:f.size,type:f.type});r.onerror=reject;r.readAsText(f)})}
+function copyText(text,msg){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast4(msg||"Copied"),()=>fallbackCopy(text,msg));
+ else fallbackCopy(text,msg)}
+function fallbackCopy(text,msg){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();
+ try{document.execCommand("copy");toast4(msg||"Copied")}catch(e){toast4("Copy failed — select and copy manually")}ta.remove()}
+/* ---------- Assistant tab ---------- */
+function assistantHtml(){const cfg=aiConfig();let suggestions=[];
+ try{suggestions=appDef.assistant.suggestions()||[]}catch(e){suggestions=[{title:"Assistant error",body:e.message}]}
+ return'<h3>Local assistant</h3><p class="v4muted">Real heuristics over your local data — no network, no account. Suggestions update every time you open this tab.</p>'
+ +'<div class="v4stack">'+(suggestions.length?suggestions.map((s,i)=>'<div class="v4card"><div class="v4row between"><b>'+esc(s.title)+"</b>"
+   +(s.action?'<button class="v4btn small primary" data-sugg="'+i+'">'+esc(s.action.label)+"</button>":"")+"</div><p>"+esc(s.body)+"</p></div>").join("")
+   :'<div class="v4alert good">Nothing needs attention right now. Your data looks healthy.</div>')+"</div>"
+ +'<h3>Ask the assistant</h3><div class="v4row"><input type="text" id="v4-ask" placeholder="e.g. what should I focus on?" aria-label="Ask the assistant" style="flex:1;min-width:220px">'
+ +'<button class="v4btn primary" id="v4-ask-btn">Ask locally</button>'
+ +(cfg?'<button class="v4btn" id="v4-ask-ai">Ask AI endpoint</button>':"")+'</div><div id="v4-answer" style="margin-top:10px"></div>'
+ +'<h3>Optional free AI endpoint</h3><p class="v4muted">Bring your own OpenAI-compatible endpoint (many providers have a free tier). The URL, model and key are kept in <b>sessionStorage only</b>: they vanish when the tab closes and are never written to localStorage, backups or exports. Requests go directly from your browser to that endpoint; the local assistant above never needs it.</p>'
+ +'<div class="v4grid"><div><label class="v4lab" for="v4-ai-url">Endpoint URL (chat completions)</label><input type="url" id="v4-ai-url" placeholder="https://…/v1/chat/completions" value="'+esc(cfg?cfg.endpoint:"")+'"></div>'
+ +'<div><label class="v4lab" for="v4-ai-model">Model</label><input type="text" id="v4-ai-model" placeholder="model name" value="'+esc(cfg?cfg.model:"")+'"></div>'
+ +'<div><label class="v4lab" for="v4-ai-key">API key (session only)</label><input type="password" id="v4-ai-key" placeholder="'+(cfg&&cfg.key?"•••••• saved for this session":"paste key")+'" autocomplete="off"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn" id="v4-ai-save">Save for this session</button>'
+ +(cfg?'<button class="v4btn danger" id="v4-ai-clear">Forget endpoint & key</button><span class="v4badge ok">Endpoint configured</span>':"")+"</div>"}
+function mountAssistant(el){let suggestions=[];try{suggestions=appDef.assistant.suggestions()||[]}catch(e){}
+ on(el,"[data-sugg]","click",b=>{const s=suggestions[+b.dataset.sugg];if(s&&s.action){try{const r=s.action.run();toast4(r||"Done");logEvent("Assistant: "+s.title)}catch(e){toast4("Error: "+e.message)}refresh()}});
+ const answer=html=>{el.querySelector("#v4-answer").innerHTML=html};
+ const askLocal=()=>{const q=el.querySelector("#v4-ask").value.trim();if(!q)return;
+  let a="";try{a=appDef.assistant.ask(q)||""}catch(e){a="Error: "+e.message}
+  answer('<div class="v4card"><b>Local answer</b><p style="white-space:pre-wrap">'+esc(a)+"</p></div>")};
+ el.querySelector("#v4-ask-btn").onclick=askLocal;
+ el.querySelector("#v4-ask").addEventListener("keydown",e=>{if(e.key==="Enter")askLocal()});
+ const aiBtn=el.querySelector("#v4-ask-ai");
+ if(aiBtn)aiBtn.onclick=async()=>{const q=el.querySelector("#v4-ask").value.trim();if(!q)return;
+  answer('<p class="v4muted">Asking your endpoint…</p>');
+  try{const ctx=appDef.assistant.context?appDef.assistant.context():"";const a=await aiAsk(q,ctx);
+   answer('<div class="v4card"><b>AI endpoint answer</b><p style="white-space:pre-wrap">'+esc(a)+"</p></div>")}
+  catch(e){answer('<div class="v4alert bad">Endpoint failed: '+esc(e.message)+". The local assistant still works offline.</div>")}};
+ el.querySelector("#v4-ai-save").onclick=()=>{const endpoint=el.querySelector("#v4-ai-url").value.trim();
+  const model=el.querySelector("#v4-ai-model").value.trim();const key=el.querySelector("#v4-ai-key").value.trim();
+  const old=aiConfig();if(!endpoint){toast4("Enter an endpoint URL first");return}
+  setAiConfig({endpoint,model,key:key||(old?old.key:"")});toast4("Endpoint saved for this session only");refresh()};
+ const clear=el.querySelector("#v4-ai-clear");if(clear)clear.onclick=()=>{setAiConfig(null);toast4("Endpoint and key forgotten");refresh()}}
+/* ---------- Automations tab ---------- */
+function autoHtml(){const triggers=appDef.automations.triggers,actions=appDef.automations.actions;
+ return'<h3>Local automations</h3><p class="v4muted">Trigger → action rules executed inside this file. They are checked when you open the Pro module and every minute while the tab is open (1-hour cooldown per rule so nothing loops). Every run is logged below.</p>'
+ +'<div class="v4card"><h4>New rule</h4><div class="v4grid">'
+ +'<div><label class="v4lab">When (trigger)</label><select id="v4-rule-trigger">'+triggers.map(t=>'<option value="'+t.id+'">'+esc(t.label)+"</option>").join("")+"</select></div>"
+ +'<div><label class="v4lab">Then (action)</label><select id="v4-rule-action">'+actions.map(a=>'<option value="'+a.id+'">'+esc(a.label)+"</option>").join("")+"</select></div>"
+ +'<div><label class="v4lab">Parameter (optional)</label><input type="text" id="v4-rule-param" placeholder="e.g. a tag, a number…"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn primary" id="v4-rule-add">Add rule</button>'
+ +'<button class="v4btn" id="v4-rule-check">Check all rules now</button></div></div>'
+ +'<h3>Your rules ('+ST.rules.length+")</h3>"
+ +(ST.rules.length?'<div class="v4stack">'+ST.rules.map(r=>{const t=triggers.find(x=>x.id===r.trigger),a=actions.find(x=>x.id===r.action);
+   let state="";try{state=t&&t.test(r.param)?'<span class="v4badge warn">trigger active now</span>':'<span class="v4badge grey">waiting</span>'}catch(e){state='<span class="v4badge bad">test error</span>'}
+   return'<div class="v4card"><div class="v4row between"><span><b>When</b> '+esc(t?t.label:r.trigger)+' <b>→</b> '+esc(a?a.label:r.action)+(r.param?' <span class="v4muted">('+esc(r.param)+")</span>":"")+"</span>"+state+"</div>"
+   +'<div class="v4row" style="margin-top:8px"><label><input type="checkbox" data-rule-toggle="'+r.id+'" '+(r.enabled?"checked":"")+"> Enabled</label>"
+   +'<button class="v4btn small" data-rule-run="'+r.id+'">Run now</button>'
+   +'<button class="v4btn small danger" data-rule-del="'+r.id+'">Delete</button>'
+   +'<span class="v4muted">'+(r.lastRun?"Last run "+fmtDT(r.lastRun):"Never run")+"</span></div></div>"}).join("")+"</div>"
+  :'<p class="v4muted">No rules yet. Add one above — for example a cleanup rule that runs itself.</p>')
+ +'<h3>Activity log</h3><div class="v4scroll">'+(ST.log.length?'<table class="v4table"><tr><th>When</th><th>What</th></tr>'
+   +ST.log.slice(0,40).map(l=>"<tr><td>"+fmtDT(l.at)+"</td><td>"+esc(l.text)+"</td></tr>").join("")+"</table>"
+  :'<p class="v4muted">Nothing logged yet.</p>')+"</div>"}
+function runRule(rule,manual){const action=appDef.automations.actions.find(a=>a.id===rule.action);if(!action)return"Unknown action";
+ const result=action.run(rule.param)||"Done";rule.lastRun=new Date().toISOString();saveST();
+ logEvent("Automation"+(manual?" (manual)":"")+": "+action.label+" → "+result);return result}
+function checkAutomations(manual){if(!appDef)return[];const fired=[];
+ for(const rule of ST.rules){if(!rule.enabled)continue;
+  if(!manual&&rule.lastRun&&Date.now()-new Date(rule.lastRun).getTime()<3600000)continue;
+  const trigger=appDef.automations.triggers.find(t=>t.id===rule.trigger);if(!trigger)continue;
+  try{if(trigger.test(rule.param)){const r=runRule(rule,manual);fired.push(r);toast4("Automation ran: "+r)}}catch(e){logEvent("Automation error: "+e.message)}}
+ return fired}
+function mountAuto(el){el.querySelector("#v4-rule-add").onclick=()=>{
+  ST.rules.push({id:uid("rule"),trigger:el.querySelector("#v4-rule-trigger").value,action:el.querySelector("#v4-rule-action").value,
+   param:el.querySelector("#v4-rule-param").value.trim(),enabled:true,lastRun:null});saveST();toast4("Rule added");refresh()};
+ el.querySelector("#v4-rule-check").onclick=()=>{const fired=checkAutomations(true);toast4(fired.length?fired.length+" rule(s) fired":"No trigger is active right now");refresh()};
+ on(el,"[data-rule-toggle]","change",c=>{const r=ST.rules.find(x=>x.id===c.dataset.ruleToggle);if(r){r.enabled=c.checked;saveST()}});
+ on(el,"[data-rule-run]","click",b=>{const r=ST.rules.find(x=>x.id===b.dataset.ruleRun);if(r){try{toast4(runRule(r,true))}catch(e){toast4("Error: "+e.message)}refresh()}});
+ on(el,"[data-rule-del]","click",b=>{ST.rules=ST.rules.filter(x=>x.id!==b.dataset.ruleDel);saveST();refresh()})}
+/* ---------- Access & offline tab ---------- */
+function storageBytes(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||"").length}}catch(e){}return n}
+function accessHtml(){const backups=storeGet("backups",[]);const p=ST.prefs;
+ return'<h3>Keyboard & accessibility</h3><table class="v4table"><tr><th>Shortcut</th><th>Action</th></tr>'
+ +[["Alt + P","Open / close the Pro module"],["Esc","Close the Pro module"],["Alt + , / Alt + .","Previous / next Pro tab (inside the module)"],
+   ["Tab / Shift + Tab","Move through every control (focus stays inside the module while it is open)"],
+   ["?","Open this Access & offline tab (when not typing in a field)"],
+   ["Alt + 1…9","Switch the main app views (built into the app)"]]
+  .map(r=>"<tr><td>"+r[0].split(" ").map(w=>w==="+"||w==="/"||w==="…"?w:'<span class="v4kbd">'+esc(w)+"</span>").join(" ")+"</td><td>"+esc(r[1])+"</td></tr>").join("")+"</table>"
+ +'<p class="v4muted">Screen-reader announcements use an aria-live region; every Pro control is a real button/input with a visible focus ring and a minimum 44px touch target.</p>'
+ +'<div class="v4row"><label><input type="checkbox" id="v4-pref-large" '+(p.large?"checked":"")+"> Large text</label>"
+ +'<label><input type="checkbox" id="v4-pref-contrast" '+(p.contrast?"checked":"")+"> High contrast</label>"
+ +'<label><input type="checkbox" id="v4-pref-motion" '+(p.motion?"checked":"")+"> Reduce motion</label></div>"
+ +'<h3>Offline & install</h3><p>Status: <b id="v4-net2">'+(navigator.onLine?"Online":"Offline")+'</b>. This app is a single HTML file: it keeps working with no connection, and your data stays in this browser.</p>'
+ +'<div class="v4row"><button class="v4btn primary" id="v4-install">Install / add to home screen</button>'
+ +'<button class="v4btn" id="v4-export-file">Export a standalone copy (.html)</button></div>'
+ +'<p class="v4muted">If the browser offers installation, the first button triggers it. Otherwise it explains the manual route. The standalone copy is this exact file — send it to another device and it runs there, offline.</p>'
+ +'<h3>Automatic backup & restore</h3><p class="v4muted">A rotating snapshot (last 5) of the app data + Pro data is saved automatically when the module opens, every 5 minutes while open, and when the tab is hidden. AI keys are never included. Local storage used: <b>'+Math.round(storageBytes()/102.4)/10+" KB</b>.</p>"
+ +'<div class="v4row"><button class="v4btn" id="v4-backup-now">Back up now</button><button class="v4btn" id="v4-backup-export">Export backup JSON</button>'
+ +'<label class="v4btn" style="display:inline-flex;align-items:center">Import backup JSON<input type="file" id="v4-backup-import" accept=".json,application/json" class="v4sr"></label></div>'
+ +(backups.length?'<table class="v4table" style="margin-top:10px"><tr><th>Snapshot</th><th></th></tr>'
+   +backups.map((b,i)=>"<tr><td>"+fmtDT(b.at)+'</td><td><button class="v4btn small" data-restore="'+i+'">Restore</button></td></tr>').join("")+"</table>"
+  :'<p class="v4muted">No snapshot yet — open the module once or press “Back up now”.</p>')}
+function applyPrefs(){const p=ST.prefs;const root=document.documentElement;
+ root.classList.toggle("v4-large",!!p.large);root.classList.toggle("v4-contrast",!!p.contrast);root.classList.toggle("v4-motion",!!p.motion)}
+function mountAccess(el){
+ const bind=(id,key)=>{const c=el.querySelector(id);if(c)c.onchange=()=>{ST.prefs[key]=c.checked;saveST();applyPrefs()}};
+ bind("#v4-pref-large","large");bind("#v4-pref-contrast","contrast");bind("#v4-pref-motion","motion");
+ el.querySelector("#v4-install").onclick=async()=>{
+  if(deferredInstall){deferredInstall.prompt();const choice=await deferredInstall.userChoice.catch(()=>null);
+   toast4(choice&&choice.outcome==="accepted"?"Installing…":"Install dismissed");deferredInstall=null}
+  else toast4("Use your browser menu: “Add to Home Screen” / “Install app”. Or export the standalone copy below.")};
+ el.querySelector("#v4-export-file").onclick=()=>exportStandalone();
+ el.querySelector("#v4-backup-now").onclick=()=>{autoBackup(true);toast4("Snapshot saved");refresh()};
+ el.querySelector("#v4-backup-export").onclick=()=>exportBackup();
+ el.querySelector("#v4-backup-import").onchange=async e=>{try{const f=await readFile(e.target);const data=JSON.parse(f.text);
+   if(data.app!==SLUG)throw new Error("This backup belongs to "+(data.app||"another app"));
+   if(!confirm("Replace current "+APPNAME+" data with this backup?"))return;
+   if(data.main)localStorage.setItem(mainStoreKey(),data.main);if(data.v4)storeSet("state",data.v4);
+   toast4("Backup imported — reloading");setTimeout(()=>location.reload(),600)}
+  catch(err){toast4("Import failed: "+err.message)}};
+ on(el,"[data-restore]","click",b=>{if(!confirm("Restore this snapshot? Current data will be replaced (a fresh snapshot is taken first)."))return;
+  autoBackup(true);if(restoreBackup(+b.dataset.restore)){toast4("Restored — reloading");setTimeout(()=>location.reload(),600)}})}
+/* ---------- registration & init ---------- */
+function register(definition){appDef=definition;
+ window.__APP_V4__={app:definition.app,features:definition.features,
+  api:{qrMatrix,drawQR,chart,barsHtml,countBy,lastDaysSeries,sanitizeCSS,scopeCSS,parseCSV,toCSV,parseICS,
+   state:ST,saveST,def,logEvent,tabs:allTabs,openPanel,closePanel,refresh,checkAutomations,autoBackup,aiConfig,appApi:definition.api||{}}};
+ if(typeof document==="undefined"||!document.body)return;
+ try{initUI()}catch(e){}}
+function initUI(){applyPrefs();
+ liveRegion=document.createElement("div");liveRegion.className="v4sr";liveRegion.setAttribute("aria-live","polite");liveRegion.setAttribute("role","status");
+ document.body.append(liveRegion);
+ const fab=document.createElement("button");fab.className="v4fab";fab.id="v4-fab";
+ fab.setAttribute("aria-label","Open "+APPNAME+" Pro module (Alt+P)");
+ const paintFab=()=>{fab.innerHTML='<span class="v4dot" aria-hidden="true"></span>✦ Pro'+(navigator.onLine?"":" · offline");
+  fab.classList.toggle("offline",!navigator.onLine)};
+ paintFab();fab.onclick=()=>isOpen()?closePanel():openPanel();document.body.append(fab);
+ window.addEventListener("online",()=>{paintFab();announce("Back online");const n=document.querySelector("#v4-net");if(n){n.textContent="Online";n.className="v4badge ok"}});
+ window.addEventListener("offline",()=>{paintFab();announce("Offline — everything keeps working locally");const n=document.querySelector("#v4-net");if(n){n.textContent="Offline — fully usable";n.className="v4badge warn"}});
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+ document.addEventListener("keydown",e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||"")||(document.activeElement&&document.activeElement.isContentEditable);
+  if(e.altKey&&(e.key==="p"||e.key==="P")){e.preventDefault();isOpen()?closePanel():openPanel()}
+  else if(e.key==="?"&&!typing&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();openPanel("__access")}});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)autoBackup(false)});
+ setInterval(()=>{if(!document.hidden){checkAutomations(false);autoBackup(false)}},60000);
+ autoBackup(false)}
+return{SLUG,APPNAME,K,esc,uid,clone,todayISO,addDays,fmtD,fmtDT,download,ST,saveST,def,logEvent,announce,toast4,
+ persistApp,renderApp,syncApp,toCSV,parseCSV,parseICS,sanitizeCSS,scopeCSS,qrMatrix,drawQR,chart,barsHtml,countBy,
+ lastDaysSeries,aiConfig,aiAsk,openPanel,closePanel,refresh,on,readFile,copyText,register,checkAutomations};
+})();
+
+/* ===== FormFlow Pro v4 ===== */
+(function(V4){"use strict";
+const{esc,uid,clone,todayISO,addDays,fmtD,fmtDT,download,toast4,syncApp,refresh,on,readFile,copyText,chart,barsHtml,countBy,lastDaysSeries,toCSV}=V4;
+const D=V4.def("formflow",{quiz:{},calculated:{},hidden:{},thankPages:{},sessions:[],uploads:[],webhook:{url:"",event:"response.created"},captured:{}});
+const form=()=>S.forms.find(f=>f.id===S.activeForm)||S.forms[0];
+const questions=()=>form().questions;
+const responses=()=>form().responses||[];
+const qLabel=id=>{const q=questions().find(q=>q.id===id);return q?q.label:id};
+const choiceQuestions=()=>questions().filter(q=>["choice","dropdown","yesno","rating"].includes(q.type));
+function quizConfig(){const f=form();D.quiz[f.id]=D.quiz[f.id]||{enabled:false,passMark:50,answers:{}};return D.quiz[f.id]}
+function gradeResponse(resp){const cfg=quizConfig();let score=0,max=0;const detail=[];
+ Object.entries(cfg.answers).forEach(([qid,rule])=>{const points=Number(rule.points)||1;max+=points;
+  const given=String(resp.answers[qid]??"");const correct=given.trim().toLowerCase()===String(rule.correct).trim().toLowerCase();
+  if(correct)score+=points;detail.push({qid,given,correctAnswer:rule.correct,correct,points})});
+ return{score,max,pct:max?Math.round(score/max*100):0,detail}}
+/* ---- Quiz mode ---- */
+function quizHtml(){const cfg=quizConfig();const graded=responses().map(r=>({r,g:gradeResponse(r)}));
+ const avg=graded.length?Math.round(graded.reduce((s,x)=>s+x.g.pct,0)/graded.length):0;
+ return'<h3>Quiz mode</h3><p class="v4muted">Mark correct answers and points per question. Existing responses are graded instantly; new respondents can take the quiz below and see their score.</p>'
+ +'<div class="v4row"><label><input type="checkbox" id="ff-quiz-enabled" '+(cfg.enabled?"checked":"")+"> Quiz mode enabled for “"+esc(form().title)+"”</label>"
+ +'<label>Pass mark (%) <input type="number" id="ff-quiz-pass" value="'+cfg.passMark+'" min="0" max="100" style="width:90px"></label>'
+ +'<button class="v4btn" id="ff-quiz-save">Save settings</button></div>'
+ +(choiceQuestions().length?'<div class="v4scroll"><table class="v4table"><tr><th>Question</th><th>Correct answer</th><th>Points</th></tr>'
+  +choiceQuestions().map(q=>{const rule=cfg.answers[q.id]||{correct:"",points:1};
+   const options=q.type==="yesno"?["Yes","No"]:q.type==="rating"?["1","2","3","4","5"]:(q.options||[]);
+   return"<tr><td><b>"+esc(q.label)+'</b></td><td><select data-quiz-correct="'+q.id+'" aria-label="Correct answer"><option value="">— Not graded —</option>'
+   +options.map(o=>'<option value="'+esc(o)+'"'+(rule.correct===o?" selected":"")+">"+esc(o)+"</option>").join("")+"</select></td>"
+   +'<td><input type="number" min="1" max="100" data-quiz-points="'+q.id+'" value="'+rule.points+'" style="width:80px" aria-label="Points"></td></tr>'}).join("")
+  +"</table></div>":'<p class="v4muted">This form has no choice questions to grade yet.</p>')
+ +'<div class="v4row"><button class="v4btn primary" id="ff-quiz-apply">Save correct answers</button>'
+ +'<button class="v4btn" id="ff-quiz-export">Export grades CSV</button></div>'
+ +(Object.keys(cfg.answers).length?'<h3>Grades ('+responses().length+" responses · average "+avg+"%)</h3>"
+  +'<div class="v4scroll"><table class="v4table"><tr><th>Response</th><th>Score</th><th>%</th><th>Result</th></tr>'
+  +graded.map(({r,g})=>"<tr><td>"+fmtDT(r.at)+"</td><td>"+g.score+" / "+g.max+"</td><td><b>"+g.pct+"%</b></td>"
+   +'<td>'+(g.pct>=cfg.passMark?'<span class="v4badge ok">Pass</span>':'<span class="v4badge bad">Below pass mark</span>')+"</td></tr>").join("")
+  +"</table></div>":"")
+ +'<h3>Take the quiz (test)</h3><div class="v4card" id="ff-quiz-test">'
+ +(choiceQuestions().filter(q=>cfg.answers[q.id]).map(q=>{const options=q.type==="yesno"?["Yes","No"]:q.type==="rating"?["1","2","3","4","5"]:(q.options||[]);
+   return'<label class="v4lab">'+esc(q.label)+'</label><select data-quiz-test="'+q.id+'"><option value="">— Choose —</option>'
+   +options.map(o=>'<option value="'+esc(o)+'">'+esc(o)+"</option>").join("")+"</select>"}).join("")
+  ||'<p class="v4muted">Save correct answers first, then test the quiz here.</p>')
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn primary" id="ff-quiz-check">Check my answers</button></div>'
+ +'<div id="ff-quiz-result" style="margin-top:10px"></div></div>'}
+function mountQuiz(el){el.querySelector("#ff-quiz-save").onclick=()=>{const cfg=quizConfig();
+  cfg.enabled=el.querySelector("#ff-quiz-enabled").checked;
+  cfg.passMark=Math.min(100,Math.max(0,Number(el.querySelector("#ff-quiz-pass").value)||50));
+  V4.saveST();toast4("Quiz settings saved");refresh()};
+ el.querySelector("#ff-quiz-apply").onclick=()=>{const cfg=quizConfig();cfg.answers={};
+  el.querySelectorAll("[data-quiz-correct]").forEach(sel=>{if(sel.value){
+   cfg.answers[sel.dataset.quizCorrect]={correct:sel.value,
+    points:Number(el.querySelector('[data-quiz-points="'+sel.dataset.quizCorrect+'"]').value)||1}}});
+  V4.saveST();toast4(Object.keys(cfg.answers).length+" question(s) graded");refresh()};
+ el.querySelector("#ff-quiz-export").onclick=()=>{const cfg=quizConfig();
+  const rows=[["response_at","score","max","percent","result"],
+   ...responses().map(r=>{const g=gradeResponse(r);return[r.at,g.score,g.max,g.pct,g.pct>=cfg.passMark?"pass":"fail"]})];
+  download("formflow-grades.csv",toCSV(rows),"text/csv")};
+ el.querySelector("#ff-quiz-check").onclick=()=>{const answers={};
+  el.querySelectorAll("[data-quiz-test]").forEach(sel=>answers[sel.dataset.quizTest]=sel.value);
+  const g=gradeResponse({answers});const cfg=quizConfig();
+  el.querySelector("#ff-quiz-result").innerHTML='<div class="v4alert '+(g.pct>=cfg.passMark?"good":"bad")+'"><b>Score: '
+  +g.score+" / "+g.max+" ("+g.pct+"%)</b> — "+(g.pct>=cfg.passMark?"Pass!":"Below the "+cfg.passMark+"% pass mark.")
+  +"<ul>"+g.detail.map(d=>"<li>"+esc(qLabel(d.qid))+": "+(d.correct?"✓ correct":"✗ you said “"+esc(d.given||"—")+"”, answer: “"+esc(d.correctAnswer)+"”")+"</li>").join("")+"</ul></div>"}}
+/* ---- Calculated + hidden fields + UTM capture ---- */
+function evalCalc(expr,answers){const toks=[];let i=0;const src=String(expr);
+ while(i<src.length){const c=src[i];if(/\s/.test(c)){i++;continue}
+  if(/[0-9.]/.test(c)){let j=i;while(j<src.length&&/[0-9.]/.test(src[j]))j++;toks.push({t:"num",v:parseFloat(src.slice(i,j))});i=j;continue}
+  if(/[A-Za-z_]/.test(c)){let j=i;while(j<src.length&&/[A-Za-z0-9_]/.test(src[j]))j++;toks.push({t:"id",v:src.slice(i,j)});i=j;continue}
+  if("+-*/(),".includes(c)){toks.push({t:c});i++;continue}
+  throw new Error("Unexpected character: "+c)}
+ let pos=0;const peek=()=>toks[pos];
+ const numOf=id=>{const v=parseFloat(answers[id]);return isNaN(v)?0:v};
+ function parseExpr(){let v=parseTerm();while(peek()&&(peek().t==="+"||peek().t==="-")){const op=toks[pos++].t;
+   const r=parseTerm();v=op==="+"?v+r:v-r}return v}
+ function parseTerm(){let v=parseFactor();while(peek()&&(peek().t==="*"||peek().t==="/")){const op=toks[pos++].t;
+   const r=parseFactor();v=op==="*"?v*r:(r===0?0:v/r)}return v}
+ function parseFactor(){const t=toks[pos++];if(!t)throw new Error("Unexpected end");
+  if(t.t==="num")return t.v;
+  if(t.t==="-")return-parseFactor();
+  if(t.t==="("){const v=parseExpr();if(!peek()||peek().t!==")")throw new Error("Missing )");pos++;return v}
+  if(t.t==="id"){if(peek()&&peek().t==="("){pos++;const args=[];
+    if(!(peek()&&peek().t===")")){args.push(parseExpr());while(peek()&&peek().t===","){pos++;args.push(parseExpr())}}
+    if(!peek()||peek().t!==")")throw new Error("Missing )");pos++;
+    if(t.v==="sum")return args.reduce((a,b)=>a+b,0);
+    if(t.v==="avg")return args.length?args.reduce((a,b)=>a+b,0)/args.length:0;
+    if(t.v==="min")return Math.min(...args);if(t.v==="max")return Math.max(...args);
+    if(t.v==="round")return Math.round(args[0]*100)/100;
+    throw new Error("Unknown function "+t.v)}
+   return numOf(t.v)}
+  throw new Error("Unexpected token")}
+ const v=parseExpr();if(pos<toks.length)throw new Error("Trailing characters");return v}
+function fieldsHtml(){const f=form();const calcs=D.calculated[f.id]||[];const hidden=D.hidden[f.id]||[];
+ const numeric=questions().filter(q=>["number","rating","scale"].includes(q.type)||/rating|score|age|amount|price|quantity/i.test(q.label));
+ return'<h3>Calculated fields & total score</h3><p class="v4muted">Formulas over numeric answers, e.g. <code>sum(q_rating, q_score)</code>, <code>q_price * q_qty</code>, <code>avg(q_a, q_b)</code>. Available numeric question ids: '
+ +(numeric.length?numeric.map(q=>"<code>"+q.id+"</code> ("+esc(q.label)+")").join(", "):"none detected — ids still work: "+questions().map(q=>"<code>"+q.id+"</code>").join(", "))+"</p>"
+ +'<div class="v4card"><div class="v4grid"><div><label class="v4lab">Field name</label><input type="text" id="ff-calc-name" placeholder="Total score"></div>'
+ +'<div style="grid-column:span 2"><label class="v4lab">Formula</label><input type="text" id="ff-calc-expr" placeholder="sum(q_rating, q_recommend)"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn primary" id="ff-calc-add">Add calculated field</button></div></div>'
+ +(calcs.length?'<div class="v4scroll"><table class="v4table"><tr><th>Response</th>'+calcs.map(c=>"<th>"+esc(c.name)+"</th>").join("")+"</tr>"
+  +responses().slice(0,30).map(r=>"<tr><td>"+fmtDT(r.at)+"</td>"+calcs.map(c=>{try{return"<td><b>"+Math.round(evalCalc(c.expr,r.answers)*100)/100+"</b></td>"}catch(e){return'<td><span class="v4badge bad">'+esc(e.message)+"</span></td>"}}).join("")+"</tr>").join("")
+  +"</table></div>"+'<div class="v4row" style="margin-top:8px">'+calcs.map((c,i)=>'<span class="v4chip">'+esc(c.name)+": <code>"+esc(c.expr)+'</code> <button class="v4btn small danger" data-calc-del="'+i+'" aria-label="Delete calculated field">×</button></span>').join("")+"</div>":"")
+ +'<h3>Hidden fields & UTM capture</h3><p class="v4muted">Hidden fields attach context respondents never see. UTM parameters are captured from the page URL automatically and stored with the next test submission.</p>'
+ +'<div class="v4card"><div class="v4grid"><div><label class="v4lab">Hidden field name</label><input type="text" id="ff-hidden-name" placeholder="campaign_id"></div>'
+ +'<div><label class="v4lab">Default value</label><input type="text" id="ff-hidden-value" placeholder="spring-2026"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn" id="ff-hidden-add">Add hidden field</button>'
+ +'<button class="v4btn" id="ff-utm-capture">Capture UTM from current URL</button>'
+ +'<button class="v4btn" id="ff-utm-share">Copy share URL with UTM</button></div>'
+ +(hidden.length?'<table class="v4table" style="margin-top:10px"><tr><th>Field</th><th>Value</th><th></th></tr>'
+  +hidden.map((h,i)=>"<tr><td><code>"+esc(h.name)+"</code></td><td>"+esc(h.value)+'</td><td><button class="v4btn small danger" data-hidden-del="'+i+'">Delete</button></td></tr>').join("")+"</table>":"")
+ +'<p class="v4muted">Captured from URL so far: '+(Object.keys(D.captured).length?esc(JSON.stringify(D.captured)):"nothing yet — open this file with ?utm_source=…&utm_campaign=… and press capture.")+"</p></div>"}
+function mountFields(el){const f=form();
+ el.querySelector("#ff-calc-add").onclick=()=>{const name=el.querySelector("#ff-calc-name").value.trim();
+  const expr=el.querySelector("#ff-calc-expr").value.trim();if(!name||!expr)return toast4("Name and formula required");
+  try{evalCalc(expr,{})}catch(e){return toast4("Formula error: "+e.message)}
+  D.calculated[f.id]=D.calculated[f.id]||[];D.calculated[f.id].push({name,expr});V4.saveST();
+  toast4("Calculated field added");refresh()};
+ on(el,"[data-calc-del]","click",b=>{D.calculated[f.id].splice(+b.dataset.calcDel,1);V4.saveST();refresh()});
+ el.querySelector("#ff-hidden-add").onclick=()=>{const name=el.querySelector("#ff-hidden-name").value.trim();
+  if(!name)return toast4("Enter a field name");
+  D.hidden[f.id]=D.hidden[f.id]||[];D.hidden[f.id].push({name,value:el.querySelector("#ff-hidden-value").value});
+  V4.saveST();toast4("Hidden field added");refresh()};
+ on(el,"[data-hidden-del]","click",b=>{D.hidden[f.id].splice(+b.dataset.hiddenDel,1);V4.saveST();refresh()});
+ el.querySelector("#ff-utm-capture").onclick=()=>{const params=new URLSearchParams(location.search);let found=0;
+  params.forEach((v,k)=>{if(k.startsWith("utm_")||["ref","source","campaign"].includes(k)){D.captured[k]=v;found++}});
+  V4.saveST();toast4(found?found+" parameter(s) captured":"No UTM parameters in the current URL");refresh()};
+ el.querySelector("#ff-utm-share").onclick=()=>{const base=location.href.split("?")[0].split("#")[0];
+  copyText(base+"?utm_source=share&utm_medium=link&utm_campaign="+encodeURIComponent(f.title.toLowerCase().replace(/\s+/g,"-")),
+   "Share URL with UTM copied")}}
+/* ---- Thank-you pages ---- */
+function thanksHtml(){const f=form();const pages=D.thankPages[f.id]||[];
+ return'<h3>Personalised thank-you pages</h3><p class="v4muted">Different endings for different respondents: by quiz score or by an answer. The first matching page wins; otherwise the form’s default thank-you message shows.</p>'
+ +'<div class="v4card"><div class="v4grid"><div><label class="v4lab">Page title</label><input type="text" id="ff-ty-title" placeholder="You passed!"></div>'
+ +'<div><label class="v4lab">Condition</label><select id="ff-ty-cond"><option value="always">Always (fallback)</option>'
+ +'<option value="score-gte">Quiz score ≥ …</option><option value="score-lt">Quiz score &lt; …</option>'
+ +questions().map(q=>'<option value="answer:'+q.id+'">Answer to “'+esc(q.label.slice(0,30))+'” equals…</option>').join("")+"</select></div>"
+ +'<div><label class="v4lab">Value</label><input type="text" id="ff-ty-value" placeholder="70 or Yes"></div></div>'
+ +'<label class="v4lab">Message</label><textarea id="ff-ty-body" placeholder="Thanks! Here is what happens next…"></textarea>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn primary" id="ff-ty-add">Add thank-you page</button></div></div>'
+ +(pages.length?'<div class="v4stack" style="margin-top:12px">'+pages.map((p,i)=>'<div class="v4card"><div class="v4row between"><b>'+esc(p.title)+'</b><span class="v4badge grey">'
+  +esc(p.condition==="always"?"fallback":p.condition.startsWith("answer:")?qLabel(p.condition.slice(7))+" = "+p.value:p.condition+" "+p.value)+"</span></div>"
+  +"<p>"+esc(p.body)+'</p><button class="v4btn small danger" data-ty-del="'+i+'">Delete</button></div>').join("")+"</div>"
+  :'<p class="v4muted">No custom pages yet. Default message: “'+esc(f.settings.thankYou||"Thank you!")+"”</p>")
+ +'<h3>Which page would each response see?</h3>'
+ +(responses().length?'<table class="v4table"><tr><th>Response</th><th>Quiz %</th><th>Thank-you page</th></tr>'
+  +responses().slice(0,20).map(r=>{const g=gradeResponse(r);const page=pickThankPage(r);
+   return"<tr><td>"+fmtDT(r.at)+"</td><td>"+g.pct+"%</td><td><b>"+esc(page?page.title:"(default)")+"</b></td></tr>"}).join("")+"</table>"
+  :'<p class="v4muted">No responses yet.</p>')}
+function pickThankPage(resp){const pages=D.thankPages[form().id]||[];const g=gradeResponse(resp);
+ for(const p of pages){if(p.condition==="always")continue;
+  if(p.condition==="score-gte"&&g.pct>=Number(p.value))return p;
+  if(p.condition==="score-lt"&&g.pct<Number(p.value))return p;
+  if(p.condition.startsWith("answer:")){const qid=p.condition.slice(7);
+   if(String(resp.answers[qid]??"").trim().toLowerCase()===String(p.value).trim().toLowerCase())return p}}
+ return pages.find(p=>p.condition==="always")||null}
+function mountThanks(el){const f=form();
+ el.querySelector("#ff-ty-add").onclick=()=>{const title=el.querySelector("#ff-ty-title").value.trim();
+  if(!title)return toast4("Give the page a title");
+  D.thankPages[f.id]=D.thankPages[f.id]||[];
+  D.thankPages[f.id].push({title,body:el.querySelector("#ff-ty-body").value,
+   condition:el.querySelector("#ff-ty-cond").value,value:el.querySelector("#ff-ty-value").value.trim()});
+  V4.saveST();toast4("Thank-you page added");refresh()};
+ on(el,"[data-ty-del]","click",b=>{D.thankPages[f.id].splice(+b.dataset.tyDel,1);V4.saveST();refresh()})}
+/* ---- Drop-off analysis + upload + webhook ---- */
+function dropoffData(){const qs=questions();const total=responses().length;
+ return qs.map((q,i)=>{const answered=responses().filter(r=>String(r.answers[q.id]??"").trim()!=="").length;
+  const prev=i===0?total:responses().filter(r=>String(r.answers[qs[i-1].id]??"").trim()!=="").length;
+  return{q,answered,pct:total?Math.round(answered/total*100):0,
+   drop:prev?Math.round((prev-answered)/prev*100):0}})}
+let sessionStep=0,sessionAnswers={};
+function insightsHtml(){const data=dropoffData();const f=form();
+ return'<h3>Drop-off by question</h3><p class="v4muted">Share of responses that answered each question. A big drop between two questions usually means the second one is confusing, sensitive or too much work.</p>'
+ +(responses().length?'<canvas class="v4canvas" id="ff-drop-chart" role="img" aria-label="Funnel chart of answers per question"></canvas>'
+  +'<table class="v4table"><tr><th>#</th><th>Question</th><th>Answered</th><th>Drop from previous</th></tr>'
+  +data.map((d,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(d.q.label)+(d.q.required?' <span class="v4badge warn">required</span>':"")+"</td><td>"+d.answered+" ("+d.pct+"%)</td>"
+   +'<td>'+(d.drop>25?'<span class="v4badge bad">−'+d.drop+"%</span>":d.drop>10?'<span class="v4badge warn">−'+d.drop+"%</span>":"−"+d.drop+"%")+"</td></tr>").join("")
+  +"</table>":'<p class="v4muted">No responses yet — collect a few, or run a test session below.</p>')
+ +'<h3>Test session (records drop-off)</h3><div class="v4card" id="ff-session"></div>'
+ +'<h3>File upload field (local)</h3><p class="v4muted">Respondents attach a file; only its metadata (name, size, type) is recorded here — the file itself is never uploaded anywhere. Small text files can be previewed.</p>'
+ +'<div class="v4row"><input type="file" id="ff-upload" aria-label="Upload a file">'
+ +'<label>Max size (MB) <input type="number" id="ff-upload-max" value="5" min="1" style="width:80px"></label></div>'
+ +'<div id="ff-upload-out" style="margin-top:8px"></div>'
+ +(D.uploads.length?'<table class="v4table"><tr><th>File</th><th>Size</th><th>Type</th><th>When</th><th></th></tr>'
+  +D.uploads.map(u=>"<tr><td>"+esc(u.name)+"</td><td>"+Math.round(u.size/102.4)/10+" KB</td><td>"+esc(u.type||"—")+"</td><td>"+fmtDT(u.at)
+   +'</td><td><button class="v4btn small danger" data-upload-del="'+u.id+'">Delete</button></td></tr>').join("")+"</table>":"")
+ +'<h3>Webhook export</h3><p class="v4muted">Build the exact JSON payload a webhook would receive. Download it, copy a curl command, or POST a test to your own endpoint (only when you press send).</p>'
+ +'<div class="v4grid"><div style="grid-column:span 2"><label class="v4lab">Webhook URL</label><input type="url" id="ff-wh-url" value="'+esc(D.webhook.url)+'" placeholder="https://your-server.example/hooks/formflow"></div>'
+ +'<div><label class="v4lab">Event</label><select id="ff-wh-event">'
+ +["response.created","response.completed","quiz.graded"].map(e=>'<option value="'+e+'"'+(D.webhook.event===e?" selected":"")+">"+e+"</option>").join("")+"</select></div></div>"
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn" id="ff-wh-build">Build payload (latest response)</button>'
+ +'<button class="v4btn" id="ff-wh-download">Download payload JSON</button>'
+ +'<button class="v4btn" id="ff-wh-curl">Copy curl command</button>'
+ +'<button class="v4btn primary" id="ff-wh-send">Send test POST</button></div>'
+ +'<pre class="v4code" id="ff-wh-out" style="margin-top:10px">Payload will appear here.</pre>'}
+function webhookPayload(){const f=form();const latest=responses()[responses().length-1]||{answers:{},at:new Date().toISOString(),completed:false};
+ const g=gradeResponse(latest);
+ return{event:D.webhook.event,form:{id:f.id,title:f.title},response:{at:latest.at,completed:!!latest.completed,
+  answers:latest.answers,hidden:Object.fromEntries((D.hidden[f.id]||[]).map(h=>[h.name,h.value])),
+  utm:D.captured,quiz:Object.keys(quizConfig().answers).length?{score:g.score,max:g.max,percent:g.pct}:null,
+  calculated:Object.fromEntries((D.calculated[f.id]||[]).map(c=>{try{return[c.name,Math.round(evalCalc(c.expr,latest.answers)*100)/100]}catch(e){return[c.name,null]}}))},
+  sentAt:new Date().toISOString()}}
+function mountInsights(el){const data=dropoffData();
+ const canvas=el.querySelector("#ff-drop-chart");
+ if(canvas)chart(canvas,data.map((d,i)=>"Q"+(i+1)),data.map(d=>d.pct));
+ const renderSession=()=>{const box=el.querySelector("#ff-session");const qs=questions();
+  if(sessionStep>=qs.length){box.innerHTML='<p><b>Session complete.</b> You reached the end — no drop-off recorded.</p>'
+   +'<button class="v4btn" id="ff-session-restart">Start again</button>';
+   box.querySelector("#ff-session-restart").onclick=()=>{sessionStep=0;sessionAnswers={};renderSession()};return}
+  const q=qs[sessionStep];
+  box.innerHTML='<p class="v4muted">Question '+(sessionStep+1)+" of "+qs.length+"</p><p><b>"+esc(q.label)+"</b></p>"
+  +'<input type="text" id="ff-session-answer" placeholder="Your answer" aria-label="Answer">'
+  +'<div class="v4row" style="margin-top:10px"><button class="v4btn primary" id="ff-session-next">Next</button>'
+  +'<button class="v4btn danger" id="ff-session-quit">Abandon here (records drop-off)</button></div>';
+  box.querySelector("#ff-session-next").onclick=()=>{sessionAnswers[q.id]=box.querySelector("#ff-session-answer").value;
+   sessionStep++;renderSession()};
+  box.querySelector("#ff-session-quit").onclick=()=>{D.sessions.push({formId:form().id,at:new Date().toISOString(),
+    reachedStep:sessionStep,questionId:q.id,answers:clone(sessionAnswers)});V4.saveST();
+   toast4("Drop-off recorded at question "+(sessionStep+1));sessionStep=0;sessionAnswers={};refresh()}};
+ renderSession();
+ el.querySelector("#ff-upload").onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;
+  const maxMB=Number(el.querySelector("#ff-upload-max").value)||5;
+  const out=el.querySelector("#ff-upload-out");
+  if(file.size>maxMB*1024*1024){out.innerHTML='<div class="v4alert bad">“'+esc(file.name)+"” is "+Math.round(file.size/104857.6)/10+" MB — over the "+maxMB+" MB limit. Not recorded.</div>";return}
+  D.uploads.unshift({id:uid("up"),name:file.name,size:file.size,type:file.type,at:new Date().toISOString(),formId:form().id});
+  V4.saveST();
+  if(file.type.startsWith("text/")&&file.size<20000){const r=new FileReader();
+   r.onload=()=>{out.innerHTML='<div class="v4alert good">Recorded “'+esc(file.name)+'”.</div><pre class="v4code">'+esc(String(r.result).slice(0,1200))+"</pre>";refresh()};
+   r.readAsText(file)}
+  else{toast4("File metadata recorded locally");refresh()}};
+ on(el,"[data-upload-del]","click",b=>{D.uploads=D.uploads.filter(u=>u.id!==b.dataset.uploadDel);V4.saveST();refresh()});
+ const saveWebhook=()=>{D.webhook.url=el.querySelector("#ff-wh-url").value.trim();
+  D.webhook.event=el.querySelector("#ff-wh-event").value;V4.saveST()};
+ el.querySelector("#ff-wh-build").onclick=()=>{saveWebhook();
+  el.querySelector("#ff-wh-out").textContent=JSON.stringify(webhookPayload(),null,2)};
+ el.querySelector("#ff-wh-download").onclick=()=>{saveWebhook();
+  download("formflow-webhook-payload.json",JSON.stringify(webhookPayload(),null,2),"application/json")};
+ el.querySelector("#ff-wh-curl").onclick=()=>{saveWebhook();
+  copyText("curl -X POST '"+(D.webhook.url||"https://your-server.example/hook")+"' -H 'Content-Type: application/json' -d '"
+   +JSON.stringify(webhookPayload()).replace(/'/g,"'\\''")+"'","curl command copied")};
+ el.querySelector("#ff-wh-send").onclick=async()=>{saveWebhook();
+  if(!/^https?:\/\//.test(D.webhook.url))return toast4("Enter a webhook URL first");
+  const out=el.querySelector("#ff-wh-out");out.textContent="Sending test POST…";
+  try{const res=await fetch(D.webhook.url,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(webhookPayload())});
+   out.textContent="Endpoint answered HTTP "+res.status+".\n"+(await res.text()).slice(0,600)}
+  catch(e){out.textContent="Send failed: "+e.message+"\nThe payload is still downloadable above."}}}
+/* ---- assistant / automations / analytics ---- */
+const assistant={
+ suggestions(){const out=[];const data=dropoffData();
+  const worst=data.slice(1).sort((a,b)=>b.drop-a.drop)[0];
+  if(worst&&worst.drop>25)out.push({title:"Big drop-off at “"+worst.q.label+"”",body:"−"+worst.drop+"% of respondents stop there. Shorten it, make it optional, or move it later."});
+  const required=questions().filter(q=>q.required);
+  if(required.length>4)out.push({title:required.length+" required questions",body:"Forms with many required fields lose respondents. Keep only the essentials required."});
+  if(questions().length>10)out.push({title:"Long form: "+questions().length+" questions",body:"Estimated completion time is roughly "+Math.round(questions().length*0.4)+" minutes. Consider splitting or trimming."});
+  const cfg=quizConfig();
+  if(cfg.enabled&&responses().length){const avg=Math.round(responses().reduce((s,r)=>s+gradeResponse(r).pct,0)/responses().length);
+   out.push({title:"Quiz average is "+avg+"%",body:avg<cfg.passMark?"Most respondents are below the "+cfg.passMark+"% pass mark — check question difficulty.":"Respondents are clearing the "+cfg.passMark+"% pass mark."})}
+  const longAnswers=responses().flatMap(r=>Object.values(r.answers)).filter(v=>typeof v==="string"&&v.length>30);
+  if(longAnswers.length){const pos=["great","excellent","love","happy","good","fast","easy","perfect"];
+   const neg=["bad","slow","hard","confusing","hate","broken","difficult","poor"];
+   let p=0,n=0;longAnswers.forEach(t=>{const s=t.toLowerCase();
+    pos.forEach(w=>{if(s.includes(w))p++});neg.forEach(w=>{if(s.includes(w))n++})});
+   if(p||n)out.push({title:"Sentiment in open answers",body:p+" positive vs "+n+" negative keyword mentions across "+longAnswers.length+" long answer(s) (simple local keyword scan)."})}
+  if(!D.thankPages[form().id]||!D.thankPages[form().id].length)
+   out.push({title:"No personalised thank-you page",body:"A tailored ending (by score or answer) makes respondents feel heard — set one up in the Thank-you tab."});
+  return out},
+ ask(q){const s=q.toLowerCase();
+  if(/drop|abandon|funnel/.test(s)){const data=dropoffData();
+   return data.map((d,i)=>(i+1)+". "+d.q.label+": "+d.pct+"% answered (−"+d.drop+"%)").join("\n")||"No responses yet."}
+  if(/score|quiz|grade|pass/.test(s)){if(!responses().length)return"No responses to grade yet.";
+   const avg=Math.round(responses().reduce((x,r)=>x+gradeResponse(r).pct,0)/responses().length);
+   return"Average quiz score: "+avg+"% over "+responses().length+" response(s). Pass mark: "+quizConfig().passMark+"%."}
+  if(/response|how many/.test(s))return responses().length+" response(s) on “"+form().title+"”, "+
+   responses().filter(r=>r.completed).length+" completed.";
+  if(/webhook/.test(s))return"Insights tab → Webhook export: build the payload, download it, copy a curl command, or send a test POST.";
+  return"“"+form().title+"”: "+questions().length+" questions, "+responses().length+" responses. Ask about drop-off, quiz scores or webhooks."},
+ context(){return"Form: "+form().title+"\nQuestions:\n"+questions().map(q=>"- "+q.id+" "+q.type+" "+q.label).join("\n")
+  +"\nResponses: "+responses().length}};
+const automations={
+ triggers:[
+  {id:"dropoff",label:"Drop-off exceeds 40% on a question",test:()=>dropoffData().some(d=>d.drop>40)},
+  {id:"milestone",label:"Responses reach N (parameter)",test:param=>responses().length>=(Number(param)||10)},
+  {id:"lowscore",label:"Average quiz score is below the pass mark",test:()=>{const cfg=quizConfig();
+    return cfg.enabled&&responses().length>0&&responses().reduce((s,r)=>s+gradeResponse(r).pct,0)/responses().length<cfg.passMark}},
+  {id:"newresponse",label:"A response arrived in the last hour",test:()=>responses().some(r=>Date.now()-new Date(r.at).getTime()<3600000)}],
+ actions:[
+  {id:"report-dropoff",label:"Report the worst drop-off question to the log",run:()=>{const worst=dropoffData().slice(1).sort((a,b)=>b.drop-a.drop)[0];
+    return worst?"Worst drop: “"+worst.q.label+"” −"+worst.drop+"%":"No drop-off data"}},
+  {id:"export-payload",label:"Prepare a webhook payload download",run:()=>{download("formflow-webhook-payload.json",JSON.stringify(webhookPayload(),null,2),"application/json");return"Webhook payload downloaded"}},
+  {id:"report-grades",label:"Report quiz grade summary to the log",run:()=>{const cfg=quizConfig();
+    if(!responses().length)return"No responses yet";
+    const avg=Math.round(responses().reduce((s,r)=>s+gradeResponse(r).pct,0)/responses().length);
+    return"Average "+avg+"%, pass mark "+cfg.passMark+"%, "+responses().filter(r=>gradeResponse(r).pct>=cfg.passMark).length+"/"+responses().length+" passing"}},
+  {id:"capture-utm",label:"Capture UTM parameters from the URL",run:()=>{const params=new URLSearchParams(location.search);let n=0;
+    params.forEach((v,k)=>{if(k.startsWith("utm_")){D.captured[k]=v;n++}});V4.saveST();return n+" UTM parameter(s) captured"}}]};
+function analytics(el){const series=lastDaysSeries(responses(),r=>r.at,14);
+ const completed=responses().filter(r=>r.completed).length;
+ const durations=responses().map(r=>r.durationSec).filter(Boolean);
+ el.innerHTML='<h3>Form analytics</h3><div class="v4grid">'
+ +'<div class="v4card"><div class="v4stat">'+responses().length+'</div><p class="v4muted">Responses on “'+esc(form().title)+'”</p></div>'
+ +'<div class="v4card"><div class="v4stat">'+(responses().length?Math.round(completed/responses().length*100):0)+'%</div><p class="v4muted">Completion rate</p></div>'
+ +'<div class="v4card"><div class="v4stat">'+(durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length)+"s":"—")+'</div><p class="v4muted">Avg completion time</p></div></div>'
+ +'<h3>Responses, last 14 days</h3><canvas class="v4canvas" id="ff-an-days" role="img" aria-label="Line chart of responses per day"></canvas>'
+ +'<h3>Answer funnel (% answering each question)</h3><canvas class="v4canvas" id="ff-an-funnel" role="img" aria-label="Bar chart of the answer funnel"></canvas>'
+ +'<div class="v4grid2">'+choiceQuestions().slice(0,4).map(q=>'<div class="v4card"><h4>'+esc(q.label)+"</h4>"
+   +barsHtml(countBy(responses(),r=>String(r.answers[q.id]??"")||"(blank)"))+"</div>").join("")+"</div>";
+ chart(el.querySelector("#ff-an-days"),series.labels,series.values,{type:"line"});
+ const data=dropoffData();
+ chart(el.querySelector("#ff-an-funnel"),data.map((d,i)=>"Q"+(i+1)),data.map(d=>d.pct))}
+V4.register({app:"formflow",
+ features:["quiz mode with correct answers, points, pass mark, instant grading and CSV export","calculated fields and total score formulas over answers",
+  "hidden fields plus UTM capture from the URL and share-URL generator","personalised thank-you pages by score or answer",
+  "drop-off analysis per question with funnel chart and test sessions","local file-upload field recording metadata only, with size validation",
+  "webhook export: payload builder, JSON download, curl command and test POST",
+  "local assistant: drop-off diagnosis, form-length and sentiment heuristics","optional free AI endpoint (session-only key)",
+  "local automations: trigger-to-action rules with activity log","advanced analytics with canvas charts",
+  "keyboard shortcuts, focus trap and aria-live announcements","offline/PWA: install prompt, standalone export, auto-backup and restore"],
+ tabs:[{id:"quiz",label:"Quiz & scoring",html:quizHtml,mount:mountQuiz},
+       {id:"fields",label:"Fields+",html:fieldsHtml,mount:mountFields},
+       {id:"thanks",label:"Thank-you pages",html:thanksHtml,mount:mountThanks},
+       {id:"insights",label:"Drop-off & webhook",html:insightsHtml,mount:mountInsights}],
+ api:{evalCalc,gradeResponse,dropoffData,webhookPayload,pickThankPage},
+ assistant,automations,analytics});
+})(V4);
+
+</script>
+
+
+<!-- AppForge v5 complaint-fix module (original, MIT, free, offline) -->
+<style id="appforge-v5-style">
+/* AppForge v5 — complaint-fix module (MIT, original) */
+.v5fab{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;min-height:48px;padding:10px 18px;border:2px solid var(--ink,#1a1d24);border-radius:999px;background:var(--ink,#1a1d24);color:#fff;font:700 15px system-ui,sans-serif;box-shadow:0 10px 28px #0004;cursor:pointer}
+.v5fab:hover{background:var(--accent,#0f766e)}
+.v5overlay{position:fixed;inset:0;z-index:10000;background:rgba(20,22,28,.55);display:flex;justify-content:flex-end}
+.v5panel{background:var(--paper,#f6f1e7);color:var(--ink,#1a1d24);width:min(680px,100vw);height:100dvh;overflow:auto;padding:1rem 1.1rem 3rem;box-shadow:-18px 0 44px #0005;font:15px/1.55 system-ui,sans-serif}
+.v5panel h2{font-size:1.35rem;margin:.1rem 0 .3rem}.v5panel h3{margin:1.1rem 0 .45rem;font-size:1.02rem}
+.v5tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0;position:sticky;top:-1rem;background:var(--paper,#f6f1e7);padding:.7rem 0;z-index:2}
+.v5tabs button,.v5btn{min-height:44px;padding:.45rem .85rem;border-radius:10px;border:1px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);color:inherit;cursor:pointer;font-weight:650}
+.v5tabs button[aria-selected="true"]{background:var(--ink,#1a1d24);color:#fff}
+.v5btn.primary{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v5btn.danger{color:var(--danger,#b42318)}
+.v5btn.small{min-height:38px;padding:.3rem .65rem;font-size:.88rem}
+.v5btn:disabled{opacity:.5;cursor:not-allowed}
+.v5card{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:14px;padding:.9rem 1rem;margin:.7rem 0}
+.v5row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.v5grow{flex:1;min-width:0}
+.v5muted{color:var(--muted,#6b7280)}.v5small{font-size:.87rem}
+.v5grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:.6rem}
+.v5stat{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-top:3px solid var(--accent,#0f766e);border-radius:12px;padding:.7rem .85rem}
+.v5stat b{font-size:1.35rem;display:block}
+.v5panel input[type=text],.v5panel input[type=search],.v5panel input[type=url],.v5panel input[type=email],.v5panel input[type=number],.v5panel input[type=date],.v5panel input[type=time],.v5panel select,.v5panel textarea{width:100%;min-height:44px;padding:.5rem .65rem;border:1px solid var(--line,#ddd3bf);border-radius:10px;background:#fff;color:#1a1d24}
+.v5panel textarea{min-height:76px;resize:vertical}
+.v5panel label{display:grid;gap:.3rem;font-weight:650;font-size:.9rem}
+.v5check{display:flex!important;gap:.55rem;align-items:center;min-height:44px;cursor:pointer}
+.v5check input{width:20px;height:20px;accent-color:var(--accent,#0f766e);flex:none}
+.v5list{display:grid;gap:.45rem;margin:.5rem 0;padding:0;list-style:none}
+.v5list li{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:10px;padding:.5rem .7rem}
+.v5tag{display:inline-block;padding:.1rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--accent,#0f766e) 14%,#fff);border:1px solid color-mix(in srgb,var(--accent,#0f766e) 40%,#fff);font-size:.78rem;font-weight:700}
+.v5tag.warn{background:#fdf3e3;border-color:#f0d9ae;color:#92400e}.v5tag.bad{background:#fdf0ee;border-color:#f2c6c0;color:#b42318}
+.v5tag.ok{background:#e9f6ef;border-color:#bfe3d2;color:#12734a}
+.v5table{width:100%;border-collapse:collapse;font-size:.9rem}.v5table th,.v5table td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line,#ddd3bf);vertical-align:top}
+.v5bar{height:10px;border-radius:99px;background:var(--paper2,#efe8da);overflow:hidden}.v5bar i{display:block;height:100%;background:var(--accent,#0f766e)}
+.v5live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.v5-large{font-size:118%}
+html.v5-contrast{--paper:#fff;--paper2:#f2f2f2;--card:#fff;--ink:#000;--ink2:#111;--muted:#333;--line:#555;--line2:#888}
+html.v5-motion *,html.v5-motion *::before,html.v5-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.v5-focus :focus-visible{outline:4px solid #f59e0b!important;outline-offset:3px!important}
+html.v5-reading body{letter-spacing:.04em;word-spacing:.08em;line-height:1.75}
+@media(max-width:640px){.v5fab{bottom:76px}.v5panel{padding:.8rem .8rem 3rem}}
+@media print{.v5fab,.v5overlay{display:none!important}}
+
+</style>
+<script id="appforge-v5-spec">
+/* FormFlow v5 spec — form builder category fixes (original, MIT) */
+window.__V5_SPEC_FACTORY__=function(api){
+"use strict";var h=api.h;
+function forms(){return (api.data()&&api.data().forms)||[]}
+function active(){var d=api.data()||{};return forms().filter(function(f){return f.id===d.activeForm})[0]||forms()[0]||{questions:[],responses:[],settings:{}}}
+function totalResponses(){return forms().reduce(function(n,f){return n+(f.responses||[]).length},0)}
+function answerText(v){return Array.isArray(v)?v.join(", "):String(v==null?"":v)}
+function isSpam(r){var reasons=[];var text=Object.values(r.answers||{}).map(answerText).join(" ");
+ if((text.match(/https?:\/\//g)||[]).length>=2)reasons.push("multiple links");
+ if(/(.)\1{9,}/.test(text))reasons.push("repeated characters");
+ if(r.durationSec!=null&&r.durationSec<5)reasons.push("finished in "+r.durationSec+"s");
+ if(/\b(casino|crypto giveaway|free money|seo service)\b/i.test(text))reasons.push("spam keywords");
+ return reasons}
+function duplicates(f){var seen={},dupes=[];(f.responses||[]).forEach(function(r){
+  var k=JSON.stringify(r.answers||{});if(seen[k])dupes.push(r);seen[k]=1});return dupes}
+function logicIssues(f){var issues=[],ids={};(f.questions||[]).forEach(function(q){ids[q.id]=q});
+ (f.questions||[]).forEach(function(q,i){var goto=q.logic&&q.logic.goto;
+   if(goto&&goto!=="end"&&!ids[goto])issues.push({q:q,kind:"broken",detail:"jumps to a deleted question ("+goto+")"});
+   else if(goto&&goto!=="end"){var target=(f.questions||[]).findIndex(function(x){return x.id===goto});
+     if(target<=i)issues.push({q:q,kind:"backward",detail:"jumps backward — respondents can loop forever"})}});
+ /* unreachable: a question every path skips because an earlier unconditional-ish jump passes it */
+ return issues}
+function burden(f){var words=(f.questions||[]).reduce(function(n,q){
+   return n+(q.label||"").split(/\s+/).length+(q.help||"").split(/\s+/).length},0);
+ var required=(f.questions||[]).filter(function(q){return q.required}).length;
+ var minutes=Math.max(0.5,Math.round(((f.questions||[]).length*0.35+words/180)*10)/10);
+ return{words:words,required:required,minutes:minutes,
+  level:minutes<=2?"light":minutes<=4?"moderate":"heavy — expect drop-off"}}
+function distribution(f){return (f.questions||[]).map(function(q){
+  var counts={};(f.responses||[]).forEach(function(r){var v=answerText((r.answers||{})[q.id]).trim();
+    if(v)counts[v]=(counts[v]||0)+1});
+  var entries=Object.entries(counts).sort(function(a,b){return b[1]-a[1]});
+  var numeric=entries.map(function(e){return[+e[0],e[1]]}).filter(function(e){return !isNaN(e[0])});
+  var avg=numeric.length&&numeric.length===entries.length?
+    Math.round(numeric.reduce(function(n,e){return n+e[0]*e[1]},0)/numeric.reduce(function(n,e){return n+e[1]},0)*100)/100:null;
+  return{q:q,entries:entries,avg:avg}})}
+function standaloneForm(){var f=active();
+ var fields=(f.questions||[]).map(function(q){
+  var req=q.required?" required":"",name=h(q.id);
+  var input;
+  if(q.type==="long")input='<textarea name="'+name+'"'+req+'></textarea>';
+  else if(q.type==="choice"||q.type==="yesno"){var opts=q.type==="yesno"?["Yes","No"]:(q.options||[]);
+    input=opts.map(function(o){return '<label><input type="radio" name="'+name+'" value="'+h(o)+'"'+req+"> "+h(o)+"</label>"}).join(" ")}
+  else if(q.type==="multiple")input=(q.options||[]).map(function(o){
+    return '<label><input type="checkbox" name="'+name+'" value="'+h(o)+'"> '+h(o)+"</label>"}).join(" ");
+  else if(q.type==="dropdown")input='<select name="'+name+'"'+req+"><option value=\"\"></option>"+
+    (q.options||[]).map(function(o){return "<option>"+h(o)+"</option>"}).join("")+"</select>";
+  else{var type={email:"email",number:"number",date:"date",url:"url",rating:"number",scale:"number"}[q.type]||"text";
+    input='<input type="'+type+'" name="'+name+'"'+req+">"}
+  return "<fieldset><legend>"+h(q.label)+(q.required?" *":"")+"</legend>"+
+   (q.help?"<p>"+h(q.help)+"</p>":"")+input+"</fieldset>"}).join("\n");
+ return "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"+
+ "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+h(f.title||"Form")+"</title>"+
+ "<style>body{margin:0;font:16px/1.55 system-ui,sans-serif;background:#f6f1e7;color:#1a1d24}"+
+ "main{max-width:640px;margin:0 auto;padding:2rem 1.2rem}fieldset{border:1px solid #ddd3bf;border-radius:12px;margin:1rem 0;background:#fffdf8}"+
+ "input,textarea,select{width:100%;min-height:44px;padding:.5rem;border:1px solid #ddd3bf;border-radius:10px}"+
+ "input[type=radio],input[type=checkbox]{width:20px;min-height:20px}button{min-height:48px;padding:.6rem 1.4rem;border-radius:10px;border:0;background:#1a1d24;color:#fff;font-weight:700}</style></head><body><main>"+
+ "<h1>"+h(f.title||"Form")+"</h1><p>"+h(f.desc||"")+"</p>"+
+ /* no branding, no response cap, no tracker */
+ '<form method="post" action="mailto:?subject='+encodeURIComponent(f.title||"Form response")+'" enctype="text/plain">'+
+ fields+'<button type="submit">Send</button></form></main></body></html>\n'}
+return{
+ intro:"Unlimited forms, questions and responses; logic, drop-off and export included, branding-free.",
+ complaints:[
+  ["Response caps shared across all forms; free tier stops collecting mid-survey","No cap anywhere here — remove every form's limit in one click below and keep collecting."],
+  ["Logic jumps, redirects, drop-off analytics and branding removal on pricier tiers","Logic audit/fixer, answer distributions, drop-off context and branding-free export, all free."],
+  ["Surprise auto-renewal charges and refused refunds","Nothing to renew: this file is free (MIT) and works offline forever."],
+  ["Heavy animated forms load slowly on older phones and weak networks","Burden score + standalone lightweight form export (plain HTML, instant anywhere)."],
+  ["Responses and logic locked in; leaving means rebuilding","Lossless JSON + CSV + anonymised export; your questions and answers stay yours."]],
+ counts:function(){return[["Forms (unlimited)",forms().length],["Questions (active form)",(active().questions||[]).length],
+  ["Responses (all forms, no cap)",totalResponses()],
+  ["Forms with a response cap",forms().filter(function(f){return (f.settings||{}).maxResponses>0}).length],
+  ["Templates",((api.data()||{}).templates||[]).length]]},
+ toolsHtml:function(){var f=active(),b=burden(f);
+  var spam=(f.responses||[]).filter(function(r){return isSpam(r).length});
+  var dupes=duplicates(f);
+  return '<h3>Remove every limit</h3><div class="v5row">'+
+  '<button type="button" class="v5btn primary" data-v5-uncap>Remove response caps + close dates (all forms)</button>'+
+  '<button type="button" class="v5btn" data-v5-optional>Make all questions optional (active form)</button></div>'+
+  '<p class="v5small v5muted">Active form “'+h(f.title||"")+'”: cap '+(((f.settings||{}).maxResponses)||"none")+
+  ", close date "+(((f.settings||{}).closeDate)||"none")+", "+(f.responses||[]).length+" responses so far.</p>"+
+  '<h3>Completion burden</h3><div class="v5card"><strong>~'+b.minutes+" min</strong> estimated · "+
+  (f.questions||[]).length+" questions ("+b.required+" required) · "+b.words+" words to read · "+
+  '<span class="v5tag '+(b.level==="light"?"ok":b.level==="moderate"?"warn":"bad")+'">'+h(b.level)+"</span></div>"+
+  '<h3>Answer distributions (active form)</h3>'+
+  distribution(f).map(function(d){var total=d.entries.reduce(function(n,e){return n+e[1]},0)||1;
+   return '<div class="v5card"><strong>'+h(d.q.label)+"</strong>"+(d.avg!=null?' <span class="v5tag">average '+d.avg+"</span>":"")+
+    (d.entries.length?d.entries.slice(0,6).map(function(e){
+      return '<div class="v5row" style="margin-top:.35rem"><span class="v5grow">'+h(e[0])+"</span><strong>"+e[1]+" ("+Math.round(e[1]/total*100)+'%)</strong></div><div class="v5bar"><i style="width:'+Math.round(e[1]/total*100)+'%"></i></div>'}).join("")
+     :'<p class="v5small v5muted">No answers yet.</p>')+"</div>"}).join("")+
+  '<h3>Response quality</h3><p class="v5small">'+spam.length+" suspected spam · "+dupes.length+" exact duplicate(s) in active form.</p>"+
+  '<div class="v5row"><button type="button" class="v5btn" data-v5-clean>Delete spam + duplicates (undoable)</button>'+
+  '<button type="button" class="v5btn" data-v5-anon>Download anonymised CSV (emails/names masked)</button></div>'+
+  '<h3>Partial responses (drafts)</h3><div data-v5-drafts></div>'+
+  '<h3>Lightweight standalone form</h3><div class="v5row">'+
+  '<button type="button" class="v5btn primary" data-v5-standalone>Download standalone form (.html)</button>'+
+  '<button type="button" class="v5btn" data-v5-copy-form>Copy form HTML</button></div>'+
+  '<p class="v5small v5muted">Plain HTML, no branding, no tracker, no response cap — loads instantly on any phone. Submits via the visitor’s mail app (mailto); use the in-app Respond view for stored responses.</p>'},
+ mountTools:function(root){
+  var uncap=root.querySelector("[data-v5-uncap]");if(uncap)uncap.onclick=function(){
+   api.mutate("Remove all form limits",function(d){d.forms.forEach(function(f){
+     f.settings=f.settings||{};f.settings.maxResponses=0;f.settings.closeDate=""})})};
+  var opt=root.querySelector("[data-v5-optional]");if(opt)opt.onclick=function(){
+   api.mutate("Make questions optional",function(d){var f=d.forms.filter(function(x){return x.id===d.activeForm})[0]||d.forms[0];
+     (f.questions||[]).forEach(function(q){q.required=false})})};
+  var clean=root.querySelector("[data-v5-clean]");if(clean)clean.onclick=function(){
+   api.mutate("Delete spam + duplicate responses",function(d){var f=d.forms.filter(function(x){return x.id===d.activeForm})[0]||d.forms[0];
+     var seen={};f.responses=(f.responses||[]).filter(function(r){
+       if(isSpam(r).length)return false;var k=JSON.stringify(r.answers||{});
+       if(seen[k])return false;seen[k]=1;return true})})};
+  var anon=root.querySelector("[data-v5-anon]");if(anon)anon.onclick=function(){var f=active();
+   var rows=[["response_id","at"].concat((f.questions||[]).map(function(q){return q.label}))];
+   (f.responses||[]).forEach(function(r){rows.push([r.id,r.at].concat((f.questions||[]).map(function(q){
+     var v=answerText((r.answers||{})[q.id]);
+     if(q.type==="email"||/@/.test(v))return v.replace(/^(.).*(@.*)$/,"$1***$2");
+     if(/name/i.test(q.label))return v?v[0]+"***":"";
+     return v})))});
+   api.download("formflow-anonymised.csv",api.toCSV(rows),"text/csv;charset=utf-8")};
+  var drafts=root.querySelector("[data-v5-drafts]");
+  if(drafts){var found=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+     if(k&&k.indexOf("-draft-")>=0)found.push(k)}}catch(e){}
+   drafts.innerHTML=found.length?'<p class="v5small">'+found.length+" saved draft(s) on this device (partial responses people can resume).</p>"+
+     '<div class="v5row"><button type="button" class="v5btn small" data-v5-clear-drafts>Clear drafts</button></div>'
+    :'<p class="v5small v5muted">No saved partial drafts on this device right now.</p>';
+   var cd=drafts.querySelector("[data-v5-clear-drafts]");
+   if(cd)cd.onclick=function(){found.forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+     api.toast("Drafts cleared.");window.__APP_V5__.refresh()}}
+  var st=root.querySelector("[data-v5-standalone]");if(st)st.onclick=function(){
+   api.download((active().title||"form").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-form.html",standaloneForm(),"text/html;charset=utf-8")};
+  var cp=root.querySelector("[data-v5-copy-form]");if(cp)cp.onclick=function(){api.copy(standaloneForm(),cp)};
+ },
+ health:function(){var items=[];
+  forms().forEach(function(f){var s=f.settings||{};
+   if(s.maxResponses>0&&(f.responses||[]).length>=s.maxResponses*0.8)
+    items.push({level:"warn",title:"“"+f.title+"” is near its response cap",
+     detail:(f.responses||[]).length+" / "+s.maxResponses+" — it would stop collecting soon.",
+     fixLabel:"Remove cap on all forms",fix:function(d){d.forms.forEach(function(x){x.settings=x.settings||{};x.settings.maxResponses=0})}});
+   if(s.closeDate&&s.closeDate<api.today())
+    items.push({level:"warn",title:"“"+f.title+"” close date has passed ("+s.closeDate+")",
+     fixLabel:"Reopen (clear close date)",fix:function(d){d.forms.forEach(function(x){if(x.id===f.id)x.settings.closeDate=""})}});
+   logicIssues(f).forEach(function(issue){items.push({level:"bad",
+     title:"Logic problem in “"+f.title+"”: "+issue.q.label,detail:"Question "+issue.detail+".",
+     fixLabel:"Clear broken jump",fix:function(d){d.forms.forEach(function(x){(x.questions||[]).forEach(function(q){
+       if(q.id===issue.q.id&&q.logic)q.logic={value:"",goto:""}})})}})});
+   var noLabel=(f.questions||[]).filter(function(q){return !(q.label||"").trim()});
+   if(noLabel.length)items.push({level:"warn",title:noLabel.length+" unlabelled question(s) in “"+f.title+"”",
+     detail:"Screen readers and respondents get no prompt.",
+     fixLabel:"Label them Question 1, 2…",fix:function(d){d.forms.forEach(function(x){if(x.id!==f.id)return;
+       (x.questions||[]).forEach(function(q,i){if(!(q.label||"").trim())q.label="Question "+(i+1)})})}});
+   var noOptions=(f.questions||[]).filter(function(q){
+     return ["choice","multiple","dropdown"].indexOf(q.type)>=0&&!(q.options||[]).length});
+   if(noOptions.length)items.push({level:"bad",title:noOptions.length+" choice question(s) with no options in “"+f.title+"”",
+     detail:noOptions.map(function(q){return q.label}).join(", "),
+     fixLabel:"Add Yes / No options",fix:function(d){d.forms.forEach(function(x){(x.questions||[]).forEach(function(q){
+       if(["choice","multiple","dropdown"].indexOf(q.type)>=0&&!(q.options||[]).length)q.options=["Yes","No"]})})}});
+  });
+  var f=active(),spam=(f.responses||[]).filter(function(r){return isSpam(r).length}),dupes=duplicates(f);
+  if(spam.length||dupes.length)items.push({level:"warn",
+   title:spam.length+" suspected spam + "+dupes.length+" duplicate response(s) in active form",
+   detail:spam.map(function(r){return isSpam(r).join(", ")}).join(" · "),
+   fixLabel:"Delete spam + duplicates",fix:function(d){var x=d.forms.filter(function(y){return y.id===d.activeForm})[0]||d.forms[0];
+     var seen={};x.responses=(x.responses||[]).filter(function(r){if(isSpam(r).length)return false;
+       var k=JSON.stringify(r.answers||{});if(seen[k])return false;seen[k]=1;return true})}});
+  var b=burden(f);
+  if(b.level.indexOf("heavy")===0)items.push({level:"info",title:"Active form is heavy (~"+b.minutes+" min, "+b.required+" required)",
+   detail:"Long required-heavy forms are the top drop-off cause. Making questions optional usually lifts completion.",
+   fixLabel:"Make all questions optional",fix:function(d){var x=d.forms.filter(function(y){return y.id===d.activeForm})[0]||d.forms[0];
+     (x.questions||[]).forEach(function(q){q.required=false})}});
+  return items},
+ csvRows:function(){var rows=[["form","response_id","at","completed","duration_sec","question","answer"]];
+  forms().forEach(function(f){(f.responses||[]).forEach(function(r){
+   (f.questions||[]).forEach(function(q){rows.push([f.title,r.id,r.at,r.completed===false?"no":"yes",r.durationSec||"",q.label,answerText((r.answers||{})[q.id])])})})});
+  return rows},
+ mdText:function(){return "# FormFlow export — "+api.today()+"\n\n"+forms().map(function(f){
+   return "## "+f.title+"\n"+(f.desc||"")+"\n\n"+(f.questions||[]).map(function(q,i){
+     return (i+1)+". "+q.label+(q.required?" *":"")+" ("+q.type+")"}).join("\n")+
+    "\n\nResponses: "+(f.responses||[]).length+"\n"}).join("\n")}
+}};
+
+</script>
+<script id="appforge-v5-script">
+/* ===== AppForge v5: complaint-fix module (original, MIT, free, offline) =====
+   Fixes the recurring category complaints: paywalls & caps, lossy/locked export,
+   partial offline, data loss with no undo/backup, weak accessibility, slowness
+   at scale. Everything below runs locally on this app's real data (S). */
+(function(){
+"use strict";
+if(window.__APP_V5__)return;
+var slug=(typeof CONFIG!=="undefined"&&CONFIG.slug)||"app";
+var appName=(typeof CONFIG!=="undefined"&&CONFIG.name)||"App";
+var V5K="appforge-v5:"+slug+":";
+var undoStack=[];
+function h(v){return String(v==null?"":v).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function uid5(p){return (p||"id")+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,9)}
+function today(){var d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function addDays(iso,n){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function fmtBytes(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB"}
+function checksum(str){var x=5381;for(var i=0;i<str.length;i++){x=((x<<5)+x+str.charCodeAt(i))>>>0}return ("0000000"+x.toString(16)).slice(-8)}
+function csvCell(v){var s=String(v==null?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function toCSV5(rows){return rows.map(function(r){return r.map(csvCell).join(",")}).join("\n")}
+function download5(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
+function copy5(text,btn){function done(){if(btn){var o=btn.textContent;btn.textContent="Copied ✓";setTimeout(function(){btn.textContent=o},1600)}announce("Copied to clipboard")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+ function fallback(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}t.remove();done()}}
+function storeGet(k,d){try{var r=localStorage.getItem(V5K+k);return r?JSON.parse(r):d}catch(e){return d}}
+function storeSet(k,v){try{localStorage.setItem(V5K+k,JSON.stringify(v));return true}catch(e){return false}}
+function data(){return (typeof S!=="undefined")?S:null}
+function saveApp(){try{if(typeof persist==="function")persist()}catch(e){}}
+function rerenderApp(){try{if(typeof render==="function")render()}catch(e){}}
+function toast5(msg){announce(msg);try{if(typeof toast==="function")toast(msg)}catch(e){}}
+var liveEl=null;
+function announce(msg){if(liveEl)liveEl.textContent=msg}
+function snapshot(label){var d=data();if(!d)return null;var snap={at:new Date().toISOString(),label:label||"snapshot",data:clone(d)};
+ undoStack.push(snap);if(undoStack.length>20)undoStack.shift();
+ var ring=storeGet("snapshots",[]);ring.unshift({at:snap.at,label:snap.label,data:snap.data});
+ /* keep the ring small enough for localStorage: max 5, drop oldest on quota error */
+ while(ring.length>5)ring.pop();
+ while(ring.length&&!storeSet("snapshots",ring))ring.pop();
+ return snap}
+function mutate(label,fn){snapshot("Before: "+label);var r=fn(data());saveApp();rerenderApp();refresh();toast5(label+" — done. Undo is in the v5 panel.");return r}
+function undo(){var snap=undoStack.pop();if(!snap){toast5("Nothing to undo in this session.");return}
+ try{S=clone(snap.data)}catch(e){toast5("Undo failed in this browser.");return}
+ saveApp();rerenderApp();refresh();toast5("Undone: "+snap.label)}
+function restoreSnapshot(i){var ring=storeGet("snapshots",[]);var snap=ring[i];if(!snap)return;
+ snapshot("Before restore");try{S=clone(snap.data)}catch(e){return}saveApp();rerenderApp();refresh();
+ toast5("Restored snapshot from "+new Date(snap.at).toLocaleString())}
+function storageInfo(){var total=0,main=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);var v=localStorage.getItem(k)||"";total+=k.length+v.length;
+ if(k==="appforge-v2-"+slug)main=v.length}}catch(e){}
+ return{total:total,main:main,pct:Math.min(100,Math.round(total/5242880*100))}}
+function exportJSON(){var d=data();var payload={app:slug,appName:appName,format:"appforge-v5-lossless",version:5,exportedAt:new Date().toISOString(),data:d};
+ payload.checksum=checksum(JSON.stringify(d));return payload}
+function importJSON(text){var p;try{p=JSON.parse(text)}catch(e){throw new Error("That file is not valid JSON.")}
+ var inner=(p&&p.data&&typeof p.data==="object")?p.data:p;
+ if(!inner||typeof inner!=="object"||Array.isArray(inner))throw new Error("No app data found in that file.");
+ if(p&&p.app&&p.app!==slug)throw new Error("That backup belongs to a different app ("+p.app+"), not "+slug+".");
+ if(p&&p.checksum&&p.checksum!==checksum(JSON.stringify(inner)))throw new Error("Checksum mismatch — the file looks corrupted or edited. Nothing was imported.");
+ snapshot("Before import");S=clone(inner);if(!S.settings)S.settings={};saveApp();rerenderApp();refresh();
+ return Object.keys(inner).length}
+var api={h:h,clone:clone,uid:uid5,today:today,addDays:addDays,fmtBytes:fmtBytes,checksum:checksum,toCSV:toCSV5,
+ download:download5,copy:copy5,data:data,save:saveApp,rerender:rerenderApp,toast:toast5,announce:announce,
+ mutate:mutate,snapshot:snapshot,undo:undo,slug:slug,appName:appName,
+ debounce:function(fn,ms){var t;return function(){var a=arguments,c=this;clearTimeout(t);t=setTimeout(function(){fn.apply(c,a)},ms||140)}},
+ capList:function(items,cap){return{shown:items.slice(0,cap||50),hidden:Math.max(0,items.length-(cap||50)),total:items.length}}};
+var spec=(typeof window.__V5_SPEC_FACTORY__==="function")?window.__V5_SPEC_FACTORY__(api):{};
+spec=spec||{};
+/* ---------- accessibility prefs (persisted, applied to whole app) ---------- */
+var PREFS=[["large","Larger text"],["contrast","High contrast"],["motion","Reduce motion"],["focus","Strong focus outline"],["reading","Reading spacing (dyslexia-friendly)"]];
+function getPrefs(){return storeGet("a11y",{})}
+function applyPrefs(){var p=getPrefs();PREFS.forEach(function(x){document.documentElement.classList.toggle("v5-"+x[0],!!p[x[0]])});
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("v5-motion")}
+applyPrefs();
+/* ---------- panel ---------- */
+var overlay=null,panel=null,lastFocus=null,currentTab="tools",searchCap=50;
+function countsHtml(){var rows=[];try{rows=(spec.counts&&spec.counts())||[]}catch(e){}
+ return '<div class="v5grid">'+rows.map(function(r){return '<div class="v5stat"><b>'+h(r[1])+'</b>'+h(r[0])+'<div class="v5small v5muted">no cap · no paywall</div></div>'}).join("")+"</div>"}
+function complaintsHtml(){var rows=spec.complaints||[];if(!rows.length)return "";
+ return '<h3>Complaints this v5 module fixes</h3><table class="v5table"><thead><tr><th>What users complain about</th><th>Fix here (working tool, not a promise)</th></tr></thead><tbody>'+
+ rows.map(function(r){return "<tr><td>"+h(r[0])+"</td><td>"+h(r[1])+"</td></tr>"}).join("")+"</tbody></table>"}
+function toolsTab(){var out=countsHtml();
+ out+='<div class="v5card"><strong>Everything is unlocked.</strong> <span class="v5muted">No plan, no seat price, no monthly cap, no ads, no branding added by v5. Your data stays in this browser and exports losslessly below.</span> '+
+ '<button type="button" class="v5btn small" data-v5="undo" '+(undoStack.length?"":"disabled")+'>↩ Undo last v5 change'+(undoStack.length?" ("+h(undoStack[undoStack.length-1].label)+")":"")+"</button></div>";
+ try{out+=(spec.toolsHtml&&spec.toolsHtml())||""}catch(e){out+='<p class="v5card">Tool error: '+h(e.message)+"</p>"}
+ out+=complaintsHtml();return out}
+function healthTab(){var out='<p class="v5muted">Real checks on your current data, each with a one-click fix where a safe fix exists. Every fix snapshots first, so Undo always works.</p>';
+ var items=[];try{items=(spec.health&&spec.health())||[]}catch(e){items=[{level:"bad",title:"Health check failed",detail:e.message}]}
+ if(!items.length)out+='<div class="v5card"><span class="v5tag ok">Healthy</span> No problems found in your data.</div>';
+ out+='<ul class="v5list">'+items.map(function(it,i){
+   return "<li><span class=\"v5tag "+(it.level==="bad"?"bad":it.level==="warn"?"warn":"ok")+'">'+h(it.level||"info")+'</span><span class="v5grow"><strong>'+h(it.title)+"</strong>"+(it.detail?'<br><span class="v5small v5muted">'+h(it.detail)+"</span>":"")+"</span>"+
+   (it.fix?'<button type="button" class="v5btn small primary" data-v5-fix="'+i+'">'+h(it.fixLabel||"Fix")+"</button>":"")+"</li>"}).join("")+"</ul>";
+ panel._health=items;return out}
+function exportTab(){var info=storageInfo();var ring=storeGet("snapshots",[]);
+ var out='<h3>Lossless export — nothing held back</h3><p class="v5muted">Full data as JSON (with checksum), plus spreadsheet and readable formats. No history window, no flattened relations, no export fee.</p><div class="v5row">'+
+ '<button type="button" class="v5btn primary" data-v5="exp-json">Download JSON (lossless)</button>'+
+ '<button type="button" class="v5btn" data-v5="exp-csv">Download CSV</button>'+
+ '<button type="button" class="v5btn" data-v5="exp-md">Download readable (.md)</button>'+
+ '<button type="button" class="v5btn" data-v5="copy-json">Copy JSON</button></div>';
+ out+='<h3>Import / restore</h3><p class="v5muted">Imports are validated (app match + checksum) and snapshot your current data first.</p>'+
+ '<label>Backup file (.json)<input type="file" accept=".json,application/json" data-v5-file></label>'+
+ '<label style="margin-top:.6rem">…or paste JSON<textarea data-v5-paste placeholder="{&quot;app&quot;:&quot;'+h(slug)+'&quot;,…}"></textarea></label>'+
+ '<div class="v5row" style="margin-top:.5rem"><button type="button" class="v5btn" data-v5="import-paste">Import pasted JSON</button></div><p class="v5small" data-v5-import-msg role="status"></p>';
+ out+='<h3>Data safety</h3><div class="v5card"><div class="v5row between" style="justify-content:space-between"><span>Browser storage used by this app</span><strong>'+fmtBytes(info.main)+" data · "+fmtBytes(info.total)+" total ("+info.pct+"% of ~5 MB)</strong></div>"+
+ '<div class="v5bar" role="img" aria-label="Storage '+info.pct+' percent"><i style="width:'+info.pct+'%"></i></div>'+
+ '<p class="v5small v5muted">Snapshots are taken automatically before every v5 change and import (last 5 kept). Clearing browser site data still deletes local data — download the JSON backup to keep a copy you own.</p>'+
+ '<div class="v5row"><button type="button" class="v5btn small" data-v5="snap-now">Take snapshot now</button>'+
+ '<button type="button" class="v5btn small" data-v5="undo" '+(undoStack.length?"":"disabled")+">↩ Undo</button></div></div>";
+ if(ring.length){out+='<h3>Snapshots</h3><ul class="v5list">'+ring.map(function(s,i){
+   return "<li><span class=\"v5grow\"><strong>"+h(s.label)+'</strong><br><span class="v5small v5muted">'+h(new Date(s.at).toLocaleString())+" · "+fmtBytes(JSON.stringify(s.data).length)+'</span></span><button type="button" class="v5btn small" data-v5-restore="'+i+'">Restore</button></li>'}).join("")+"</ul>"}
+ return out}
+function accessTab(){var p=getPrefs();var info=storageInfo();
+ var out='<h3>Accessibility</h3><p class="v5muted">Applies to the whole app immediately and is remembered on this device.</p>'+
+ PREFS.map(function(x){return '<label class="v5check"><input type="checkbox" data-v5-pref="'+x[0]+'" '+(p[x[0]]?"checked":"")+"> "+h(x[1])+"</label>"}).join("");
+ out+='<h3>Offline &amp; performance</h3><div class="v5card"><p><span class="v5tag '+(navigator.onLine?"ok":"warn")+'" data-v5-online>'+(navigator.onLine?"Online":"Offline")+'</span> '+
+ '<span class="v5muted">This file works fully offline — every v5 tool runs locally, no account, no server round-trip. Status updates live if your connection drops.</span></p>'+
+ '<div class="v5row"><button type="button" class="v5btn" data-v5="dl-standalone">Download a standalone copy of this app</button>'+
+ '<button type="button" class="v5btn" data-v5="perf">Measure render speed</button></div>'+
+ '<p class="v5small" data-v5-perf role="status"></p>'+
+ '<p class="v5small v5muted">Large lists in v5 are capped at 50 rows with “show more”, and search is debounced, so big workspaces stay responsive. Storage: '+fmtBytes(info.total)+" ("+info.pct+"%).</p></div>";
+ out+='<h3>Keyboard</h3><table class="v5table"><tbody>'+
+ "<tr><td><kbd>Alt</kbd>+<kbd>V</kbd></td><td>Open / close this v5 panel</td></tr>"+
+ "<tr><td><kbd>Esc</kbd></td><td>Close panel</td></tr>"+
+ "<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Move inside panel (focus is trapped while open)</td></tr></tbody></table>";
+ return out}
+function tabHtml(){if(currentTab==="health")return healthTab();if(currentTab==="export")return exportTab();
+ if(currentTab==="access")return accessTab();return toolsTab()}
+function refresh(){if(!panel)return;var body=panel.querySelector("[data-v5-body]");if(!body)return;
+ body.innerHTML=tabHtml();
+ panel.querySelectorAll("[data-v5-tab]").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-v5-tab")===currentTab?"true":"false")});
+ bindPanel();
+ if(currentTab==="tools"&&spec.mountTools){try{spec.mountTools(body,api)}catch(e){}}
+ if(currentTab==="health"&&spec.mountHealth){try{spec.mountHealth(body,api)}catch(e){}}}
+function bindPanel(){
+ panel.querySelectorAll("[data-v5-tab]").forEach(function(b){b.onclick=function(){currentTab=b.getAttribute("data-v5-tab");searchCap=50;refresh();
+   var nb=panel.querySelector('[data-v5-tab="'+currentTab+'"]');if(nb)nb.focus()}});
+ panel.querySelectorAll("[data-v5]").forEach(function(b){b.onclick=function(){var a=b.getAttribute("data-v5");
+   if(a==="undo")undo();
+   else if(a==="exp-json")download5(slug+"-v5-backup.json",JSON.stringify(exportJSON(),null,2),"application/json");
+   else if(a==="exp-csv"){var rows=[];try{rows=(spec.csvRows&&spec.csvRows())||[]}catch(e){}
+     download5(slug+"-v5-export.csv",toCSV5(rows),"text/csv;charset=utf-8")}
+   else if(a==="exp-md"){var md="";try{md=(spec.mdText&&spec.mdText())||""}catch(e){}
+     download5(slug+"-v5-export.md",md,"text/markdown;charset=utf-8")}
+   else if(a==="copy-json")copy5(JSON.stringify(exportJSON()),b);
+   else if(a==="snap-now"){snapshot("Manual snapshot");refresh();toast5("Snapshot saved.")}
+   else if(a==="import-paste"){var t=panel.querySelector("[data-v5-paste]");var msg=panel.querySelector("[data-v5-import-msg]");
+     try{var n=importJSON(t.value);msg.textContent="Imported ✓ ("+n+" data sections). Previous data was snapshotted."}
+     catch(e){msg.textContent="⚠ "+e.message}}
+   else if(a==="dl-standalone"){var html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+     download5(slug+"-standalone.html",html,"text/html;charset=utf-8");toast5("Standalone copy downloaded — it works offline as-is.")}
+   else if(a==="perf"){var out=panel.querySelector("[data-v5-perf]");var times=[];
+     for(var i=0;i<5;i++){var t0=performance.now();rerenderApp();times.push(performance.now()-t0)}
+     times.sort(function(x,y){return x-y});var med=times[2];
+     out.textContent="Median full re-render: "+med.toFixed(1)+" ms over 5 runs ("+(med<50?"fast":med<150?"OK":"heavy — consider archiving old items")+") with your current data."}
+ }});
+ panel.querySelectorAll("[data-v5-fix]").forEach(function(b){b.onclick=function(){var it=(panel._health||[])[+b.getAttribute("data-v5-fix")];
+   if(it&&it.fix)mutate(it.fixLabel||it.title,function(d){it.fix(d)})}});
+ panel.querySelectorAll("[data-v5-restore]").forEach(function(b){b.onclick=function(){restoreSnapshot(+b.getAttribute("data-v5-restore"))}});
+ panel.querySelectorAll("[data-v5-pref]").forEach(function(c){c.onchange=function(){var p=getPrefs();p[c.getAttribute("data-v5-pref")]=c.checked;storeSet("a11y",p);applyPrefs();announce("Accessibility preference saved")}});
+ var file=panel.querySelector("[data-v5-file]");
+ if(file)file.onchange=function(){var f=file.files&&file.files[0];if(!f)return;var msg=panel.querySelector("[data-v5-import-msg]");
+   f.text().then(function(text){try{var n=importJSON(text);msg.textContent="Imported ✓ ("+n+" sections). Previous data was snapshotted."}
+     catch(e){msg.textContent="⚠ "+e.message}});};
+}
+function openPanel(){if(overlay){closePanel();return}
+ lastFocus=document.activeElement;
+ overlay=document.createElement("div");overlay.className="v5overlay";
+ overlay.innerHTML='<section class="v5panel" role="dialog" aria-modal="true" aria-label="'+h(appName)+' v5 fixes and tools">'+
+ '<div class="v5row" style="justify-content:space-between"><div><h2>'+h(appName)+' v5 — fixes &amp; power tools</h2>'+
+ '<p class="v5muted" style="margin:0">Free · MIT · offline · no caps, no paywall, no ads. '+(spec.intro?h(spec.intro):"")+'</p></div>'+
+ '<button type="button" class="v5btn" data-v5-close aria-label="Close v5 panel">✕ Close</button></div>'+
+ '<div class="v5tabs" role="tablist" aria-label="v5 sections">'+
+ [["tools","Tools"],["health","Health & fixes"],["export","Export & safety"],["access","Access & offline"]].map(function(t){
+   return '<button type="button" role="tab" data-v5-tab="'+t[0]+'" aria-selected="'+(currentTab===t[0])+'">'+t[1]+"</button>"}).join("")+"</div>"+
+ '<div data-v5-body></div></section>';
+ document.body.appendChild(overlay);panel=overlay.querySelector(".v5panel");
+ overlay.addEventListener("mousedown",function(e){if(e.target===overlay)closePanel()});
+ panel.querySelector("[data-v5-close]").onclick=closePanel;
+ panel.addEventListener("keydown",function(e){
+   if(e.key==="Escape"){e.preventDefault();closePanel();return}
+   if(e.key!=="Tab")return;
+   var f=panel.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])');
+   var list=[].filter.call(f,function(el){return !el.disabled&&el.offsetParent!==null});
+   if(!list.length)return;var first=list[0],last=list[list.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
+ refresh();
+ var closeBtn=panel.querySelector("[data-v5-close]");if(closeBtn)closeBtn.focus();
+ announce(appName+" v5 panel open")}
+function closePanel(){if(!overlay)return;overlay.remove();overlay=null;panel=null;
+ if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function init(){
+ liveEl=document.createElement("div");liveEl.className="v5live";liveEl.setAttribute("aria-live","polite");document.body.appendChild(liveEl);
+ var fab=document.createElement("button");fab.type="button";fab.className="v5fab";fab.textContent="✦ v5 fixes";
+ fab.setAttribute("aria-label","Open "+appName+" v5 fixes and power tools (Alt+V)");
+ fab.onclick=openPanel;document.body.appendChild(fab);
+ document.addEventListener("keydown",function(e){
+   if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==="v"||e.key==="V")){e.preventDefault();openPanel()}});
+ window.addEventListener("online",function(){announce("Back online — nothing to sync, your data never left this device.");refresh()});
+ window.addEventListener("offline",function(){announce("You are offline. "+appName+" keeps working fully.");refresh()});
+ /* first-run safety snapshot so there is always a restore point */
+ if(!storeGet("snapshots",[]).length&&data())snapshot("v5 first-run restore point");
+}
+api.open=openPanel;api.close=closePanel;api.refresh=refresh;
+window.__APP_V5__={version:5,app:slug,api:api,spec:spec,open:openPanel,close:closePanel,refresh:refresh,undo:undo,
+ exportJSON:exportJSON,importJSON:importJSON,storageInfo:storageInfo,checksum:checksum};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+</script>
+<!-- /AppForge v5 -->
+</body>
+</html>

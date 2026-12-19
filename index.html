@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AppForge Suite v5 — 18 standalone apps</title><meta name="description" content="18 original, local-first, single-file apps. Free and MIT.">
+<style>
+:root{--paper:#f6f1e7;--card:#fffdf7;--ink:#17211b;--muted:#657066;--line:#ddd3c0;--accent:#176b4d;--shadow:0 18px 45px rgba(42,35,22,.12)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}.wrap{width:min(1180px,calc(100% - 32px));margin:auto}header{padding:28px 0 18px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.brand{font-weight:900;letter-spacing:-.04em;font-size:24px}.brand span{color:var(--accent)}nav{display:flex;gap:10px;flex-wrap:wrap}nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;font-weight:700}
+.hero{padding:54px 0 34px;display:grid;grid-template-columns:1.25fr .75fr;gap:36px;align-items:end}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:900;color:var(--accent)}
+h1{font-size:clamp(48px,8vw,96px);line-height:.92;letter-spacing:-.065em;margin:12px 0 20px}.lead{font-size:20px;color:#435047;max-width:720px}
+.proof{background:var(--ink);color:#fff8ea;border-radius:28px;padding:26px;box-shadow:var(--shadow)}.proof strong{font-size:44px;display:block;letter-spacing:-.05em}.proof p{color:#d8d2c4;margin:8px 0 0}
+.tools{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 28px}.tools input,.tools select{min-height:52px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 16px;font:inherit}.tools input{flex:1;min-width:240px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-bottom:56px}.app{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;text-decoration:none;min-height:230px;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease}.app:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.app:focus-visible,input:focus-visible,select:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.num{font:800 12px ui-monospace,monospace;color:var(--accent);letter-spacing:.12em}.app h2{font-size:27px;letter-spacing:-.04em;margin:22px 0 8px}.app p{color:var(--muted);margin:0}.meta{margin-top:auto;padding-top:22px;display:flex;justify-content:space-between;font-weight:800}.meta span:last-child{color:var(--accent)}
+.note{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:28px}.note strong{color:var(--ink)}
+@media(max-width:850px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;flex-direction:column}}
+@media(max-width:560px){.grid,.note{grid-template-columns:1fr}.hero{padding-top:28px}h1{font-size:54px}.app{min-height:205px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<header><div class="brand">AppForge <span>Suite v2</span></div><nav><a href="suite.html">Combined suite</a><a href="docs/PARITY_AND_LIMITS.md">Parity audit</a><a href="docs/INTEGRATIONS.md">Backend guides</a></nav></header>
+<main>
+<section class="hero"><div><div class="eyebrow">One file per app · Offline · MIT</div><h1>18 serious apps.<br>Zero account.</h1><p class="lead">Each app is an autonomous HTML file with its own data, dashboard, search, settings and import/export. Open one, use it, keep the file. Connect your own backend only when you need shared users, real payments, email delivery or global realtime.</p></div>
+<aside class="proof"><strong>18 files</strong><p>454 declared feature areas (220 core + 234 Pro studio) tested for standalone structure, syntax, local persistence hooks and import/export.</p><p><strong style="font-size:20px;display:inline">No fake success:</strong> simulations and external-service limits are labelled inside every app.</p></aside></section>
+<div class="tools"><input id="q" type="search" placeholder="Search apps or workflows…" aria-label="Search apps"><select id="cat" aria-label="Filter category"><option value="">All categories</option><option>Work</option><option>Creator</option><option>Business</option><option>AI</option><option>Life</option></select></div>
+<section class="grid" id="grid" aria-live="polite"></section>
+<section class="note"><p><strong>Local-first means your data stays in this browser profile.</strong> Export JSON regularly. Browser storage can be cleared, and public links only collect data in the browser where they are opened until a backend is connected.</p><p><strong>Original implementation.</strong> AppForge uses original names, code and design. It is not affiliated with the products whose common workflows inspired the categories.</p></section>
+</main></div>
+<script>
+const apps=[
+[1,'BlockNest Notes','Nested pages, 14 block types, wikilinks, database views, snapshots.','Work','apps/01-blocknest-notes.html'],
+[2,'TaskLoop','Projects, recurrence, natural-language capture, board and calendar.','Work','apps/02-taskloop-todo.html'],
+[3,'LinkLane','Profiles, scheduled links, themes, UTM and click analytics.','Creator','apps/03-linklane-links.html'],
+[4,'SlotBook','Event types, availability, buffers, timezones and ICS export.','Business','apps/04-slotbook-booking.html'],
+[5,'ShortPath','Custom codes, expiry, password gate, bulk CSV and analytics.','Creator','apps/05-shortpath-shortener.html'],
+[6,'FormFlow','14 question types, logic jumps, partial responses and insights.','Business','apps/06-formflow-forms.html'],
+[7,'FlowBoard','Boards, cards, checklists, WIP limits, views and automations.','Work','apps/07-flowboard-kanban.html'],
+[8,'StreakGarden','Schedules, goals, freezes, heatmap, reminders and insights.','Life','apps/08-streakgarden-habits.html'],
+[9,'SplitFair','Groups, exact splits, balances, simplified debts and settlements.','Life','apps/09-splitfair-expenses.html'],
+[10,'MailNest','Audiences, segments, campaign blocks, A/B subjects and validation.','Business','apps/10-mailnest-newsletter.html'],
+[11,'DigitalShelf','Products, variants, discounts, licences, affiliates and orders.','Business','apps/11-digitalshelf-products.html'],
+[12,'RecordRoom','Screen/camera/mic recording, chapters, comments and transcripts.','Creator','apps/12-recordroom-recorder.html'],
+[13,'LinguaQuest','Courses, six exercise types, XP, leagues and spaced repetition.','Life','apps/13-linguaquest-language.html'],
+[14,'ChatCanvas AI','Conversations, safe Markdown, streaming endpoint and local fallback.','AI','apps/14-chatcanvas-ai.html'],
+[15,'CopyForge','20 templates, brand voices, variants and readability/SEO scoring.','AI','apps/15-copyforge-generator.html'],
+[16,'RoomChat','Workspaces, channels, threads, presence and cross-tab realtime.','Work','apps/16-roomchat-realtime.html'],
+[17,'TriggerFlow','Triggers, conditions, transforms, queue, retries and logs.','Business','apps/17-triggerflow-automations.html'],
+[18,'ShopShelf','Catalogue, variants, inventory, cart, orders and analytics.','Business','apps/18-shopshelf-store.html']];
+const grid=document.querySelector('#grid'),q=document.querySelector('#q'),cat=document.querySelector('#cat');
+function render(){const term=q.value.toLowerCase(),category=cat.value;grid.innerHTML=apps.filter(a=>(!category||a[3]===category)&&(`${a[1]} ${a[2]} ${a[3]}`.toLowerCase().includes(term))).map(a=>`<a class="app" href="${a[4]}"><span class="num">${String(a[0]).padStart(2,'0')} · ${a[3].toUpperCase()}</span><h2>${a[1]}</h2><p>${a[2]}</p><span class="meta"><span>Standalone HTML</span><span>Open →</span></span></a>`).join('')||'<p>No app matches.</p>'}
+q.addEventListener('input',render);cat.addEventListener('change',render);render();
+</script></body></html>

@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortPath — Short links with honest analytics</title>
+<meta name="description" content="ShortPath: Short links with honest analytics. A single self-contained HTML file (MIT). Works offline, data stays in your browser.">
+<style>:root{--accent:#15803d;--accent-ink:#166534}</style>
+<style>
+:root{--paper:#f6f1e7;--paper2:#efe8da;--card:#fffdf8;--ink:#1a1d24;--ink2:#3c4250;--muted:#6b7280;--line:#ddd3bf;--line2:#e9e1cf;--danger:#b42318;--ok:#12734a;--warn:#b45309;--r:14px;--shadow:0 1px 2px rgba(26,29,36,.05),0 12px 32px rgba(26,29,36,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3,h4{letter-spacing:-.025em;line-height:1.15;margin:0 0 .5rem}
+h1{font-size:clamp(1.55rem,3vw,2.15rem)}h2{font-size:1.25rem}h3{font-size:1.02rem}
+p{margin:0 0 .7rem}.muted{color:var(--muted)}.small{font-size:.85rem}.tiny{font-size:.76rem}
+a{color:var(--accent-ink)}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:99}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.8rem;padding:.55rem 1rem;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:.65rem;align-items:center;min-width:0}
+.mark{width:40px;height:40px;flex:none;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:.02em;box-shadow:var(--shadow)}
+.brand strong{display:block;letter-spacing:-.02em;line-height:1.1}.brand span{display:block;color:var(--muted);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{margin-left:auto;display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 58px)}
+#sidebar{padding:1rem .7rem;border-right:1px solid var(--line);background:var(--paper2);position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto}
+#sidebar h2{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:1rem .5rem .35rem}
+.nav-item{display:flex;width:100%;gap:.55rem;align-items:center;text-align:left;border:1px solid transparent;background:transparent;padding:.5rem .55rem;border-radius:10px;cursor:pointer;min-height:44px}
+.nav-item:hover{background:var(--card);border-color:var(--line)}
+.nav-item.active{background:var(--ink);color:#fff;font-weight:650}
+.nav-item .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.nav-item.active .dot{background:#fff}.nav-item .count{margin-left:auto;font-size:.75rem;color:var(--muted)}
+.nav-item.active .count{color:#d6d9e0}
+main{padding:1.4rem;max-width:1240px;width:100%;margin:0 auto;min-width:0}
+.hero{background:var(--ink);color:#f7f3ea;border-radius:18px;padding:1.5rem 1.6rem;margin-bottom:1rem;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;border:34px solid color-mix(in srgb,var(--accent) 55%,transparent);opacity:.5}
+.hero>*{position:relative;z-index:1}.hero .eyebrow{margin:0 0 .35rem;text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:750;color:color-mix(in srgb,var(--accent) 45%,#fff)}
+.hero p{color:#d9dce3;max-width:820px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.05rem;box-shadow:0 1px 2px rgba(26,29,36,.04);min-width:0}
+.card.flat{box-shadow:none}.stack{display:grid;gap:1rem}.stack-s{display:grid;gap:.55rem}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem .95rem;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;text-decoration:none}
+.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink)}.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,#fff)}
+.btn.small{min-height:36px;padding:.3rem .65rem;font-size:.86rem}.btn.icon{min-width:44px;padding:.4rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=search],input[type=email],input[type=url],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=password],input[type=tel],select,textarea{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:84px;resize:vertical}input[type=color]{width:56px;height:44px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+label.f{display:grid;gap:.3rem;font-weight:600;font-size:.9rem}label.f>span{color:var(--ink2)}
+label.check{display:flex;gap:.55rem;align-items:center;min-height:44px;cursor:pointer}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.8rem}
+.chip{display:inline-flex;align-items:center;gap:.3rem;padding:.14rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,#fff);border:1px solid color-mix(in srgb,var(--accent) 35%,#fff);color:var(--accent-ink);font-size:.78rem;font-weight:650}
+.chip.gray{background:var(--paper2);border-color:var(--line);color:var(--ink2)}
+.chip.red{background:#fdf0ee;border-color:#f2c6c0;color:var(--danger)}.chip.green{background:#e9f6ef;border-color:#bfe3d2;color:var(--ok)}
+.chip.amber{background:#fdf3e3;border-color:#f0d9ae;color:var(--warn)}
+.stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r);padding:.95rem 1rem}
+.stat b{display:block;font-size:1.65rem;letter-spacing:-.03em;line-height:1.1}.stat span{color:var(--muted);font-size:.83rem}
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.toolbar .search{flex:1;min-width:min(260px,100%)}.toolbar select{width:auto;min-width:150px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.table-wrap table{min-width:560px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr 44px;gap:.6rem;align-items:center;padding:.28rem 0;font-size:.9rem}
+.bar-track{height:12px;background:var(--paper2);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:999px;min-width:2px}
+.progress{height:10px;background:var(--paper2);border-radius:999px;overflow:hidden}
+.progress>div{height:100%;background:var(--accent);transition:width .3s}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:1.6rem;text-align:center;color:var(--muted);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.list-item{display:flex;gap:.7rem;align-items:flex-start;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.list-item:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.drag{cursor:grab;color:var(--muted);padding:.4rem .2rem;user-select:none;touch-action:none}
+.dragging{opacity:.45}.drop-hint{outline:2px dashed var(--accent);outline-offset:2px}
+kbd{background:var(--ink);color:#fff;border-radius:5px;padding:.05rem .4rem;font-size:.78rem;font-family:ui-monospace,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--paper2);padding:.08rem .35rem;border-radius:5px;word-break:break-all}
+pre{background:var(--ink);color:#e8e6df;border-radius:12px;padding:1rem;overflow:auto;font-size:.85rem;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(92vw,560px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.notice{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,#fff);padding:.8rem 1rem;border-radius:0 12px 12px 0}
+.notice.warn{border-color:var(--warn);background:#fdf6e9}
+.phone{width:min(340px,100%);margin:0 auto;border:10px solid var(--ink);border-radius:38px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
+.phone-inner{padding:1.4rem 1.1rem 1.8rem;min-height:480px}
+.avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;font-weight:800;color:#fff;margin:0 auto .7rem}
+.public-link{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:54px;padding:.7rem 1rem;margin:.6rem 0;text-decoration:none;font-weight:650;text-align:center;border:1.5px solid}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:center;padding:.3rem 0}
+.cal .day{min-height:76px;border:1px solid var(--line2);border-radius:10px;padding:.4rem;background:var(--card);font-size:.85rem;overflow:hidden}
+.cal .day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cal .day.off{opacity:.45;background:var(--paper2)}
+.cal .ev{display:block;background:color-mix(in srgb,var(--accent) 14%,#fff);color:var(--accent-ink);border-radius:5px;padding:.05rem .35rem;margin-top:.25rem;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:1rem;align-items:start}
+.board-col{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);padding:.8rem;display:grid;gap:.6rem}
+details.card summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.block-row{display:flex;gap:.45rem;align-items:flex-start;padding:.35rem;border-radius:10px}
+.block-row:hover{background:var(--paper2)}
+.block-row textarea,.block-row input{border-color:transparent;background:transparent;min-height:44px}
+.block-row textarea:focus,.block-row input:focus{border-color:var(--line);background:#fff}
+.slash-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.45rem;padding:.7rem;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+.slash-menu button{text-align:left;min-height:44px;border:1px solid var(--line2);background:#fff;border-radius:9px;padding:.45rem .6rem;cursor:pointer}
+.slash-menu button:hover{border-color:var(--accent)}
+.tree-item{display:flex;align-items:center;gap:.3rem;width:100%;text-align:left;border:0;background:transparent;padding:.35rem .45rem;border-radius:8px;cursor:pointer;min-height:40px}
+.tree-item:hover{background:var(--card)}.tree-item.active{background:var(--ink);color:#fff}
+.footer{padding:1.4rem;text-align:center;color:var(--muted);font-size:.82rem}
+@media(max-width:860px){
+ .layout{grid-template-columns:1fr}
+ #sidebar{position:sticky;top:58px;height:auto;z-index:25;border-right:0;border-bottom:1px solid var(--line);padding:.45rem .6rem;overflow-x:auto}
+ #sidebar nav{display:flex;gap:.35rem}#sidebar h2{display:none}
+ .nav-item{width:auto;white-space:nowrap;padding:.45rem .7rem}.nav-item .count{display:none}
+ main{padding:1rem .8rem}.brand span{display:none}
+ .cal .day{min-height:56px;font-size:.78rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+
+<style id="appforge-v3-style">
+.v3bar{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,720px)}
+.v3bar button,.v3panel button{min-height:44px;border:1px solid #1c1917;border-radius:999px;background:#fffdf7;color:#1c1917;padding:9px 13px;font:700 13px system-ui;box-shadow:0 8px 24px #0002;cursor:pointer}
+.v3bar button:focus-visible,.v3panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v3panel{position:fixed;inset:auto 14px 70px auto;z-index:9999;width:min(94vw,520px);max-height:78vh;overflow:auto;background:#fffdf7;color:#1c1917;border:1px solid #1c1917;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0004;font:15px/1.5 system-ui}
+.v3panel h2{margin:0 40px 8px 0;font-size:22px}.v3panel input{width:100%;min-height:44px;border:1px solid #78716c;border-radius:12px;padding:10px;margin:8px 0}
+.v3close{position:absolute;right:12px;top:12px}.v3list{display:grid;gap:7px}.v3list button{text-align:left;border-radius:12px;box-shadow:none}
+.v3check{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #e7e5e4}.v3muted{color:#57534e}
+.v3tour{outline:4px solid #f59e0b!important;outline-offset:4px!important;scroll-margin:90px}
+html.v3-large{font-size:18px}html.v3-contrast body{filter:contrast(1.18)}html.v3-motion *{transition:none!important;animation:none!important}
+@media print{.v3bar,.v3panel{display:none!important}body{background:#fff!important}}
+@media(max-width:640px){.v3bar{left:8px;right:8px;bottom:8px}.v3bar button{padding:8px 10px}.v3panel{right:8px;left:8px;width:auto;bottom:118px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="topbar">
+  <div class="brand" id="brand"></div>
+  <div class="top-actions" id="top-actions"></div>
+</header>
+<div class="layout">
+  <aside id="sidebar" aria-label="Navigation"></aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+<footer class="footer">ShortPath · AppForge Suite · MIT licence · Single file, works offline · Your data never leaves this browser</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+var UI={view:'home',query:'',sort:'recent',filter:'all'};
+
+/* ===== AppForge common runtime (embedded, works offline) ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const clean=v=>String(v??'').trim();
+const slugify=v=>clean(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'item';
+const todayISO=(d=new Date())=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtDate=iso=>{if(!iso)return '—';const d=new Date(String(iso).length<=10?iso+'T12:00:00':iso);return isNaN(d)?String(iso):d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const fmtDT=iso=>{if(!iso)return '—';const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const initials=n=>clean(n).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+function toCSV(rows){return rows.map(r=>r.map(c=>{const s=String(c??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n')}
+function parseCSV(text){const rows=[];let row=[],cur='',q=false;const s=String(text||'');for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===','){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x!==''))rows.push(row);row=[]}else cur+=c}row.push(cur);if(row.some(x=>x!==''))rows.push(row);return rows}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function bars(obj,empty='No data yet'){const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]);if(!e.length)return '<p class="muted">'+esc(empty)+'</p>';const max=Math.max(...e.map(x=>x[1]),1);return e.map(([k,v])=>'<div class="bar-row"><span>'+esc(k)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(v/max*100)+'%"></div></div><b>'+esc(v)+'</b></div>').join('')}
+function stat(label,value,sub=''){return '<div class="stat"><span>'+esc(label)+'</span><b>'+esc(value)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'}
+function chip(t,cls=''){return '<span class="chip '+cls+'">'+esc(t)+'</span>'}
+function btn(act,label,cls='',data=''){return '<button type="button" class="btn '+cls+'" data-act="'+act+'" '+data+'>'+esc(label)+'</button>'}
+function field(label,inner){return '<label class="f"><span>'+esc(label)+'</span>'+inner+'</label>'}
+function opts(list,val){return list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'}).join('')}
+function deviceOf(ua=navigator.userAgent){return /iPad|Tablet/i.test(ua)?'Tablet':/Mobi|Android|iPhone/i.test(ua)?'Mobile':'Desktop'}
+function referrerOf(ref=document.referrer){if(!ref)return 'Direct';try{const h=new URL(ref).hostname;if(/google/.test(h))return 'Google';if(/instagram/.test(h))return 'Instagram';if(/tiktok/.test(h))return 'TikTok';if(/youtube/.test(h))return 'YouTube';if(/twitter|x\.com/.test(h))return 'X';return h}catch(e){return 'Direct'}}
+
+
+/* ===== ShortPath — link shortener ===== */
+const CONFIG={slug:'shortpath',name:'ShortPath',mark:'SP',tagline:'Short links with honest analytics',csv:true,topAction:'+ Short link',
+ views:[['home','Dashboard'],['links','Links'],['create','Create / UTM'],['analytics','Analytics'],['bulk','Bulk import'],['share','Share']],
+ features:['Custom short codes','Expiry dates & password gate (local)','UTM builder','Redirect route #/r/code with interstitial','Click analytics: day / device / referrer / country','Bulk CSV import with report','Share panel: copy short URL','Safety URL validation'],
+ limits:['Short URLs work where this file is hosted/shared (route #/r/code). A branded short domain needs hosting + DNS.','Country is not detected offline (no IP lookup) — it is recorded as Unknown unless imported/manual.','The password gate is a local check in this file, not server security.','Clicks are counted in this browser; cross-device analytics need a server.']};
+function hashPw(s){let h1=0xdeadbeef,h2=0x41c6ce57;const str='shortpath:'+s;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+function seedData(){const now=Date.now();
+ const log=n=>Array.from({length:n},(_,i)=>({at:new Date(now-Math.floor(Math.random()*21)*86400000).toISOString(),device:['Mobile','Desktop','Mobile','Tablet'][i%4],referrer:['Instagram','Direct','Google','TikTok','Newsletter'][i%5],country:['France','Belgium','Canada','Unknown','France'][i%5]}));
+ const link=(id,code,url,title,extra={})=>Object.assign({id,code,url,title,tags:[],enabled:true,expires:'',passwordHash:'',utm:{source:'',medium:'',campaign:''},created:new Date(now-86400000*10).toISOString(),clickLog:log(8+code.length*2)},extra);
+ return {settings:{workspace:'My short links',owner:'You',confirmDelete:true},savedAt:new Date().toISOString(),links:[
+  link('sl1','launch','https://example.com/launch','Product launch page',{tags:['campaign'],utm:{source:'shortpath',medium:'social',campaign:'launch'}}),
+  link('sl2','menu','https://example.com/menu.pdf','Restaurant menu',{tags:['print']}),
+  link('sl3','book','https://example.com/book','Book a call',{tags:['sales']}),
+  link('sl4','promo','https://example.com/promo','Spring promo (expires soon)',{tags:['campaign'],expires:addDays(todayISO(),7)}),
+  link('sl5','old','https://example.com/old','Expired campaign',{expires:addDays(todayISO(),-2)}),
+  link('sl6','vip','https://example.com/vip','VIP area (password: demo)',{passwordHash:hashPw('demo')}),
+ ]}}
+/* pure core */
+function shortCode(input,length=6){let h=2166136261;const s=String(input);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}const chars='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';let out='',x=h>>>0;for(let i=0;i<length;i++){out+=chars[x%62];x=Math.floor(x/62)+i*17+7}return out}
+function validateUrl(url){const errors=[],warnings=[];let u;try{u=new URL(clean(url))}catch(e){return{ok:false,errors:['Not a valid URL — include https://'],warnings}}
+ if(!['http:','https:'].includes(u.protocol))errors.push('Only http/https URLs are allowed (blocked: '+u.protocol+')');
+ if(u.username||u.password)errors.push('URLs with embedded credentials are blocked');
+ if(u.protocol==='http:')warnings.push('Destination uses http, not https');
+ if(/(^|\.)(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly)$/.test(u.hostname))warnings.push('Destination is itself a shortener — redirect chains hurt trust');
+ if(u.hostname==='localhost'||/^127\.|^192\.168\.|^10\./.test(u.hostname))warnings.push('Destination looks like a local/private address');
+ return{ok:!errors.length,errors,warnings,host:u.hostname}}
+function validateCode(code,existing){const c=clean(code);if(!/^[A-Za-z0-9_-]{2,40}$/.test(c))return 'Code must be 2–40 letters, numbers, - or _';if(existing.some(l=>l.code.toLowerCase()===c.toLowerCase()))return 'That code is already taken';return ''}
+function isExpired(link,now=new Date()){return !!(link.expires&&now>new Date(link.expires+'T23:59:59'))}
+function buildUtmUrl(url,utm){try{const u=new URL(url);if(utm){if(utm.source)u.searchParams.set('utm_source',utm.source);if(utm.medium)u.searchParams.set('utm_medium',utm.medium);if(utm.campaign)u.searchParams.set('utm_campaign',utm.campaign)}return u.toString()}catch(e){return url}}
+function clickAnalytics(links){const all=links.flatMap(l=>l.clickLog||[]);const by=fn=>all.reduce((a,c)=>{const k=fn(c);a[k]=(a[k]||0)+1;return a},{});
+ return{total:all.length,byDay:by(c=>String(c.at).slice(0,10)),byDevice:by(c=>c.device||'Unknown'),byReferrer:by(c=>c.referrer||'Direct'),byCountry:by(c=>c.country||'Unknown'),
+  perLink:Object.fromEntries(links.map(l=>[l.code,(l.clickLog||[]).length]))}}
+function parseBulkCsv(text,existing){const rows=parseCSV(text);const out={created:[],errors:[]};const taken=new Set(existing.map(l=>l.code.toLowerCase()));
+ const start=rows.length&&/url/i.test(rows[0][0])?1:0;
+ for(let i=start;i<rows.length;i++){const[url,code,title]=rows[i].map(x=>clean(x));if(!url)continue;
+  const v=validateUrl(url);if(!v.ok){out.errors.push('Row '+(i+1)+': '+v.errors[0]);continue}
+  let c=code||shortCode(url+Date.now()+i);const err=validateCode(c,[...taken].map(x=>({code:x})));
+  if(err){out.errors.push('Row '+(i+1)+': '+err);continue}
+  taken.add(c.toLowerCase());out.created.push({url,code:c,title:title||url})}
+ return out}
+const CORE={shortCode,validateUrl,validateCode,isExpired,buildUtmUrl,clickAnalytics,parseBulkCsv};
+/* ui */
+UI.sel=null;UI.bulkReport=null;UI.unlocked={};
+const shortUrl=l=>location.href.split('#')[0]+'#/r/'+l.code;
+function persist2(){S.savedAt=new Date().toISOString();persist()}
+function navCounts(){return{links:S.links.length,analytics:clickAnalytics(S.links).total}}
+function statusOf(l){if(!l.enabled)return['Disabled','gray'];if(isExpired(l))return['Expired','red'];if(l.passwordHash)return['Password','amber'];return['Live','green']}
+function publicRoute(){const m=location.hash.match(/^#\/r\/([\w-]+)/);if(!m)return null;
+ const l=S.links.find(x=>x.code.toLowerCase()===m[1].toLowerCase());
+ if(!l)return '<div class="empty" style="margin:2rem">Short link “'+esc(m[1])+'” does not exist in this file. <a href="#/">Back</a></div>';
+ const dest=buildUtmUrl(l.url,l.utm);const v=validateUrl(dest);
+ let body='';
+ if(!l.enabled)body='<div class="notice warn">This link is currently disabled by its owner.</div>';
+ else if(isExpired(l))body='<div class="notice warn">This link expired on '+esc(fmtDate(l.expires))+'.</div>';
+ else if(!v.ok)body='<div class="notice warn">Destination blocked by safety validation: '+esc(v.errors.join('; '))+'</div>';
+ else if(l.passwordHash&&!UI.unlocked[l.id])body='<form id="pw-form" class="stack-s"><label class="f"><span>Password required</span><input type="password" id="pw-input" autocomplete="current-password"></label><button class="btn primary" type="submit">Unlock link</button><p class="small muted">Demo seed password for /vip is “demo”. This is a local gate, not server security.</p></form>';
+ else body='<p>You are heading to:</p><p><code>'+esc(dest)+'</code></p>'+(v.warnings.length?'<div class="notice warn">'+esc(v.warnings.join(' · '))+'</div>':'')
+  +'<div class="row" style="margin-top:1rem"><a class="btn primary" id="go-dest" href="'+esc(dest)+'" rel="noopener noreferrer">Continue to destination</a><a class="btn" href="#/">Cancel</a></div>'
+  +'<p class="small muted">Clicking Continue records one click (device + referrer, country Unknown offline) in this browser.</p>';
+ return '<div style="padding:2rem .8rem;max-width:620px;margin:0 auto"><div class="card stack-s"><p class="eyebrow muted small" style="text-transform:uppercase;letter-spacing:.12em">ShortPath redirect</p><h1 style="font-size:1.6rem">/'+esc(l.code)+'</h1><p class="muted">'+esc(l.title)+'</p>'+body+'</div></div>'}
+const VIEWS={
+ home(){const an=clickAnalytics(S.links);
+  return hero('ShortPath','Short links, honest numbers','Custom codes, expiry, UTM tags and click analytics — in one offline file.')
+  +'<div class="grid3" style="margin-bottom:1rem">'+stat('Short links',S.links.length)+stat('Live',S.links.filter(l=>l.enabled&&!isExpired(l)).length)+stat('Total clicks',an.total)+stat('Expired',S.links.filter(l=>isExpired(l)).length)+'</div>'
+  +'<div class="grid2"><div class="card"><h2>Top codes</h2>'+bars(an.perLink)+'<div class="row" style="margin-top:.8rem">'+btn('go','Create a link','primary','data-view="create"')+btn('go','All links','','data-view="links"')+'</div></div>'
+  +'<div class="card"><h2>Recent clicks by referrer</h2>'+bars(an.byReferrer)+'</div></div>'},
+ links(){let rows=S.links.slice();
+  if(UI.query){const q=UI.query.toLowerCase();rows=rows.filter(l=>(l.code+' '+l.title+' '+l.url+' '+l.tags.join(' ')).toLowerCase().includes(q))}
+  if(UI.filter!=='all')rows=rows.filter(l=>statusOf(l)[0]===UI.filter);
+  rows.sort((a,b)=>UI.sort==='clicks'?(b.clickLog||[]).length-(a.clickLog||[]).length:UI.sort==='code'?a.code.localeCompare(b.code):b.created.localeCompare(a.created));
+  return hero('ShortPath','Links','Search, filter, enable/disable, copy and test your short links.')
+  +toolbar('Search code, title, URL, tag…','<select data-ui="filter" aria-label="Status filter">'+opts([['all','All statuses'],'Live','Password','Expired','Disabled'],UI.filter)+'</select><select data-ui="sort" aria-label="Sort">'+opts([['recent','Newest'],['clicks','Most clicks'],['code','Code A–Z']],UI.sort)+'</select>'+btn('new-item','+ Short link','primary'))
+  +'<div class="stack-s">'+rows.map(l=>{const[st,cls]=statusOf(l);
+   return '<div class="list-item"><div class="grow"><b>/'+esc(l.code)+'</b> '+chip(st,cls)+' '+l.tags.map(t=>chip('#'+t,'gray')).join(' ')
+   +'<div>'+esc(l.title)+'</div><div class="small muted"><code>'+esc(buildUtmUrl(l.url,l.utm))+'</code></div>'
+   +'<div class="small muted">'+(l.clickLog||[]).length+' clicks · created '+esc(fmtDate(l.created))+(l.expires?' · expires '+esc(fmtDate(l.expires)):'')+'</div></div>'
+   +'<label class="check"><input type="checkbox" data-link-enabled="'+l.id+'" '+(l.enabled?'checked':'')+' aria-label="Enable /'+esc(l.code)+'"> On</label>'
+   +btn('copy','Copy','small','data-copy="'+esc(shortUrl(l))+'"')+btn('test-link','Test','small','data-code="'+esc(l.code)+'"')+btn('edit-link','Edit','small','data-id="'+l.id+'"')+btn('del-link','Delete','small danger','data-id="'+l.id+'"')+'</div>'}).join('')
+  +(rows.length?'':'<div class="empty">No links match.</div>')+'</div>'+linkFormHtml()},
+ create(){return hero('ShortPath','Create / UTM builder','Validate the destination, pick a code, tag the campaign.')
+  +linkFormHtml(true)},
+ analytics(){const an=clickAnalytics(S.links);const last14={};for(let i=13;i>=0;i--){const d=addDays(todayISO(),-i);last14[fmtDate(d)]=an.byDay[d]||0}
+  return hero('ShortPath','Analytics','Day, device, referrer and country — country is Unknown for offline clicks unless imported.')
+  +'<div class="grid3" style="margin-bottom:1rem">'+stat('Total clicks',an.total)+stat('Links',S.links.length)+stat('Top code',Object.entries(an.perLink).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—')+'</div>'
+  +'<div class="grid2"><div class="card"><h2>Clicks — last 14 days</h2>'+bars(last14)+'</div>'
+  +'<div class="card"><h2>By device</h2>'+bars(an.byDevice)+'<h2 style="margin-top:1rem">By referrer</h2>'+bars(an.byReferrer)+'</div></div>'
+  +'<div class="grid2" style="margin-top:1rem"><div class="card"><h2>By country</h2>'+bars(an.byCountry)+'<p class="small muted">Offline clicks cannot detect country (no IP lookup). Imported/seed data may carry countries.</p></div>'
+  +'<div class="card"><h2>Per code</h2>'+bars(an.perLink)+'<div class="row" style="margin-top:.8rem">'+btn('export-csv','Export links CSV','primary')+'</div></div></div>'},
+ bulk(){return hero('ShortPath','Bulk import','Paste CSV: url,code,title — one link per row. Codes are optional.')
+  +'<div class="card stack-s"><label class="f"><span>CSV rows</span><textarea id="bulk-text" rows="8" placeholder="https://example.com/a,alpha,Alpha page&#10;https://example.com/b,,Beta page">https://example.com/spring,spring,Spring campaign\nhttps://example.com/guide,,Guide</textarea></label>'
+  +'<div class="row">'+btn('bulk-import','Import rows','primary')+btn('bulk-sample','Download sample CSV')+'</div>'
+  +(UI.bulkReport?'<div class="notice"><b>Import report:</b> '+UI.bulkReport.created.length+' created'+(UI.bulkReport.created.length?' ('+UI.bulkReport.created.map(c=>'/'+esc(c.code)).join(', ')+')':'')+(UI.bulkReport.errors.length?'<br>'+UI.bulkReport.errors.map(esc).join('<br>'):'')+'</div>':'')
+  +'<p class="small muted">Safety validation runs on every row; invalid rows are reported, never silently created.</p></div>'},
+ share(){return hero('ShortPath','Share','Copy short URLs for print, social bios and messages.')
+  +'<div class="stack-s">'+S.links.map(l=>'<div class="list-item"><div class="grow"><b>/'+esc(l.code)+'</b> — '+esc(l.title)+'<div><code class="small">'+esc(shortUrl(l))+'</code></div></div>'
+   +btn('copy','Copy URL','small primary','data-copy="'+esc(shortUrl(l))+'"')+btn('test-link','Open','small','data-code="'+esc(l.code)+'"')+'</div>').join('')+'</div>'
+  +'<div class="notice warn" style="margin-top:1rem"><b>About QR codes:</b> generating a real QR needs an encoder library/service, which would break the single-file offline rule. Paste a copied URL into any free QR generator for print — no fake QR is shown.</div>'}
+};
+function linkFormHtml(isCreate){
+ const l=isCreate?null:S.links.find(x=>x.id===UI.sel);
+ if(!isCreate&&!l)return '';
+ const v=l||{code:'',url:'',title:'',tags:[],expires:'',passwordHash:'',utm:{source:'',medium:'',campaign:''}};
+ return '<form id="link-form" class="card stack-s" '+(isCreate?'':'style="margin-top:1rem"')+'><h2>'+(l?'Edit /'+esc(l.code):'New short link')+'</h2><div class="form-grid">'
+ +field('Destination URL *','<input type="url" id="lf-url" value="'+esc(v.url)+'" placeholder="https://example.com/page" required>')
+ +field('Custom code (blank = auto)','<input type="text" id="lf-code" value="'+esc(v.code)+'" placeholder="spring-sale">')
+ +field('Title','<input type="text" id="lf-title" value="'+esc(v.title)+'">')
+ +field('Tags (comma separated)','<input type="text" id="lf-tags" value="'+esc((v.tags||[]).join(', '))+'">')
+ +field('Expiry date (optional)','<input type="date" id="lf-expires" value="'+esc(v.expires||'')+'">')
+ +field(l&&l.passwordHash?'New password (blank = keep, “-” = remove)':'Password (optional)','<input type="password" id="lf-password" autocomplete="new-password">')
+ +field('UTM source','<input type="text" id="lf-us" value="'+esc(v.utm.source||'')+'" placeholder="newsletter">')
+ +field('UTM medium','<input type="text" id="lf-um" value="'+esc(v.utm.medium||'')+'" placeholder="email">')
+ +field('UTM campaign','<input type="text" id="lf-uc" value="'+esc(v.utm.campaign||'')+'" placeholder="spring">')
+ +'</div><div id="lf-check" class="small"></div>'
+ +'<div class="row"><button class="btn primary" type="submit">'+(l?'Save changes':'Create short link')+'</button>'+(l?btn('close-link','Cancel'):'')+'</div></form>'}
+const ACTIONS={
+ 'new-item':()=>go('create'),
+ 'edit-link':d=>{UI.sel=d.id;render();const f=$('#link-form');if(f)f.scrollIntoView({behavior:'smooth'})},
+ 'close-link':()=>{UI.sel=null;render()},
+ 'del-link':d=>{const l=S.links.find(x=>x.id===d.id);if(l&&confirmDo('Delete /'+l.code+'? Its click history goes too.')){S.links=S.links.filter(x=>x.id!==d.id);persist2();render();toast('Link deleted')}},
+ 'test-link':d=>{location.hash='#/r/'+d.code},
+ 'bulk-sample':()=>download('shortpath-sample.csv','url,code,title\nhttps://example.com/a,alpha,Alpha page\nhttps://example.com/b,,Beta page\n','text/csv'),
+ 'bulk-import':()=>{const report=parseBulkCsv($('#bulk-text').value,S.links);
+  report.created.forEach(c=>S.links.push({id:uid('sl'),code:c.code,url:c.url,title:c.title,tags:['bulk'],enabled:true,expires:'',passwordHash:'',utm:{source:'',medium:'',campaign:''},created:new Date().toISOString(),clickLog:[]}));
+  UI.bulkReport=report;persist2();render();toast(report.created.length+' links imported'+(report.errors.length?', '+report.errors.length+' errors':''))},
+};
+function exportCSV(){const rows=[['code','short_url','destination','title','status','clicks','expires','tags']].concat(S.links.map(l=>[l.code,shortUrl(l),buildUtmUrl(l.url,l.utm),l.title,statusOf(l)[0],(l.clickLog||[]).length,l.expires,l.tags.join(';')]));download('shortpath-links.csv',toCSV(rows),'text/csv');toast('CSV downloaded')}
+function onChange(el){
+ if(el.dataset.ui){UI[el.dataset.ui]=el.value;render();return}
+ if(el.dataset.linkEnabled){const l=S.links.find(x=>x.id===el.dataset.linkEnabled);if(l){l.enabled=el.checked;persist2();render()}return}
+}
+function onRender(){
+ const form=$('#link-form');
+ if(form){const check=()=>{const url=$('#lf-url').value;const box=$('#lf-check');if(!clean(url)){box.innerHTML='';return}
+   const v=validateUrl(url);const final=buildUtmUrl(url,{source:$('#lf-us').value,medium:$('#lf-um').value,campaign:$('#lf-uc').value});
+   box.innerHTML=(v.ok?'<span class="chip green">URL OK</span> ':'<span class="chip red">'+esc(v.errors.join('; '))+'</span> ')
+    +v.warnings.map(w=>'<span class="chip amber">'+esc(w)+'</span>').join(' ')
+    +'<div style="margin-top:.4rem">Final destination: <code>'+esc(final)+'</code></div>'};
+  ['lf-url','lf-us','lf-um','lf-uc'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',check)});check();
+  form.addEventListener('submit',e=>{e.preventDefault();
+   const url=clean($('#lf-url').value);const v=validateUrl(url);
+   if(!v.ok){toast(v.errors[0]);return}
+   const editing=S.links.find(x=>x.id===UI.sel);
+   let code=clean($('#lf-code').value)||shortCode(url+Date.now());
+   const others=S.links.filter(x=>!editing||x.id!==editing.id);
+   const codeErr=validateCode(code,others);if(codeErr){toast(codeErr);return}
+   const pw=$('#lf-password').value;
+   const data={code,url,title:clean($('#lf-title').value)||url,tags:$('#lf-tags').value.split(',').map(s=>s.trim()).filter(Boolean),expires:$('#lf-expires').value,
+    utm:{source:clean($('#lf-us').value),medium:clean($('#lf-um').value),campaign:clean($('#lf-uc').value)}};
+   if(editing){Object.assign(editing,data);if(pw==='-')editing.passwordHash='';else if(pw)editing.passwordHash=hashPw(pw);toast('Saved /'+code)}
+   else{S.links.push(Object.assign({id:uid('sl'),enabled:true,passwordHash:pw?hashPw(pw):'',created:new Date().toISOString(),clickLog:[]},data));toast('Created /'+code)}
+   UI.sel=null;persist2();go('links')})}
+ const pwf=$('#pw-form');
+ if(pwf)pwf.addEventListener('submit',e=>{e.preventDefault();const m=location.hash.match(/^#\/r\/([\w-]+)/);const l=S.links.find(x=>x.code.toLowerCase()===m[1].toLowerCase());
+  if(l&&hashPw($('#pw-input').value)===l.passwordHash){UI.unlocked[l.id]=true;render()}else toast('Wrong password')});
+ const goDest=$('#go-dest');
+ if(goDest)goDest.addEventListener('click',()=>{const m=location.hash.match(/^#\/r\/([\w-]+)/);const l=S.links.find(x=>x.code.toLowerCase()===m[1].toLowerCase());
+  if(l){l.clickLog=l.clickLog||[];l.clickLog.push({at:new Date().toISOString(),device:deviceOf(),referrer:referrerOf(),country:'Unknown'});persist2()}});
+}
+
+let S=null;
+const STORE_KEY='appforge-v2-'+CONFIG.slug;
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const raw=localStorage.getItem(STORE_KEY);if(raw){const p=JSON.parse(raw);if(p&&p.__app===CONFIG.slug&&p.data)return p.data}}catch(e){}return null}
+function persist(){S={__app:CONFIG.slug,version:2,savedAt:new Date().toISOString(),data:S};save();S=S.data}
+function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)}
+function go(view){UI.view=view;render();window.scrollTo({top:0})}
+function confirmDo(msg){return !S.settings||S.settings.confirmDelete===false?true:window.confirm(msg)}
+function genericSettings(){
+ const st=S.settings||{};
+ return '<div class="stack"><div class="card"><h2>Settings</h2><div class="form-grid">'
+ +field('Workspace name','<input type="text" data-bind="settings.workspace" value="'+esc(st.workspace||'')+'" aria-label="Workspace name">')
+ +field('Owner display name','<input type="text" data-bind="settings.owner" value="'+esc(st.owner||'')+'" aria-label="Owner display name">')
+ +'<label class="check"><input type="checkbox" data-bind="settings.confirmDelete" '+(st.confirmDelete!==false?'checked':'')+'> Ask before deleting</label>'
+ +'<label class="check"><input type="checkbox" data-bind="settings.compact" '+(st.compact?'checked':'')+'> Compact lists</label>'
+ +'</div><p class="small muted">Settings and all data are stored only in this browser (localStorage key <code>'+esc(STORE_KEY)+'</code>). Nothing is sent anywhere.</p></div>'
+ +'<div class="card"><h2>Import / export</h2><p class="muted">Export a full JSON backup, restore one, or reset to the demo seed data. Importing replaces current data.</p><div class="row">'
+ +btn('export-json','Export JSON backup','primary')+(CONFIG.csv?btn('export-csv','Export CSV'):'')
+ +'<label class="btn" for="import-file">Import JSON…</label><input id="import-file" type="file" accept="application/json,.json" hidden>'
+ +btn('reset-seed','Reset to demo data','danger')+btn('wipe','Erase all data','danger')+'</div>'
+ +'<p class="small muted" style="margin-top:.6rem">Last saved: '+esc(fmtDT(S.savedAt))+' · Storage used: ~'+Math.round(JSON.stringify(S).length/102.4)/10+' KB</p></div></div>';
+}
+function genericHelp(){
+ return '<div class="stack"><div class="card"><h2>What '+esc(CONFIG.name)+' does</h2><div class="grid2">'
+ +CONFIG.features.map(f=>'<div class="row"><span class="chip">✓</span><span>'+esc(f)+'</span></div>').join('')
+ +'</div></div><div class="grid2"><div class="card"><h2>Keyboard shortcuts</h2><table>'
+ +[['/','Focus search'],['n','New item (when not typing)'],['?','Open this help'],['Alt + 1…9','Switch view'],['Esc','Close / back']].concat(CONFIG.shortcuts||[]).map(r=>'<tr><td><kbd>'+esc(r[0])+'</kbd></td><td>'+esc(r[1])+'</td></tr>').join('')
+ +'</table></div><div class="card"><h2>Honest limits &amp; backend</h2><p class="muted">This is a single self-contained file (MIT, original code, no account, no tracking). It runs fully offline in your browser.</p><ul>'
+ +CONFIG.limits.map(l=>'<li>'+esc(l)+'</li>').join('')
+ +'</ul><p class="small muted">To go multi-device / multi-user you would add a backend (auth + database + API) and sync the same JSON model exported from Settings. The data shapes here are designed to map 1:1 to tables.</p></div></div></div>';
+}
+function hero(eyebrow,title,text){return '<section class="hero"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(title)+'</h1><p>'+esc(text)+'</p></section>'}
+function toolbar(ph,extra=''){return '<div class="toolbar"><input class="search" type="search" id="global-search" placeholder="'+esc(ph)+'" value="'+esc(UI.query)+'" aria-label="Search" data-search>'+extra+'</div>'}
+function render(){
+ const pub=typeof publicRoute==='function'?publicRoute():null;
+ const main=$('#view'),side=$('#sidebar');
+ if(pub!==null&&pub!==undefined){document.body.classList.add('public');side.style.display='none';$('.layout').style.gridTemplateColumns='1fr';main.innerHTML=pub;afterRender();return}
+ document.body.classList.remove('public');side.style.display='';$('.layout').style.gridTemplateColumns='';
+ const counts=typeof navCounts==='function'?navCounts():{};
+ side.innerHTML='<nav aria-label="Views"><h2>'+esc(CONFIG.name)+'</h2>'+CONFIG.views.map((v,i)=>'<button type="button" class="nav-item'+(UI.view===v[0]?' active':'')+'" data-act="go" data-view="'+v[0]+'"><span class="dot"></span>'+esc(v[1])+(counts[v[0]]!==undefined?'<span class="count">'+esc(counts[v[0]])+'</span>':'')+'</button>').join('')
+ +'<h2>Workspace</h2><button type="button" class="nav-item'+(UI.view==='settings'?' active':'')+'" data-act="go" data-view="settings"><span class="dot"></span>Settings &amp; data</button>'
+ +'<button type="button" class="nav-item'+(UI.view==='help'?' active':'')+'" data-act="go" data-view="help"><span class="dot"></span>Help &amp; limits</button></nav>';
+ let html='';
+ if(UI.view==='settings')html=hero(CONFIG.name,'Settings & data','Your data lives in this browser only. Back it up as JSON any time.')+genericSettings();
+ else if(UI.view==='help')html=hero(CONFIG.name,'Help, parity & honest limits','Everything this file can do — and the few things that genuinely need a server.')+genericHelp();
+ else html=VIEWS[UI.view]?VIEWS[UI.view]():VIEWS.home();
+ main.innerHTML=html;afterRender();
+}
+function afterRender(){if(typeof onRender==='function')onRender()}
+const COMMON_ACTIONS={
+ 'go':d=>go(d.view),
+ 'export-json':()=>{download(CONFIG.slug+'-backup.json',JSON.stringify({__app:CONFIG.slug,version:2,exportedAt:new Date().toISOString(),data:S},null,2),'application/json');toast('JSON backup downloaded')},
+ 'export-csv':()=>{if(typeof exportCSV==='function')exportCSV()},
+ 'reset-seed':()=>{if(confirmDo('Replace all data with the demo seed?')){S=seedData();persist();UI={view:'home',query:'',sort:'recent',filter:'all'};render();toast('Demo data restored')}},
+ 'wipe':()=>{if(window.confirm('Erase ALL data for '+CONFIG.name+' in this browser?')){try{localStorage.removeItem(STORE_KEY)}catch(e){}S=seedData();persist();go('home');toast('Data erased — fresh demo loaded')}},
+ 'copy':(d,el)=>{const t=d.copy||'';if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied to clipboard'));else toast(t)},
+};
+function setPath(obj,path,val){const parts=path.split('.');let o=obj;for(let i=0;i<parts.length-1;i++){if(o[parts[i]]===undefined)o[parts[i]]={};o=o[parts[i]]}o[parts[parts.length-1]]=val}
+function getPath(obj,path){return path.split('.').reduce((o,k)=>o==null?o:o[k],obj)}
+function initApp(){
+ const loaded=load();S=loaded||seedData(); if(!S.settings)S.settings={}; if(!loaded)persist(); S.savedAt=S.savedAt||new Date().toISOString();
+ document.title=CONFIG.name+' — '+CONFIG.tagline;
+ const b=$('#brand');if(b)b.innerHTML='<div class="mark" aria-hidden="true">'+esc(CONFIG.mark)+'</div><div><strong>'+esc(CONFIG.name)+'</strong><span>'+esc(CONFIG.tagline)+'</span></div>';
+ const ta=$('#top-actions');if(ta)ta.innerHTML=(CONFIG.topAction?btn('new-item',CONFIG.topAction,'primary'):'')+btn('go','Help','small','data-view="help"');
+ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const fn=(typeof ACTIONS!=='undefined'&&ACTIONS[el.dataset.act])||COMMON_ACTIONS[el.dataset.act];if(fn){fn(el.dataset,el,e)}});
+ document.addEventListener('change',e=>{
+   const el=e.target;
+   if(el.id==='import-file'&&el.files&&el.files[0]){const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);const data=p.data||p;if(!data||typeof data!=='object')throw new Error('bad');S=data;if(!S.settings)S.settings={};persist();go('home');toast('Import complete')}catch(err){toast('Import failed: not a valid '+CONFIG.name+' JSON backup')}};r.readAsText(el.files[0]);return}
+   if(el.dataset&&el.dataset.bind){let v=el.type==='checkbox'?el.checked:el.value;if(el.dataset.type==='number')v=Number(v);setPath(S,el.dataset.bind,v);S.savedAt=new Date().toISOString();persist();if(el.dataset.norender===undefined)render();return}
+   if(typeof onChange==='function')onChange(el,e);
+ });
+ document.addEventListener('input',e=>{const el=e.target;
+   if(el.dataset&&el.dataset.search!==undefined){UI.query=el.value;const pos=el.selectionStart;render();const n=$('#global-search');if(n){n.focus();n.setSelectionRange(pos,pos)}return}
+   if(typeof onInput==='function')onInput(el,e);
+ });
+ document.addEventListener('keydown',e=>{
+   const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||'');
+   if(e.key==='Escape'&&typeof onEscape==='function'){onEscape();return}
+   if(typing)return;
+   if(e.key==='/'){e.preventDefault();const s=$('#global-search');if(s)s.focus()}
+   else if(e.key==='?'){go('help')}
+   else if(e.key==='n'&&typeof ACTIONS!=='undefined'&&ACTIONS['new-item']){ACTIONS['new-item']({})}
+   else if(e.altKey&&/^[1-9]$/.test(e.key)){const v=CONFIG.views[Number(e.key)-1];if(v)go(v[0])}
+ });
+ window.addEventListener('hashchange',()=>render());
+ render();
+}
+
+globalThis.__APP_TEST__={slug:CONFIG.slug,features:CONFIG.features,core:CORE,seedData:seedData};
+if(typeof document!=="undefined"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initApp);else initApp();}
+</script>
+
+<script id="appforge-v3-script">
+(()=>{const APP="05-shortpath-shortener",PARITY=["Create short link", "Custom code", "Expiry password", "UTM builder", "Click analytics", "Bulk CSV"],K='appforge-v3:'+APP+':';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},set(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+let panel;
+function close(){panel?.remove();panel=null}
+function show(title,html){close();panel=document.createElement('section');panel.className='v3panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title);panel.innerHTML=`<button class="v3close" aria-label="Close">×</button><h2>${title}</h2>${html}`;document.body.append(panel);panel.querySelector('.v3close').onclick=close;panel.querySelector('input,button:not(.v3close)')?.focus()}
+function log(action){const a=store.get('activity',[]);a.unshift({at:new Date().toISOString(),action});store.set('activity',a.slice(0,100))}
+function snapshot(label){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(K+'snap'))data[k]=localStorage.getItem(k)}const snaps=store.get('snapshots',[]);snaps.unshift({label,at:new Date().toISOString(),data});store.set('snapshots',snaps.slice(0,10));log('Snapshot '+label);alert('Snapshot saved. Restore from Parity → Snapshots.')}
+function restore(i){const s=store.get('snapshots',[])[i];if(!s||!confirm('Restore snapshot from '+s.at+'? Current local data will be replaced.'))return;const keep=localStorage.getItem(K+'snapshots');Object.keys(localStorage).forEach(k=>{if(!k.startsWith(K))localStorage.removeItem(k)});Object.entries(s.data).forEach(([k,v])=>localStorage.setItem(k,v));if(keep)localStorage.setItem(K+'snapshots',keep);location.reload()}
+function commands(){const q=prompt('Command palette — type part of a button or heading');if(q===null)return;const items=$$('button,a,h1,h2,h3').filter(e=>e.offsetParent&&e.textContent.trim().toLowerCase().includes(q.toLowerCase())).slice(0,30);show('Command palette',items.length?'<div class="v3list">'+items.map((e,i)=>`<button data-i="${i}">${e.textContent.trim().slice(0,100)}</button>`).join('')+'</div>':'<p>No matching visible command.</p>');panel?.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();const e=items[+b.dataset.i];e.scrollIntoView({behavior:'smooth',block:'center'});if(e.matches('button,a'))e.click()})}
+function tour(){const secs=$$('main section,main article,main .card,section').filter(e=>e.offsetParent).slice(0,8);if(!secs.length)return alert('No sections found.');let i=0;const step=()=>{secs.forEach(e=>e.classList.remove('v3tour'));if(i>=secs.length)return close();const e=secs[i];e.classList.add('v3tour');e.scrollIntoView({behavior:'smooth',block:'center'});show('Guided tour '+(i+1)+'/'+secs.length,`<p>${(e.querySelector('h1,h2,h3')?.textContent||'Workspace section').trim()}</p><button id="v3next">${i===secs.length-1?'Finish':'Next'}</button>`);$('#v3next').onclick=()=>{i++;step()}};step()}
+function parity(){const done=store.get('parity',{}),snaps=store.get('snapshots',[]),acts=store.get('activity',[]);
+show('Exact workflow parity',`<p class="v3muted">Original implementation. Check each screen/flow after testing it. Hosted-only layers remain documented in the suite parity guide.</p>`+PARITY.map((x,i)=>`<label class="v3check"><input type="checkbox" data-p="${i}" ${done[i]?'checked':''}> ${x}</label>`).join('')+`<h3>Snapshots</h3><div class="v3list">${snaps.map((s,i)=>`<button data-r="${i}">Restore ${new Date(s.at).toLocaleString()} — ${s.label}</button>`).join('')||'<span class="v3muted">None yet</span>'}</div><h3>Recent activity</h3><ul>${acts.slice(0,8).map(a=>`<li>${new Date(a.at).toLocaleTimeString()} — ${a.action}</li>`).join('')||'<li>No activity yet</li>'}</ul>`);
+panel.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{done[c.dataset.p]=c.checked;store.set('parity',done);log('Parity '+(c.checked?'checked ':'unchecked ')+PARITY[c.dataset.p])});
+panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restore(+b.dataset.r))}
+function access(){show('Accessibility & display',`<div class="v3list"><button data-a="large">Toggle larger text</button><button data-a="contrast">Toggle higher contrast</button><button data-a="motion">Toggle reduced motion</button><button data-a="print">Print / save PDF</button></div><p class="v3muted">Shortcuts: Ctrl/Cmd+K command palette · Ctrl/Cmd+Shift+S snapshot · ? this help</p>`);
+panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='print')return print();document.documentElement.classList.toggle('v3-'+b.dataset.a);store.set('display',document.documentElement.className);log('Display '+b.dataset.a)})}
+function backup(){const blob=new Blob([JSON.stringify({app:APP,exportedAt:new Date().toISOString(),localStorage:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP+'-backup.json';a.click();URL.revokeObjectURL(a.href);log('Backup exported')}
+const bar=document.createElement('nav');bar.className='v3bar';bar.setAttribute('aria-label','AppForge v3 tools');
+[['Tour',tour],['⌘K Commands',commands],['Parity',parity],['Snapshot',()=>snapshot('manual')],['Backup',backup],['Access',access]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b)});
+document.body.append(bar);
+const saved=store.get('display','');['v3-large','v3-contrast','v3-motion'].forEach(c=>{if(saved.includes(c))document.documentElement.classList.add(c)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commands()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshot('shortcut')}if(e.key==='?'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))access();if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.v3bar,.v3panel'))log(b.textContent.trim().slice(0,80)||'Button')},true);
+window.AppForgeV3={app:APP,parity:PARITY,snapshot,commands,tour,backup};
+})();
+</script>
+<style id="appforge-v4-style">
+/* ===== AppForge v4 Pro module (local-first, no external assets) ===== */
+.v4fab{position:fixed;left:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border:2px solid var(--ink,#1a1d24);border-radius:999px;background:var(--accent,#0f766e);color:#fff;font:700 15px system-ui,sans-serif;box-shadow:0 10px 28px #0003;cursor:pointer}
+.v4fab:hover{filter:brightness(1.08)}
+.v4fab .v4dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4ade80;margin-right:7px;vertical-align:1px}
+.v4fab.offline .v4dot{background:#f59e0b}
+.v4wrap{position:fixed;inset:0;z-index:10000;background:rgba(26,29,36,.55);display:flex;align-items:flex-start;justify-content:center;padding:18px 12px;overflow:auto}
+.v4panel{background:var(--paper,#f6f1e7);color:var(--ink,#1a1d24);width:min(1020px,100%);border:2px solid var(--ink,#1a1d24);border-radius:20px;box-shadow:0 30px 80px #0006;font:15px/1.5 system-ui,sans-serif;margin:auto 0}
+.v4head{display:flex;align-items:center;gap:12px;padding:16px 18px 10px;flex-wrap:wrap}
+.v4head h2{margin:0;font-size:23px;letter-spacing:-.02em}
+.v4head .v4sub{color:var(--muted,#6b7280);font-size:13px;width:100%}
+.v4close{margin-left:auto;min-width:48px;min-height:48px;border-radius:50%;border:2px solid var(--ink,#1a1d24);background:var(--card,#fffdf8);font-size:20px;cursor:pointer;color:inherit}
+.v4tabs{display:flex;gap:6px;flex-wrap:wrap;padding:4px 18px 12px;border-bottom:1px solid var(--line,#ddd3bf)}
+.v4tabs button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}
+.v4tabs button[aria-selected="true"]{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v4body{padding:16px 18px 22px}
+.v4body h3{margin:18px 0 8px;font-size:17px}
+.v4body h3:first-child{margin-top:0}
+.v4body p{margin:6px 0}
+.v4muted{color:var(--muted,#6b7280);font-size:13.5px}
+.v4grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.v4grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.v4card{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:14px}
+.v4card h4{margin:0 0 8px;font-size:15px}
+.v4row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v4row.between{justify-content:space-between}
+.v4stack{display:grid;gap:10px}
+.v4btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--ink,#1a1d24);background:var(--card,#fffdf8);color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}
+.v4btn.primary{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v4btn.danger{border-color:var(--danger,#b42318);color:var(--danger,#b42318)}
+.v4btn.small{min-height:44px;padding:6px 11px;font-size:13px}
+.v4btn:disabled{opacity:.45;cursor:not-allowed}
+.v4chip{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);font-size:13px;cursor:pointer;color:inherit}
+button.v4chip{min-height:44px}
+.v4badge{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--accent,#0f766e);color:#fff;font-size:12px;font-weight:700}
+.v4badge.warn{background:var(--warn,#b45309)}
+.v4badge.bad{background:var(--danger,#b42318)}
+.v4badge.ok{background:var(--ok,#12734a)}
+.v4badge.grey{background:var(--muted,#6b7280)}
+.v4body input[type="text"],.v4body input[type="url"],.v4body input[type="email"],.v4body input[type="number"],.v4body input[type="date"],.v4body input[type="time"],.v4body input[type="password"],.v4body select,.v4body textarea{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line,#ddd3bf);border-radius:12px;background:var(--card,#fffdf8);color:inherit;font:inherit;box-sizing:border-box}
+.v4body textarea{min-height:84px;resize:vertical}
+.v4body label.v4lab{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}
+.v4body input[type="checkbox"],.v4body input[type="radio"]{width:22px;height:22px;accent-color:var(--accent,#0f766e);vertical-align:-5px}
+.v4body input[type="file"]{min-height:44px;padding:8px 0}
+.v4table{width:100%;border-collapse:collapse;font-size:14px}
+.v4table th,.v4table td{border-bottom:1px solid var(--line,#ddd3bf);padding:8px 6px;text-align:left;vertical-align:top}
+.v4table th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#6b7280)}
+.v4scroll{overflow:auto;max-height:420px}
+.v4board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+.v4col{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:10px;min-height:140px}
+.v4col.dragover{outline:3px dashed var(--accent,#0f766e);outline-offset:-6px}
+.v4col h4{margin:2px 0 10px;display:flex;justify-content:space-between}
+.v4pcard{background:var(--paper,#f6f1e7);border:1px solid var(--line,#ddd3bf);border-radius:12px;padding:10px;margin-bottom:8px;cursor:grab}
+.v4pcard b{display:block}
+.v4cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.v4cal .v4dow{font-size:12px;font-weight:700;text-align:center;color:var(--muted,#6b7280);padding:4px 0}
+.v4day{min-height:74px;border:1px solid var(--line,#ddd3bf);border-radius:10px;padding:5px;background:var(--card,#fffdf8);font-size:12.5px;overflow:hidden}
+.v4day.today{outline:2.5px solid var(--accent,#0f766e)}
+.v4day.dim{opacity:.4}
+.v4day .v4ev{display:block;background:var(--accent,#0f766e);color:#fff;border-radius:6px;padding:1px 6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v4gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.v4gcard{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);overflow:hidden}
+.v4cover{height:96px;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;font-weight:800}
+.v4gcard .v4gbody{padding:10px 12px}
+.v4bar-row{display:grid;grid-template-columns:minmax(90px,160px) 1fr 44px;gap:8px;align-items:center;margin:5px 0;font-size:13.5px}
+.v4bar-track{height:16px;background:var(--line,#ddd3bf);border-radius:8px;overflow:hidden}
+.v4bar-fill{height:100%;background:var(--accent,#0f766e);border-radius:8px}
+.v4canvas{width:100%;max-width:640px;height:auto;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px)}
+.v4qr{background:#fff;border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:12px;display:inline-block}
+.v4code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:12px;padding:10px;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto}
+.v4kbd{display:inline-block;border:1.5px solid var(--muted,#6b7280);border-bottom-width:3px;border-radius:6px;padding:0 7px;font-family:ui-monospace,monospace;font-size:12.5px;background:var(--card,#fffdf8)}
+.v4alert{border:1.5px solid var(--warn,#b45309);background:#fff7e8;color:#5b3a08;border-radius:12px;padding:12px 14px}
+.v4alert.bad{border-color:var(--danger,#b42318);background:#fdf0ef;color:#5f130d}
+.v4alert.good{border-color:var(--ok,#12734a);background:#ecf7f0;color:#0b3d26}
+.v4stat{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.v4sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v4panel :focus-visible,.v4fab:focus-visible{outline:3px solid var(--accent,#0f766e);outline-offset:2px}
+html.v4-large{font-size:18px}
+html.v4-contrast{--paper:#ffffff;--card:#ffffff;--ink:#000000;--muted:#333333;--line:#555555}
+html.v4-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media(max-width:640px){.v4wrap{padding:8px 4px}.v4body{padding:12px}.v4head{padding:12px 12px 6px}.v4tabs{padding:4px 12px 10px}.v4fab{left:8px;bottom:8px}.v4day{min-height:56px}}
+@media print{.v4fab,.v4wrap{display:none!important}}
+</style>
+<script id="appforge-v4-script">
+/* ===== AppForge v4 core: Pro panel, QR encoder, charts, assistant, automations, a11y, offline ===== */
+const V4=(()=>{"use strict";
+const SLUG=(typeof CONFIG!=="undefined"&&CONFIG.slug)||"app";
+const APPNAME=(typeof CONFIG!=="undefined"&&CONFIG.name)||"App";
+const K="appforge-v4:"+SLUG+":";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=(p="id")=>p+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const todayISO=(d=new Date())=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtD=iso=>{if(!iso)return"—";const d=new Date(String(iso).length<=10?iso+"T12:00:00":iso);return isNaN(d)?String(iso):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+const fmtDT=iso=>{if(!iso)return"—";const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})};
+function download(name,text,type="text/plain"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function storeGet(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
+function storeSet(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
+let ST=storeGet("state",null);
+if(!ST||typeof ST!=="object")ST={rules:[],log:[],prefs:{},data:{}};
+ST.rules=ST.rules||[];ST.log=ST.log||[];ST.prefs=ST.prefs||{};ST.data=ST.data||{};
+function saveST(){storeSet("state",ST)}
+function def(key,dflt){if(ST.data[key]===undefined){ST.data[key]=clone(dflt);saveST()}return ST.data[key]}
+function logEvent(text){ST.log.unshift({at:new Date().toISOString(),text});ST.log=ST.log.slice(0,120);saveST()}
+let liveRegion=null;
+function announce(msg){if(liveRegion)liveRegion.textContent=msg}
+function toast4(msg){announce(msg);try{if(typeof toast==="function")toast(msg)}catch(e){}}
+function persistApp(){try{if(typeof persist==="function")persist()}catch(e){}}
+function renderApp(){try{if(typeof render==="function")render()}catch(e){}}
+function syncApp(msg){persistApp();renderApp();if(msg)toast4(msg)}
+/* ---------- CSV ---------- */
+function toCSV(rows){return rows.map(r=>r.map(c=>{const s=String(c??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")).join("\n")}
+function parseCSV(text){const rows=[];let row=[],cur="",q=false;const s=String(text||"");for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===","){row.push(cur);cur=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&s[i+1]==="\n")i++;row.push(cur);cur="";if(row.some(x=>x!==""))rows.push(row);row=[]}else cur+=c}row.push(cur);if(row.some(x=>x!==""))rows.push(row);return rows}
+/* ---------- ICS parsing ---------- */
+function parseICS(text){const lines=String(text||"").replace(/\r\n[ \t]/g,"").replace(/\n[ \t]/g,"").split(/\r?\n/);const events=[];let cur=null;
+ const parseDT=v=>{v=String(v||"").trim();let m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);if(!m)return null;if(!m[4])return{date:m[1]+"-"+m[2]+"-"+m[3],time:"",allDay:true};const d=m[7]?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))):new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));return{date:todayISO(d),time:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),allDay:false,iso:d.toISOString()}};
+ for(const line of lines){if(line==="BEGIN:VEVENT")cur={};else if(line==="END:VEVENT"){if(cur&&cur.start)events.push(cur);cur=null}else if(cur){const i=line.indexOf(":");if(i<0)continue;const key=line.slice(0,i).split(";")[0].toUpperCase(),val=line.slice(i+1).replace(/\\n/g," ").replace(/\\,/g,",");
+  if(key==="SUMMARY")cur.summary=val;else if(key==="DTSTART")cur.start=parseDT(val);else if(key==="DTEND")cur.end=parseDT(val);else if(key==="LOCATION")cur.location=val;else if(key==="UID")cur.uid=val}}
+ return events}
+/* ---------- CSS sanitiser (for user custom CSS) ---------- */
+function sanitizeCSS(css){const removed=[];let out=String(css||"");
+ const kill=(re,label)=>{if(re.test(out)){removed.push(label);out=out.replace(re,"")}};
+ kill(/@import[^;]+;/gi,"@import");kill(/@font-face\s*\{[^}]*\}/gi,"@font-face");
+ kill(/url\s*\([^)]*\)/gi,"url()");kill(/expression\s*\([^)]*\)/gi,"expression()");
+ kill(/javascript\s*:/gi,"javascript:");kill(/behavior\s*:[^;]+;?/gi,"behavior");
+ kill(/-moz-binding\s*:[^;]+;?/gi,"-moz-binding");kill(/<\/?\s*style[^>]*>/gi,"style tags");
+ kill(/position\s*:\s*fixed/gi,"position:fixed");
+ return{css:out.trim(),removed}}
+function scopeCSS(css,scope){return css.replace(/(^|\})\s*([^{}@]+)\{/g,(m,p1,sel)=>{const scoped=sel.split(",").map(s=>scope+" "+s.trim()).join(", ");return p1+"\n"+scoped+" {"})}
+/* ---------- QR Code encoder (byte mode, EC level L, versions 1-10, original implementation) ---------- */
+const GF_EXP=new Array(512),GF_LOG=new Array(256);
+(()=>{let x=1;for(let i=0;i<255;i++){GF_EXP[i]=x;GF_LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d}for(let i=255;i<512;i++)GF_EXP[i]=GF_EXP[i-255]})();
+const gfMul=(a,b)=>(a&&b)?GF_EXP[GF_LOG[a]+GF_LOG[b]]:0;
+function rsDivisor(deg){const res=new Array(deg).fill(0);res[deg-1]=1;let root=1;
+ for(let i=0;i<deg;i++){for(let j=0;j<res.length;j++){res[j]=gfMul(res[j],root);if(j+1<res.length)res[j]^=res[j+1]}root=gfMul(root,2)}return res}
+function rsRemainder(data,div){const res=new Array(div.length).fill(0);
+ for(const b of data){const factor=b^res.shift();res.push(0);for(let i=0;i<res.length;i++)res[i]^=gfMul(div[i],factor)}return res}
+function qrMatrix(text){
+ const bytes=typeof TextEncoder!=="undefined"?[...new TextEncoder().encode(String(text))]:[...unescape(encodeURIComponent(String(text)))].map(c=>c.charCodeAt(0));
+ const ECC=[0,7,10,15,20,26,18,20,24,30,18],BLK=[0,1,1,1,1,1,2,2,2,2,4],TOT=[0,26,44,70,100,134,172,196,242,292,346],REM=[0,0,7,7,7,7,7,0,0,0,0];
+ let ver=0;for(let v=1;v<=10;v++){const dcw=TOT[v]-ECC[v]*BLK[v];const cap=Math.floor((dcw*8-(v<10?12:20))/8);if(bytes.length<=cap){ver=v;break}}
+ if(!ver)throw new Error("Text too long for a QR code (max 271 bytes). Shorten the URL.");
+ const dataCw=TOT[ver]-ECC[ver]*BLK[ver];
+ const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+ push(0x4,4);push(bytes.length,ver<10?8:16);bytes.forEach(b=>push(b,8));
+ const capBits=dataCw*8;push(0,Math.min(4,capBits-bits.length));
+ while(bits.length%8)bits.push(0);
+ const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+ for(let pad=0xec;data.length<dataCw;pad^=0xec^0x11)data.push(pad);
+ const numBlocks=BLK[ver],eccLen=ECC[ver],div=rsDivisor(eccLen);
+ const shortLen=Math.floor(TOT[ver]/numBlocks)-eccLen,numShort=numBlocks-(TOT[ver]%numBlocks);
+ const blocks=[];let k=0;
+ for(let i=0;i<numBlocks;i++){const len=shortLen+(i<numShort?0:1);const block=data.slice(k,k+len);k+=len;blocks.push({data:block,ecc:rsRemainder(block,div)})}
+ const result=[];const maxData=Math.max(...blocks.map(b=>b.data.length));
+ for(let i=0;i<maxData;i++)for(const b of blocks)if(i<b.data.length)result.push(b.data[i]);
+ for(let i=0;i<eccLen;i++)for(const b of blocks)result.push(b.ecc[i]);
+ const finalBits=[];result.forEach(b=>{for(let i=7;i>=0;i--)finalBits.push((b>>>i)&1)});
+ for(let i=0;i<REM[ver];i++)finalBits.push(0);
+ const size=ver*4+17;
+ const base=Array.from({length:size},()=>new Array(size).fill(0));
+ const isFunc=Array.from({length:size},()=>new Array(size).fill(false));
+ const setF=(x,y,v)=>{if(x>=0&&x<size&&y>=0&&y<size){base[y][x]=v;isFunc[y][x]=true}};
+ for(let i=0;i<size;i++){setF(6,i,i%2===0?1:0);setF(i,6,i%2===0?1:0)}
+ const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const dist=Math.max(Math.abs(dx),Math.abs(dy));setF(cx+dx,cy+dy,(dist!==2&&dist!==4)?1:0)}};
+ finder(3,3);finder(size-4,3);finder(3,size-4);
+ let align=[];
+ if(ver>=2){const num=Math.floor(ver/7)+2;const step=Math.floor((ver*4+num*2+1)/(num*2-2))*2;align=[6];for(let pos=size-7;align.length<num;pos-=step)align.splice(1,0,pos)}
+ for(const ay of align)for(const ax of align){
+   if(!((ax===align[0]&&ay===align[0])||(ax===align[0]&&ay===align[align.length-1])||(ax===align[align.length-1]&&ay===align[0])))
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setF(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1?1:0)}
+ for(let i=0;i<6;i++){setF(8,i,0);setF(i,8,0)}
+ setF(8,7,0);setF(8,8,0);setF(7,8,0);
+ for(let i=0;i<8;i++){setF(size-1-i,8,0);setF(8,size-1-i,0)}
+ setF(8,size-8,1);
+ if(ver>=7){let rem=ver;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1f25);const vb=(ver<<12)|rem;
+  for(let i=0;i<18;i++){const bit=(vb>>>i)&1;setF(size-11+i%3,Math.floor(i/3),bit);setF(Math.floor(i/3),size-11+i%3,bit)}}
+ const drawData=(modules,mask)=>{let i=0;
+  for(let right=size-1;right>=1;right-=2){if(right===6)right=5;
+   for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j;const upward=((right+1)&2)===0;const y=upward?size-1-vert:vert;
+    if(!isFunc[y][x]){let bit=i<finalBits.length?finalBits[i++]:0;
+     const r=y,c=x;let invert=false;
+     switch(mask){case 0:invert=(r+c)%2===0;break;case 1:invert=r%2===0;break;case 2:invert=c%3===0;break;
+      case 3:invert=(r+c)%3===0;break;case 4:invert=(Math.floor(r/2)+Math.floor(c/3))%2===0;break;
+      case 5:invert=((r*c)%2+(r*c)%3)===0;break;case 6:invert=(((r*c)%2+(r*c)%3)%2)===0;break;
+      case 7:invert=(((r+c)%2+(r*c)%3)%2)===0;break}
+     modules[y][x]=invert?bit^1:bit}}}};
+ const drawFormat=(modules,mask)=>{const data=(1<<3)|mask;let rem=data;
+  for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+  const fb=((data<<10)|rem)^0x5412;const bit=i=>(fb>>>i)&1;
+  for(let i=0;i<6;i++)modules[i][8]=bit(i);
+  modules[7][8]=bit(6);modules[8][8]=bit(7);modules[8][7]=bit(8);
+  for(let i=9;i<15;i++)modules[8][14-i]=bit(i);
+  for(let i=0;i<8;i++)modules[8][size-1-i]=bit(i);
+  for(let i=8;i<15;i++)modules[size-15+i][8]=bit(i);
+  modules[size-8][8]=1};
+ const penalty=m=>{let p=0;
+  const lines=[];for(let y=0;y<size;y++)lines.push(m[y]);for(let x=0;x<size;x++)lines.push(m.map(r=>r[x]));
+  for(const line of lines){let run=1;for(let i=1;i<=size;i++){if(i<size&&line[i]===line[i-1])run++;else{if(run>=5)p+=3+(run-5);run=1}}
+   const s=line.join("");for(const pat of["10111010000","00001011101"]){let idx=0;while((idx=s.indexOf(pat,idx))>=0){p+=40;idx++}}}
+  for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)if(m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])p+=3;
+  let dark=0;m.forEach(r=>r.forEach(v=>dark+=v));const pct=dark*100/(size*size);
+  p+=Math.floor(Math.abs(pct-50)/5)*10;return p};
+ let best=null,bestP=Infinity,bestMask=0;
+ for(let mask=0;mask<8;mask++){const modules=base.map(r=>r.slice());drawData(modules,mask);drawFormat(modules,mask);
+  const p=penalty(modules);if(p<bestP){bestP=p;best=modules;bestMask=mask}}
+ return{size,version:ver,mask:bestMask,modules:best}}
+function drawQR(canvas,text,opts={}){const{size,modules,version}=qrMatrix(text);const scale=opts.scale||8,quiet=4;
+ const dim=(size+quiet*2)*scale;canvas.width=dim;canvas.height=dim;
+ const ctx=canvas.getContext("2d");ctx.fillStyle=opts.light||"#ffffff";ctx.fillRect(0,0,dim,dim);
+ ctx.fillStyle=opts.dark||"#1a1d24";
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(modules[y][x])ctx.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+ return{size,version}}
+/* ---------- charts (canvas, local) ---------- */
+function chart(canvas,labels,values,opts={}){if(!canvas||!canvas.getContext)return;
+ const W=canvas.width=opts.width||620,H=canvas.height=opts.height||260;const ctx=canvas.getContext("2d");
+ const accent=opts.color||getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#0f766e";
+ ctx.clearRect(0,0,W,H);ctx.font="12px system-ui";ctx.fillStyle="#6b7280";
+ const max=Math.max(...values,1),padL=38,padB=34,padT=14,iw=W-padL-12,ih=H-padT-padB;
+ ctx.strokeStyle="#ddd3bf";ctx.beginPath();ctx.moveTo(padL,padT);ctx.lineTo(padL,padT+ih);ctx.lineTo(padL+iw,padT+ih);ctx.stroke();
+ for(let g=0;g<=4;g++){const y=padT+ih-(ih*g/4);ctx.strokeStyle="#eee4d2";ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+iw,y);ctx.stroke();
+  ctx.fillStyle="#6b7280";ctx.textAlign="right";ctx.fillText(String(Math.round(max*g/4)),padL-5,y+4)}
+ const n=Math.max(labels.length,1),step=iw/n;
+ if(opts.type==="line"){ctx.strokeStyle=accent;ctx.lineWidth=2.5;ctx.beginPath();
+  values.forEach((v,i)=>{const x=padL+step*(i+.5),y=padT+ih-(v/max)*ih;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  ctx.stroke();ctx.fillStyle=accent;
+  values.forEach((v,i)=>{const x=padL+step*(i+.5),y=padT+ih-(v/max)*ih;ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill()});
+ }else{ctx.fillStyle=accent;const bw=Math.min(46,step*.62);
+  values.forEach((v,i)=>{const x=padL+step*(i+.5)-bw/2,h=(v/max)*ih;ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(x,padT+ih-h,bw,h,4);else ctx.rect(x,padT+ih-h,bw,h);ctx.fill();
+   ctx.fillStyle="#1a1d24";ctx.textAlign="center";ctx.fillText(String(v),padL+step*(i+.5),padT+ih-h-5);ctx.fillStyle=accent})}
+ ctx.fillStyle="#6b7280";ctx.textAlign="center";
+ labels.forEach((l,i)=>{if(n>14&&i%Math.ceil(n/14))return;ctx.fillText(String(l).slice(0,12),padL+step*(i+.5),H-12)})}
+function barsHtml(obj,empty){const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]);
+ if(!e.length)return'<p class="v4muted">'+esc(empty||"No data yet")+"</p>";
+ const max=Math.max(...e.map(x=>x[1]),1);
+ return e.map(([k,v])=>'<div class="v4bar-row"><span>'+esc(k)+'</span><div class="v4bar-track"><div class="v4bar-fill" style="width:'+Math.round(v/max*100)+'%"></div></div><b>'+v+"</b></div>").join("")}
+function countBy(items,fn){const o={};items.forEach(it=>{const k=fn(it);if(k!==null&&k!==undefined&&k!=="")o[k]=(o[k]||0)+1});return o}
+function lastDaysSeries(items,dateFn,days){const labels=[],values=[];const t=todayISO();
+ for(let i=days-1;i>=0;i--){const d=addDays(t,-i);labels.push(d.slice(5));values.push(items.filter(it=>String(dateFn(it)||"").slice(0,10)===d).length)}
+ return{labels,values}}
+/* ---------- optional AI endpoint (session-only key, never exported) ---------- */
+function aiConfig(){try{return JSON.parse(sessionStorage.getItem(K+"ai")||"null")}catch(e){return null}}
+function setAiConfig(cfg){try{if(cfg)sessionStorage.setItem(K+"ai",JSON.stringify(cfg));else sessionStorage.removeItem(K+"ai")}catch(e){}}
+async function aiAsk(prompt,context){const cfg=aiConfig();if(!cfg||!cfg.endpoint)throw new Error("No AI endpoint configured.");
+ const res=await fetch(cfg.endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(cfg.key?{"Authorization":"Bearer "+cfg.key}:{})},
+  body:JSON.stringify({model:cfg.model||"default",messages:[{role:"system",content:"You are a concise assistant inside "+APPNAME+", an offline local-first app. Context:\n"+(context||"")},{role:"user",content:prompt}]})});
+ if(!res.ok)throw new Error("Endpoint answered "+res.status);
+ const data=await res.json();
+ const text=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+ if(!text)throw new Error("Unexpected endpoint response shape (expected OpenAI-compatible chat completions).");
+ return text}
+/* ---------- backup / offline ---------- */
+function mainStoreKey(){return"appforge-v2-"+SLUG}
+function snapshotData(){return{app:SLUG,at:new Date().toISOString(),main:localStorage.getItem(mainStoreKey()),v4:clone(ST)}}
+function autoBackup(force){try{const snap=snapshotData();const hash=JSON.stringify(snap.main)+JSON.stringify(snap.v4.data);
+ if(!force&&storeGet("backupHash","")===hash)return false;
+ const backups=storeGet("backups",[]);backups.unshift(snap);storeSet("backups",backups.slice(0,5));storeSet("backupHash",hash);return true}catch(e){return false}}
+function restoreBackup(index){const b=storeGet("backups",[])[index];if(!b)return false;
+ if(b.main)localStorage.setItem(mainStoreKey(),b.main);if(b.v4)storeSet("state",b.v4);return true}
+function exportBackup(){download(SLUG+"-backup-"+todayISO()+".json",JSON.stringify(snapshotData(),null,2),"application/json");logEvent("Backup exported")}
+function exportStandalone(){const cloneDoc=document.documentElement.cloneNode(true);
+ cloneDoc.querySelectorAll(".v4wrap,.v4fab,.v3panel").forEach(el=>el.remove());
+ download(SLUG+".html","<!DOCTYPE html>\n"+cloneDoc.outerHTML,"text/html");logEvent("Standalone copy exported")}
+/* ---------- panel UI ---------- */
+let appDef=null,panelWrap=null,currentTab=null,lastFocus=null,deferredInstall=null;
+function allTabs(){if(!appDef)return[];
+ return[...appDef.tabs,
+  {id:"__assistant",label:"Assistant",html:assistantHtml,mount:mountAssistant},
+  {id:"__auto",label:"Automations",html:autoHtml,mount:mountAuto},
+  {id:"__analytics",label:"Analytics+",html:()=>'<div id="v4-analytics"></div>',mount:el=>{try{appDef.analytics(el.querySelector("#v4-analytics"))}catch(e){el.innerHTML='<div class="v4alert bad">Analytics error: '+esc(e.message)+"</div>"}}},
+  {id:"__access",label:"Access & offline",html:accessHtml,mount:mountAccess}]}
+function openPanel(tabId){if(!appDef)return;closePanel(true);
+ lastFocus=document.activeElement;
+ panelWrap=document.createElement("div");panelWrap.className="v4wrap";
+ panelWrap.innerHTML='<section class="v4panel" role="dialog" aria-modal="true" aria-label="'+esc(APPNAME)+' Pro module">'
+  +'<div class="v4head"><h2>✦ '+esc(APPNAME)+' Pro</h2><span class="v4badge">v4 · local-first</span>'
+  +'<span class="v4badge '+(navigator.onLine?"ok":"warn")+'" id="v4-net">'+(navigator.onLine?"Online":"Offline — fully usable")+"</span>"
+  +'<button class="v4close" id="v4-close" aria-label="Close Pro module">×</button>'
+  +'<div class="v4sub">Everything here runs in this file and stores data in this browser (localStorage). No account, no tracking, no external assets. Shortcut: <span class="v4kbd">Alt</span>+<span class="v4kbd">P</span></div></div>'
+  +'<div class="v4tabs" role="tablist" aria-label="Pro sections">'+allTabs().map(t=>'<button role="tab" data-tab="'+t.id+'" aria-selected="false">'+esc(t.label)+"</button>").join("")+"</div>"
+  +'<div class="v4body" role="tabpanel" id="v4-body"></div></section>';
+ document.body.append(panelWrap);
+ panelWrap.addEventListener("mousedown",e=>{if(e.target===panelWrap)closePanel()});
+ panelWrap.querySelector("#v4-close").onclick=()=>closePanel();
+ panelWrap.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+ panelWrap.addEventListener("keydown",trapKeys);
+ showTab(tabId||currentTab||allTabs()[0].id);
+ autoBackup(false);checkAutomations(false);
+ const first=panelWrap.querySelector('[data-tab][aria-selected="true"]');if(first)first.focus()}
+function closePanel(silent){if(panelWrap){panelWrap.remove();panelWrap=null}
+ if(!silent&&lastFocus&&lastFocus.focus)lastFocus.focus()}
+function isOpen(){return!!panelWrap}
+function showTab(id){if(!panelWrap)return;const tab=allTabs().find(t=>t.id===id)||allTabs()[0];currentTab=tab.id;
+ panelWrap.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab.id?"true":"false"));
+ const body=panelWrap.querySelector("#v4-body");body.innerHTML="";
+ const container=document.createElement("div");body.append(container);
+ try{container.innerHTML=tab.html()}catch(e){container.innerHTML='<div class="v4alert bad">This section hit an error: '+esc(e.message)+"</div>"}
+ if(tab.mount)try{tab.mount(container)}catch(e){container.insertAdjacentHTML("beforeend",'<div class="v4alert bad">Interactive error: '+esc(e.message)+"</div>")}
+ announce(tab.label+" section open")}
+function refresh(){if(panelWrap)showTab(currentTab)}
+function trapKeys(e){if(e.key==="Escape"){e.preventDefault();closePanel();return}
+ if(e.altKey&&(e.key===","||e.key===".")){e.preventDefault();const tabs=allTabs();let i=tabs.findIndex(t=>t.id===currentTab);
+  i=(i+(e.key==="."?1:-1)+tabs.length)%tabs.length;showTab(tabs[i].id);
+  const b=panelWrap.querySelector('[data-tab="'+currentTab+'"]');if(b)b.focus();return}
+ if(e.key!=="Tab")return;
+ const focusables=[...panelWrap.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
+ if(!focusables.length)return;const first=focusables[0],last=focusables[focusables.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+function on(el,selector,event,handler){el.addEventListener(event,e=>{const t=e.target.closest(selector);if(t&&el.contains(t))handler(t,e)})}
+function readFile(input){return new Promise((resolve,reject)=>{const f=input.files&&input.files[0];if(!f)return reject(new Error("No file chosen"));
+ const r=new FileReader();r.onload=()=>resolve({name:f.name,text:String(r.result||""),size:f.size,type:f.type});r.onerror=reject;r.readAsText(f)})}
+function copyText(text,msg){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast4(msg||"Copied"),()=>fallbackCopy(text,msg));
+ else fallbackCopy(text,msg)}
+function fallbackCopy(text,msg){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();
+ try{document.execCommand("copy");toast4(msg||"Copied")}catch(e){toast4("Copy failed — select and copy manually")}ta.remove()}
+/* ---------- Assistant tab ---------- */
+function assistantHtml(){const cfg=aiConfig();let suggestions=[];
+ try{suggestions=appDef.assistant.suggestions()||[]}catch(e){suggestions=[{title:"Assistant error",body:e.message}]}
+ return'<h3>Local assistant</h3><p class="v4muted">Real heuristics over your local data — no network, no account. Suggestions update every time you open this tab.</p>'
+ +'<div class="v4stack">'+(suggestions.length?suggestions.map((s,i)=>'<div class="v4card"><div class="v4row between"><b>'+esc(s.title)+"</b>"
+   +(s.action?'<button class="v4btn small primary" data-sugg="'+i+'">'+esc(s.action.label)+"</button>":"")+"</div><p>"+esc(s.body)+"</p></div>").join("")
+   :'<div class="v4alert good">Nothing needs attention right now. Your data looks healthy.</div>')+"</div>"
+ +'<h3>Ask the assistant</h3><div class="v4row"><input type="text" id="v4-ask" placeholder="e.g. what should I focus on?" aria-label="Ask the assistant" style="flex:1;min-width:220px">'
+ +'<button class="v4btn primary" id="v4-ask-btn">Ask locally</button>'
+ +(cfg?'<button class="v4btn" id="v4-ask-ai">Ask AI endpoint</button>':"")+'</div><div id="v4-answer" style="margin-top:10px"></div>'
+ +'<h3>Optional free AI endpoint</h3><p class="v4muted">Bring your own OpenAI-compatible endpoint (many providers have a free tier). The URL, model and key are kept in <b>sessionStorage only</b>: they vanish when the tab closes and are never written to localStorage, backups or exports. Requests go directly from your browser to that endpoint; the local assistant above never needs it.</p>'
+ +'<div class="v4grid"><div><label class="v4lab" for="v4-ai-url">Endpoint URL (chat completions)</label><input type="url" id="v4-ai-url" placeholder="https://…/v1/chat/completions" value="'+esc(cfg?cfg.endpoint:"")+'"></div>'
+ +'<div><label class="v4lab" for="v4-ai-model">Model</label><input type="text" id="v4-ai-model" placeholder="model name" value="'+esc(cfg?cfg.model:"")+'"></div>'
+ +'<div><label class="v4lab" for="v4-ai-key">API key (session only)</label><input type="password" id="v4-ai-key" placeholder="'+(cfg&&cfg.key?"•••••• saved for this session":"paste key")+'" autocomplete="off"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn" id="v4-ai-save">Save for this session</button>'
+ +(cfg?'<button class="v4btn danger" id="v4-ai-clear">Forget endpoint & key</button><span class="v4badge ok">Endpoint configured</span>':"")+"</div>"}
+function mountAssistant(el){let suggestions=[];try{suggestions=appDef.assistant.suggestions()||[]}catch(e){}
+ on(el,"[data-sugg]","click",b=>{const s=suggestions[+b.dataset.sugg];if(s&&s.action){try{const r=s.action.run();toast4(r||"Done");logEvent("Assistant: "+s.title)}catch(e){toast4("Error: "+e.message)}refresh()}});
+ const answer=html=>{el.querySelector("#v4-answer").innerHTML=html};
+ const askLocal=()=>{const q=el.querySelector("#v4-ask").value.trim();if(!q)return;
+  let a="";try{a=appDef.assistant.ask(q)||""}catch(e){a="Error: "+e.message}
+  answer('<div class="v4card"><b>Local answer</b><p style="white-space:pre-wrap">'+esc(a)+"</p></div>")};
+ el.querySelector("#v4-ask-btn").onclick=askLocal;
+ el.querySelector("#v4-ask").addEventListener("keydown",e=>{if(e.key==="Enter")askLocal()});
+ const aiBtn=el.querySelector("#v4-ask-ai");
+ if(aiBtn)aiBtn.onclick=async()=>{const q=el.querySelector("#v4-ask").value.trim();if(!q)return;
+  answer('<p class="v4muted">Asking your endpoint…</p>');
+  try{const ctx=appDef.assistant.context?appDef.assistant.context():"";const a=await aiAsk(q,ctx);
+   answer('<div class="v4card"><b>AI endpoint answer</b><p style="white-space:pre-wrap">'+esc(a)+"</p></div>")}
+  catch(e){answer('<div class="v4alert bad">Endpoint failed: '+esc(e.message)+". The local assistant still works offline.</div>")}};
+ el.querySelector("#v4-ai-save").onclick=()=>{const endpoint=el.querySelector("#v4-ai-url").value.trim();
+  const model=el.querySelector("#v4-ai-model").value.trim();const key=el.querySelector("#v4-ai-key").value.trim();
+  const old=aiConfig();if(!endpoint){toast4("Enter an endpoint URL first");return}
+  setAiConfig({endpoint,model,key:key||(old?old.key:"")});toast4("Endpoint saved for this session only");refresh()};
+ const clear=el.querySelector("#v4-ai-clear");if(clear)clear.onclick=()=>{setAiConfig(null);toast4("Endpoint and key forgotten");refresh()}}
+/* ---------- Automations tab ---------- */
+function autoHtml(){const triggers=appDef.automations.triggers,actions=appDef.automations.actions;
+ return'<h3>Local automations</h3><p class="v4muted">Trigger → action rules executed inside this file. They are checked when you open the Pro module and every minute while the tab is open (1-hour cooldown per rule so nothing loops). Every run is logged below.</p>'
+ +'<div class="v4card"><h4>New rule</h4><div class="v4grid">'
+ +'<div><label class="v4lab">When (trigger)</label><select id="v4-rule-trigger">'+triggers.map(t=>'<option value="'+t.id+'">'+esc(t.label)+"</option>").join("")+"</select></div>"
+ +'<div><label class="v4lab">Then (action)</label><select id="v4-rule-action">'+actions.map(a=>'<option value="'+a.id+'">'+esc(a.label)+"</option>").join("")+"</select></div>"
+ +'<div><label class="v4lab">Parameter (optional)</label><input type="text" id="v4-rule-param" placeholder="e.g. a tag, a number…"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn primary" id="v4-rule-add">Add rule</button>'
+ +'<button class="v4btn" id="v4-rule-check">Check all rules now</button></div></div>'
+ +'<h3>Your rules ('+ST.rules.length+")</h3>"
+ +(ST.rules.length?'<div class="v4stack">'+ST.rules.map(r=>{const t=triggers.find(x=>x.id===r.trigger),a=actions.find(x=>x.id===r.action);
+   let state="";try{state=t&&t.test(r.param)?'<span class="v4badge warn">trigger active now</span>':'<span class="v4badge grey">waiting</span>'}catch(e){state='<span class="v4badge bad">test error</span>'}
+   return'<div class="v4card"><div class="v4row between"><span><b>When</b> '+esc(t?t.label:r.trigger)+' <b>→</b> '+esc(a?a.label:r.action)+(r.param?' <span class="v4muted">('+esc(r.param)+")</span>":"")+"</span>"+state+"</div>"
+   +'<div class="v4row" style="margin-top:8px"><label><input type="checkbox" data-rule-toggle="'+r.id+'" '+(r.enabled?"checked":"")+"> Enabled</label>"
+   +'<button class="v4btn small" data-rule-run="'+r.id+'">Run now</button>'
+   +'<button class="v4btn small danger" data-rule-del="'+r.id+'">Delete</button>'
+   +'<span class="v4muted">'+(r.lastRun?"Last run "+fmtDT(r.lastRun):"Never run")+"</span></div></div>"}).join("")+"</div>"
+  :'<p class="v4muted">No rules yet. Add one above — for example a cleanup rule that runs itself.</p>')
+ +'<h3>Activity log</h3><div class="v4scroll">'+(ST.log.length?'<table class="v4table"><tr><th>When</th><th>What</th></tr>'
+   +ST.log.slice(0,40).map(l=>"<tr><td>"+fmtDT(l.at)+"</td><td>"+esc(l.text)+"</td></tr>").join("")+"</table>"
+  :'<p class="v4muted">Nothing logged yet.</p>')+"</div>"}
+function runRule(rule,manual){const action=appDef.automations.actions.find(a=>a.id===rule.action);if(!action)return"Unknown action";
+ const result=action.run(rule.param)||"Done";rule.lastRun=new Date().toISOString();saveST();
+ logEvent("Automation"+(manual?" (manual)":"")+": "+action.label+" → "+result);return result}
+function checkAutomations(manual){if(!appDef)return[];const fired=[];
+ for(const rule of ST.rules){if(!rule.enabled)continue;
+  if(!manual&&rule.lastRun&&Date.now()-new Date(rule.lastRun).getTime()<3600000)continue;
+  const trigger=appDef.automations.triggers.find(t=>t.id===rule.trigger);if(!trigger)continue;
+  try{if(trigger.test(rule.param)){const r=runRule(rule,manual);fired.push(r);toast4("Automation ran: "+r)}}catch(e){logEvent("Automation error: "+e.message)}}
+ return fired}
+function mountAuto(el){el.querySelector("#v4-rule-add").onclick=()=>{
+  ST.rules.push({id:uid("rule"),trigger:el.querySelector("#v4-rule-trigger").value,action:el.querySelector("#v4-rule-action").value,
+   param:el.querySelector("#v4-rule-param").value.trim(),enabled:true,lastRun:null});saveST();toast4("Rule added");refresh()};
+ el.querySelector("#v4-rule-check").onclick=()=>{const fired=checkAutomations(true);toast4(fired.length?fired.length+" rule(s) fired":"No trigger is active right now");refresh()};
+ on(el,"[data-rule-toggle]","change",c=>{const r=ST.rules.find(x=>x.id===c.dataset.ruleToggle);if(r){r.enabled=c.checked;saveST()}});
+ on(el,"[data-rule-run]","click",b=>{const r=ST.rules.find(x=>x.id===b.dataset.ruleRun);if(r){try{toast4(runRule(r,true))}catch(e){toast4("Error: "+e.message)}refresh()}});
+ on(el,"[data-rule-del]","click",b=>{ST.rules=ST.rules.filter(x=>x.id!==b.dataset.ruleDel);saveST();refresh()})}
+/* ---------- Access & offline tab ---------- */
+function storageBytes(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||"").length}}catch(e){}return n}
+function accessHtml(){const backups=storeGet("backups",[]);const p=ST.prefs;
+ return'<h3>Keyboard & accessibility</h3><table class="v4table"><tr><th>Shortcut</th><th>Action</th></tr>'
+ +[["Alt + P","Open / close the Pro module"],["Esc","Close the Pro module"],["Alt + , / Alt + .","Previous / next Pro tab (inside the module)"],
+   ["Tab / Shift + Tab","Move through every control (focus stays inside the module while it is open)"],
+   ["?","Open this Access & offline tab (when not typing in a field)"],
+   ["Alt + 1…9","Switch the main app views (built into the app)"]]
+  .map(r=>"<tr><td>"+r[0].split(" ").map(w=>w==="+"||w==="/"||w==="…"?w:'<span class="v4kbd">'+esc(w)+"</span>").join(" ")+"</td><td>"+esc(r[1])+"</td></tr>").join("")+"</table>"
+ +'<p class="v4muted">Screen-reader announcements use an aria-live region; every Pro control is a real button/input with a visible focus ring and a minimum 44px touch target.</p>'
+ +'<div class="v4row"><label><input type="checkbox" id="v4-pref-large" '+(p.large?"checked":"")+"> Large text</label>"
+ +'<label><input type="checkbox" id="v4-pref-contrast" '+(p.contrast?"checked":"")+"> High contrast</label>"
+ +'<label><input type="checkbox" id="v4-pref-motion" '+(p.motion?"checked":"")+"> Reduce motion</label></div>"
+ +'<h3>Offline & install</h3><p>Status: <b id="v4-net2">'+(navigator.onLine?"Online":"Offline")+'</b>. This app is a single HTML file: it keeps working with no connection, and your data stays in this browser.</p>'
+ +'<div class="v4row"><button class="v4btn primary" id="v4-install">Install / add to home screen</button>'
+ +'<button class="v4btn" id="v4-export-file">Export a standalone copy (.html)</button></div>'
+ +'<p class="v4muted">If the browser offers installation, the first button triggers it. Otherwise it explains the manual route. The standalone copy is this exact file — send it to another device and it runs there, offline.</p>'
+ +'<h3>Automatic backup & restore</h3><p class="v4muted">A rotating snapshot (last 5) of the app data + Pro data is saved automatically when the module opens, every 5 minutes while open, and when the tab is hidden. AI keys are never included. Local storage used: <b>'+Math.round(storageBytes()/102.4)/10+" KB</b>.</p>"
+ +'<div class="v4row"><button class="v4btn" id="v4-backup-now">Back up now</button><button class="v4btn" id="v4-backup-export">Export backup JSON</button>'
+ +'<label class="v4btn" style="display:inline-flex;align-items:center">Import backup JSON<input type="file" id="v4-backup-import" accept=".json,application/json" class="v4sr"></label></div>'
+ +(backups.length?'<table class="v4table" style="margin-top:10px"><tr><th>Snapshot</th><th></th></tr>'
+   +backups.map((b,i)=>"<tr><td>"+fmtDT(b.at)+'</td><td><button class="v4btn small" data-restore="'+i+'">Restore</button></td></tr>').join("")+"</table>"
+  :'<p class="v4muted">No snapshot yet — open the module once or press “Back up now”.</p>')}
+function applyPrefs(){const p=ST.prefs;const root=document.documentElement;
+ root.classList.toggle("v4-large",!!p.large);root.classList.toggle("v4-contrast",!!p.contrast);root.classList.toggle("v4-motion",!!p.motion)}
+function mountAccess(el){
+ const bind=(id,key)=>{const c=el.querySelector(id);if(c)c.onchange=()=>{ST.prefs[key]=c.checked;saveST();applyPrefs()}};
+ bind("#v4-pref-large","large");bind("#v4-pref-contrast","contrast");bind("#v4-pref-motion","motion");
+ el.querySelector("#v4-install").onclick=async()=>{
+  if(deferredInstall){deferredInstall.prompt();const choice=await deferredInstall.userChoice.catch(()=>null);
+   toast4(choice&&choice.outcome==="accepted"?"Installing…":"Install dismissed");deferredInstall=null}
+  else toast4("Use your browser menu: “Add to Home Screen” / “Install app”. Or export the standalone copy below.")};
+ el.querySelector("#v4-export-file").onclick=()=>exportStandalone();
+ el.querySelector("#v4-backup-now").onclick=()=>{autoBackup(true);toast4("Snapshot saved");refresh()};
+ el.querySelector("#v4-backup-export").onclick=()=>exportBackup();
+ el.querySelector("#v4-backup-import").onchange=async e=>{try{const f=await readFile(e.target);const data=JSON.parse(f.text);
+   if(data.app!==SLUG)throw new Error("This backup belongs to "+(data.app||"another app"));
+   if(!confirm("Replace current "+APPNAME+" data with this backup?"))return;
+   if(data.main)localStorage.setItem(mainStoreKey(),data.main);if(data.v4)storeSet("state",data.v4);
+   toast4("Backup imported — reloading");setTimeout(()=>location.reload(),600)}
+  catch(err){toast4("Import failed: "+err.message)}};
+ on(el,"[data-restore]","click",b=>{if(!confirm("Restore this snapshot? Current data will be replaced (a fresh snapshot is taken first)."))return;
+  autoBackup(true);if(restoreBackup(+b.dataset.restore)){toast4("Restored — reloading");setTimeout(()=>location.reload(),600)}})}
+/* ---------- registration & init ---------- */
+function register(definition){appDef=definition;
+ window.__APP_V4__={app:definition.app,features:definition.features,
+  api:{qrMatrix,drawQR,chart,barsHtml,countBy,lastDaysSeries,sanitizeCSS,scopeCSS,parseCSV,toCSV,parseICS,
+   state:ST,saveST,def,logEvent,tabs:allTabs,openPanel,closePanel,refresh,checkAutomations,autoBackup,aiConfig,appApi:definition.api||{}}};
+ if(typeof document==="undefined"||!document.body)return;
+ try{initUI()}catch(e){}}
+function initUI(){applyPrefs();
+ liveRegion=document.createElement("div");liveRegion.className="v4sr";liveRegion.setAttribute("aria-live","polite");liveRegion.setAttribute("role","status");
+ document.body.append(liveRegion);
+ const fab=document.createElement("button");fab.className="v4fab";fab.id="v4-fab";
+ fab.setAttribute("aria-label","Open "+APPNAME+" Pro module (Alt+P)");
+ const paintFab=()=>{fab.innerHTML='<span class="v4dot" aria-hidden="true"></span>✦ Pro'+(navigator.onLine?"":" · offline");
+  fab.classList.toggle("offline",!navigator.onLine)};
+ paintFab();fab.onclick=()=>isOpen()?closePanel():openPanel();document.body.append(fab);
+ window.addEventListener("online",()=>{paintFab();announce("Back online");const n=document.querySelector("#v4-net");if(n){n.textContent="Online";n.className="v4badge ok"}});
+ window.addEventListener("offline",()=>{paintFab();announce("Offline — everything keeps working locally");const n=document.querySelector("#v4-net");if(n){n.textContent="Offline — fully usable";n.className="v4badge warn"}});
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+ document.addEventListener("keydown",e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||"")||(document.activeElement&&document.activeElement.isContentEditable);
+  if(e.altKey&&(e.key==="p"||e.key==="P")){e.preventDefault();isOpen()?closePanel():openPanel()}
+  else if(e.key==="?"&&!typing&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();openPanel("__access")}});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)autoBackup(false)});
+ setInterval(()=>{if(!document.hidden){checkAutomations(false);autoBackup(false)}},60000);
+ autoBackup(false)}
+return{SLUG,APPNAME,K,esc,uid,clone,todayISO,addDays,fmtD,fmtDT,download,ST,saveST,def,logEvent,announce,toast4,
+ persistApp,renderApp,syncApp,toCSV,parseCSV,parseICS,sanitizeCSS,scopeCSS,qrMatrix,drawQR,chart,barsHtml,countBy,
+ lastDaysSeries,aiConfig,aiAsk,openPanel,closePanel,refresh,on,readFile,copyText,register,checkAutomations};
+})();
+
+/* ===== ShortPath Pro v4 ===== */
+(function(V4){"use strict";
+const{esc,uid,clone,todayISO,addDays,fmtD,fmtDT,download,toast4,syncApp,refresh,on,readFile,copyText,chart,barsHtml,countBy,lastDaysSeries,toCSV}=V4;
+const D=V4.def("shortpath",{ab:{},folders:{},folderList:["Campaigns","Print","Sales"],apiToken:"",apiLog:[],
+ antiBot:{burstLimit:20,burstWindowMin:10,blockedReferrers:["bot","crawler","spider"],blockedCountries:[]},campaigns:[]});
+const links=()=>S.links;
+const linkById=id=>S.links.find(l=>l.id===id);
+const shortUrl=l=>location.href.split("#")[0]+"#/r/"+l.code;
+const isExpired=l=>l.expires&&l.expires<todayISO();
+/* ---- QR per link + bulk sheet ---- */
+let qrLinkId=null;
+function qrHtml(){if(!qrLinkId||!linkById(qrLinkId))qrLinkId=links()[0]&&links()[0].id;
+ return'<h3>QR codes per link</h3><p class="v4muted">Generated locally by a real QR encoder in this file — print them on posters, menus and packaging. No QR service ever sees your links.</p>'
+ +'<div class="v4row"><select id="sp-qr-link" style="max-width:340px">'
+ +links().map(l=>'<option value="'+l.id+'"'+(l.id===qrLinkId?" selected":"")+">/"+esc(l.code)+" — "+esc(l.title)+"</option>").join("")+"</select>"
+ +'<button class="v4btn primary" id="sp-qr-download">Download PNG</button>'
+ +'<button class="v4btn" id="sp-qr-copy">Copy short URL</button>'
+ +'<button class="v4btn" id="sp-qr-sheet">Download QR sheet (all links)</button></div>'
+ +'<div class="v4row" style="margin-top:14px;align-items:flex-start"><span class="v4qr"><canvas id="sp-qr-canvas" width="296" height="296" role="img" aria-label="QR code"></canvas></span>'
+ +'<div><p><b>Short URL</b></p><p class="v4code" id="sp-qr-url"></p><p class="v4muted" id="sp-qr-meta"></p></div></div>'}
+function mountQr(el){const draw=()=>{const l=linkById(el.querySelector("#sp-qr-link").value);if(!l)return;qrLinkId=l.id;
+  el.querySelector("#sp-qr-url").textContent=shortUrl(l);
+  try{const info=V4.drawQR(el.querySelector("#sp-qr-canvas"),shortUrl(l),{scale:8});
+   el.querySelector("#sp-qr-meta").textContent="QR version "+info.version+" · "+info.size+"×"+info.size+" modules · destination: "+l.url}
+  catch(e){el.querySelector("#sp-qr-meta").textContent=e.message}};
+ draw();el.querySelector("#sp-qr-link").onchange=draw;
+ el.querySelector("#sp-qr-download").onclick=()=>{const l=linkById(qrLinkId);const a=document.createElement("a");
+  a.href=el.querySelector("#sp-qr-canvas").toDataURL("image/png");a.download="shortpath-qr-"+l.code+".png";a.click();toast4("QR PNG downloaded")};
+ el.querySelector("#sp-qr-copy").onclick=()=>copyText(shortUrl(linkById(qrLinkId)),"Short URL copied");
+ el.querySelector("#sp-qr-sheet").onclick=()=>{const list=links();const cols=3,cell=240,labelH=34;
+  const rows=Math.ceil(list.length/cols);const canvas=document.createElement("canvas");
+  canvas.width=cols*cell;canvas.height=rows*(cell+labelH);
+  const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#1a1d24";ctx.font="600 17px system-ui";ctx.textAlign="center";
+  list.forEach((l,i)=>{const x=(i%cols)*cell,y=Math.floor(i/cols)*(cell+labelH);
+   const tmp=document.createElement("canvas");
+   try{V4.drawQR(tmp,shortUrl(l),{scale:6});ctx.drawImage(tmp,x+(cell-tmp.width)/2,y+6)}catch(e){}
+   ctx.fillText("/"+l.code+" — "+l.title.slice(0,26),x+cell/2,y+cell+labelH-10)});
+  const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="shortpath-qr-sheet.png";a.click();
+  toast4("QR sheet downloaded ("+list.length+" codes)")}}
+/* ---- A/B split ---- */
+function abHtml(){return'<h3>A/B split destinations</h3><p class="v4muted">Send a percentage of traffic to an alternative destination and compare clicks. Resolve test clicks here to validate the split; optionally intercept the short route in this file so real opens here follow the split.</p>'
+ +'<div class="v4stack">'+links().map(l=>{const ab=D.ab[l.id];
+  return'<div class="v4card"><div class="v4row between"><b>/'+esc(l.code)+" — "+esc(l.title)+'</b>'
+  +(ab?'<span class="v4badge">'+ab.split+"% to B</span>":"")+"</div>"
+  +'<p class="v4muted">A: '+esc(l.url)+"</p>"
+  +'<div class="v4grid"><div><label class="v4lab">Destination B</label><input type="url" data-ab-url="'+l.id+'" value="'+esc(ab?ab.urlB:"")+'" placeholder="https://…"></div>'
+  +'<div><label class="v4lab">Traffic to B (%)</label><input type="number" min="1" max="99" data-ab-split="'+l.id+'" value="'+(ab?ab.split:50)+'"></div></div>'
+  +(ab?'<p>A: <b>'+ab.statsA.clicks+"</b> clicks · B: <b>"+ab.statsB.clicks+"</b> clicks"
+    +(ab.statsA.clicks+ab.statsB.clicks?" · B share "+Math.round(ab.statsB.clicks/(ab.statsA.clicks+ab.statsB.clicks)*100)+"%":"")
+    +'</p><div class="v4row"><button class="v4btn small" data-ab-resolve="'+l.id+'">Resolve test click</button>'
+    +'<button class="v4btn small" data-ab-resolve10="'+l.id+'">Resolve 10</button>'
+    +'<label><input type="checkbox" data-ab-intercept="'+l.id+'" '+(ab.intercept?"checked":"")+"> Intercept #/r/"+esc(l.code)+" in this file</label>"
+    +'<button class="v4btn small primary" data-ab-apply="'+l.id+'">Apply winner</button>'
+    +'<button class="v4btn small danger" data-ab-stop="'+l.id+'">Stop test</button></div>'
+   :'<div class="v4row" style="margin-top:8px"><button class="v4btn small primary" data-ab-start="'+l.id+'">Start A/B test</button></div>')
+  +"</div>"}).join("")+"</div>"}
+function resolveAb(l){const ab=D.ab[l.id];if(!ab)return"A";
+ const toB=Math.random()*100<ab.split;if(toB)ab.statsB.clicks++;else ab.statsA.clicks++;return toB?"B":"A"}
+function mountAb(el){
+ on(el,"[data-ab-start]","click",b=>{const id=b.dataset.abStart;
+  const urlB=el.querySelector('[data-ab-url="'+id+'"]').value.trim();
+  const split=Math.min(99,Math.max(1,Number(el.querySelector('[data-ab-split="'+id+'"]').value)||50));
+  if(!/^https?:\/\//.test(urlB))return toast4("Destination B must be an http(s) URL");
+  D.ab[id]={urlB,split,intercept:false,statsA:{clicks:0},statsB:{clicks:0},started:new Date().toISOString()};
+  V4.saveST();toast4("A/B test started");refresh()});
+ on(el,"[data-ab-resolve]","click",b=>{const l=linkById(b.dataset.abResolve);
+  toast4("Resolved to destination "+resolveAb(l));V4.saveST();refresh()});
+ on(el,"[data-ab-resolve10]","click",b=>{const l=linkById(b.dataset.abResolve10);
+  for(let i=0;i<10;i++)resolveAb(l);V4.saveST();refresh()});
+ on(el,"[data-ab-intercept]","change",c=>{const ab=D.ab[c.dataset.abIntercept];
+  if(ab){ab.intercept=c.checked;V4.saveST();toast4(c.checked?"Interception on for this file":"Interception off")}});
+ on(el,"[data-ab-apply]","click",b=>{const l=linkById(b.dataset.abApply);const ab=D.ab[l.id];
+  if(ab.statsB.clicks>ab.statsA.clicks){l.url=ab.urlB;syncApp("Destination B won and is now live for /"+l.code)}
+  else toast4("Destination A stays — B is not ahead");
+  delete D.ab[l.id];V4.saveST();refresh()});
+ on(el,"[data-ab-stop]","click",b=>{delete D.ab[b.dataset.abStop];V4.saveST();refresh()});
+ if(!window.__spAbHook){window.__spAbHook=true;
+  window.addEventListener("hashchange",()=>{const m=location.hash.match(/^#\/r\/([\w-]+)/);if(!m)return;
+   const l=S.links.find(x=>x.code===m[1]);if(!l)return;const ab=D.ab[l.id];
+   if(ab&&ab.intercept){const dest=resolveAb(l)==="B"?ab.urlB:l.url;V4.saveST();
+    setTimeout(()=>{location.href=dest},350)}})}}
+/* ---- Folders, tags & bulk edit ---- */
+let folderFilter="all";
+function foldersHtml(){const list=links().filter(l=>folderFilter==="all"||(D.folders[l.id]||"")===folderFilter);
+ return'<h3>Folders, tags & bulk edit</h3><div class="v4row"><input type="text" id="sp-folder-name" placeholder="New folder" style="max-width:220px">'
+ +'<button class="v4btn" id="sp-folder-add">Add folder</button>'
+ +'<select id="sp-folder-filter" style="max-width:240px"><option value="all">All folders</option>'
+ +D.folderList.map(f=>'<option value="'+esc(f)+'"'+(folderFilter===f?" selected":"")+">"+esc(f)+" ("+links().filter(l=>D.folders[l.id]===f).length+")</option>").join("")
+ +'<option value=""'+(folderFilter===""?" selected":"")+">No folder</option></select></div>"
+ +'<div class="v4card" style="margin-top:12px"><h4>Bulk actions on selected links</h4><div class="v4row">'
+ +'<input type="text" id="sp-bulk-tag" placeholder="Tag name" style="max-width:180px">'
+ +'<button class="v4btn small" data-bulk="add-tag">Add tag</button><button class="v4btn small" data-bulk="remove-tag">Remove tag</button>'
+ +'<select id="sp-bulk-folder" style="max-width:200px"><option value="">— Folder —</option>'
+ +D.folderList.map(f=>'<option value="'+esc(f)+'">'+esc(f)+"</option>").join("")+"</select>"
+ +'<button class="v4btn small" data-bulk="move">Move to folder</button>'
+ +'<button class="v4btn small" data-bulk="enable">Enable</button><button class="v4btn small" data-bulk="disable">Disable</button>'
+ +'<button class="v4btn small" data-bulk="extend">Extend expiry +30d</button>'
+ +'<button class="v4btn small danger" data-bulk="delete">Delete</button></div>'
+ +'<p class="v4muted" id="sp-bulk-count">0 selected</p></div>'
+ +'<div class="v4scroll"><table class="v4table"><tr><th><input type="checkbox" id="sp-check-all" aria-label="Select all"></th><th>Code</th><th>Title</th><th>Folder</th><th>Tags</th><th>Clicks</th><th>Status</th></tr>'
+ +list.map(l=>'<tr><td><input type="checkbox" data-select="'+l.id+'" aria-label="Select /'+esc(l.code)+'"></td>'
+  +"<td><b>/"+esc(l.code)+"</b></td><td>"+esc(l.title)+'<br><span class="v4muted">'+esc(l.url)+"</span></td>"
+  +"<td>"+esc(D.folders[l.id]||"—")+"</td><td>"+(l.tags||[]).map(t=>'<span class="v4badge grey">'+esc(t)+"</span>").join(" ")+"</td>"
+  +"<td>"+(l.clickLog||[]).length+"</td><td>"+(isExpired(l)?'<span class="v4badge bad">expired</span>':l.enabled?'<span class="v4badge ok">live</span>':'<span class="v4badge grey">disabled</span>')+"</td></tr>").join("")
+ +"</table></div>"}
+function mountFolders(el){const selected=()=>[...el.querySelectorAll("[data-select]:checked")].map(c=>c.dataset.select);
+ const paint=()=>{el.querySelector("#sp-bulk-count").textContent=selected().length+" selected"};
+ on(el,"[data-select]","change",paint);
+ el.querySelector("#sp-check-all").onchange=e=>{el.querySelectorAll("[data-select]").forEach(c=>c.checked=e.target.checked);paint()};
+ el.querySelector("#sp-folder-add").onclick=()=>{const name=el.querySelector("#sp-folder-name").value.trim();
+  if(!name)return;if(!D.folderList.includes(name))D.folderList.push(name);V4.saveST();toast4("Folder added");refresh()};
+ el.querySelector("#sp-folder-filter").onchange=e=>{folderFilter=e.target.value;refresh()};
+ on(el,"[data-bulk]","click",b=>{const ids=selected();if(!ids.length)return toast4("Select at least one link");
+  const action=b.dataset.bulk;const tag=el.querySelector("#sp-bulk-tag").value.trim();
+  if(action==="delete"&&!confirm("Delete "+ids.length+" link(s)? This cannot be undone."))return;
+  ids.forEach(id=>{const l=linkById(id);if(!l)return;
+   if(action==="add-tag"&&tag){l.tags=l.tags||[];if(!l.tags.includes(tag))l.tags.push(tag)}
+   if(action==="remove-tag"&&tag)l.tags=(l.tags||[]).filter(t=>t!==tag);
+   if(action==="move")D.folders[id]=el.querySelector("#sp-bulk-folder").value;
+   if(action==="enable")l.enabled=true;if(action==="disable")l.enabled=false;
+   if(action==="extend")l.expires=addDays(l.expires&&l.expires>todayISO()?l.expires:todayISO(),30)});
+  if(action==="delete")S.links=S.links.filter(l=>!ids.includes(l.id));
+  V4.saveST();syncApp("Bulk "+action+" applied to "+ids.length+" link(s)");refresh()})}
+/* ---- UTM campaign generator ---- */
+function utmHtml(){return'<h3>UTM campaign generator</h3><p class="v4muted">Build tagged URLs consistently, save them as campaigns, and turn any of them into a short link in one click.</p>'
+ +'<div class="v4card"><div class="v4grid">'
+ +'<div style="grid-column:span 2"><label class="v4lab">Destination URL</label><input type="url" id="sp-utm-url" placeholder="https://example.com/landing"></div>'
+ +'<div><label class="v4lab">Source</label><input type="text" id="sp-utm-source" placeholder="newsletter"></div>'
+ +'<div><label class="v4lab">Medium</label><input type="text" id="sp-utm-medium" placeholder="email"></div>'
+ +'<div><label class="v4lab">Campaign</label><input type="text" id="sp-utm-campaign" placeholder="spring-launch"></div>'
+ +'<div><label class="v4lab">Term (optional)</label><input type="text" id="sp-utm-term" placeholder="running+shoes"></div>'
+ +'<div><label class="v4lab">Content (optional)</label><input type="text" id="sp-utm-content" placeholder="hero-button"></div></div>'
+ +'<label class="v4lab">Generated URL</label><textarea id="sp-utm-out" readonly style="min-height:64px;font-family:ui-monospace,monospace"></textarea>'
+ +'<div class="v4row" style="margin-top:8px"><button class="v4btn" id="sp-utm-copy">Copy URL</button>'
+ +'<button class="v4btn primary" id="sp-utm-shorten">Create short link</button>'
+ +'<button class="v4btn" id="sp-utm-save">Save campaign</button></div>'
+ +'<div class="v4row" style="margin-top:8px"><span class="v4muted">Presets:</span>'
+ +[["Newsletter","newsletter","email"],["Social post","social","organic"],["QR poster","poster","qr"],["Partner","partner","referral"]]
+  .map(p=>'<button class="v4chip" data-preset="'+p[1]+"|"+p[2]+'">'+p[0]+"</button>").join("")+"</div></div>"
+ +(D.campaigns.length?'<h3>Saved campaigns</h3><table class="v4table"><tr><th>Campaign</th><th>Source / medium</th><th>URL</th><th></th></tr>'
+  +D.campaigns.map((c,i)=>"<tr><td><b>"+esc(c.campaign||"—")+"</b></td><td>"+esc(c.source)+" / "+esc(c.medium)+'</td><td class="v4muted">'+esc(c.url)+"</td>"
+   +'<td><button class="v4btn small" data-campaign-copy="'+i+'">Copy</button> <button class="v4btn small danger" data-campaign-del="'+i+'">Delete</button></td></tr>').join("")+"</table>":"")}
+function buildUtm(el){const base=el.querySelector("#sp-utm-url").value.trim();if(!base)return"";
+ try{const u=new URL(base);
+  const set=(id,key)=>{const v=el.querySelector(id).value.trim();if(v)u.searchParams.set(key,v)};
+  set("#sp-utm-source","utm_source");set("#sp-utm-medium","utm_medium");set("#sp-utm-campaign","utm_campaign");
+  set("#sp-utm-term","utm_term");set("#sp-utm-content","utm_content");return u.toString()}
+ catch(e){return""}}
+function mountUtm(el){const update=()=>{el.querySelector("#sp-utm-out").value=buildUtm(el)};
+ ["#sp-utm-url","#sp-utm-source","#sp-utm-medium","#sp-utm-campaign","#sp-utm-term","#sp-utm-content"]
+  .forEach(id=>el.querySelector(id).addEventListener("input",update));
+ on(el,"[data-preset]","click",b=>{const[source,medium]=b.dataset.preset.split("|");
+  el.querySelector("#sp-utm-source").value=source;el.querySelector("#sp-utm-medium").value=medium;update()});
+ el.querySelector("#sp-utm-copy").onclick=()=>{const url=buildUtm(el);
+  if(url)copyText(url,"Campaign URL copied");else toast4("Enter a valid destination URL")};
+ el.querySelector("#sp-utm-save").onclick=()=>{const url=buildUtm(el);if(!url)return toast4("Enter a valid destination URL");
+  D.campaigns.unshift({url,source:el.querySelector("#sp-utm-source").value.trim(),
+   medium:el.querySelector("#sp-utm-medium").value.trim(),campaign:el.querySelector("#sp-utm-campaign").value.trim(),
+   at:new Date().toISOString()});V4.saveST();toast4("Campaign saved");refresh()};
+ el.querySelector("#sp-utm-shorten").onclick=()=>{const url=buildUtm(el);if(!url)return toast4("Enter a valid destination URL");
+  const campaign=el.querySelector("#sp-utm-campaign").value.trim();
+  let code=(campaign||"link").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"link";
+  if(S.links.some(l=>l.code===code))code=code+"-"+Math.random().toString(36).slice(2,6);
+  S.links.push({id:uid("sl"),code,url,title:campaign||"Campaign link",tags:["campaign"],enabled:true,expires:"",
+   passwordHash:"",utm:{source:el.querySelector("#sp-utm-source").value.trim(),medium:el.querySelector("#sp-utm-medium").value.trim(),campaign},
+   created:new Date().toISOString(),clickLog:[]});
+  syncApp("Short link /"+code+" created");refresh()};
+ on(el,"[data-campaign-copy]","click",b=>copyText(D.campaigns[+b.dataset.campaignCopy].url,"Campaign URL copied"));
+ on(el,"[data-campaign-del]","click",b=>{D.campaigns.splice(+b.dataset.campaignDel,1);V4.saveST();refresh()})}
+/* ---- Anti-suspect-click rules + local API ---- */
+function suspiciousClicks(){const rules=D.antiBot;const flagged=[];
+ links().forEach(l=>{const log=(l.clickLog||[]).slice().sort((a,b)=>a.at.localeCompare(b.at));
+  log.forEach((c,i)=>{const reasons=[];
+   if(rules.blockedReferrers.some(r=>r&&(c.referrer||"").toLowerCase().includes(r.toLowerCase())))reasons.push("blocked referrer");
+   if(rules.blockedCountries.some(r=>r&&(c.country||"").toLowerCase()===r.toLowerCase()))reasons.push("blocked country");
+   const windowStart=new Date(c.at).getTime()-rules.burstWindowMin*60000;
+   const burst=log.filter(x=>x.device===c.device&&x.referrer===c.referrer
+    &&new Date(x.at).getTime()>=windowStart&&new Date(x.at).getTime()<=new Date(c.at).getTime()).length;
+   if(burst>rules.burstLimit)reasons.push("burst: "+burst+" clicks in "+rules.burstWindowMin+" min");
+   if(reasons.length)flagged.push({link:l,click:c,reasons})})});
+ return flagged}
+function apiHtml(){const flagged=suspiciousClicks();
+ const totalClicks=links().reduce((n,l)=>n+(l.clickLog||[]).length,0);
+ return'<h3>Anti-suspect-click filter</h3><p class="v4muted">Local rules scan the click log for bursts and blocked sources. Flagged clicks stay visible here but are excluded from the “clean clicks” count.</p>'
+ +'<div class="v4card"><div class="v4grid">'
+ +'<div><label class="v4lab">Burst limit (clicks)</label><input type="number" id="sp-ab-limit" value="'+D.antiBot.burstLimit+'" min="2"></div>'
+ +'<div><label class="v4lab">Burst window (minutes)</label><input type="number" id="sp-ab-window" value="'+D.antiBot.burstWindowMin+'" min="1"></div>'
+ +'<div><label class="v4lab">Blocked referrers (comma list)</label><input type="text" id="sp-ab-refs" value="'+esc(D.antiBot.blockedReferrers.join(", "))+'"></div>'
+ +'<div><label class="v4lab">Blocked countries (comma list)</label><input type="text" id="sp-ab-countries" value="'+esc(D.antiBot.blockedCountries.join(", "))+'"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn primary" id="sp-ab-save">Save rules & rescan</button>'
+ +'<span class="v4badge '+(flagged.length?"warn":"ok")+'">'+flagged.length+" suspicious / "+totalClicks+" clicks · clean: "+(totalClicks-flagged.length)+"</span></div></div>"
+ +(flagged.length?'<div class="v4scroll"><table class="v4table"><tr><th>Link</th><th>When</th><th>Device</th><th>Referrer</th><th>Why flagged</th></tr>'
+  +flagged.slice(0,40).map(f=>"<tr><td>/"+esc(f.link.code)+"</td><td>"+fmtDT(f.click.at)+"</td><td>"+esc(f.click.device||"")+"</td><td>"+esc(f.click.referrer||"")+"</td><td>"+esc(f.reasons.join("; "))+"</td></tr>").join("")
+  +"</table></div>":'<p class="v4muted">No suspicious clicks under the current rules.</p>')
+ +'<h3>Local API</h3><p class="v4muted">A token-guarded API simulated inside this file — the same shapes a hosted version would expose. Try endpoints below; create actually creates a real short link.</p>'
+ +'<div class="v4row">'+(D.apiToken?'<span class="v4badge ok">Token active</span><code>'+esc(D.apiToken.slice(0,10))+"••••••</code>"
+   +'<button class="v4btn small" id="sp-api-copy">Copy token</button><button class="v4btn small danger" id="sp-api-revoke">Revoke</button>'
+  :'<button class="v4btn primary" id="sp-api-gen">Generate API token</button>')+"</div>"
+ +'<table class="v4table" style="margin-top:10px"><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>'
+ +[["GET","/api/v1/links","List links with click counts"],["POST","/api/v1/links","Create a short link {url, code?, title?}"],
+   ["GET","/api/v1/links/:code/stats","Click stats for one link"],["DELETE","/api/v1/links/:code","Disable a link"]]
+  .map(r=>"<tr><td><b>"+r[0]+"</b></td><td><code>"+r[1]+"</code></td><td>"+r[2]+"</td></tr>").join("")+"</table>"
+ +'<div class="v4card" style="margin-top:12px"><h4>Try it</h4><div class="v4grid">'
+ +'<div><label class="v4lab">Endpoint</label><select id="sp-api-endpoint"><option value="list">GET /api/v1/links</option>'
+ +'<option value="create">POST /api/v1/links</option><option value="stats">GET /api/v1/links/:code/stats</option>'
+ +'<option value="disable">DELETE /api/v1/links/:code</option></select></div>'
+ +'<div><label class="v4lab">Code (stats/disable) or URL (create)</label><input type="text" id="sp-api-arg" placeholder="launch or https://…"></div>'
+ +'<div><label class="v4lab">Bearer token</label><input type="text" id="sp-api-token" placeholder="paste token"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn primary" id="sp-api-send">Send request</button></div>'
+ +'<pre class="v4code" id="sp-api-out" style="margin-top:10px">Response will appear here.</pre></div>'}
+function apiCall(endpoint,arg,token){if(!D.apiToken)return{status:503,body:{error:"API token not generated yet"}};
+ if(token!==D.apiToken)return{status:401,body:{error:"Invalid bearer token"}};
+ if(endpoint==="list")return{status:200,body:{links:links().map(l=>({code:l.code,url:l.url,title:l.title,clicks:(l.clickLog||[]).length,enabled:l.enabled}))}};
+ if(endpoint==="create"){if(!/^https?:\/\//.test(arg))return{status:422,body:{error:"url must start with http(s)://"}};
+  let code="link-"+Math.random().toString(36).slice(2,7);
+  S.links.push({id:uid("sl"),code,url:arg,title:"API link",tags:["api"],enabled:true,expires:"",passwordHash:"",
+   utm:{source:"",medium:"",campaign:""},created:new Date().toISOString(),clickLog:[]});
+  syncApp("API created /"+code);return{status:201,body:{code,shortUrl:shortUrl({code}),url:arg}}}
+ const l=links().find(x=>x.code===arg);
+ if(!l)return{status:404,body:{error:"No link with code "+arg}};
+ if(endpoint==="stats")return{status:200,body:{code:l.code,clicks:(l.clickLog||[]).length,
+  byReferrer:countBy(l.clickLog||[],c=>c.referrer),byDevice:countBy(l.clickLog||[],c=>c.device)}};
+ if(endpoint==="disable"){l.enabled=false;syncApp("API disabled /"+l.code);return{status:200,body:{code:l.code,enabled:false}}}
+ return{status:400,body:{error:"Unknown endpoint"}}}
+function mountApi(el){el.querySelector("#sp-ab-save").onclick=()=>{
+  D.antiBot={burstLimit:Math.max(2,Number(el.querySelector("#sp-ab-limit").value)||20),
+   burstWindowMin:Math.max(1,Number(el.querySelector("#sp-ab-window").value)||10),
+   blockedReferrers:el.querySelector("#sp-ab-refs").value.split(",").map(s=>s.trim()).filter(Boolean),
+   blockedCountries:el.querySelector("#sp-ab-countries").value.split(",").map(s=>s.trim()).filter(Boolean)};
+  V4.saveST();toast4("Rules saved — "+suspiciousClicks().length+" suspicious click(s)");refresh()};
+ const gen=el.querySelector("#sp-api-gen");
+ if(gen)gen.onclick=()=>{D.apiToken="sp_"+Array.from(crypto.getRandomValues(new Uint8Array(18)))
+   .map(b=>b.toString(16).padStart(2,"0")).join("");V4.saveST();toast4("Token generated — copy it now");refresh()};
+ const copy=el.querySelector("#sp-api-copy");if(copy)copy.onclick=()=>copyText(D.apiToken,"Token copied");
+ const revoke=el.querySelector("#sp-api-revoke");
+ if(revoke)revoke.onclick=()=>{D.apiToken="";V4.saveST();toast4("Token revoked");refresh()};
+ el.querySelector("#sp-api-send").onclick=()=>{const endpoint=el.querySelector("#sp-api-endpoint").value;
+  const arg=el.querySelector("#sp-api-arg").value.trim();
+  const token=el.querySelector("#sp-api-token").value.trim();
+  const res=apiCall(endpoint,arg,token);
+  D.apiLog.unshift({at:new Date().toISOString(),endpoint,status:res.status});V4.saveST();
+  el.querySelector("#sp-api-out").textContent="HTTP "+res.status+"\n"+JSON.stringify(res.body,null,2)}}
+/* ---- assistant / automations / analytics ---- */
+const assistant={
+ suggestions(){const out=[];const list=links();
+  const expired=list.filter(l=>l.enabled&&isExpired(l));
+  if(expired.length)out.push({title:expired.length+" expired link(s) still enabled",body:expired.map(l=>"/"+l.code).join(", "),
+   action:{label:"Disable expired",run:()=>{expired.forEach(l=>l.enabled=false);syncApp();return expired.length+" link(s) disabled"}}});
+  const noUtm=list.filter(l=>l.enabled&&!(l.utm&&(l.utm.source||l.utm.campaign)));
+  if(noUtm.length)out.push({title:noUtm.length+" link(s) without UTM tags",body:"Use the UTM generator tab to tag campaigns consistently: "+noUtm.map(l=>"/"+l.code).slice(0,5).join(", ")});
+  const dests={};list.forEach(l=>{dests[l.url]=(dests[l.url]||0)+1});
+  const dupes=Object.entries(dests).filter(([,n])=>n>1);
+  if(dupes.length)out.push({title:"Multiple codes point to the same destination",body:dupes.map(([u,n])=>u+" ×"+n).join(", ")});
+  const flagged=suspiciousClicks();
+  if(flagged.length)out.push({title:flagged.length+" suspicious click(s) detected",body:"Bursts or blocked sources — see the Anti-bot & API tab for the breakdown."});
+  const dead=list.filter(l=>l.enabled&&!(l.clickLog||[]).length&&Date.now()-new Date(l.created).getTime()>30*86400000);
+  if(dead.length)out.push({title:dead.length+" link(s) with zero clicks in 30+ days",body:dead.map(l=>"/"+l.code).join(", ")+". Retire or re-promote them."});
+  const top=list.slice().sort((a,b)=>(b.clickLog||[]).length-(a.clickLog||[]).length)[0];
+  if(top&&(top.clickLog||[]).length)out.push({title:"Top performer: /"+top.code,body:top.title+" — "+top.clickLog.length+" clicks. A QR poster (QR tab) could push it further."});
+  return out},
+ ask(q){const s=q.toLowerCase();const list=links();
+  if(/click|top|best/.test(s))return list.slice().sort((a,b)=>(b.clickLog||[]).length-(a.clickLog||[]).length)
+   .map(l=>"/"+l.code+" "+l.title+": "+(l.clickLog||[]).length+" clicks").join("\n");
+  if(/suspicious|bot|fraud|fake/.test(s)){const f=suspiciousClicks();
+   return f.length+" suspicious click(s) under current rules. Clean clicks: "+(list.reduce((n,l)=>n+(l.clickLog||[]).length,0)-f.length)+"."}
+  if(/qr/.test(s))return"QR tab: one code per link, PNG download, or a printable sheet with every link.";
+  if(/api|token/.test(s))return D.apiToken?"API token is active. Try endpoints in the Anti-bot & API tab.":"Generate a token in the Anti-bot & API tab to use the local API.";
+  return list.length+" short links, "+list.reduce((n,l)=>n+(l.clickLog||[]).length,0)+" total clicks, "+
+   list.filter(isExpired).length+" expired. Ask about clicks, suspicious traffic, QR codes or the API."},
+ context(){return links().map(l=>"- /"+l.code+" -> "+l.url+" clicks:"+(l.clickLog||[]).length).join("\n")}};
+const automations={
+ triggers:[
+  {id:"expired",label:"A link has expired but is still enabled",test:()=>links().some(l=>l.enabled&&isExpired(l))},
+  {id:"suspicious",label:"Suspicious clicks are detected",test:()=>suspiciousClicks().length>0},
+  {id:"milestone",label:"A link passes N clicks (parameter)",test:param=>links().some(l=>(l.clickLog||[]).length>=(Number(param)||100))},
+  {id:"dead",label:"A live link has zero clicks after 30 days",test:()=>links().some(l=>l.enabled&&!(l.clickLog||[]).length&&Date.now()-new Date(l.created).getTime()>30*86400000)}],
+ actions:[
+  {id:"disable-expired",label:"Disable expired links",run:()=>{const e=links().filter(l=>l.enabled&&isExpired(l));e.forEach(l=>l.enabled=false);syncApp();return e.length+" link(s) disabled"}},
+  {id:"tag-review",label:"Tag suspicious links “review”",run:()=>{const ids=[...new Set(suspiciousClicks().map(f=>f.link.id))];
+    ids.forEach(id=>{const l=linkById(id);l.tags=l.tags||[];if(!l.tags.includes("review"))l.tags.push("review")});syncApp();return ids.length+" link(s) tagged review"}},
+  {id:"report-milestone",label:"Report click milestones to the log",run:()=>{const top=links().slice().sort((a,b)=>(b.clickLog||[]).length-(a.clickLog||[]).length)[0];
+    return top?"/"+top.code+" leads with "+top.clickLog.length+" clicks":"No links"}},
+  {id:"disable-dead",label:"Disable zero-click links older than 30 days",run:()=>{const d=links().filter(l=>l.enabled&&!(l.clickLog||[]).length&&Date.now()-new Date(l.created).getTime()>30*86400000);
+    d.forEach(l=>l.enabled=false);syncApp();return d.length+" dead link(s) disabled"}}]};
+function analytics(el){const list=links();const all=list.flatMap(l=>l.clickLog||[]);
+ const series=lastDaysSeries(all,c=>c.at,14);const flagged=suspiciousClicks().length;
+ el.innerHTML='<h3>Click analytics</h3><div class="v4grid">'
+ +'<div class="v4card"><div class="v4stat">'+all.length+'</div><p class="v4muted">Total clicks ('+(all.length-flagged)+' clean)</p></div>'
+ +'<div class="v4card"><div class="v4stat">'+list.filter(l=>l.enabled&&!isExpired(l)).length+"/"+list.length+'</div><p class="v4muted">Live links</p></div>'
+ +'<div class="v4card"><div class="v4stat">'+flagged+'</div><p class="v4muted">Suspicious clicks flagged</p></div></div>'
+ +'<h3>Clicks, last 14 days</h3><canvas class="v4canvas" id="sp-an-days" role="img" aria-label="Line chart of clicks per day"></canvas>'
+ +'<h3>Clicks by referrer</h3><canvas class="v4canvas" id="sp-an-ref" role="img" aria-label="Bar chart of clicks by referrer"></canvas>'
+ +'<div class="v4grid2"><div class="v4card"><h4>Devices</h4>'+barsHtml(countBy(all,c=>c.device))+"</div>"
+ +'<div class="v4card"><h4>Countries</h4>'+barsHtml(countBy(all,c=>c.country||"Unknown"))+"</div>"
+ +'<div class="v4card"><h4>Top links</h4>'+barsHtml(Object.fromEntries(list.map(l=>["/"+l.code,(l.clickLog||[]).length])))+"</div>"
+ +'<div class="v4card"><h4>Folders</h4>'+barsHtml(countBy(list,l=>D.folders[l.id]||"No folder"))+"</div></div>";
+ chart(el.querySelector("#sp-an-days"),series.labels,series.values,{type:"line"});
+ const refs=countBy(all,c=>c.referrer);
+ chart(el.querySelector("#sp-an-ref"),Object.keys(refs),Object.values(refs))}
+V4.register({app:"shortpath",
+ features:["QR code per link plus printable QR sheet, generated locally","A/B split destinations with percentage routing, stats and winner application",
+  "folders and tags with bulk editing (tag, move, enable, extend, delete)","UTM campaign generator with presets and one-click shortening",
+  "anti-suspect-click rules: burst detection, blocked referrers/countries, clean-click counts",
+  "local API token with simulated documented endpoints and a working try-it console",
+  "local assistant: expired links, duplicate destinations, dead links, suspicious traffic","optional free AI endpoint (session-only key)",
+  "local automations: trigger-to-action rules with activity log","advanced analytics with canvas charts",
+  "keyboard shortcuts, focus trap and aria-live announcements","offline/PWA: install prompt, standalone export, auto-backup and restore"],
+ tabs:[{id:"qr",label:"QR codes",html:qrHtml,mount:mountQr},
+       {id:"ab",label:"A/B split",html:abHtml,mount:mountAb},
+       {id:"folders",label:"Folders & bulk",html:foldersHtml,mount:mountFolders},
+       {id:"utm",label:"UTM campaigns",html:utmHtml,mount:mountUtm},
+       {id:"api",label:"Anti-bot & API",html:apiHtml,mount:mountApi}],
+ api:{suspiciousClicks,apiCall,resolveAb},
+ assistant,automations,analytics});
+})(V4);
+
+</script>
+
+
+<!-- AppForge v5 complaint-fix module (original, MIT, free, offline) -->
+<style id="appforge-v5-style">
+/* AppForge v5 — complaint-fix module (MIT, original) */
+.v5fab{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;min-height:48px;padding:10px 18px;border:2px solid var(--ink,#1a1d24);border-radius:999px;background:var(--ink,#1a1d24);color:#fff;font:700 15px system-ui,sans-serif;box-shadow:0 10px 28px #0004;cursor:pointer}
+.v5fab:hover{background:var(--accent,#0f766e)}
+.v5overlay{position:fixed;inset:0;z-index:10000;background:rgba(20,22,28,.55);display:flex;justify-content:flex-end}
+.v5panel{background:var(--paper,#f6f1e7);color:var(--ink,#1a1d24);width:min(680px,100vw);height:100dvh;overflow:auto;padding:1rem 1.1rem 3rem;box-shadow:-18px 0 44px #0005;font:15px/1.55 system-ui,sans-serif}
+.v5panel h2{font-size:1.35rem;margin:.1rem 0 .3rem}.v5panel h3{margin:1.1rem 0 .45rem;font-size:1.02rem}
+.v5tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0;position:sticky;top:-1rem;background:var(--paper,#f6f1e7);padding:.7rem 0;z-index:2}
+.v5tabs button,.v5btn{min-height:44px;padding:.45rem .85rem;border-radius:10px;border:1px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);color:inherit;cursor:pointer;font-weight:650}
+.v5tabs button[aria-selected="true"]{background:var(--ink,#1a1d24);color:#fff}
+.v5btn.primary{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v5btn.danger{color:var(--danger,#b42318)}
+.v5btn.small{min-height:38px;padding:.3rem .65rem;font-size:.88rem}
+.v5btn:disabled{opacity:.5;cursor:not-allowed}
+.v5card{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:14px;padding:.9rem 1rem;margin:.7rem 0}
+.v5row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.v5grow{flex:1;min-width:0}
+.v5muted{color:var(--muted,#6b7280)}.v5small{font-size:.87rem}
+.v5grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:.6rem}
+.v5stat{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-top:3px solid var(--accent,#0f766e);border-radius:12px;padding:.7rem .85rem}
+.v5stat b{font-size:1.35rem;display:block}
+.v5panel input[type=text],.v5panel input[type=search],.v5panel input[type=url],.v5panel input[type=email],.v5panel input[type=number],.v5panel input[type=date],.v5panel input[type=time],.v5panel select,.v5panel textarea{width:100%;min-height:44px;padding:.5rem .65rem;border:1px solid var(--line,#ddd3bf);border-radius:10px;background:#fff;color:#1a1d24}
+.v5panel textarea{min-height:76px;resize:vertical}
+.v5panel label{display:grid;gap:.3rem;font-weight:650;font-size:.9rem}
+.v5check{display:flex!important;gap:.55rem;align-items:center;min-height:44px;cursor:pointer}
+.v5check input{width:20px;height:20px;accent-color:var(--accent,#0f766e);flex:none}
+.v5list{display:grid;gap:.45rem;margin:.5rem 0;padding:0;list-style:none}
+.v5list li{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:10px;padding:.5rem .7rem}
+.v5tag{display:inline-block;padding:.1rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--accent,#0f766e) 14%,#fff);border:1px solid color-mix(in srgb,var(--accent,#0f766e) 40%,#fff);font-size:.78rem;font-weight:700}
+.v5tag.warn{background:#fdf3e3;border-color:#f0d9ae;color:#92400e}.v5tag.bad{background:#fdf0ee;border-color:#f2c6c0;color:#b42318}
+.v5tag.ok{background:#e9f6ef;border-color:#bfe3d2;color:#12734a}
+.v5table{width:100%;border-collapse:collapse;font-size:.9rem}.v5table th,.v5table td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line,#ddd3bf);vertical-align:top}
+.v5bar{height:10px;border-radius:99px;background:var(--paper2,#efe8da);overflow:hidden}.v5bar i{display:block;height:100%;background:var(--accent,#0f766e)}
+.v5live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.v5-large{font-size:118%}
+html.v5-contrast{--paper:#fff;--paper2:#f2f2f2;--card:#fff;--ink:#000;--ink2:#111;--muted:#333;--line:#555;--line2:#888}
+html.v5-motion *,html.v5-motion *::before,html.v5-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.v5-focus :focus-visible{outline:4px solid #f59e0b!important;outline-offset:3px!important}
+html.v5-reading body{letter-spacing:.04em;word-spacing:.08em;line-height:1.75}
+@media(max-width:640px){.v5fab{bottom:76px}.v5panel{padding:.8rem .8rem 3rem}}
+@media print{.v5fab,.v5overlay{display:none!important}}
+
+</style>
+<script id="appforge-v5-spec">
+/* ShortPath v5 spec — link shortener category fixes (original, MIT) */
+window.__V5_SPEC_FACTORY__=function(api){
+"use strict";var h=api.h;var state={sel:"",bulk:""};
+function links(){return (api.data()&&api.data().links)||[]}
+function clicks(l){return (l.clickLog||[]).length}
+function isExpired(l){return l.expires&&l.expires<api.today()}
+function risk(url){var reasons=[],score=0;var u;
+ try{u=new URL(url)}catch(e){return{score:100,reasons:["not a valid URL"]}}
+ if(u.protocol!=="https:"){score+=25;reasons.push("not HTTPS")}
+ if(/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname)){score+=30;reasons.push("raw IP host")}
+ if(u.hostname.indexOf("xn--")>=0){score+=25;reasons.push("punycode host (look-alike risk)")}
+ if(url.indexOf("@")>=0&&url.indexOf("@")<url.indexOf("/",8)){score+=30;reasons.push("@ in URL hides real host")}
+ if(u.hostname.split(".").length>4){score+=15;reasons.push("many subdomains")}
+ if(url.length>180){score+=10;reasons.push("very long URL")}
+ if(/\.(zip|mov|top|xyz|click|loan|work)$/i.test(u.hostname)){score+=15;reasons.push("abuse-prone TLD")}
+ if(/(bit\.ly|tinyurl|t\.co|goo\.gl|rb\.gy|cutt\.ly)/i.test(u.hostname)){score+=20;reasons.push("nested shortener (destination hidden)")}
+ if(/login|verify|secure|account|password/i.test(u.pathname+u.search)){score+=10;reasons.push("credential-bait words in path")}
+ return{score:Math.min(100,score),reasons:reasons}}
+function botFiltered(l){/* burst heuristic: >5 clicks in same minute look automated */
+ var byMin={};(l.clickLog||[]).forEach(function(c){var k=(c.at||"").slice(0,16);byMin[k]=(byMin[k]||0)+1});
+ var bot=0;Object.keys(byMin).forEach(function(k){if(byMin[k]>5)bot+=byMin[k]-5});
+ return{total:clicks(l),suspectedBot:bot,human:clicks(l)-bot}}
+function uniqueCode(base){var taken={};links().forEach(function(l){taken[l.code]=1});
+ var code=base||Math.random().toString(36).slice(2,8),i=2;
+ while(taken[code])code=(base||"link")+"-"+(i++);return code}
+return{
+ intro:"Unlimited links, QR codes, redirects and analytics history; no ad interstitial, ever.",
+ complaints:[
+  ["Free plan: a handful of links/QR codes a month, custom back-halves rationed","Unlimited links, codes and QR codes here — bulk-create as many as you need."],
+  ["Every free link opens an ad interstitial before the destination","No ads, no interstitial: your short link goes straight to the destination."],
+  ["No click analytics on free; history windows shrink on downgrade","All-time analytics, bot-filtered counts and full click-log CSV export, free."],
+  ["Destination cannot be changed on free; redirects rationed monthly on paid","Unlimited redirect edits below, each logged in the link's history."],
+  ["Expiry, bulk creation and branded control paywalled; codes die if you leave","Expiry extend/remove in bulk, bulk import, and lossless export so your codes are portable."]],
+ counts:function(){return[["Short links (unlimited)",links().length],["Live",links().filter(function(l){return l.enabled!==false&&!isExpired(l)}).length],
+  ["All-time clicks",links().reduce(function(n,l){return n+clicks(l)},0)],
+  ["Suspected bot clicks",links().reduce(function(n,l){return n+botFiltered(l).suspectedBot},0)],
+  ["Expired",links().filter(isExpired).length]]},
+ toolsHtml:function(){var ranked=links().slice().sort(function(a,b){return clicks(b)-clicks(a)});
+  return '<h3>All-time analytics (bot-filtered)</h3><ul class="v5list">'+
+  ranked.map(function(l){var bf=botFiltered(l),r=risk(l.url);
+   return "<li><span class=\"v5grow\"><strong>/"+h(l.code)+"</strong> "+h(l.title||"")+
+   ' <span class="v5tag '+(l.enabled===false||isExpired(l)?"warn":"ok")+'">'+(l.enabled===false?"disabled":isExpired(l)?"expired":"live")+"</span>"+
+   (r.score>=40?' <span class="v5tag bad">risk '+r.score+"</span>":"")+
+   '<br><span class="v5small v5muted">'+h(l.url)+"</span></span>"+
+   "<strong>"+bf.human+" human</strong><span class=\"v5small v5muted\">"+bf.total+" total"+(bf.suspectedBot?" · "+bf.suspectedBot+" bot-like":"")+"</span></li>"}).join("")+"</ul>"+
+  '<div class="v5row"><button type="button" class="v5btn" data-v5-clickcsv>Download full click log (CSV)</button></div>'+
+  '<h3>Redirect editor (unlimited edits, logged)</h3>'+
+  '<label>Link<select data-v5-sel>'+links().map(function(l){return '<option value="'+h(l.id)+'"'+(state.sel===l.id?" selected":"")+">/"+h(l.code)+" → "+h(l.url)+"</option>"}).join("")+"</select></label>"+
+  '<div class="v5grid" style="margin-top:.6rem"><label>New destination URL<input type="url" data-v5-newurl></label>'+
+  '<label>New code (back-half)<input type="text" data-v5-newcode></label>'+
+  '<label>Expiry (empty = never)<input type="date" data-v5-expiry></label></div>'+
+  '<p class="v5small" data-v5-edit-msg role="status"></p>'+
+  '<div class="v5row"><button type="button" class="v5btn primary" data-v5-apply-edit>Apply redirect edit</button>'+
+  '<button type="button" class="v5btn" data-v5-qr>Show QR code</button>'+
+  '<button type="button" class="v5btn" data-v5-copy-short>Copy short link</button></div>'+
+  '<div data-v5-qr-out style="margin-top:.6rem"></div><div data-v5-history></div>'+
+  '<h3>Bulk create (no monthly quota)</h3>'+
+  '<label>One per line: URL, optional title<textarea data-v5-bulk placeholder="https://example.com/page, My page&#10;https://example.com/other"></textarea></label>'+
+  '<div class="v5row" style="margin-top:.5rem"><button type="button" class="v5btn primary" data-v5-bulk-go>Create all</button></div>'+
+  '<p class="v5small" data-v5-bulk-out role="status"></p>'+
+  '<h3>Bulk maintenance</h3><div class="v5row">'+
+  '<button type="button" class="v5btn" data-v5-revive>Revive expired (clear expiry)</button>'+
+  '<button type="button" class="v5btn" data-v5-https>Upgrade all http → https</button>'+
+  '<button type="button" class="v5btn" data-v5-enable>Enable all</button>'+
+  '<button type="button" class="v5btn" data-v5-strip-utm>Strip UTM from destinations</button></div>'},
+ mountTools:function(root){
+  var sel=root.querySelector("[data-v5-sel]"),newUrl=root.querySelector("[data-v5-newurl]"),
+      newCode=root.querySelector("[data-v5-newcode]"),expiry=root.querySelector("[data-v5-expiry]"),
+      msg=root.querySelector("[data-v5-edit-msg]"),hist=root.querySelector("[data-v5-history]");
+  function current(){return links().filter(function(l){return l.id===sel.value})[0]}
+  function fill(){var l=current();if(!l)return;state.sel=l.id;newUrl.value=l.url;newCode.value=l.code;expiry.value=l.expires||"";
+   var r=risk(l.url);
+   msg.innerHTML="Destination risk score <strong>"+r.score+"/100</strong>"+(r.reasons.length?" — "+r.reasons.map(h).join(", "):" — no red flags found")+".";
+   var histList=l.v5History||[];
+   hist.innerHTML=histList.length?'<h3>Redirect history for /'+h(l.code)+'</h3><ul class="v5list">'+
+     histList.map(function(x){return "<li><span class=\"v5grow\">"+h(x.from)+" → "+h(x.to)+
+      '<br><span class="v5small v5muted">'+h(new Date(x.at).toLocaleString())+"</span></span></li>"}).join("")+"</ul>":""}
+  if(sel){sel.onchange=fill;fill()}
+  var apply=root.querySelector("[data-v5-apply-edit]");if(apply)apply.onclick=function(){var l=current();if(!l)return;
+   var code=newCode.value.trim().replace(/[^a-zA-Z0-9-_]/g,"");
+   if(!code){msg.textContent="Code cannot be empty.";return}
+   if(links().some(function(x){return x.id!==l.id&&x.code===code})){msg.textContent="⚠ Code /"+code+" is already taken — pick another.";return}
+   try{new URL(newUrl.value)}catch(e){msg.textContent="⚠ Destination is not a valid URL.";return}
+   api.mutate("Redirect edit /"+l.code,function(d){var t=d.links.filter(function(x){return x.id===l.id})[0];if(!t)return;
+     t.v5History=t.v5History||[];
+     if(t.url!==newUrl.value)t.v5History.unshift({at:new Date().toISOString(),from:t.url,to:newUrl.value});
+     t.url=newUrl.value;t.code=code;t.expires=expiry.value||"";t.enabled=true})};
+  var qr=root.querySelector("[data-v5-qr]");if(qr)qr.onclick=function(){var l=current();if(!l)return;
+   var out=root.querySelector("[data-v5-qr-out]");var short=location.href.split("#")[0]+"#/r/"+l.code;
+   var v4=window.__APP_V4__&&window.__APP_V4__.api;
+   if(v4&&v4.drawQR){out.innerHTML='<canvas width="220" height="220" role="img" aria-label="QR code for /'+h(l.code)+'"></canvas>'+
+     '<div class="v5row"><button type="button" class="v5btn small" data-v5-qr-dl>Download QR PNG</button>'+
+     '<span class="v5small v5muted">'+h(short)+"</span></div>";
+     var canvas=out.querySelector("canvas");try{v4.drawQR(canvas,short)}catch(e){out.textContent="QR render failed: "+e.message}
+     out.querySelector("[data-v5-qr-dl]").onclick=function(){var a=document.createElement("a");
+       a.href=canvas.toDataURL("image/png");a.download="qr-"+l.code+".png";a.click()}}
+   else out.innerHTML='<p class="v5small">QR encoder unavailable in this build — short link: <strong>'+h(short)+"</strong></p>"};
+  var copyBtn=root.querySelector("[data-v5-copy-short]");if(copyBtn)copyBtn.onclick=function(){var l=current();if(!l)return;
+   api.copy(location.href.split("#")[0]+"#/r/"+l.code,copyBtn)};
+  var bulkGo=root.querySelector("[data-v5-bulk-go]");if(bulkGo)bulkGo.onclick=function(){
+   var lines=root.querySelector("[data-v5-bulk]").value.split("\n").map(function(s){return s.trim()}).filter(Boolean);
+   var rows=lines.map(function(line){var i=line.indexOf(",");var url=(i>=0?line.slice(0,i):line).trim();
+     var title=i>=0?line.slice(i+1).trim():"";return{url:url,title:title}});
+   var valid=rows.filter(function(r){try{new URL(r.url);return true}catch(e){return false}});
+   if(!valid.length){root.querySelector("[data-v5-bulk-out]").textContent="No valid URLs found — one per line, starting with https://";return}
+   api.mutate("Bulk-create "+valid.length+" short links",function(d){
+     valid.forEach(function(r){var taken={};d.links.forEach(function(l){taken[l.code]=1});
+       var code=Math.random().toString(36).slice(2,8);while(taken[code])code=Math.random().toString(36).slice(2,8);
+       d.links.unshift({id:api.uid("sl"),code:code,url:r.url,title:r.title||r.url,tags:["bulk"],enabled:true,
+        expires:"",passwordHash:"",utm:{source:"",medium:"",campaign:""},created:new Date().toISOString(),clickLog:[]})})})};
+  function bulk(label,fn){api.mutate(label,function(d){d.links.forEach(fn)})}
+  var revive=root.querySelector("[data-v5-revive]");if(revive)revive.onclick=function(){
+   bulk("Revive expired links",function(l){if(isExpired(l)){l.expires="";l.enabled=true}})};
+  var https=root.querySelector("[data-v5-https]");if(https)https.onclick=function(){
+   bulk("Upgrade destinations to HTTPS",function(l){if(/^http:\/\//i.test(l.url||""))l.url=l.url.replace(/^http:/i,"https:")})};
+  var enable=root.querySelector("[data-v5-enable]");if(enable)enable.onclick=function(){
+   bulk("Enable all links",function(l){l.enabled=true})};
+  var strip=root.querySelector("[data-v5-strip-utm]");if(strip)strip.onclick=function(){
+   bulk("Strip UTM from destinations",function(l){try{var u=new URL(l.url);
+     ["utm_source","utm_medium","utm_campaign","utm_term","utm_content"].forEach(function(k){u.searchParams.delete(k)});
+     l.url=u.toString()}catch(e){}l.utm={source:"",medium:"",campaign:""}})};
+  var cc=root.querySelector("[data-v5-clickcsv]");if(cc)cc.onclick=function(){
+   var rows=[["code","destination","clicked_at","device","referrer","country"]];
+   links().forEach(function(l){(l.clickLog||[]).forEach(function(c){
+     rows.push([l.code,l.url,c.at,c.device||"",c.referrer||"",c.country||""])})});
+   api.download("shortpath-click-log.csv",api.toCSV(rows),"text/csv;charset=utf-8")};
+ },
+ health:function(){var items=[];
+  links().forEach(function(l){var r=risk(l.url);
+   if(r.score>=40)items.push({level:r.score>=70?"bad":"warn",
+    title:"/"+l.code+" destination risk "+r.score+"/100",detail:l.url+" — "+r.reasons.join(", ")+".",
+    fixLabel:/^http:/i.test(l.url)?"Upgrade to HTTPS":null,
+    fix:/^http:/i.test(l.url)?function(d){d.links.forEach(function(x){if(x.id===l.id)x.url=x.url.replace(/^http:/i,"https:")})}:null})});
+  var seen={},dupes=[];links().forEach(function(l){var k=(l.url||"").toLowerCase();if(k&&seen[k])dupes.push(l);seen[k]=1});
+  if(dupes.length)items.push({level:"warn",title:dupes.length+" duplicate destination(s)",
+   detail:dupes.map(function(l){return "/"+l.code}).join(", ")+" point where another code already points — analytics get split.",
+   fixLabel:"Disable duplicates (keep oldest code)",fix:function(d){var s={};
+     d.links.slice().sort(function(a,b){return String(a.created).localeCompare(String(b.created))}).forEach(function(l){
+       var k=(l.url||"").toLowerCase();if(k&&s[k])l.enabled=false;s[k]=1})}});
+  var expired=links().filter(function(l){return isExpired(l)&&l.enabled!==false});
+  if(expired.length)items.push({level:"warn",title:expired.length+" expired link(s) still enabled",
+   detail:expired.map(function(l){return "/"+l.code+" (expired "+l.expires+")"}).join(", "),
+   fixLabel:"Revive all (clear expiry)",fix:function(d){d.links.forEach(function(l){if(isExpired(l)){l.expires="";l.enabled=true}})}});
+  var codes={},codeDupes=[];links().forEach(function(l){if(codes[l.code])codeDupes.push(l);codes[l.code]=1});
+  if(codeDupes.length)items.push({level:"bad",title:codeDupes.length+" colliding code(s)",
+   detail:codeDupes.map(function(l){return "/"+l.code}).join(", ")+" — only one can win the redirect.",
+   fixLabel:"Rename colliding codes",fix:function(d){var s={};d.links.forEach(function(l){
+     if(s[l.code])l.code=l.code+"-"+Math.random().toString(36).slice(2,5);s[l.code]=1})}});
+  var noClicks=links().filter(function(l){return l.enabled!==false&&!isExpired(l)&&clicks(l)===0});
+  if(noClicks.length)items.push({level:"info",title:noClicks.length+" live link(s) with zero clicks",
+   detail:noClicks.map(function(l){return "/"+l.code}).join(", ")+" — check they were actually shared."});
+  return items},
+ csvRows:function(){return [["code","destination","title","enabled","expires","clicks_total","clicks_human","risk_score","created"]].concat(
+  links().map(function(l){var bf=botFiltered(l);return[l.code,l.url,l.title||"",l.enabled===false?"no":"yes",l.expires||"",bf.total,bf.human,risk(l.url).score,l.created||""]}))},
+ mdText:function(){return "# ShortPath export — "+api.today()+"\n\n"+
+  links().map(function(l){return "- /"+l.code+" → "+l.url+" ("+clicks(l)+" clicks"+(isExpired(l)?", expired":"")+")"}).join("\n")+"\n"}
+}};
+
+</script>
+<script id="appforge-v5-script">
+/* ===== AppForge v5: complaint-fix module (original, MIT, free, offline) =====
+   Fixes the recurring category complaints: paywalls & caps, lossy/locked export,
+   partial offline, data loss with no undo/backup, weak accessibility, slowness
+   at scale. Everything below runs locally on this app's real data (S). */
+(function(){
+"use strict";
+if(window.__APP_V5__)return;
+var slug=(typeof CONFIG!=="undefined"&&CONFIG.slug)||"app";
+var appName=(typeof CONFIG!=="undefined"&&CONFIG.name)||"App";
+var V5K="appforge-v5:"+slug+":";
+var undoStack=[];
+function h(v){return String(v==null?"":v).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function uid5(p){return (p||"id")+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,9)}
+function today(){var d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function addDays(iso,n){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function fmtBytes(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB"}
+function checksum(str){var x=5381;for(var i=0;i<str.length;i++){x=((x<<5)+x+str.charCodeAt(i))>>>0}return ("0000000"+x.toString(16)).slice(-8)}
+function csvCell(v){var s=String(v==null?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function toCSV5(rows){return rows.map(function(r){return r.map(csvCell).join(",")}).join("\n")}
+function download5(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
+function copy5(text,btn){function done(){if(btn){var o=btn.textContent;btn.textContent="Copied ✓";setTimeout(function(){btn.textContent=o},1600)}announce("Copied to clipboard")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+ function fallback(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}t.remove();done()}}
+function storeGet(k,d){try{var r=localStorage.getItem(V5K+k);return r?JSON.parse(r):d}catch(e){return d}}
+function storeSet(k,v){try{localStorage.setItem(V5K+k,JSON.stringify(v));return true}catch(e){return false}}
+function data(){return (typeof S!=="undefined")?S:null}
+function saveApp(){try{if(typeof persist==="function")persist()}catch(e){}}
+function rerenderApp(){try{if(typeof render==="function")render()}catch(e){}}
+function toast5(msg){announce(msg);try{if(typeof toast==="function")toast(msg)}catch(e){}}
+var liveEl=null;
+function announce(msg){if(liveEl)liveEl.textContent=msg}
+function snapshot(label){var d=data();if(!d)return null;var snap={at:new Date().toISOString(),label:label||"snapshot",data:clone(d)};
+ undoStack.push(snap);if(undoStack.length>20)undoStack.shift();
+ var ring=storeGet("snapshots",[]);ring.unshift({at:snap.at,label:snap.label,data:snap.data});
+ /* keep the ring small enough for localStorage: max 5, drop oldest on quota error */
+ while(ring.length>5)ring.pop();
+ while(ring.length&&!storeSet("snapshots",ring))ring.pop();
+ return snap}
+function mutate(label,fn){snapshot("Before: "+label);var r=fn(data());saveApp();rerenderApp();refresh();toast5(label+" — done. Undo is in the v5 panel.");return r}
+function undo(){var snap=undoStack.pop();if(!snap){toast5("Nothing to undo in this session.");return}
+ try{S=clone(snap.data)}catch(e){toast5("Undo failed in this browser.");return}
+ saveApp();rerenderApp();refresh();toast5("Undone: "+snap.label)}
+function restoreSnapshot(i){var ring=storeGet("snapshots",[]);var snap=ring[i];if(!snap)return;
+ snapshot("Before restore");try{S=clone(snap.data)}catch(e){return}saveApp();rerenderApp();refresh();
+ toast5("Restored snapshot from "+new Date(snap.at).toLocaleString())}
+function storageInfo(){var total=0,main=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);var v=localStorage.getItem(k)||"";total+=k.length+v.length;
+ if(k==="appforge-v2-"+slug)main=v.length}}catch(e){}
+ return{total:total,main:main,pct:Math.min(100,Math.round(total/5242880*100))}}
+function exportJSON(){var d=data();var payload={app:slug,appName:appName,format:"appforge-v5-lossless",version:5,exportedAt:new Date().toISOString(),data:d};
+ payload.checksum=checksum(JSON.stringify(d));return payload}
+function importJSON(text){var p;try{p=JSON.parse(text)}catch(e){throw new Error("That file is not valid JSON.")}
+ var inner=(p&&p.data&&typeof p.data==="object")?p.data:p;
+ if(!inner||typeof inner!=="object"||Array.isArray(inner))throw new Error("No app data found in that file.");
+ if(p&&p.app&&p.app!==slug)throw new Error("That backup belongs to a different app ("+p.app+"), not "+slug+".");
+ if(p&&p.checksum&&p.checksum!==checksum(JSON.stringify(inner)))throw new Error("Checksum mismatch — the file looks corrupted or edited. Nothing was imported.");
+ snapshot("Before import");S=clone(inner);if(!S.settings)S.settings={};saveApp();rerenderApp();refresh();
+ return Object.keys(inner).length}
+var api={h:h,clone:clone,uid:uid5,today:today,addDays:addDays,fmtBytes:fmtBytes,checksum:checksum,toCSV:toCSV5,
+ download:download5,copy:copy5,data:data,save:saveApp,rerender:rerenderApp,toast:toast5,announce:announce,
+ mutate:mutate,snapshot:snapshot,undo:undo,slug:slug,appName:appName,
+ debounce:function(fn,ms){var t;return function(){var a=arguments,c=this;clearTimeout(t);t=setTimeout(function(){fn.apply(c,a)},ms||140)}},
+ capList:function(items,cap){return{shown:items.slice(0,cap||50),hidden:Math.max(0,items.length-(cap||50)),total:items.length}}};
+var spec=(typeof window.__V5_SPEC_FACTORY__==="function")?window.__V5_SPEC_FACTORY__(api):{};
+spec=spec||{};
+/* ---------- accessibility prefs (persisted, applied to whole app) ---------- */
+var PREFS=[["large","Larger text"],["contrast","High contrast"],["motion","Reduce motion"],["focus","Strong focus outline"],["reading","Reading spacing (dyslexia-friendly)"]];
+function getPrefs(){return storeGet("a11y",{})}
+function applyPrefs(){var p=getPrefs();PREFS.forEach(function(x){document.documentElement.classList.toggle("v5-"+x[0],!!p[x[0]])});
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("v5-motion")}
+applyPrefs();
+/* ---------- panel ---------- */
+var overlay=null,panel=null,lastFocus=null,currentTab="tools",searchCap=50;
+function countsHtml(){var rows=[];try{rows=(spec.counts&&spec.counts())||[]}catch(e){}
+ return '<div class="v5grid">'+rows.map(function(r){return '<div class="v5stat"><b>'+h(r[1])+'</b>'+h(r[0])+'<div class="v5small v5muted">no cap · no paywall</div></div>'}).join("")+"</div>"}
+function complaintsHtml(){var rows=spec.complaints||[];if(!rows.length)return "";
+ return '<h3>Complaints this v5 module fixes</h3><table class="v5table"><thead><tr><th>What users complain about</th><th>Fix here (working tool, not a promise)</th></tr></thead><tbody>'+
+ rows.map(function(r){return "<tr><td>"+h(r[0])+"</td><td>"+h(r[1])+"</td></tr>"}).join("")+"</tbody></table>"}
+function toolsTab(){var out=countsHtml();
+ out+='<div class="v5card"><strong>Everything is unlocked.</strong> <span class="v5muted">No plan, no seat price, no monthly cap, no ads, no branding added by v5. Your data stays in this browser and exports losslessly below.</span> '+
+ '<button type="button" class="v5btn small" data-v5="undo" '+(undoStack.length?"":"disabled")+'>↩ Undo last v5 change'+(undoStack.length?" ("+h(undoStack[undoStack.length-1].label)+")":"")+"</button></div>";
+ try{out+=(spec.toolsHtml&&spec.toolsHtml())||""}catch(e){out+='<p class="v5card">Tool error: '+h(e.message)+"</p>"}
+ out+=complaintsHtml();return out}
+function healthTab(){var out='<p class="v5muted">Real checks on your current data, each with a one-click fix where a safe fix exists. Every fix snapshots first, so Undo always works.</p>';
+ var items=[];try{items=(spec.health&&spec.health())||[]}catch(e){items=[{level:"bad",title:"Health check failed",detail:e.message}]}
+ if(!items.length)out+='<div class="v5card"><span class="v5tag ok">Healthy</span> No problems found in your data.</div>';
+ out+='<ul class="v5list">'+items.map(function(it,i){
+   return "<li><span class=\"v5tag "+(it.level==="bad"?"bad":it.level==="warn"?"warn":"ok")+'">'+h(it.level||"info")+'</span><span class="v5grow"><strong>'+h(it.title)+"</strong>"+(it.detail?'<br><span class="v5small v5muted">'+h(it.detail)+"</span>":"")+"</span>"+
+   (it.fix?'<button type="button" class="v5btn small primary" data-v5-fix="'+i+'">'+h(it.fixLabel||"Fix")+"</button>":"")+"</li>"}).join("")+"</ul>";
+ panel._health=items;return out}
+function exportTab(){var info=storageInfo();var ring=storeGet("snapshots",[]);
+ var out='<h3>Lossless export — nothing held back</h3><p class="v5muted">Full data as JSON (with checksum), plus spreadsheet and readable formats. No history window, no flattened relations, no export fee.</p><div class="v5row">'+
+ '<button type="button" class="v5btn primary" data-v5="exp-json">Download JSON (lossless)</button>'+
+ '<button type="button" class="v5btn" data-v5="exp-csv">Download CSV</button>'+
+ '<button type="button" class="v5btn" data-v5="exp-md">Download readable (.md)</button>'+
+ '<button type="button" class="v5btn" data-v5="copy-json">Copy JSON</button></div>';
+ out+='<h3>Import / restore</h3><p class="v5muted">Imports are validated (app match + checksum) and snapshot your current data first.</p>'+
+ '<label>Backup file (.json)<input type="file" accept=".json,application/json" data-v5-file></label>'+
+ '<label style="margin-top:.6rem">…or paste JSON<textarea data-v5-paste placeholder="{&quot;app&quot;:&quot;'+h(slug)+'&quot;,…}"></textarea></label>'+
+ '<div class="v5row" style="margin-top:.5rem"><button type="button" class="v5btn" data-v5="import-paste">Import pasted JSON</button></div><p class="v5small" data-v5-import-msg role="status"></p>';
+ out+='<h3>Data safety</h3><div class="v5card"><div class="v5row between" style="justify-content:space-between"><span>Browser storage used by this app</span><strong>'+fmtBytes(info.main)+" data · "+fmtBytes(info.total)+" total ("+info.pct+"% of ~5 MB)</strong></div>"+
+ '<div class="v5bar" role="img" aria-label="Storage '+info.pct+' percent"><i style="width:'+info.pct+'%"></i></div>'+
+ '<p class="v5small v5muted">Snapshots are taken automatically before every v5 change and import (last 5 kept). Clearing browser site data still deletes local data — download the JSON backup to keep a copy you own.</p>'+
+ '<div class="v5row"><button type="button" class="v5btn small" data-v5="snap-now">Take snapshot now</button>'+
+ '<button type="button" class="v5btn small" data-v5="undo" '+(undoStack.length?"":"disabled")+">↩ Undo</button></div></div>";
+ if(ring.length){out+='<h3>Snapshots</h3><ul class="v5list">'+ring.map(function(s,i){
+   return "<li><span class=\"v5grow\"><strong>"+h(s.label)+'</strong><br><span class="v5small v5muted">'+h(new Date(s.at).toLocaleString())+" · "+fmtBytes(JSON.stringify(s.data).length)+'</span></span><button type="button" class="v5btn small" data-v5-restore="'+i+'">Restore</button></li>'}).join("")+"</ul>"}
+ return out}
+function accessTab(){var p=getPrefs();var info=storageInfo();
+ var out='<h3>Accessibility</h3><p class="v5muted">Applies to the whole app immediately and is remembered on this device.</p>'+
+ PREFS.map(function(x){return '<label class="v5check"><input type="checkbox" data-v5-pref="'+x[0]+'" '+(p[x[0]]?"checked":"")+"> "+h(x[1])+"</label>"}).join("");
+ out+='<h3>Offline &amp; performance</h3><div class="v5card"><p><span class="v5tag '+(navigator.onLine?"ok":"warn")+'" data-v5-online>'+(navigator.onLine?"Online":"Offline")+'</span> '+
+ '<span class="v5muted">This file works fully offline — every v5 tool runs locally, no account, no server round-trip. Status updates live if your connection drops.</span></p>'+
+ '<div class="v5row"><button type="button" class="v5btn" data-v5="dl-standalone">Download a standalone copy of this app</button>'+
+ '<button type="button" class="v5btn" data-v5="perf">Measure render speed</button></div>'+
+ '<p class="v5small" data-v5-perf role="status"></p>'+
+ '<p class="v5small v5muted">Large lists in v5 are capped at 50 rows with “show more”, and search is debounced, so big workspaces stay responsive. Storage: '+fmtBytes(info.total)+" ("+info.pct+"%).</p></div>";
+ out+='<h3>Keyboard</h3><table class="v5table"><tbody>'+
+ "<tr><td><kbd>Alt</kbd>+<kbd>V</kbd></td><td>Open / close this v5 panel</td></tr>"+
+ "<tr><td><kbd>Esc</kbd></td><td>Close panel</td></tr>"+
+ "<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Move inside panel (focus is trapped while open)</td></tr></tbody></table>";
+ return out}
+function tabHtml(){if(currentTab==="health")return healthTab();if(currentTab==="export")return exportTab();
+ if(currentTab==="access")return accessTab();return toolsTab()}
+function refresh(){if(!panel)return;var body=panel.querySelector("[data-v5-body]");if(!body)return;
+ body.innerHTML=tabHtml();
+ panel.querySelectorAll("[data-v5-tab]").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-v5-tab")===currentTab?"true":"false")});
+ bindPanel();
+ if(currentTab==="tools"&&spec.mountTools){try{spec.mountTools(body,api)}catch(e){}}
+ if(currentTab==="health"&&spec.mountHealth){try{spec.mountHealth(body,api)}catch(e){}}}
+function bindPanel(){
+ panel.querySelectorAll("[data-v5-tab]").forEach(function(b){b.onclick=function(){currentTab=b.getAttribute("data-v5-tab");searchCap=50;refresh();
+   var nb=panel.querySelector('[data-v5-tab="'+currentTab+'"]');if(nb)nb.focus()}});
+ panel.querySelectorAll("[data-v5]").forEach(function(b){b.onclick=function(){var a=b.getAttribute("data-v5");
+   if(a==="undo")undo();
+   else if(a==="exp-json")download5(slug+"-v5-backup.json",JSON.stringify(exportJSON(),null,2),"application/json");
+   else if(a==="exp-csv"){var rows=[];try{rows=(spec.csvRows&&spec.csvRows())||[]}catch(e){}
+     download5(slug+"-v5-export.csv",toCSV5(rows),"text/csv;charset=utf-8")}
+   else if(a==="exp-md"){var md="";try{md=(spec.mdText&&spec.mdText())||""}catch(e){}
+     download5(slug+"-v5-export.md",md,"text/markdown;charset=utf-8")}
+   else if(a==="copy-json")copy5(JSON.stringify(exportJSON()),b);
+   else if(a==="snap-now"){snapshot("Manual snapshot");refresh();toast5("Snapshot saved.")}
+   else if(a==="import-paste"){var t=panel.querySelector("[data-v5-paste]");var msg=panel.querySelector("[data-v5-import-msg]");
+     try{var n=importJSON(t.value);msg.textContent="Imported ✓ ("+n+" data sections). Previous data was snapshotted."}
+     catch(e){msg.textContent="⚠ "+e.message}}
+   else if(a==="dl-standalone"){var html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+     download5(slug+"-standalone.html",html,"text/html;charset=utf-8");toast5("Standalone copy downloaded — it works offline as-is.")}
+   else if(a==="perf"){var out=panel.querySelector("[data-v5-perf]");var times=[];
+     for(var i=0;i<5;i++){var t0=performance.now();rerenderApp();times.push(performance.now()-t0)}
+     times.sort(function(x,y){return x-y});var med=times[2];
+     out.textContent="Median full re-render: "+med.toFixed(1)+" ms over 5 runs ("+(med<50?"fast":med<150?"OK":"heavy — consider archiving old items")+") with your current data."}
+ }});
+ panel.querySelectorAll("[data-v5-fix]").forEach(function(b){b.onclick=function(){var it=(panel._health||[])[+b.getAttribute("data-v5-fix")];
+   if(it&&it.fix)mutate(it.fixLabel||it.title,function(d){it.fix(d)})}});
+ panel.querySelectorAll("[data-v5-restore]").forEach(function(b){b.onclick=function(){restoreSnapshot(+b.getAttribute("data-v5-restore"))}});
+ panel.querySelectorAll("[data-v5-pref]").forEach(function(c){c.onchange=function(){var p=getPrefs();p[c.getAttribute("data-v5-pref")]=c.checked;storeSet("a11y",p);applyPrefs();announce("Accessibility preference saved")}});
+ var file=panel.querySelector("[data-v5-file]");
+ if(file)file.onchange=function(){var f=file.files&&file.files[0];if(!f)return;var msg=panel.querySelector("[data-v5-import-msg]");
+   f.text().then(function(text){try{var n=importJSON(text);msg.textContent="Imported ✓ ("+n+" sections). Previous data was snapshotted."}
+     catch(e){msg.textContent="⚠ "+e.message}});};
+}
+function openPanel(){if(overlay){closePanel();return}
+ lastFocus=document.activeElement;
+ overlay=document.createElement("div");overlay.className="v5overlay";
+ overlay.innerHTML='<section class="v5panel" role="dialog" aria-modal="true" aria-label="'+h(appName)+' v5 fixes and tools">'+
+ '<div class="v5row" style="justify-content:space-between"><div><h2>'+h(appName)+' v5 — fixes &amp; power tools</h2>'+
+ '<p class="v5muted" style="margin:0">Free · MIT · offline · no caps, no paywall, no ads. '+(spec.intro?h(spec.intro):"")+'</p></div>'+
+ '<button type="button" class="v5btn" data-v5-close aria-label="Close v5 panel">✕ Close</button></div>'+
+ '<div class="v5tabs" role="tablist" aria-label="v5 sections">'+
+ [["tools","Tools"],["health","Health & fixes"],["export","Export & safety"],["access","Access & offline"]].map(function(t){
+   return '<button type="button" role="tab" data-v5-tab="'+t[0]+'" aria-selected="'+(currentTab===t[0])+'">'+t[1]+"</button>"}).join("")+"</div>"+
+ '<div data-v5-body></div></section>';
+ document.body.appendChild(overlay);panel=overlay.querySelector(".v5panel");
+ overlay.addEventListener("mousedown",function(e){if(e.target===overlay)closePanel()});
+ panel.querySelector("[data-v5-close]").onclick=closePanel;
+ panel.addEventListener("keydown",function(e){
+   if(e.key==="Escape"){e.preventDefault();closePanel();return}
+   if(e.key!=="Tab")return;
+   var f=panel.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])');
+   var list=[].filter.call(f,function(el){return !el.disabled&&el.offsetParent!==null});
+   if(!list.length)return;var first=list[0],last=list[list.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
+ refresh();
+ var closeBtn=panel.querySelector("[data-v5-close]");if(closeBtn)closeBtn.focus();
+ announce(appName+" v5 panel open")}
+function closePanel(){if(!overlay)return;overlay.remove();overlay=null;panel=null;
+ if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function init(){
+ liveEl=document.createElement("div");liveEl.className="v5live";liveEl.setAttribute("aria-live","polite");document.body.appendChild(liveEl);
+ var fab=document.createElement("button");fab.type="button";fab.className="v5fab";fab.textContent="✦ v5 fixes";
+ fab.setAttribute("aria-label","Open "+appName+" v5 fixes and power tools (Alt+V)");
+ fab.onclick=openPanel;document.body.appendChild(fab);
+ document.addEventListener("keydown",function(e){
+   if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==="v"||e.key==="V")){e.preventDefault();openPanel()}});
+ window.addEventListener("online",function(){announce("Back online — nothing to sync, your data never left this device.");refresh()});
+ window.addEventListener("offline",function(){announce("You are offline. "+appName+" keeps working fully.");refresh()});
+ /* first-run safety snapshot so there is always a restore point */
+ if(!storeGet("snapshots",[]).length&&data())snapshot("v5 first-run restore point");
+}
+api.open=openPanel;api.close=closePanel;api.refresh=refresh;
+window.__APP_V5__={version:5,app:slug,api:api,spec:spec,open:openPanel,close:closePanel,refresh:refresh,undo:undo,
+ exportJSON:exportJSON,importJSON:importJSON,storageInfo:storageInfo,checksum:checksum};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+</script>
+<!-- /AppForge v5 -->
+</body>
+</html>

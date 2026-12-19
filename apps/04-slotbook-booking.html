@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlotBook — Booking pages without the back-and-forth</title>
+<meta name="description" content="SlotBook: Booking pages without the back-and-forth. A single self-contained HTML file (MIT). Works offline, data stays in your browser.">
+<style>:root{--accent:#1d4ed8;--accent-ink:#1e40af}</style>
+<style>
+:root{--paper:#f6f1e7;--paper2:#efe8da;--card:#fffdf8;--ink:#1a1d24;--ink2:#3c4250;--muted:#6b7280;--line:#ddd3bf;--line2:#e9e1cf;--danger:#b42318;--ok:#12734a;--warn:#b45309;--r:14px;--shadow:0 1px 2px rgba(26,29,36,.05),0 12px 32px rgba(26,29,36,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3,h4{letter-spacing:-.025em;line-height:1.15;margin:0 0 .5rem}
+h1{font-size:clamp(1.55rem,3vw,2.15rem)}h2{font-size:1.25rem}h3{font-size:1.02rem}
+p{margin:0 0 .7rem}.muted{color:var(--muted)}.small{font-size:.85rem}.tiny{font-size:.76rem}
+a{color:var(--accent-ink)}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:99}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.8rem;padding:.55rem 1rem;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:.65rem;align-items:center;min-width:0}
+.mark{width:40px;height:40px;flex:none;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:.02em;box-shadow:var(--shadow)}
+.brand strong{display:block;letter-spacing:-.02em;line-height:1.1}.brand span{display:block;color:var(--muted);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{margin-left:auto;display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 58px)}
+#sidebar{padding:1rem .7rem;border-right:1px solid var(--line);background:var(--paper2);position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto}
+#sidebar h2{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:1rem .5rem .35rem}
+.nav-item{display:flex;width:100%;gap:.55rem;align-items:center;text-align:left;border:1px solid transparent;background:transparent;padding:.5rem .55rem;border-radius:10px;cursor:pointer;min-height:44px}
+.nav-item:hover{background:var(--card);border-color:var(--line)}
+.nav-item.active{background:var(--ink);color:#fff;font-weight:650}
+.nav-item .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.nav-item.active .dot{background:#fff}.nav-item .count{margin-left:auto;font-size:.75rem;color:var(--muted)}
+.nav-item.active .count{color:#d6d9e0}
+main{padding:1.4rem;max-width:1240px;width:100%;margin:0 auto;min-width:0}
+.hero{background:var(--ink);color:#f7f3ea;border-radius:18px;padding:1.5rem 1.6rem;margin-bottom:1rem;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;border:34px solid color-mix(in srgb,var(--accent) 55%,transparent);opacity:.5}
+.hero>*{position:relative;z-index:1}.hero .eyebrow{margin:0 0 .35rem;text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:750;color:color-mix(in srgb,var(--accent) 45%,#fff)}
+.hero p{color:#d9dce3;max-width:820px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.05rem;box-shadow:0 1px 2px rgba(26,29,36,.04);min-width:0}
+.card.flat{box-shadow:none}.stack{display:grid;gap:1rem}.stack-s{display:grid;gap:.55rem}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem .95rem;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;text-decoration:none}
+.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink)}.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,#fff)}
+.btn.small{min-height:36px;padding:.3rem .65rem;font-size:.86rem}.btn.icon{min-width:44px;padding:.4rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=search],input[type=email],input[type=url],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=password],input[type=tel],select,textarea{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:84px;resize:vertical}input[type=color]{width:56px;height:44px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+label.f{display:grid;gap:.3rem;font-weight:600;font-size:.9rem}label.f>span{color:var(--ink2)}
+label.check{display:flex;gap:.55rem;align-items:center;min-height:44px;cursor:pointer}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.8rem}
+.chip{display:inline-flex;align-items:center;gap:.3rem;padding:.14rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,#fff);border:1px solid color-mix(in srgb,var(--accent) 35%,#fff);color:var(--accent-ink);font-size:.78rem;font-weight:650}
+.chip.gray{background:var(--paper2);border-color:var(--line);color:var(--ink2)}
+.chip.red{background:#fdf0ee;border-color:#f2c6c0;color:var(--danger)}.chip.green{background:#e9f6ef;border-color:#bfe3d2;color:var(--ok)}
+.chip.amber{background:#fdf3e3;border-color:#f0d9ae;color:var(--warn)}
+.stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r);padding:.95rem 1rem}
+.stat b{display:block;font-size:1.65rem;letter-spacing:-.03em;line-height:1.1}.stat span{color:var(--muted);font-size:.83rem}
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.toolbar .search{flex:1;min-width:min(260px,100%)}.toolbar select{width:auto;min-width:150px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.table-wrap table{min-width:560px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr 44px;gap:.6rem;align-items:center;padding:.28rem 0;font-size:.9rem}
+.bar-track{height:12px;background:var(--paper2);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:999px;min-width:2px}
+.progress{height:10px;background:var(--paper2);border-radius:999px;overflow:hidden}
+.progress>div{height:100%;background:var(--accent);transition:width .3s}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:1.6rem;text-align:center;color:var(--muted);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.list-item{display:flex;gap:.7rem;align-items:flex-start;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.list-item:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.drag{cursor:grab;color:var(--muted);padding:.4rem .2rem;user-select:none;touch-action:none}
+.dragging{opacity:.45}.drop-hint{outline:2px dashed var(--accent);outline-offset:2px}
+kbd{background:var(--ink);color:#fff;border-radius:5px;padding:.05rem .4rem;font-size:.78rem;font-family:ui-monospace,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--paper2);padding:.08rem .35rem;border-radius:5px;word-break:break-all}
+pre{background:var(--ink);color:#e8e6df;border-radius:12px;padding:1rem;overflow:auto;font-size:.85rem;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(92vw,560px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.notice{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,#fff);padding:.8rem 1rem;border-radius:0 12px 12px 0}
+.notice.warn{border-color:var(--warn);background:#fdf6e9}
+.phone{width:min(340px,100%);margin:0 auto;border:10px solid var(--ink);border-radius:38px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
+.phone-inner{padding:1.4rem 1.1rem 1.8rem;min-height:480px}
+.avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;font-weight:800;color:#fff;margin:0 auto .7rem}
+.public-link{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:54px;padding:.7rem 1rem;margin:.6rem 0;text-decoration:none;font-weight:650;text-align:center;border:1.5px solid}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:center;padding:.3rem 0}
+.cal .day{min-height:76px;border:1px solid var(--line2);border-radius:10px;padding:.4rem;background:var(--card);font-size:.85rem;overflow:hidden}
+.cal .day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cal .day.off{opacity:.45;background:var(--paper2)}
+.cal .ev{display:block;background:color-mix(in srgb,var(--accent) 14%,#fff);color:var(--accent-ink);border-radius:5px;padding:.05rem .35rem;margin-top:.25rem;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:1rem;align-items:start}
+.board-col{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);padding:.8rem;display:grid;gap:.6rem}
+details.card summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.block-row{display:flex;gap:.45rem;align-items:flex-start;padding:.35rem;border-radius:10px}
+.block-row:hover{background:var(--paper2)}
+.block-row textarea,.block-row input{border-color:transparent;background:transparent;min-height:44px}
+.block-row textarea:focus,.block-row input:focus{border-color:var(--line);background:#fff}
+.slash-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.45rem;padding:.7rem;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+.slash-menu button{text-align:left;min-height:44px;border:1px solid var(--line2);background:#fff;border-radius:9px;padding:.45rem .6rem;cursor:pointer}
+.slash-menu button:hover{border-color:var(--accent)}
+.tree-item{display:flex;align-items:center;gap:.3rem;width:100%;text-align:left;border:0;background:transparent;padding:.35rem .45rem;border-radius:8px;cursor:pointer;min-height:40px}
+.tree-item:hover{background:var(--card)}.tree-item.active{background:var(--ink);color:#fff}
+.footer{padding:1.4rem;text-align:center;color:var(--muted);font-size:.82rem}
+@media(max-width:860px){
+ .layout{grid-template-columns:1fr}
+ #sidebar{position:sticky;top:58px;height:auto;z-index:25;border-right:0;border-bottom:1px solid var(--line);padding:.45rem .6rem;overflow-x:auto}
+ #sidebar nav{display:flex;gap:.35rem}#sidebar h2{display:none}
+ .nav-item{width:auto;white-space:nowrap;padding:.45rem .7rem}.nav-item .count{display:none}
+ main{padding:1rem .8rem}.brand span{display:none}
+ .cal .day{min-height:56px;font-size:.78rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+
+<style id="appforge-v3-style">
+.v3bar{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,720px)}
+.v3bar button,.v3panel button{min-height:44px;border:1px solid #1c1917;border-radius:999px;background:#fffdf7;color:#1c1917;padding:9px 13px;font:700 13px system-ui;box-shadow:0 8px 24px #0002;cursor:pointer}
+.v3bar button:focus-visible,.v3panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v3panel{position:fixed;inset:auto 14px 70px auto;z-index:9999;width:min(94vw,520px);max-height:78vh;overflow:auto;background:#fffdf7;color:#1c1917;border:1px solid #1c1917;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0004;font:15px/1.5 system-ui}
+.v3panel h2{margin:0 40px 8px 0;font-size:22px}.v3panel input{width:100%;min-height:44px;border:1px solid #78716c;border-radius:12px;padding:10px;margin:8px 0}
+.v3close{position:absolute;right:12px;top:12px}.v3list{display:grid;gap:7px}.v3list button{text-align:left;border-radius:12px;box-shadow:none}
+.v3check{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #e7e5e4}.v3muted{color:#57534e}
+.v3tour{outline:4px solid #f59e0b!important;outline-offset:4px!important;scroll-margin:90px}
+html.v3-large{font-size:18px}html.v3-contrast body{filter:contrast(1.18)}html.v3-motion *{transition:none!important;animation:none!important}
+@media print{.v3bar,.v3panel{display:none!important}body{background:#fff!important}}
+@media(max-width:640px){.v3bar{left:8px;right:8px;bottom:8px}.v3bar button{padding:8px 10px}.v3panel{right:8px;left:8px;width:auto;bottom:118px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="topbar">
+  <div class="brand" id="brand"></div>
+  <div class="top-actions" id="top-actions"></div>
+</header>
+<div class="layout">
+  <aside id="sidebar" aria-label="Navigation"></aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+<footer class="footer">SlotBook · AppForge Suite · MIT licence · Single file, works offline · Your data never leaves this browser</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+var UI={view:'home',query:'',sort:'recent',filter:'all'};
+
+/* ===== AppForge common runtime (embedded, works offline) ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const clean=v=>String(v??'').trim();
+const slugify=v=>clean(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'item';
+const todayISO=(d=new Date())=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtDate=iso=>{if(!iso)return '—';const d=new Date(String(iso).length<=10?iso+'T12:00:00':iso);return isNaN(d)?String(iso):d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const fmtDT=iso=>{if(!iso)return '—';const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const initials=n=>clean(n).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+function toCSV(rows){return rows.map(r=>r.map(c=>{const s=String(c??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n')}
+function parseCSV(text){const rows=[];let row=[],cur='',q=false;const s=String(text||'');for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===','){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x!==''))rows.push(row);row=[]}else cur+=c}row.push(cur);if(row.some(x=>x!==''))rows.push(row);return rows}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function bars(obj,empty='No data yet'){const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]);if(!e.length)return '<p class="muted">'+esc(empty)+'</p>';const max=Math.max(...e.map(x=>x[1]),1);return e.map(([k,v])=>'<div class="bar-row"><span>'+esc(k)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(v/max*100)+'%"></div></div><b>'+esc(v)+'</b></div>').join('')}
+function stat(label,value,sub=''){return '<div class="stat"><span>'+esc(label)+'</span><b>'+esc(value)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'}
+function chip(t,cls=''){return '<span class="chip '+cls+'">'+esc(t)+'</span>'}
+function btn(act,label,cls='',data=''){return '<button type="button" class="btn '+cls+'" data-act="'+act+'" '+data+'>'+esc(label)+'</button>'}
+function field(label,inner){return '<label class="f"><span>'+esc(label)+'</span>'+inner+'</label>'}
+function opts(list,val){return list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'}).join('')}
+function deviceOf(ua=navigator.userAgent){return /iPad|Tablet/i.test(ua)?'Tablet':/Mobi|Android|iPhone/i.test(ua)?'Mobile':'Desktop'}
+function referrerOf(ref=document.referrer){if(!ref)return 'Direct';try{const h=new URL(ref).hostname;if(/google/.test(h))return 'Google';if(/instagram/.test(h))return 'Instagram';if(/tiktok/.test(h))return 'TikTok';if(/youtube/.test(h))return 'YouTube';if(/twitter|x\.com/.test(h))return 'X';return h}catch(e){return 'Direct'}}
+
+
+/* ===== SlotBook — scheduling & bookings ===== */
+const CONFIG={slug:'slotbook',name:'SlotBook',mark:'SB',tagline:'Booking pages without the back-and-forth',csv:true,topAction:'+ Event type',
+ views:[['home','Dashboard'],['events','Event types'],['availability','Availability'],['bookings','Bookings'],['book','Public booking'],['analytics','Analytics']],
+ features:['Event types with custom questions','Weekly availability + date overrides','Buffers before/after & minimum notice','Timezone selection for host & guest','Public booking flow (#/book/slug)','Reschedule & cancel','Reminder list + validated email drafts (mailto)','Calendar export (.ics)','Booking analytics'],
+ limits:['No emails are sent automatically — drafts open in your mail app for you to send.','Guests booking from another device need this file hosted/shared; bookings are stored in this browser.','Two-way Google/Outlook calendar sync needs a server; .ics export/import is the offline bridge.','Payments and video-link creation need external services.']};
+const TZONES=['Europe/Paris','Europe/London','Europe/Berlin','America/New_York','America/Chicago','America/Los_Angeles','Asia/Tokyo','Australia/Sydney','UTC'];
+const DAYKEYS=[['mon','Monday'],['tue','Tuesday'],['wed','Wednesday'],['thu','Thursday'],['fri','Friday'],['sat','Saturday'],['sun','Sunday']];
+function seedData(){const t=todayISO();
+ const avail={};DAYKEYS.forEach(([k])=>avail[k]={enabled:['mon','tue','wed','thu','fri'].includes(k),start:'09:00',end:'17:00',breakStart:'12:30',breakEnd:'13:30'});
+ return {settings:{workspace:'My calendar',owner:'You',confirmDelete:true},savedAt:new Date().toISOString(),
+ host:{name:'Your Name',timezone:'Europe/Paris',bufferBefore:5,bufferAfter:10,minNoticeHours:2},
+ eventTypes:[
+  {id:'ev_intro',name:'Intro call',slug:'intro-call',duration:30,desc:'A friendly first conversation about your project.',location:'Video call',color:'#1d4ed8',enabled:true,questions:[{id:'q1',label:'What would you like to discuss?',type:'long',required:true,options:''},{id:'q2',label:'How did you hear about me?',type:'choice',required:false,options:'Referral,Search,Social media,Other'}]},
+  {id:'ev_deep',name:'Deep-dive session',slug:'deep-dive',duration:60,desc:'Working session with screen sharing.',location:'Video call',color:'#12734a',enabled:true,questions:[{id:'q3',label:'Link to your document (optional)',type:'short',required:false,options:''}]},
+  {id:'ev_coffee',name:'Coffee chat',slug:'coffee',duration:15,desc:'Short and informal.',location:'Phone',color:'#b45309',enabled:false,questions:[]},
+ ],
+ availability:avail,
+ overrides:[{id:'ov1',date:addDays(t,6),enabled:false,start:'09:00',end:'17:00',note:'Day off'}],
+ bookings:[
+  {id:'bk1',eventTypeId:'ev_intro',date:addDays(t,1),start:'10:00',end:'10:30',name:'Alex Martin',email:'alex@example.com',answers:{q1:'Launching a new product',q2:'Referral'},status:'confirmed',timezone:'Europe/Paris',created:new Date().toISOString()},
+  {id:'bk2',eventTypeId:'ev_deep',date:addDays(t,2),start:'14:00',end:'15:00',name:'Sam Chen',email:'sam@example.com',answers:{q3:'https://example.com/doc'},status:'confirmed',timezone:'America/New_York',created:new Date().toISOString()},
+  {id:'bk3',eventTypeId:'ev_intro',date:addDays(t,-3),start:'11:00',end:'11:30',name:'Jamie Lee',email:'jamie@example.com',answers:{q1:'Portfolio review'},status:'confirmed',timezone:'Europe/London',created:new Date().toISOString()},
+  {id:'bk4',eventTypeId:'ev_intro',date:addDays(t,3),start:'09:30',end:'10:00',name:'Robin Diaz',email:'robin@example.com',answers:{q1:'Pricing question'},status:'cancelled',timezone:'Europe/Paris',created:new Date().toISOString()},
+ ]}}
+/* pure core */
+const toMin=t=>{const[h,m]=String(t).split(':').map(Number);return h*60+(m||0)};
+const toHM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function dayKeyOf(iso){return['sun','mon','tue','wed','thu','fri','sat'][new Date(iso+'T12:00:00Z').getUTCDay()]}
+function availabilityForDate(availability,overrides,iso){const ov=(overrides||[]).find(o=>o.date===iso);if(ov)return{enabled:ov.enabled,start:ov.start,end:ov.end,breakStart:'',breakEnd:'',note:ov.note||''};return availability[dayKeyOf(iso)]||{enabled:false}}
+function generateSlots(iso,avail,duration,bookings,host,now=new Date()){
+ if(!avail||!avail.enabled)return[];
+ const slots=[];const bufB=host?host.bufferBefore||0:0,bufA=host?host.bufferAfter||0:0;
+ for(let m=toMin(avail.start);m+duration<=toMin(avail.end);m+=15){
+  if(avail.breakStart&&avail.breakEnd&&m<toMin(avail.breakEnd)&&m+duration>toMin(avail.breakStart))continue;
+  const slot={date:iso,start:toHM(m),end:toHM(m+duration)};
+  const clash=(bookings||[]).some(b=>b.date===iso&&b.status!=='cancelled'&&toMin(slot.start)-bufB<toMin(b.end)+bufA&&toMin(b.start)-bufB<toMin(slot.end)+bufA);
+  if(clash)continue;
+  if(host&&host.minNoticeHours){const when=new Date(iso+'T'+slot.start+':00');if(when.getTime()<now.getTime()+host.minNoticeHours*3600000)continue}
+  slots.push(slot)}
+ return slots}
+function validateBooking(input){const errors=[];if(!clean(input.name))errors.push('Name is required');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean(input.email)))errors.push('A valid email is required');if(!input.date||!input.start)errors.push('Pick a date and time');return errors}
+function toICS(booking,eventType,host){const dt=(d,t)=>d.replace(/-/g,'')+'T'+t.replace(':','')+'00';
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SlotBook//Offline//EN','BEGIN:VEVENT','UID:'+booking.id+'@slotbook.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+ 'DTSTART;TZID='+(host?host.timezone:'UTC')+':'+dt(booking.date,booking.start),'DTEND;TZID='+(host?host.timezone:'UTC')+':'+dt(booking.date,booking.end),
+ 'SUMMARY:'+(eventType?eventType.name:'Booking')+' with '+booking.name,'DESCRIPTION:'+(eventType?eventType.desc:'')+'\\nGuest: '+booking.name+' <'+booking.email+'>','LOCATION:'+(eventType?eventType.location:''),'END:VEVENT','END:VCALENDAR'].join('\r\n')}
+function bookingStats(bookings,eventTypes){const by={};eventTypes.forEach(e=>by[e.name]=bookings.filter(b=>b.eventTypeId===e.id&&b.status!=='cancelled').length);
+ return{total:bookings.length,confirmed:bookings.filter(b=>b.status==='confirmed').length,cancelled:bookings.filter(b=>b.status==='cancelled').length,byEvent:by,
+  byStatus:{Confirmed:bookings.filter(b=>b.status==='confirmed').length,Cancelled:bookings.filter(b=>b.status==='cancelled').length}}}
+const CORE={generateSlots,availabilityForDate,validateBooking,toICS,bookingStats,dayKeyOf};
+/* ui */
+UI.selEvent=null;UI.bookEvent=null;UI.bookDate=addDays(todayISO(),1);UI.bookSlot=null;UI.guestTz=null;UI.rescheduleId=null;
+const ev=id=>S.eventTypes.find(e=>e.id===id);
+function persist2(){S.savedAt=new Date().toISOString();persist()}
+function navCounts(){return{events:S.eventTypes.length,bookings:S.bookings.filter(b=>b.status==='confirmed'&&b.date>=todayISO()).length}}
+function slotsFor(eventType,iso){return generateSlots(iso,availabilityForDate(S.availability,S.overrides,iso),eventType.duration,S.bookings,S.host)}
+function bookingRow(b){const e=ev(b.eventTypeId)||{name:'(deleted)',color:'#888'};
+ return '<div class="list-item"><div class="grow"><b><span style="color:'+esc(e.color)+'">●</span> '+esc(e.name)+'</b> '+chip(b.status,b.status==='confirmed'?'green':'red')
+ +'<div class="small muted">'+esc(fmtDate(b.date))+' · '+esc(b.start)+'–'+esc(b.end)+' ('+esc(S.host.timezone)+') · '+esc(b.name)+' &lt;'+esc(b.email)+'&gt; · guest tz '+esc(b.timezone||'')+'</div>'
+ +(Object.keys(b.answers||{}).length?'<div class="small">'+Object.entries(b.answers).map(([k,v])=>{const q=(e.questions||[]).find(x=>x.id===k);return '<div><b>'+esc(q?q.label:k)+'</b> '+esc(v)+'</div>'}).join('')+'</div>':'')
+ +'</div><div class="row">'+btn('ics-one','Download .ics','small','data-id="'+b.id+'"')+btn('email-draft','Email draft','small','data-id="'+b.id+'"')
+ +(b.status==='confirmed'?btn('reschedule','Reschedule','small','data-id="'+b.id+'"')+btn('cancel-booking','Cancel','small danger','data-id="'+b.id+'"'):btn('restore-booking','Restore','small','data-id="'+b.id+'"'))+'</div></div>'}
+function publicRoute(){const m=location.hash.match(/^#\/book\/([\w-]+)/);if(!m)return null;
+ const e=S.eventTypes.find(x=>x.slug===m[1]&&x.enabled);if(!e)return '<div class="empty" style="margin:2rem">This booking page is not available. <a href="#/">Back</a></div>';
+ UI.bookEvent=e.id;return '<div style="padding:1.2rem .8rem;max-width:860px;margin:0 auto">'+bookingFlowHtml(e)+'<p style="text-align:center;margin-top:1rem"><a href="#/">← Back to editor</a></p></div>'}
+function bookingFlowHtml(e){
+ const dates=Array.from({length:14},(_,i)=>addDays(todayISO(),i));
+ const slots=slotsFor(e,UI.bookDate);
+ const guestTz=UI.guestTz||S.host.timezone;
+ const convert=t=>{try{const d=new Date(UI.bookDate+'T'+t+':00');return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:guestTz}).format(d)}catch(err){return t}};
+ return '<div class="card stack-s"><div class="row between"><div><h2 style="margin:0"><span style="color:'+esc(e.color)+'">●</span> '+esc(e.name)+'</h2><p class="muted small">'+esc(e.duration)+' min · '+esc(e.location)+' · with '+esc(S.host.name)+'</p></div>'+chip('Public page','green')+'</div>'
+ +'<p>'+esc(e.desc)+'</p>'
+ +field('Your timezone','<select data-guest-tz aria-label="Guest timezone">'+opts(TZONES,guestTz)+'</select>')
+ +'<div><h3>1 · Pick a day</h3><div class="row">'+dates.map(d=>{const av=availabilityForDate(S.availability,S.overrides,d);const n=av.enabled?slotsFor(e,d).length:0;
+   return '<button type="button" class="btn small'+(UI.bookDate===d?' primary':'')+'" data-act="pick-date" data-date="'+d+'" '+(n?'':'disabled')+' aria-label="'+esc(fmtDate(d))+(n?', '+n+' slots':', unavailable')+'">'+esc(new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))+(n?' ('+n+')':'')+'</button>'}).join('')+'</div></div>'
+ +'<div><h3>2 · Pick a time <span class="muted small">(shown in '+esc(guestTz)+'; host '+esc(S.host.timezone)+')</span></h3>'
+ +(slots.length?'<div class="row">'+slots.map(s=>'<button type="button" class="btn small'+(UI.bookSlot===s.start?' primary':'')+'" data-act="pick-slot" data-start="'+s.start+'">'+esc(convert(s.start))+'</button>').join('')+'</div>':'<p class="muted">No slots this day (availability, buffers, existing bookings and minimum notice applied).</p>')+'</div>'
+ +(UI.bookSlot?'<form id="book-form" class="stack-s"><h3>3 · Your details</h3><div class="form-grid">'
+   +field('Your name *','<input type="text" id="bf-name" required autocomplete="name">')
+   +field('Your email *','<input type="email" id="bf-email" required autocomplete="email">')+'</div>'
+   +e.questions.map(q=>field(q.label+(q.required?' *':''),q.type==='long'?'<textarea data-answer="'+q.id+'" '+(q.required?'required':'')+'></textarea>':q.type==='choice'?'<select data-answer="'+q.id+'" '+(q.required?'required':'')+'><option value="">Choose…</option>'+opts(String(q.options).split(',').map(s=>s.trim()).filter(Boolean),'')+'</select>':'<input type="text" data-answer="'+q.id+'" '+(q.required?'required':'')+'>')).join('')
+   +'<p class="small muted">Booking '+esc(fmtDate(UI.bookDate))+' at '+esc(UI.bookSlot)+' ('+esc(S.host.timezone)+') for '+e.duration+' minutes. Stored in this browser; you will get an .ics file and an email draft — nothing is sent automatically.</p>'
+   +'<button class="btn primary" type="submit">Confirm booking</button></form>':'')
+ +'</div>'}
+const VIEWS={
+ home(){const st=bookingStats(S.bookings,S.eventTypes);const upcoming=S.bookings.filter(b=>b.status==='confirmed'&&b.date>=todayISO()).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  return hero('SlotBook','Your booking page, offline','Event types, availability with buffers, a public flow and .ics export — no account needed.')
+  +'<div class="grid3" style="margin-bottom:1rem">'+stat('Upcoming bookings',upcoming.length)+stat('Event types',S.eventTypes.filter(e=>e.enabled).length+' live')+stat('Total bookings',st.total)+stat('Cancelled',st.cancelled)+'</div>'
+  +'<div class="grid2" style="align-items:start"><div class="card"><h2>Next bookings</h2><div class="stack-s">'+(upcoming.slice(0,5).map(bookingRow).join('')||'<p class="muted">Nothing upcoming. Share your booking page.</p>')+'</div></div>'
+  +'<div class="card stack-s"><h2>Share your page</h2>'+S.eventTypes.filter(e=>e.enabled).map(e=>{const url=location.href.split('#')[0]+'#/book/'+e.slug;return '<div class="row between"><span><b>'+esc(e.name)+'</b><br><code class="small">'+esc(url)+'</code></span><span class="row">'+btn('copy','Copy','small','data-copy="'+esc(url)+'"')+btn('open-book','Open','small primary','data-slug="'+e.slug+'"')+'</span></div>'}).join('')
+  +'<p class="small muted">Host: '+esc(S.host.name)+' · '+esc(S.host.timezone)+' · buffers '+S.host.bufferBefore+'/'+S.host.bufferAfter+' min · minimum notice '+S.host.minNoticeHours+'h</p></div></div>'},
+ events(){const sel=ev(UI.selEvent);
+  return hero('SlotBook','Event types','What people can book, for how long, and what you ask them.')
+  +toolbar('Search event types…',btn('new-item','+ Event type','primary'))
+  +'<div class="grid">'+S.eventTypes.filter(e=>!UI.query||e.name.toLowerCase().includes(UI.query.toLowerCase())).map(e=>'<div class="card stack-s"><h3><span style="color:'+esc(e.color)+'">●</span> '+esc(e.name)+' '+chip(e.enabled?'Live':'Hidden',e.enabled?'green':'gray')+'</h3>'
+   +'<p class="muted small">'+e.duration+' min · '+esc(e.location)+' · <code>#/book/'+esc(e.slug)+'</code></p><p class="small">'+esc(e.desc)+'</p>'
+   +'<p class="small muted">'+S.bookings.filter(b=>b.eventTypeId===e.id&&b.status==='confirmed').length+' confirmed bookings · '+e.questions.length+' questions</p>'
+   +'<div class="row"><label class="check"><input type="checkbox" data-ev-enabled="'+e.id+'" '+(e.enabled?'checked':'')+'> Live</label>'+btn('edit-event','Edit','small','data-id="'+e.id+'"')+btn('dup-event','Duplicate','small','data-id="'+e.id+'"')+btn('del-event','Delete','small danger','data-id="'+e.id+'"')+'</div></div>').join('')+'</div>'
+  +(sel?'<form id="event-form" class="card stack-s" style="margin-top:1rem"><h2>Edit event type</h2><div class="form-grid">'
+   +field('Name','<input type="text" id="ef-name" value="'+esc(sel.name)+'" required>')
+   +field('Slug (public route)','<input type="text" id="ef-slug" value="'+esc(sel.slug)+'">')
+   +field('Duration (minutes)','<input type="number" id="ef-duration" min="5" step="5" value="'+sel.duration+'">')
+   +field('Location','<input type="text" id="ef-location" value="'+esc(sel.location)+'">')
+   +field('Colour','<input type="color" id="ef-color" value="'+esc(sel.color)+'">')+'</div>'
+   +field('Description','<textarea id="ef-desc">'+esc(sel.desc)+'</textarea>')
+   +'<h3>Questions for guests</h3><div class="stack-s">'+sel.questions.map((q,i)=>'<div class="row"><input class="grow" type="text" data-q-label="'+i+'" value="'+esc(q.label)+'" aria-label="Question label">'
+     +'<select data-q-type="'+i+'" aria-label="Question type" style="width:130px">'+opts([['short','Short text'],['long','Long text'],['choice','Choice']],q.type)+'</select>'
+     +'<input type="text" data-q-options="'+i+'" value="'+esc(q.options||'')+'" placeholder="Options, comma separated" aria-label="Choice options" style="max-width:200px">'
+     +'<label class="check"><input type="checkbox" data-q-required="'+i+'" '+(q.required?'checked':'')+'> Required</label>'
+     +btn('del-question','×','small danger','data-i="'+i+'" aria-label="Delete question"')+'</div>').join('')+'</div>'
+   +'<div class="row">'+btn('add-question','+ Add question','small')+'<span class="grow"></span><button class="btn primary" type="submit">Save event type</button>'+btn('close-event','Cancel')+'</div></form>':'')},
+ availability(){return hero('SlotBook','Availability','Weekly hours, breaks, date overrides, buffers and timezone.')
+  +'<div class="grid2" style="align-items:start"><div class="card stack-s"><h2>Host settings</h2><div class="form-grid">'
+  +field('Host name','<input type="text" data-host="name" value="'+esc(S.host.name)+'">')
+  +field('Host timezone','<select data-host="timezone">'+opts(TZONES,S.host.timezone)+'</select>')
+  +field('Buffer before (min)','<input type="number" min="0" step="5" data-host="bufferBefore" value="'+S.host.bufferBefore+'">')
+  +field('Buffer after (min)','<input type="number" min="0" step="5" data-host="bufferAfter" value="'+S.host.bufferAfter+'">')
+  +field('Minimum notice (hours)','<input type="number" min="0" data-host="minNoticeHours" value="'+S.host.minNoticeHours+'">')
+  +'</div><h2>Weekly hours</h2>'+DAYKEYS.map(([k,label])=>{const a=S.availability[k];
+   return '<div class="row"><label class="check" style="min-width:130px"><input type="checkbox" data-avail="'+k+':enabled" '+(a.enabled?'checked':'')+'> '+label+'</label>'
+   +'<input type="time" data-avail="'+k+':start" value="'+esc(a.start)+'" aria-label="'+label+' start" style="width:120px"><span>–</span><input type="time" data-avail="'+k+':end" value="'+esc(a.end)+'" aria-label="'+label+' end" style="width:120px">'
+   +'<span class="small muted">break</span><input type="time" data-avail="'+k+':breakStart" value="'+esc(a.breakStart||'')+'" aria-label="'+label+' break start" style="width:120px"><span>–</span><input type="time" data-avail="'+k+':breakEnd" value="'+esc(a.breakEnd||'')+'" aria-label="'+label+' break end" style="width:120px"></div>'}).join('')
+  +'</div><div class="card stack-s"><h2>Date overrides</h2>'
+  +(S.overrides.length?S.overrides.map(o=>'<div class="row between"><span><b>'+esc(fmtDate(o.date))+'</b> — '+(o.enabled?esc(o.start)+'–'+esc(o.end):'Unavailable')+(o.note?' · '+esc(o.note):'')+'</span>'+btn('del-override','Delete','small danger','data-id="'+o.id+'"')+'</div>').join(''):'<p class="muted">No overrides. Add holidays or special hours below.</p>')
+  +'<form id="override-form" class="stack-s"><div class="form-grid">'+field('Date','<input type="date" id="ov-date" required>')+field('Note','<input type="text" id="ov-note" placeholder="Holiday, conference…">')
+  +'<label class="check"><input type="checkbox" id="ov-enabled"> Available that day (custom hours)</label>'
+  +field('Start','<input type="time" id="ov-start" value="09:00">')+field('End','<input type="time" id="ov-end" value="17:00">')+'</div>'
+  +'<button class="btn primary" type="submit">Add override</button></form></div></div>'},
+ bookings(){let rows=S.bookings.slice().sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start));
+  if(UI.query){const q=UI.query.toLowerCase();rows=rows.filter(b=>(b.name+' '+b.email+' '+((ev(b.eventTypeId)||{}).name||'')).toLowerCase().includes(q))}
+  if(UI.filter!=='all')rows=rows.filter(b=>b.status===UI.filter);
+  const resched=S.bookings.find(b=>b.id===UI.rescheduleId);
+  return hero('SlotBook','Bookings','Confirmations, reschedules, cancellations, .ics files and email drafts.')
+  +toolbar('Search bookings…','<select data-ui="filter" aria-label="Status filter">'+opts([['all','All statuses'],['confirmed','Confirmed'],['cancelled','Cancelled']],UI.filter)+'</select>'+btn('ics-all','Export all .ics')+btn('export-csv','Export CSV'))
+  +(resched?'<div class="card stack-s" style="margin-bottom:1rem"><h2>Reschedule '+esc(resched.name)+' — '+esc((ev(resched.eventTypeId)||{}).name||'')+'</h2>'
+   +field('New date','<input type="date" id="rs-date" value="'+esc(UI.bookDate)+'">')
+   +'<div class="row">'+slotsFor(ev(resched.eventTypeId),UI.bookDate).map(s=>btn('reschedule-to',s.start,'small','data-start="'+s.start+'"')).join('')+'</div>'
+   +'<p class="small muted">Slots respect availability, buffers and other bookings.</p>'+btn('reschedule-cancel','Cancel reschedule','small')+'</div>':'')
+  +'<div class="stack-s">'+(rows.map(bookingRow).join('')||'<div class="empty">No bookings match.</div>')+'</div>'},
+ book(){const live=S.eventTypes.filter(e=>e.enabled);const e=ev(UI.bookEvent)&&ev(UI.bookEvent).enabled?ev(UI.bookEvent):live[0];
+  return hero('SlotBook','Public booking','Exactly what a guest sees at #/book/slug. Try booking yourself.')
+  +'<div class="toolbar">'+live.map(x=>btn('pick-event',x.name,UI.bookEvent===x.id||(!UI.bookEvent&&e&&e.id===x.id)?'primary':'','data-id="'+x.id+'"')).join('')+'</div>'
+  +(e?bookingFlowHtml(e):'<div class="empty">No live event types. Enable one in Event types.</div>')},
+ analytics(){const st=bookingStats(S.bookings,S.eventTypes);
+  const byDay={};S.bookings.filter(b=>b.status==='confirmed').forEach(b=>byDay[fmtDate(b.date)]=(byDay[fmtDate(b.date)]||0)+1);
+  const reminders=S.bookings.filter(b=>b.status==='confirmed'&&b.date>=todayISO()).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  return hero('SlotBook','Analytics','Booking volume by event type and status.')
+  +'<div class="grid3" style="margin-bottom:1rem">'+stat('Confirmed',st.confirmed)+stat('Cancelled',st.cancelled)+stat('Upcoming',reminders.length)+stat('Cancellation rate',st.total?Math.round(st.cancelled/st.total*100)+'%':'—')+'</div>'
+  +'<div class="grid2"><div class="card"><h2>By event type</h2>'+bars(st.byEvent)+'<h2 style="margin-top:1rem">By status</h2>'+bars(st.byStatus)+'</div>'
+  +'<div class="card"><h2>Upcoming — reminder list</h2>'+(reminders.map(b=>'<div class="row between"><span>'+esc((ev(b.eventTypeId)||{}).name||'')+' · '+esc(b.name)+'</span><span class="muted small">'+esc(fmtDate(b.date))+' '+esc(b.start)+'</span></div>').join('')||'<p class="muted">Nothing upcoming.</p>')
+  +'<p class="small muted">Use “Email draft” on a booking to remind guests from your own mail app — nothing sends automatically.</p></div></div>'}
+};
+const ACTIONS={
+ 'new-item':()=>{const e={id:uid('ev'),name:'New event type',slug:'event-'+Math.random().toString(36).slice(2,6),duration:30,desc:'',location:'Video call',color:'#1d4ed8',enabled:true,questions:[]};S.eventTypes.push(e);UI.selEvent=e.id;persist2();go('events')},
+ 'edit-event':d=>{UI.selEvent=d.id;render()},
+ 'close-event':()=>{UI.selEvent=null;render()},
+ 'dup-event':d=>{const c=clone(ev(d.id));c.id=uid('ev');c.slug=c.slug+'-copy';c.name=c.name+' (copy)';S.eventTypes.push(c);persist2();render();toast('Event type duplicated')},
+ 'del-event':d=>{const e=ev(d.id);if(confirmDo('Delete “'+e.name+'”? Existing bookings keep their record.')){S.eventTypes=S.eventTypes.filter(x=>x.id!==d.id);persist2();render()}},
+ 'add-question':()=>{ev(UI.selEvent).questions.push({id:uid('q'),label:'New question',type:'short',required:false,options:''});persist2();render()},
+ 'del-question':d=>{ev(UI.selEvent).questions.splice(Number(d.i),1);persist2();render()},
+ 'del-override':d=>{S.overrides=S.overrides.filter(o=>o.id!==d.id);persist2();render()},
+ 'pick-event':d=>{UI.bookEvent=d.id;UI.bookSlot=null;render()},
+ 'pick-date':d=>{UI.bookDate=d.date;UI.bookSlot=null;render()},
+ 'pick-slot':d=>{UI.bookSlot=d.start;render()},
+ 'open-book':d=>{location.hash='#/book/'+d.slug},
+ 'cancel-booking':d=>{const b=S.bookings.find(x=>x.id===d.id);if(b&&confirmDo('Cancel booking with '+b.name+'?')){b.status='cancelled';persist2();render();toast('Booking cancelled')}},
+ 'restore-booking':d=>{const b=S.bookings.find(x=>x.id===d.id);b.status='confirmed';persist2();render();toast('Booking restored')},
+ 'reschedule':d=>{UI.rescheduleId=d.id;UI.bookDate=addDays(todayISO(),1);render()},
+ 'reschedule-cancel':()=>{UI.rescheduleId=null;render()},
+ 'reschedule-to':d=>{const b=S.bookings.find(x=>x.id===UI.rescheduleId);const e=ev(b.eventTypeId);b.date=UI.bookDate;b.start=d.start;b.end=toHM(toMin(d.start)+e.duration);UI.rescheduleId=null;persist2();render();toast('Rescheduled to '+fmtDate(b.date)+' '+b.start)},
+ 'ics-one':d=>{const b=S.bookings.find(x=>x.id===d.id);download('slotbook-'+b.id+'.ics',toICS(b,ev(b.eventTypeId),S.host),'text/calendar');toast('.ics downloaded')},
+ 'ics-all':()=>{const body=S.bookings.filter(b=>b.status==='confirmed').map(b=>toICS(b,ev(b.eventTypeId),S.host)).join('\r\n');download('slotbook-all.ics',body||'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR','text/calendar');toast('.ics downloaded')},
+ 'email-draft':d=>{const b=S.bookings.find(x=>x.id===d.id);const e=ev(b.eventTypeId)||{name:'Booking',location:''};
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)){toast('Guest email looks invalid: '+b.email);return}
+  const subject=encodeURIComponent('Confirmed: '+e.name+' on '+fmtDate(b.date)+' at '+b.start);
+  const body=encodeURIComponent('Hi '+b.name+',\n\nYour '+e.name+' is confirmed for '+fmtDate(b.date)+' at '+b.start+'–'+b.end+' ('+S.host.timezone+').\nLocation: '+e.location+'\n\nNeed to reschedule? Just reply to this email.\n\n— '+S.host.name);
+  location.href='mailto:'+b.email+'?subject='+subject+'&body='+body;toast('Email draft opened in your mail app')},
+};
+function exportCSV(){const rows=[['event','date','start','end','guest','email','status','guest_timezone']].concat(S.bookings.map(b=>[(ev(b.eventTypeId)||{}).name||'',b.date,b.start,b.end,b.name,b.email,b.status,b.timezone]));download('slotbook-bookings.csv',toCSV(rows),'text/csv');toast('CSV downloaded')}
+function onChange(el){
+ if(el.dataset.ui){UI[el.dataset.ui]=el.value;render();return}
+ if(el.dataset.evEnabled){ev(el.dataset.evEnabled).enabled=el.checked;persist2();render();return}
+ if(el.dataset.host){const k=el.dataset.host;S.host[k]=['bufferBefore','bufferAfter','minNoticeHours'].includes(k)?Number(el.value):el.value;persist2();render();return}
+ if(el.dataset.avail){const[k,f]=el.dataset.avail.split(':');S.availability[k][f]=f==='enabled'?el.checked:el.value;persist2();render();return}
+ if(el.hasAttribute('data-guest-tz')){UI.guestTz=el.value;render();return}
+ if(el.id==='rs-date'){UI.bookDate=el.value;render();return}
+ const sel=ev(UI.selEvent);
+ if(sel&&el.dataset.qLabel!==undefined&&el.dataset.qLabel!==''){sel.questions[Number(el.dataset.qLabel)].label=el.value;persist2();return}
+ if(sel&&el.dataset.qType!==undefined&&el.dataset.qType!==''){sel.questions[Number(el.dataset.qType)].type=el.value;persist2();render();return}
+ if(sel&&el.dataset.qOptions!==undefined&&el.dataset.qOptions!==''){sel.questions[Number(el.dataset.qOptions)].options=el.value;persist2();return}
+ if(sel&&el.dataset.qRequired!==undefined&&el.dataset.qRequired!==''){sel.questions[Number(el.dataset.qRequired)].required=el.checked;persist2();return}
+}
+function onRender(){
+ const ef=$('#event-form');if(ef)ef.addEventListener('submit',e=>{e.preventDefault();const sel=ev(UI.selEvent);Object.assign(sel,{name:clean($('#ef-name').value),slug:slugify($('#ef-slug').value),duration:Math.max(5,Number($('#ef-duration').value)||30),location:clean($('#ef-location').value),color:$('#ef-color').value,desc:clean($('#ef-desc').value)});persist2();render();toast('Event type saved')});
+ const ov=$('#override-form');if(ov)ov.addEventListener('submit',e=>{e.preventDefault();S.overrides.push({id:uid('ov'),date:$('#ov-date').value,enabled:$('#ov-enabled').checked,start:$('#ov-start').value,end:$('#ov-end').value,note:clean($('#ov-note').value)});persist2();render();toast('Override added')});
+ const bf=$('#book-form');if(bf)bf.addEventListener('submit',e=>{e.preventDefault();
+  const eventType=ev(UI.bookEvent)||S.eventTypes.find(x=>x.enabled);
+  const answers={};$$('[data-answer]',bf).forEach(inp=>answers[inp.dataset.answer]=inp.value);
+  const input={name:clean($('#bf-name').value),email:clean($('#bf-email').value),date:UI.bookDate,start:UI.bookSlot};
+  const errors=validateBooking(input);
+  eventType.questions.forEach(q=>{if(q.required&&!clean(answers[q.id]))errors.push('“'+q.label+'” is required')});
+  if(errors.length){toast(errors[0]);return}
+  if(!slotsFor(eventType,UI.bookDate).some(s=>s.start===UI.bookSlot)){toast('That slot was just taken — pick another time');UI.bookSlot=null;render();return}
+  const b={id:uid('bk'),eventTypeId:eventType.id,date:UI.bookDate,start:UI.bookSlot,end:toHM(toMin(UI.bookSlot)+eventType.duration),name:input.name,email:input.email,answers,status:'confirmed',timezone:UI.guestTz||S.host.timezone,created:new Date().toISOString()};
+  S.bookings.push(b);persist2();UI.bookSlot=null;
+  download('slotbook-'+b.id+'.ics',toICS(b,eventType,S.host),'text/calendar');
+  toast('Booked! '+eventType.name+' on '+fmtDate(b.date)+' at '+b.start+' — .ics downloaded');
+  if(location.hash.startsWith('#/book/'))location.hash='#/';UI.view='bookings';render()});
+}
+
+let S=null;
+const STORE_KEY='appforge-v2-'+CONFIG.slug;
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const raw=localStorage.getItem(STORE_KEY);if(raw){const p=JSON.parse(raw);if(p&&p.__app===CONFIG.slug&&p.data)return p.data}}catch(e){}return null}
+function persist(){S={__app:CONFIG.slug,version:2,savedAt:new Date().toISOString(),data:S};save();S=S.data}
+function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)}
+function go(view){UI.view=view;render();window.scrollTo({top:0})}
+function confirmDo(msg){return !S.settings||S.settings.confirmDelete===false?true:window.confirm(msg)}
+function genericSettings(){
+ const st=S.settings||{};
+ return '<div class="stack"><div class="card"><h2>Settings</h2><div class="form-grid">'
+ +field('Workspace name','<input type="text" data-bind="settings.workspace" value="'+esc(st.workspace||'')+'" aria-label="Workspace name">')
+ +field('Owner display name','<input type="text" data-bind="settings.owner" value="'+esc(st.owner||'')+'" aria-label="Owner display name">')
+ +'<label class="check"><input type="checkbox" data-bind="settings.confirmDelete" '+(st.confirmDelete!==false?'checked':'')+'> Ask before deleting</label>'
+ +'<label class="check"><input type="checkbox" data-bind="settings.compact" '+(st.compact?'checked':'')+'> Compact lists</label>'
+ +'</div><p class="small muted">Settings and all data are stored only in this browser (localStorage key <code>'+esc(STORE_KEY)+'</code>). Nothing is sent anywhere.</p></div>'
+ +'<div class="card"><h2>Import / export</h2><p class="muted">Export a full JSON backup, restore one, or reset to the demo seed data. Importing replaces current data.</p><div class="row">'
+ +btn('export-json','Export JSON backup','primary')+(CONFIG.csv?btn('export-csv','Export CSV'):'')
+ +'<label class="btn" for="import-file">Import JSON…</label><input id="import-file" type="file" accept="application/json,.json" hidden>'
+ +btn('reset-seed','Reset to demo data','danger')+btn('wipe','Erase all data','danger')+'</div>'
+ +'<p class="small muted" style="margin-top:.6rem">Last saved: '+esc(fmtDT(S.savedAt))+' · Storage used: ~'+Math.round(JSON.stringify(S).length/102.4)/10+' KB</p></div></div>';
+}
+function genericHelp(){
+ return '<div class="stack"><div class="card"><h2>What '+esc(CONFIG.name)+' does</h2><div class="grid2">'
+ +CONFIG.features.map(f=>'<div class="row"><span class="chip">✓</span><span>'+esc(f)+'</span></div>').join('')
+ +'</div></div><div class="grid2"><div class="card"><h2>Keyboard shortcuts</h2><table>'
+ +[['/','Focus search'],['n','New item (when not typing)'],['?','Open this help'],['Alt + 1…9','Switch view'],['Esc','Close / back']].concat(CONFIG.shortcuts||[]).map(r=>'<tr><td><kbd>'+esc(r[0])+'</kbd></td><td>'+esc(r[1])+'</td></tr>').join('')
+ +'</table></div><div class="card"><h2>Honest limits &amp; backend</h2><p class="muted">This is a single self-contained file (MIT, original code, no account, no tracking). It runs fully offline in your browser.</p><ul>'
+ +CONFIG.limits.map(l=>'<li>'+esc(l)+'</li>').join('')
+ +'</ul><p class="small muted">To go multi-device / multi-user you would add a backend (auth + database + API) and sync the same JSON model exported from Settings. The data shapes here are designed to map 1:1 to tables.</p></div></div></div>';
+}
+function hero(eyebrow,title,text){return '<section class="hero"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(title)+'</h1><p>'+esc(text)+'</p></section>'}
+function toolbar(ph,extra=''){return '<div class="toolbar"><input class="search" type="search" id="global-search" placeholder="'+esc(ph)+'" value="'+esc(UI.query)+'" aria-label="Search" data-search>'+extra+'</div>'}
+function render(){
+ const pub=typeof publicRoute==='function'?publicRoute():null;
+ const main=$('#view'),side=$('#sidebar');
+ if(pub!==null&&pub!==undefined){document.body.classList.add('public');side.style.display='none';$('.layout').style.gridTemplateColumns='1fr';main.innerHTML=pub;afterRender();return}
+ document.body.classList.remove('public');side.style.display='';$('.layout').style.gridTemplateColumns='';
+ const counts=typeof navCounts==='function'?navCounts():{};
+ side.innerHTML='<nav aria-label="Views"><h2>'+esc(CONFIG.name)+'</h2>'+CONFIG.views.map((v,i)=>'<button type="button" class="nav-item'+(UI.view===v[0]?' active':'')+'" data-act="go" data-view="'+v[0]+'"><span class="dot"></span>'+esc(v[1])+(counts[v[0]]!==undefined?'<span class="count">'+esc(counts[v[0]])+'</span>':'')+'</button>').join('')
+ +'<h2>Workspace</h2><button type="button" class="nav-item'+(UI.view==='settings'?' active':'')+'" data-act="go" data-view="settings"><span class="dot"></span>Settings &amp; data</button>'
+ +'<button type="button" class="nav-item'+(UI.view==='help'?' active':'')+'" data-act="go" data-view="help"><span class="dot"></span>Help &amp; limits</button></nav>';
+ let html='';
+ if(UI.view==='settings')html=hero(CONFIG.name,'Settings & data','Your data lives in this browser only. Back it up as JSON any time.')+genericSettings();
+ else if(UI.view==='help')html=hero(CONFIG.name,'Help, parity & honest limits','Everything this file can do — and the few things that genuinely need a server.')+genericHelp();
+ else html=VIEWS[UI.view]?VIEWS[UI.view]():VIEWS.home();
+ main.innerHTML=html;afterRender();
+}
+function afterRender(){if(typeof onRender==='function')onRender()}
+const COMMON_ACTIONS={
+ 'go':d=>go(d.view),
+ 'export-json':()=>{download(CONFIG.slug+'-backup.json',JSON.stringify({__app:CONFIG.slug,version:2,exportedAt:new Date().toISOString(),data:S},null,2),'application/json');toast('JSON backup downloaded')},
+ 'export-csv':()=>{if(typeof exportCSV==='function')exportCSV()},
+ 'reset-seed':()=>{if(confirmDo('Replace all data with the demo seed?')){S=seedData();persist();UI={view:'home',query:'',sort:'recent',filter:'all'};render();toast('Demo data restored')}},
+ 'wipe':()=>{if(window.confirm('Erase ALL data for '+CONFIG.name+' in this browser?')){try{localStorage.removeItem(STORE_KEY)}catch(e){}S=seedData();persist();go('home');toast('Data erased — fresh demo loaded')}},
+ 'copy':(d,el)=>{const t=d.copy||'';if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied to clipboard'));else toast(t)},
+};
+function setPath(obj,path,val){const parts=path.split('.');let o=obj;for(let i=0;i<parts.length-1;i++){if(o[parts[i]]===undefined)o[parts[i]]={};o=o[parts[i]]}o[parts[parts.length-1]]=val}
+function getPath(obj,path){return path.split('.').reduce((o,k)=>o==null?o:o[k],obj)}
+function initApp(){
+ const loaded=load();S=loaded||seedData(); if(!S.settings)S.settings={}; if(!loaded)persist(); S.savedAt=S.savedAt||new Date().toISOString();
+ document.title=CONFIG.name+' — '+CONFIG.tagline;
+ const b=$('#brand');if(b)b.innerHTML='<div class="mark" aria-hidden="true">'+esc(CONFIG.mark)+'</div><div><strong>'+esc(CONFIG.name)+'</strong><span>'+esc(CONFIG.tagline)+'</span></div>';
+ const ta=$('#top-actions');if(ta)ta.innerHTML=(CONFIG.topAction?btn('new-item',CONFIG.topAction,'primary'):'')+btn('go','Help','small','data-view="help"');
+ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const fn=(typeof ACTIONS!=='undefined'&&ACTIONS[el.dataset.act])||COMMON_ACTIONS[el.dataset.act];if(fn){fn(el.dataset,el,e)}});
+ document.addEventListener('change',e=>{
+   const el=e.target;
+   if(el.id==='import-file'&&el.files&&el.files[0]){const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);const data=p.data||p;if(!data||typeof data!=='object')throw new Error('bad');S=data;if(!S.settings)S.settings={};persist();go('home');toast('Import complete')}catch(err){toast('Import failed: not a valid '+CONFIG.name+' JSON backup')}};r.readAsText(el.files[0]);return}
+   if(el.dataset&&el.dataset.bind){let v=el.type==='checkbox'?el.checked:el.value;if(el.dataset.type==='number')v=Number(v);setPath(S,el.dataset.bind,v);S.savedAt=new Date().toISOString();persist();if(el.dataset.norender===undefined)render();return}
+   if(typeof onChange==='function')onChange(el,e);
+ });
+ document.addEventListener('input',e=>{const el=e.target;
+   if(el.dataset&&el.dataset.search!==undefined){UI.query=el.value;const pos=el.selectionStart;render();const n=$('#global-search');if(n){n.focus();n.setSelectionRange(pos,pos)}return}
+   if(typeof onInput==='function')onInput(el,e);
+ });
+ document.addEventListener('keydown',e=>{
+   const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||'');
+   if(e.key==='Escape'&&typeof onEscape==='function'){onEscape();return}
+   if(typing)return;
+   if(e.key==='/'){e.preventDefault();const s=$('#global-search');if(s)s.focus()}
+   else if(e.key==='?'){go('help')}
+   else if(e.key==='n'&&typeof ACTIONS!=='undefined'&&ACTIONS['new-item']){ACTIONS['new-item']({})}
+   else if(e.altKey&&/^[1-9]$/.test(e.key)){const v=CONFIG.views[Number(e.key)-1];if(v)go(v[0])}
+ });
+ window.addEventListener('hashchange',()=>render());
+ render();
+}
+
+globalThis.__APP_TEST__={slug:CONFIG.slug,features:CONFIG.features,core:CORE,seedData:seedData};
+if(typeof document!=="undefined"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initApp);else initApp();}
+</script>
+
+<script id="appforge-v3-script">
+(()=>{const APP="04-slotbook-booking",PARITY=["Event types", "Availability", "Public booking flow", "Reschedule cancel", "ICS export", "Reminders drafts"],K='appforge-v3:'+APP+':';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},set(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+let panel;
+function close(){panel?.remove();panel=null}
+function show(title,html){close();panel=document.createElement('section');panel.className='v3panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title);panel.innerHTML=`<button class="v3close" aria-label="Close">×</button><h2>${title}</h2>${html}`;document.body.append(panel);panel.querySelector('.v3close').onclick=close;panel.querySelector('input,button:not(.v3close)')?.focus()}
+function log(action){const a=store.get('activity',[]);a.unshift({at:new Date().toISOString(),action});store.set('activity',a.slice(0,100))}
+function snapshot(label){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(K+'snap'))data[k]=localStorage.getItem(k)}const snaps=store.get('snapshots',[]);snaps.unshift({label,at:new Date().toISOString(),data});store.set('snapshots',snaps.slice(0,10));log('Snapshot '+label);alert('Snapshot saved. Restore from Parity → Snapshots.')}
+function restore(i){const s=store.get('snapshots',[])[i];if(!s||!confirm('Restore snapshot from '+s.at+'? Current local data will be replaced.'))return;const keep=localStorage.getItem(K+'snapshots');Object.keys(localStorage).forEach(k=>{if(!k.startsWith(K))localStorage.removeItem(k)});Object.entries(s.data).forEach(([k,v])=>localStorage.setItem(k,v));if(keep)localStorage.setItem(K+'snapshots',keep);location.reload()}
+function commands(){const q=prompt('Command palette — type part of a button or heading');if(q===null)return;const items=$$('button,a,h1,h2,h3').filter(e=>e.offsetParent&&e.textContent.trim().toLowerCase().includes(q.toLowerCase())).slice(0,30);show('Command palette',items.length?'<div class="v3list">'+items.map((e,i)=>`<button data-i="${i}">${e.textContent.trim().slice(0,100)}</button>`).join('')+'</div>':'<p>No matching visible command.</p>');panel?.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();const e=items[+b.dataset.i];e.scrollIntoView({behavior:'smooth',block:'center'});if(e.matches('button,a'))e.click()})}
+function tour(){const secs=$$('main section,main article,main .card,section').filter(e=>e.offsetParent).slice(0,8);if(!secs.length)return alert('No sections found.');let i=0;const step=()=>{secs.forEach(e=>e.classList.remove('v3tour'));if(i>=secs.length)return close();const e=secs[i];e.classList.add('v3tour');e.scrollIntoView({behavior:'smooth',block:'center'});show('Guided tour '+(i+1)+'/'+secs.length,`<p>${(e.querySelector('h1,h2,h3')?.textContent||'Workspace section').trim()}</p><button id="v3next">${i===secs.length-1?'Finish':'Next'}</button>`);$('#v3next').onclick=()=>{i++;step()}};step()}
+function parity(){const done=store.get('parity',{}),snaps=store.get('snapshots',[]),acts=store.get('activity',[]);
+show('Exact workflow parity',`<p class="v3muted">Original implementation. Check each screen/flow after testing it. Hosted-only layers remain documented in the suite parity guide.</p>`+PARITY.map((x,i)=>`<label class="v3check"><input type="checkbox" data-p="${i}" ${done[i]?'checked':''}> ${x}</label>`).join('')+`<h3>Snapshots</h3><div class="v3list">${snaps.map((s,i)=>`<button data-r="${i}">Restore ${new Date(s.at).toLocaleString()} — ${s.label}</button>`).join('')||'<span class="v3muted">None yet</span>'}</div><h3>Recent activity</h3><ul>${acts.slice(0,8).map(a=>`<li>${new Date(a.at).toLocaleTimeString()} — ${a.action}</li>`).join('')||'<li>No activity yet</li>'}</ul>`);
+panel.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{done[c.dataset.p]=c.checked;store.set('parity',done);log('Parity '+(c.checked?'checked ':'unchecked ')+PARITY[c.dataset.p])});
+panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restore(+b.dataset.r))}
+function access(){show('Accessibility & display',`<div class="v3list"><button data-a="large">Toggle larger text</button><button data-a="contrast">Toggle higher contrast</button><button data-a="motion">Toggle reduced motion</button><button data-a="print">Print / save PDF</button></div><p class="v3muted">Shortcuts: Ctrl/Cmd+K command palette · Ctrl/Cmd+Shift+S snapshot · ? this help</p>`);
+panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='print')return print();document.documentElement.classList.toggle('v3-'+b.dataset.a);store.set('display',document.documentElement.className);log('Display '+b.dataset.a)})}
+function backup(){const blob=new Blob([JSON.stringify({app:APP,exportedAt:new Date().toISOString(),localStorage:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP+'-backup.json';a.click();URL.revokeObjectURL(a.href);log('Backup exported')}
+const bar=document.createElement('nav');bar.className='v3bar';bar.setAttribute('aria-label','AppForge v3 tools');
+[['Tour',tour],['⌘K Commands',commands],['Parity',parity],['Snapshot',()=>snapshot('manual')],['Backup',backup],['Access',access]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b)});
+document.body.append(bar);
+const saved=store.get('display','');['v3-large','v3-contrast','v3-motion'].forEach(c=>{if(saved.includes(c))document.documentElement.classList.add(c)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commands()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshot('shortcut')}if(e.key==='?'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))access();if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.v3bar,.v3panel'))log(b.textContent.trim().slice(0,80)||'Button')},true);
+window.AppForgeV3={app:APP,parity:PARITY,snapshot,commands,tour,backup};
+})();
+</script>
+<style id="appforge-v4-style">
+/* ===== AppForge v4 Pro module (local-first, no external assets) ===== */
+.v4fab{position:fixed;left:14px;bottom:14px;z-index:9997;min-height:48px;padding:10px 18px;border:2px solid var(--ink,#1a1d24);border-radius:999px;background:var(--accent,#0f766e);color:#fff;font:700 15px system-ui,sans-serif;box-shadow:0 10px 28px #0003;cursor:pointer}
+.v4fab:hover{filter:brightness(1.08)}
+.v4fab .v4dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4ade80;margin-right:7px;vertical-align:1px}
+.v4fab.offline .v4dot{background:#f59e0b}
+.v4wrap{position:fixed;inset:0;z-index:10000;background:rgba(26,29,36,.55);display:flex;align-items:flex-start;justify-content:center;padding:18px 12px;overflow:auto}
+.v4panel{background:var(--paper,#f6f1e7);color:var(--ink,#1a1d24);width:min(1020px,100%);border:2px solid var(--ink,#1a1d24);border-radius:20px;box-shadow:0 30px 80px #0006;font:15px/1.5 system-ui,sans-serif;margin:auto 0}
+.v4head{display:flex;align-items:center;gap:12px;padding:16px 18px 10px;flex-wrap:wrap}
+.v4head h2{margin:0;font-size:23px;letter-spacing:-.02em}
+.v4head .v4sub{color:var(--muted,#6b7280);font-size:13px;width:100%}
+.v4close{margin-left:auto;min-width:48px;min-height:48px;border-radius:50%;border:2px solid var(--ink,#1a1d24);background:var(--card,#fffdf8);font-size:20px;cursor:pointer;color:inherit}
+.v4tabs{display:flex;gap:6px;flex-wrap:wrap;padding:4px 18px 12px;border-bottom:1px solid var(--line,#ddd3bf)}
+.v4tabs button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}
+.v4tabs button[aria-selected="true"]{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v4body{padding:16px 18px 22px}
+.v4body h3{margin:18px 0 8px;font-size:17px}
+.v4body h3:first-child{margin-top:0}
+.v4body p{margin:6px 0}
+.v4muted{color:var(--muted,#6b7280);font-size:13.5px}
+.v4grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.v4grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.v4card{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:14px}
+.v4card h4{margin:0 0 8px;font-size:15px}
+.v4row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v4row.between{justify-content:space-between}
+.v4stack{display:grid;gap:10px}
+.v4btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--ink,#1a1d24);background:var(--card,#fffdf8);color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}
+.v4btn.primary{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v4btn.danger{border-color:var(--danger,#b42318);color:var(--danger,#b42318)}
+.v4btn.small{min-height:44px;padding:6px 11px;font-size:13px}
+.v4btn:disabled{opacity:.45;cursor:not-allowed}
+.v4chip{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);font-size:13px;cursor:pointer;color:inherit}
+button.v4chip{min-height:44px}
+.v4badge{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--accent,#0f766e);color:#fff;font-size:12px;font-weight:700}
+.v4badge.warn{background:var(--warn,#b45309)}
+.v4badge.bad{background:var(--danger,#b42318)}
+.v4badge.ok{background:var(--ok,#12734a)}
+.v4badge.grey{background:var(--muted,#6b7280)}
+.v4body input[type="text"],.v4body input[type="url"],.v4body input[type="email"],.v4body input[type="number"],.v4body input[type="date"],.v4body input[type="time"],.v4body input[type="password"],.v4body select,.v4body textarea{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line,#ddd3bf);border-radius:12px;background:var(--card,#fffdf8);color:inherit;font:inherit;box-sizing:border-box}
+.v4body textarea{min-height:84px;resize:vertical}
+.v4body label.v4lab{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}
+.v4body input[type="checkbox"],.v4body input[type="radio"]{width:22px;height:22px;accent-color:var(--accent,#0f766e);vertical-align:-5px}
+.v4body input[type="file"]{min-height:44px;padding:8px 0}
+.v4table{width:100%;border-collapse:collapse;font-size:14px}
+.v4table th,.v4table td{border-bottom:1px solid var(--line,#ddd3bf);padding:8px 6px;text-align:left;vertical-align:top}
+.v4table th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#6b7280)}
+.v4scroll{overflow:auto;max-height:420px}
+.v4board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+.v4col{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:10px;min-height:140px}
+.v4col.dragover{outline:3px dashed var(--accent,#0f766e);outline-offset:-6px}
+.v4col h4{margin:2px 0 10px;display:flex;justify-content:space-between}
+.v4pcard{background:var(--paper,#f6f1e7);border:1px solid var(--line,#ddd3bf);border-radius:12px;padding:10px;margin-bottom:8px;cursor:grab}
+.v4pcard b{display:block}
+.v4cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.v4cal .v4dow{font-size:12px;font-weight:700;text-align:center;color:var(--muted,#6b7280);padding:4px 0}
+.v4day{min-height:74px;border:1px solid var(--line,#ddd3bf);border-radius:10px;padding:5px;background:var(--card,#fffdf8);font-size:12.5px;overflow:hidden}
+.v4day.today{outline:2.5px solid var(--accent,#0f766e)}
+.v4day.dim{opacity:.4}
+.v4day .v4ev{display:block;background:var(--accent,#0f766e);color:#fff;border-radius:6px;padding:1px 6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v4gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.v4gcard{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);overflow:hidden}
+.v4cover{height:96px;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;font-weight:800}
+.v4gcard .v4gbody{padding:10px 12px}
+.v4bar-row{display:grid;grid-template-columns:minmax(90px,160px) 1fr 44px;gap:8px;align-items:center;margin:5px 0;font-size:13.5px}
+.v4bar-track{height:16px;background:var(--line,#ddd3bf);border-radius:8px;overflow:hidden}
+.v4bar-fill{height:100%;background:var(--accent,#0f766e);border-radius:8px}
+.v4canvas{width:100%;max-width:640px;height:auto;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px)}
+.v4qr{background:#fff;border:1px solid var(--line,#ddd3bf);border-radius:var(--r,14px);padding:12px;display:inline-block}
+.v4code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:12px;padding:10px;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto}
+.v4kbd{display:inline-block;border:1.5px solid var(--muted,#6b7280);border-bottom-width:3px;border-radius:6px;padding:0 7px;font-family:ui-monospace,monospace;font-size:12.5px;background:var(--card,#fffdf8)}
+.v4alert{border:1.5px solid var(--warn,#b45309);background:#fff7e8;color:#5b3a08;border-radius:12px;padding:12px 14px}
+.v4alert.bad{border-color:var(--danger,#b42318);background:#fdf0ef;color:#5f130d}
+.v4alert.good{border-color:var(--ok,#12734a);background:#ecf7f0;color:#0b3d26}
+.v4stat{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.v4sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v4panel :focus-visible,.v4fab:focus-visible{outline:3px solid var(--accent,#0f766e);outline-offset:2px}
+html.v4-large{font-size:18px}
+html.v4-contrast{--paper:#ffffff;--card:#ffffff;--ink:#000000;--muted:#333333;--line:#555555}
+html.v4-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media(max-width:640px){.v4wrap{padding:8px 4px}.v4body{padding:12px}.v4head{padding:12px 12px 6px}.v4tabs{padding:4px 12px 10px}.v4fab{left:8px;bottom:8px}.v4day{min-height:56px}}
+@media print{.v4fab,.v4wrap{display:none!important}}
+</style>
+<script id="appforge-v4-script">
+/* ===== AppForge v4 core: Pro panel, QR encoder, charts, assistant, automations, a11y, offline ===== */
+const V4=(()=>{"use strict";
+const SLUG=(typeof CONFIG!=="undefined"&&CONFIG.slug)||"app";
+const APPNAME=(typeof CONFIG!=="undefined"&&CONFIG.name)||"App";
+const K="appforge-v4:"+SLUG+":";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=(p="id")=>p+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,9);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const todayISO=(d=new Date())=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmtD=iso=>{if(!iso)return"—";const d=new Date(String(iso).length<=10?iso+"T12:00:00":iso);return isNaN(d)?String(iso):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+const fmtDT=iso=>{if(!iso)return"—";const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})};
+function download(name,text,type="text/plain"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function storeGet(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
+function storeSet(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
+let ST=storeGet("state",null);
+if(!ST||typeof ST!=="object")ST={rules:[],log:[],prefs:{},data:{}};
+ST.rules=ST.rules||[];ST.log=ST.log||[];ST.prefs=ST.prefs||{};ST.data=ST.data||{};
+function saveST(){storeSet("state",ST)}
+function def(key,dflt){if(ST.data[key]===undefined){ST.data[key]=clone(dflt);saveST()}return ST.data[key]}
+function logEvent(text){ST.log.unshift({at:new Date().toISOString(),text});ST.log=ST.log.slice(0,120);saveST()}
+let liveRegion=null;
+function announce(msg){if(liveRegion)liveRegion.textContent=msg}
+function toast4(msg){announce(msg);try{if(typeof toast==="function")toast(msg)}catch(e){}}
+function persistApp(){try{if(typeof persist==="function")persist()}catch(e){}}
+function renderApp(){try{if(typeof render==="function")render()}catch(e){}}
+function syncApp(msg){persistApp();renderApp();if(msg)toast4(msg)}
+/* ---------- CSV ---------- */
+function toCSV(rows){return rows.map(r=>r.map(c=>{const s=String(c??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")).join("\n")}
+function parseCSV(text){const rows=[];let row=[],cur="",q=false;const s=String(text||"");for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===","){row.push(cur);cur=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&s[i+1]==="\n")i++;row.push(cur);cur="";if(row.some(x=>x!==""))rows.push(row);row=[]}else cur+=c}row.push(cur);if(row.some(x=>x!==""))rows.push(row);return rows}
+/* ---------- ICS parsing ---------- */
+function parseICS(text){const lines=String(text||"").replace(/\r\n[ \t]/g,"").replace(/\n[ \t]/g,"").split(/\r?\n/);const events=[];let cur=null;
+ const parseDT=v=>{v=String(v||"").trim();let m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);if(!m)return null;if(!m[4])return{date:m[1]+"-"+m[2]+"-"+m[3],time:"",allDay:true};const d=m[7]?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))):new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));return{date:todayISO(d),time:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),allDay:false,iso:d.toISOString()}};
+ for(const line of lines){if(line==="BEGIN:VEVENT")cur={};else if(line==="END:VEVENT"){if(cur&&cur.start)events.push(cur);cur=null}else if(cur){const i=line.indexOf(":");if(i<0)continue;const key=line.slice(0,i).split(";")[0].toUpperCase(),val=line.slice(i+1).replace(/\\n/g," ").replace(/\\,/g,",");
+  if(key==="SUMMARY")cur.summary=val;else if(key==="DTSTART")cur.start=parseDT(val);else if(key==="DTEND")cur.end=parseDT(val);else if(key==="LOCATION")cur.location=val;else if(key==="UID")cur.uid=val}}
+ return events}
+/* ---------- CSS sanitiser (for user custom CSS) ---------- */
+function sanitizeCSS(css){const removed=[];let out=String(css||"");
+ const kill=(re,label)=>{if(re.test(out)){removed.push(label);out=out.replace(re,"")}};
+ kill(/@import[^;]+;/gi,"@import");kill(/@font-face\s*\{[^}]*\}/gi,"@font-face");
+ kill(/url\s*\([^)]*\)/gi,"url()");kill(/expression\s*\([^)]*\)/gi,"expression()");
+ kill(/javascript\s*:/gi,"javascript:");kill(/behavior\s*:[^;]+;?/gi,"behavior");
+ kill(/-moz-binding\s*:[^;]+;?/gi,"-moz-binding");kill(/<\/?\s*style[^>]*>/gi,"style tags");
+ kill(/position\s*:\s*fixed/gi,"position:fixed");
+ return{css:out.trim(),removed}}
+function scopeCSS(css,scope){return css.replace(/(^|\})\s*([^{}@]+)\{/g,(m,p1,sel)=>{const scoped=sel.split(",").map(s=>scope+" "+s.trim()).join(", ");return p1+"\n"+scoped+" {"})}
+/* ---------- QR Code encoder (byte mode, EC level L, versions 1-10, original implementation) ---------- */
+const GF_EXP=new Array(512),GF_LOG=new Array(256);
+(()=>{let x=1;for(let i=0;i<255;i++){GF_EXP[i]=x;GF_LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d}for(let i=255;i<512;i++)GF_EXP[i]=GF_EXP[i-255]})();
+const gfMul=(a,b)=>(a&&b)?GF_EXP[GF_LOG[a]+GF_LOG[b]]:0;
+function rsDivisor(deg){const res=new Array(deg).fill(0);res[deg-1]=1;let root=1;
+ for(let i=0;i<deg;i++){for(let j=0;j<res.length;j++){res[j]=gfMul(res[j],root);if(j+1<res.length)res[j]^=res[j+1]}root=gfMul(root,2)}return res}
+function rsRemainder(data,div){const res=new Array(div.length).fill(0);
+ for(const b of data){const factor=b^res.shift();res.push(0);for(let i=0;i<res.length;i++)res[i]^=gfMul(div[i],factor)}return res}
+function qrMatrix(text){
+ const bytes=typeof TextEncoder!=="undefined"?[...new TextEncoder().encode(String(text))]:[...unescape(encodeURIComponent(String(text)))].map(c=>c.charCodeAt(0));
+ const ECC=[0,7,10,15,20,26,18,20,24,30,18],BLK=[0,1,1,1,1,1,2,2,2,2,4],TOT=[0,26,44,70,100,134,172,196,242,292,346],REM=[0,0,7,7,7,7,7,0,0,0,0];
+ let ver=0;for(let v=1;v<=10;v++){const dcw=TOT[v]-ECC[v]*BLK[v];const cap=Math.floor((dcw*8-(v<10?12:20))/8);if(bytes.length<=cap){ver=v;break}}
+ if(!ver)throw new Error("Text too long for a QR code (max 271 bytes). Shorten the URL.");
+ const dataCw=TOT[ver]-ECC[ver]*BLK[ver];
+ const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+ push(0x4,4);push(bytes.length,ver<10?8:16);bytes.forEach(b=>push(b,8));
+ const capBits=dataCw*8;push(0,Math.min(4,capBits-bits.length));
+ while(bits.length%8)bits.push(0);
+ const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+ for(let pad=0xec;data.length<dataCw;pad^=0xec^0x11)data.push(pad);
+ const numBlocks=BLK[ver],eccLen=ECC[ver],div=rsDivisor(eccLen);
+ const shortLen=Math.floor(TOT[ver]/numBlocks)-eccLen,numShort=numBlocks-(TOT[ver]%numBlocks);
+ const blocks=[];let k=0;
+ for(let i=0;i<numBlocks;i++){const len=shortLen+(i<numShort?0:1);const block=data.slice(k,k+len);k+=len;blocks.push({data:block,ecc:rsRemainder(block,div)})}
+ const result=[];const maxData=Math.max(...blocks.map(b=>b.data.length));
+ for(let i=0;i<maxData;i++)for(const b of blocks)if(i<b.data.length)result.push(b.data[i]);
+ for(let i=0;i<eccLen;i++)for(const b of blocks)result.push(b.ecc[i]);
+ const finalBits=[];result.forEach(b=>{for(let i=7;i>=0;i--)finalBits.push((b>>>i)&1)});
+ for(let i=0;i<REM[ver];i++)finalBits.push(0);
+ const size=ver*4+17;
+ const base=Array.from({length:size},()=>new Array(size).fill(0));
+ const isFunc=Array.from({length:size},()=>new Array(size).fill(false));
+ const setF=(x,y,v)=>{if(x>=0&&x<size&&y>=0&&y<size){base[y][x]=v;isFunc[y][x]=true}};
+ for(let i=0;i<size;i++){setF(6,i,i%2===0?1:0);setF(i,6,i%2===0?1:0)}
+ const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const dist=Math.max(Math.abs(dx),Math.abs(dy));setF(cx+dx,cy+dy,(dist!==2&&dist!==4)?1:0)}};
+ finder(3,3);finder(size-4,3);finder(3,size-4);
+ let align=[];
+ if(ver>=2){const num=Math.floor(ver/7)+2;const step=Math.floor((ver*4+num*2+1)/(num*2-2))*2;align=[6];for(let pos=size-7;align.length<num;pos-=step)align.splice(1,0,pos)}
+ for(const ay of align)for(const ax of align){
+   if(!((ax===align[0]&&ay===align[0])||(ax===align[0]&&ay===align[align.length-1])||(ax===align[align.length-1]&&ay===align[0])))
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setF(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1?1:0)}
+ for(let i=0;i<6;i++){setF(8,i,0);setF(i,8,0)}
+ setF(8,7,0);setF(8,8,0);setF(7,8,0);
+ for(let i=0;i<8;i++){setF(size-1-i,8,0);setF(8,size-1-i,0)}
+ setF(8,size-8,1);
+ if(ver>=7){let rem=ver;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1f25);const vb=(ver<<12)|rem;
+  for(let i=0;i<18;i++){const bit=(vb>>>i)&1;setF(size-11+i%3,Math.floor(i/3),bit);setF(Math.floor(i/3),size-11+i%3,bit)}}
+ const drawData=(modules,mask)=>{let i=0;
+  for(let right=size-1;right>=1;right-=2){if(right===6)right=5;
+   for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j;const upward=((right+1)&2)===0;const y=upward?size-1-vert:vert;
+    if(!isFunc[y][x]){let bit=i<finalBits.length?finalBits[i++]:0;
+     const r=y,c=x;let invert=false;
+     switch(mask){case 0:invert=(r+c)%2===0;break;case 1:invert=r%2===0;break;case 2:invert=c%3===0;break;
+      case 3:invert=(r+c)%3===0;break;case 4:invert=(Math.floor(r/2)+Math.floor(c/3))%2===0;break;
+      case 5:invert=((r*c)%2+(r*c)%3)===0;break;case 6:invert=(((r*c)%2+(r*c)%3)%2)===0;break;
+      case 7:invert=(((r+c)%2+(r*c)%3)%2)===0;break}
+     modules[y][x]=invert?bit^1:bit}}}};
+ const drawFormat=(modules,mask)=>{const data=(1<<3)|mask;let rem=data;
+  for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+  const fb=((data<<10)|rem)^0x5412;const bit=i=>(fb>>>i)&1;
+  for(let i=0;i<6;i++)modules[i][8]=bit(i);
+  modules[7][8]=bit(6);modules[8][8]=bit(7);modules[8][7]=bit(8);
+  for(let i=9;i<15;i++)modules[8][14-i]=bit(i);
+  for(let i=0;i<8;i++)modules[8][size-1-i]=bit(i);
+  for(let i=8;i<15;i++)modules[size-15+i][8]=bit(i);
+  modules[size-8][8]=1};
+ const penalty=m=>{let p=0;
+  const lines=[];for(let y=0;y<size;y++)lines.push(m[y]);for(let x=0;x<size;x++)lines.push(m.map(r=>r[x]));
+  for(const line of lines){let run=1;for(let i=1;i<=size;i++){if(i<size&&line[i]===line[i-1])run++;else{if(run>=5)p+=3+(run-5);run=1}}
+   const s=line.join("");for(const pat of["10111010000","00001011101"]){let idx=0;while((idx=s.indexOf(pat,idx))>=0){p+=40;idx++}}}
+  for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)if(m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])p+=3;
+  let dark=0;m.forEach(r=>r.forEach(v=>dark+=v));const pct=dark*100/(size*size);
+  p+=Math.floor(Math.abs(pct-50)/5)*10;return p};
+ let best=null,bestP=Infinity,bestMask=0;
+ for(let mask=0;mask<8;mask++){const modules=base.map(r=>r.slice());drawData(modules,mask);drawFormat(modules,mask);
+  const p=penalty(modules);if(p<bestP){bestP=p;best=modules;bestMask=mask}}
+ return{size,version:ver,mask:bestMask,modules:best}}
+function drawQR(canvas,text,opts={}){const{size,modules,version}=qrMatrix(text);const scale=opts.scale||8,quiet=4;
+ const dim=(size+quiet*2)*scale;canvas.width=dim;canvas.height=dim;
+ const ctx=canvas.getContext("2d");ctx.fillStyle=opts.light||"#ffffff";ctx.fillRect(0,0,dim,dim);
+ ctx.fillStyle=opts.dark||"#1a1d24";
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(modules[y][x])ctx.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+ return{size,version}}
+/* ---------- charts (canvas, local) ---------- */
+function chart(canvas,labels,values,opts={}){if(!canvas||!canvas.getContext)return;
+ const W=canvas.width=opts.width||620,H=canvas.height=opts.height||260;const ctx=canvas.getContext("2d");
+ const accent=opts.color||getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#0f766e";
+ ctx.clearRect(0,0,W,H);ctx.font="12px system-ui";ctx.fillStyle="#6b7280";
+ const max=Math.max(...values,1),padL=38,padB=34,padT=14,iw=W-padL-12,ih=H-padT-padB;
+ ctx.strokeStyle="#ddd3bf";ctx.beginPath();ctx.moveTo(padL,padT);ctx.lineTo(padL,padT+ih);ctx.lineTo(padL+iw,padT+ih);ctx.stroke();
+ for(let g=0;g<=4;g++){const y=padT+ih-(ih*g/4);ctx.strokeStyle="#eee4d2";ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+iw,y);ctx.stroke();
+  ctx.fillStyle="#6b7280";ctx.textAlign="right";ctx.fillText(String(Math.round(max*g/4)),padL-5,y+4)}
+ const n=Math.max(labels.length,1),step=iw/n;
+ if(opts.type==="line"){ctx.strokeStyle=accent;ctx.lineWidth=2.5;ctx.beginPath();
+  values.forEach((v,i)=>{const x=padL+step*(i+.5),y=padT+ih-(v/max)*ih;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  ctx.stroke();ctx.fillStyle=accent;
+  values.forEach((v,i)=>{const x=padL+step*(i+.5),y=padT+ih-(v/max)*ih;ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill()});
+ }else{ctx.fillStyle=accent;const bw=Math.min(46,step*.62);
+  values.forEach((v,i)=>{const x=padL+step*(i+.5)-bw/2,h=(v/max)*ih;ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(x,padT+ih-h,bw,h,4);else ctx.rect(x,padT+ih-h,bw,h);ctx.fill();
+   ctx.fillStyle="#1a1d24";ctx.textAlign="center";ctx.fillText(String(v),padL+step*(i+.5),padT+ih-h-5);ctx.fillStyle=accent})}
+ ctx.fillStyle="#6b7280";ctx.textAlign="center";
+ labels.forEach((l,i)=>{if(n>14&&i%Math.ceil(n/14))return;ctx.fillText(String(l).slice(0,12),padL+step*(i+.5),H-12)})}
+function barsHtml(obj,empty){const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]);
+ if(!e.length)return'<p class="v4muted">'+esc(empty||"No data yet")+"</p>";
+ const max=Math.max(...e.map(x=>x[1]),1);
+ return e.map(([k,v])=>'<div class="v4bar-row"><span>'+esc(k)+'</span><div class="v4bar-track"><div class="v4bar-fill" style="width:'+Math.round(v/max*100)+'%"></div></div><b>'+v+"</b></div>").join("")}
+function countBy(items,fn){const o={};items.forEach(it=>{const k=fn(it);if(k!==null&&k!==undefined&&k!=="")o[k]=(o[k]||0)+1});return o}
+function lastDaysSeries(items,dateFn,days){const labels=[],values=[];const t=todayISO();
+ for(let i=days-1;i>=0;i--){const d=addDays(t,-i);labels.push(d.slice(5));values.push(items.filter(it=>String(dateFn(it)||"").slice(0,10)===d).length)}
+ return{labels,values}}
+/* ---------- optional AI endpoint (session-only key, never exported) ---------- */
+function aiConfig(){try{return JSON.parse(sessionStorage.getItem(K+"ai")||"null")}catch(e){return null}}
+function setAiConfig(cfg){try{if(cfg)sessionStorage.setItem(K+"ai",JSON.stringify(cfg));else sessionStorage.removeItem(K+"ai")}catch(e){}}
+async function aiAsk(prompt,context){const cfg=aiConfig();if(!cfg||!cfg.endpoint)throw new Error("No AI endpoint configured.");
+ const res=await fetch(cfg.endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(cfg.key?{"Authorization":"Bearer "+cfg.key}:{})},
+  body:JSON.stringify({model:cfg.model||"default",messages:[{role:"system",content:"You are a concise assistant inside "+APPNAME+", an offline local-first app. Context:\n"+(context||"")},{role:"user",content:prompt}]})});
+ if(!res.ok)throw new Error("Endpoint answered "+res.status);
+ const data=await res.json();
+ const text=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+ if(!text)throw new Error("Unexpected endpoint response shape (expected OpenAI-compatible chat completions).");
+ return text}
+/* ---------- backup / offline ---------- */
+function mainStoreKey(){return"appforge-v2-"+SLUG}
+function snapshotData(){return{app:SLUG,at:new Date().toISOString(),main:localStorage.getItem(mainStoreKey()),v4:clone(ST)}}
+function autoBackup(force){try{const snap=snapshotData();const hash=JSON.stringify(snap.main)+JSON.stringify(snap.v4.data);
+ if(!force&&storeGet("backupHash","")===hash)return false;
+ const backups=storeGet("backups",[]);backups.unshift(snap);storeSet("backups",backups.slice(0,5));storeSet("backupHash",hash);return true}catch(e){return false}}
+function restoreBackup(index){const b=storeGet("backups",[])[index];if(!b)return false;
+ if(b.main)localStorage.setItem(mainStoreKey(),b.main);if(b.v4)storeSet("state",b.v4);return true}
+function exportBackup(){download(SLUG+"-backup-"+todayISO()+".json",JSON.stringify(snapshotData(),null,2),"application/json");logEvent("Backup exported")}
+function exportStandalone(){const cloneDoc=document.documentElement.cloneNode(true);
+ cloneDoc.querySelectorAll(".v4wrap,.v4fab,.v3panel").forEach(el=>el.remove());
+ download(SLUG+".html","<!DOCTYPE html>\n"+cloneDoc.outerHTML,"text/html");logEvent("Standalone copy exported")}
+/* ---------- panel UI ---------- */
+let appDef=null,panelWrap=null,currentTab=null,lastFocus=null,deferredInstall=null;
+function allTabs(){if(!appDef)return[];
+ return[...appDef.tabs,
+  {id:"__assistant",label:"Assistant",html:assistantHtml,mount:mountAssistant},
+  {id:"__auto",label:"Automations",html:autoHtml,mount:mountAuto},
+  {id:"__analytics",label:"Analytics+",html:()=>'<div id="v4-analytics"></div>',mount:el=>{try{appDef.analytics(el.querySelector("#v4-analytics"))}catch(e){el.innerHTML='<div class="v4alert bad">Analytics error: '+esc(e.message)+"</div>"}}},
+  {id:"__access",label:"Access & offline",html:accessHtml,mount:mountAccess}]}
+function openPanel(tabId){if(!appDef)return;closePanel(true);
+ lastFocus=document.activeElement;
+ panelWrap=document.createElement("div");panelWrap.className="v4wrap";
+ panelWrap.innerHTML='<section class="v4panel" role="dialog" aria-modal="true" aria-label="'+esc(APPNAME)+' Pro module">'
+  +'<div class="v4head"><h2>✦ '+esc(APPNAME)+' Pro</h2><span class="v4badge">v4 · local-first</span>'
+  +'<span class="v4badge '+(navigator.onLine?"ok":"warn")+'" id="v4-net">'+(navigator.onLine?"Online":"Offline — fully usable")+"</span>"
+  +'<button class="v4close" id="v4-close" aria-label="Close Pro module">×</button>'
+  +'<div class="v4sub">Everything here runs in this file and stores data in this browser (localStorage). No account, no tracking, no external assets. Shortcut: <span class="v4kbd">Alt</span>+<span class="v4kbd">P</span></div></div>'
+  +'<div class="v4tabs" role="tablist" aria-label="Pro sections">'+allTabs().map(t=>'<button role="tab" data-tab="'+t.id+'" aria-selected="false">'+esc(t.label)+"</button>").join("")+"</div>"
+  +'<div class="v4body" role="tabpanel" id="v4-body"></div></section>';
+ document.body.append(panelWrap);
+ panelWrap.addEventListener("mousedown",e=>{if(e.target===panelWrap)closePanel()});
+ panelWrap.querySelector("#v4-close").onclick=()=>closePanel();
+ panelWrap.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+ panelWrap.addEventListener("keydown",trapKeys);
+ showTab(tabId||currentTab||allTabs()[0].id);
+ autoBackup(false);checkAutomations(false);
+ const first=panelWrap.querySelector('[data-tab][aria-selected="true"]');if(first)first.focus()}
+function closePanel(silent){if(panelWrap){panelWrap.remove();panelWrap=null}
+ if(!silent&&lastFocus&&lastFocus.focus)lastFocus.focus()}
+function isOpen(){return!!panelWrap}
+function showTab(id){if(!panelWrap)return;const tab=allTabs().find(t=>t.id===id)||allTabs()[0];currentTab=tab.id;
+ panelWrap.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab.id?"true":"false"));
+ const body=panelWrap.querySelector("#v4-body");body.innerHTML="";
+ const container=document.createElement("div");body.append(container);
+ try{container.innerHTML=tab.html()}catch(e){container.innerHTML='<div class="v4alert bad">This section hit an error: '+esc(e.message)+"</div>"}
+ if(tab.mount)try{tab.mount(container)}catch(e){container.insertAdjacentHTML("beforeend",'<div class="v4alert bad">Interactive error: '+esc(e.message)+"</div>")}
+ announce(tab.label+" section open")}
+function refresh(){if(panelWrap)showTab(currentTab)}
+function trapKeys(e){if(e.key==="Escape"){e.preventDefault();closePanel();return}
+ if(e.altKey&&(e.key===","||e.key===".")){e.preventDefault();const tabs=allTabs();let i=tabs.findIndex(t=>t.id===currentTab);
+  i=(i+(e.key==="."?1:-1)+tabs.length)%tabs.length;showTab(tabs[i].id);
+  const b=panelWrap.querySelector('[data-tab="'+currentTab+'"]');if(b)b.focus();return}
+ if(e.key!=="Tab")return;
+ const focusables=[...panelWrap.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
+ if(!focusables.length)return;const first=focusables[0],last=focusables[focusables.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+function on(el,selector,event,handler){el.addEventListener(event,e=>{const t=e.target.closest(selector);if(t&&el.contains(t))handler(t,e)})}
+function readFile(input){return new Promise((resolve,reject)=>{const f=input.files&&input.files[0];if(!f)return reject(new Error("No file chosen"));
+ const r=new FileReader();r.onload=()=>resolve({name:f.name,text:String(r.result||""),size:f.size,type:f.type});r.onerror=reject;r.readAsText(f)})}
+function copyText(text,msg){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast4(msg||"Copied"),()=>fallbackCopy(text,msg));
+ else fallbackCopy(text,msg)}
+function fallbackCopy(text,msg){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();
+ try{document.execCommand("copy");toast4(msg||"Copied")}catch(e){toast4("Copy failed — select and copy manually")}ta.remove()}
+/* ---------- Assistant tab ---------- */
+function assistantHtml(){const cfg=aiConfig();let suggestions=[];
+ try{suggestions=appDef.assistant.suggestions()||[]}catch(e){suggestions=[{title:"Assistant error",body:e.message}]}
+ return'<h3>Local assistant</h3><p class="v4muted">Real heuristics over your local data — no network, no account. Suggestions update every time you open this tab.</p>'
+ +'<div class="v4stack">'+(suggestions.length?suggestions.map((s,i)=>'<div class="v4card"><div class="v4row between"><b>'+esc(s.title)+"</b>"
+   +(s.action?'<button class="v4btn small primary" data-sugg="'+i+'">'+esc(s.action.label)+"</button>":"")+"</div><p>"+esc(s.body)+"</p></div>").join("")
+   :'<div class="v4alert good">Nothing needs attention right now. Your data looks healthy.</div>')+"</div>"
+ +'<h3>Ask the assistant</h3><div class="v4row"><input type="text" id="v4-ask" placeholder="e.g. what should I focus on?" aria-label="Ask the assistant" style="flex:1;min-width:220px">'
+ +'<button class="v4btn primary" id="v4-ask-btn">Ask locally</button>'
+ +(cfg?'<button class="v4btn" id="v4-ask-ai">Ask AI endpoint</button>':"")+'</div><div id="v4-answer" style="margin-top:10px"></div>'
+ +'<h3>Optional free AI endpoint</h3><p class="v4muted">Bring your own OpenAI-compatible endpoint (many providers have a free tier). The URL, model and key are kept in <b>sessionStorage only</b>: they vanish when the tab closes and are never written to localStorage, backups or exports. Requests go directly from your browser to that endpoint; the local assistant above never needs it.</p>'
+ +'<div class="v4grid"><div><label class="v4lab" for="v4-ai-url">Endpoint URL (chat completions)</label><input type="url" id="v4-ai-url" placeholder="https://…/v1/chat/completions" value="'+esc(cfg?cfg.endpoint:"")+'"></div>'
+ +'<div><label class="v4lab" for="v4-ai-model">Model</label><input type="text" id="v4-ai-model" placeholder="model name" value="'+esc(cfg?cfg.model:"")+'"></div>'
+ +'<div><label class="v4lab" for="v4-ai-key">API key (session only)</label><input type="password" id="v4-ai-key" placeholder="'+(cfg&&cfg.key?"•••••• saved for this session":"paste key")+'" autocomplete="off"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn" id="v4-ai-save">Save for this session</button>'
+ +(cfg?'<button class="v4btn danger" id="v4-ai-clear">Forget endpoint & key</button><span class="v4badge ok">Endpoint configured</span>':"")+"</div>"}
+function mountAssistant(el){let suggestions=[];try{suggestions=appDef.assistant.suggestions()||[]}catch(e){}
+ on(el,"[data-sugg]","click",b=>{const s=suggestions[+b.dataset.sugg];if(s&&s.action){try{const r=s.action.run();toast4(r||"Done");logEvent("Assistant: "+s.title)}catch(e){toast4("Error: "+e.message)}refresh()}});
+ const answer=html=>{el.querySelector("#v4-answer").innerHTML=html};
+ const askLocal=()=>{const q=el.querySelector("#v4-ask").value.trim();if(!q)return;
+  let a="";try{a=appDef.assistant.ask(q)||""}catch(e){a="Error: "+e.message}
+  answer('<div class="v4card"><b>Local answer</b><p style="white-space:pre-wrap">'+esc(a)+"</p></div>")};
+ el.querySelector("#v4-ask-btn").onclick=askLocal;
+ el.querySelector("#v4-ask").addEventListener("keydown",e=>{if(e.key==="Enter")askLocal()});
+ const aiBtn=el.querySelector("#v4-ask-ai");
+ if(aiBtn)aiBtn.onclick=async()=>{const q=el.querySelector("#v4-ask").value.trim();if(!q)return;
+  answer('<p class="v4muted">Asking your endpoint…</p>');
+  try{const ctx=appDef.assistant.context?appDef.assistant.context():"";const a=await aiAsk(q,ctx);
+   answer('<div class="v4card"><b>AI endpoint answer</b><p style="white-space:pre-wrap">'+esc(a)+"</p></div>")}
+  catch(e){answer('<div class="v4alert bad">Endpoint failed: '+esc(e.message)+". The local assistant still works offline.</div>")}};
+ el.querySelector("#v4-ai-save").onclick=()=>{const endpoint=el.querySelector("#v4-ai-url").value.trim();
+  const model=el.querySelector("#v4-ai-model").value.trim();const key=el.querySelector("#v4-ai-key").value.trim();
+  const old=aiConfig();if(!endpoint){toast4("Enter an endpoint URL first");return}
+  setAiConfig({endpoint,model,key:key||(old?old.key:"")});toast4("Endpoint saved for this session only");refresh()};
+ const clear=el.querySelector("#v4-ai-clear");if(clear)clear.onclick=()=>{setAiConfig(null);toast4("Endpoint and key forgotten");refresh()}}
+/* ---------- Automations tab ---------- */
+function autoHtml(){const triggers=appDef.automations.triggers,actions=appDef.automations.actions;
+ return'<h3>Local automations</h3><p class="v4muted">Trigger → action rules executed inside this file. They are checked when you open the Pro module and every minute while the tab is open (1-hour cooldown per rule so nothing loops). Every run is logged below.</p>'
+ +'<div class="v4card"><h4>New rule</h4><div class="v4grid">'
+ +'<div><label class="v4lab">When (trigger)</label><select id="v4-rule-trigger">'+triggers.map(t=>'<option value="'+t.id+'">'+esc(t.label)+"</option>").join("")+"</select></div>"
+ +'<div><label class="v4lab">Then (action)</label><select id="v4-rule-action">'+actions.map(a=>'<option value="'+a.id+'">'+esc(a.label)+"</option>").join("")+"</select></div>"
+ +'<div><label class="v4lab">Parameter (optional)</label><input type="text" id="v4-rule-param" placeholder="e.g. a tag, a number…"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn primary" id="v4-rule-add">Add rule</button>'
+ +'<button class="v4btn" id="v4-rule-check">Check all rules now</button></div></div>'
+ +'<h3>Your rules ('+ST.rules.length+")</h3>"
+ +(ST.rules.length?'<div class="v4stack">'+ST.rules.map(r=>{const t=triggers.find(x=>x.id===r.trigger),a=actions.find(x=>x.id===r.action);
+   let state="";try{state=t&&t.test(r.param)?'<span class="v4badge warn">trigger active now</span>':'<span class="v4badge grey">waiting</span>'}catch(e){state='<span class="v4badge bad">test error</span>'}
+   return'<div class="v4card"><div class="v4row between"><span><b>When</b> '+esc(t?t.label:r.trigger)+' <b>→</b> '+esc(a?a.label:r.action)+(r.param?' <span class="v4muted">('+esc(r.param)+")</span>":"")+"</span>"+state+"</div>"
+   +'<div class="v4row" style="margin-top:8px"><label><input type="checkbox" data-rule-toggle="'+r.id+'" '+(r.enabled?"checked":"")+"> Enabled</label>"
+   +'<button class="v4btn small" data-rule-run="'+r.id+'">Run now</button>'
+   +'<button class="v4btn small danger" data-rule-del="'+r.id+'">Delete</button>'
+   +'<span class="v4muted">'+(r.lastRun?"Last run "+fmtDT(r.lastRun):"Never run")+"</span></div></div>"}).join("")+"</div>"
+  :'<p class="v4muted">No rules yet. Add one above — for example a cleanup rule that runs itself.</p>')
+ +'<h3>Activity log</h3><div class="v4scroll">'+(ST.log.length?'<table class="v4table"><tr><th>When</th><th>What</th></tr>'
+   +ST.log.slice(0,40).map(l=>"<tr><td>"+fmtDT(l.at)+"</td><td>"+esc(l.text)+"</td></tr>").join("")+"</table>"
+  :'<p class="v4muted">Nothing logged yet.</p>')+"</div>"}
+function runRule(rule,manual){const action=appDef.automations.actions.find(a=>a.id===rule.action);if(!action)return"Unknown action";
+ const result=action.run(rule.param)||"Done";rule.lastRun=new Date().toISOString();saveST();
+ logEvent("Automation"+(manual?" (manual)":"")+": "+action.label+" → "+result);return result}
+function checkAutomations(manual){if(!appDef)return[];const fired=[];
+ for(const rule of ST.rules){if(!rule.enabled)continue;
+  if(!manual&&rule.lastRun&&Date.now()-new Date(rule.lastRun).getTime()<3600000)continue;
+  const trigger=appDef.automations.triggers.find(t=>t.id===rule.trigger);if(!trigger)continue;
+  try{if(trigger.test(rule.param)){const r=runRule(rule,manual);fired.push(r);toast4("Automation ran: "+r)}}catch(e){logEvent("Automation error: "+e.message)}}
+ return fired}
+function mountAuto(el){el.querySelector("#v4-rule-add").onclick=()=>{
+  ST.rules.push({id:uid("rule"),trigger:el.querySelector("#v4-rule-trigger").value,action:el.querySelector("#v4-rule-action").value,
+   param:el.querySelector("#v4-rule-param").value.trim(),enabled:true,lastRun:null});saveST();toast4("Rule added");refresh()};
+ el.querySelector("#v4-rule-check").onclick=()=>{const fired=checkAutomations(true);toast4(fired.length?fired.length+" rule(s) fired":"No trigger is active right now");refresh()};
+ on(el,"[data-rule-toggle]","change",c=>{const r=ST.rules.find(x=>x.id===c.dataset.ruleToggle);if(r){r.enabled=c.checked;saveST()}});
+ on(el,"[data-rule-run]","click",b=>{const r=ST.rules.find(x=>x.id===b.dataset.ruleRun);if(r){try{toast4(runRule(r,true))}catch(e){toast4("Error: "+e.message)}refresh()}});
+ on(el,"[data-rule-del]","click",b=>{ST.rules=ST.rules.filter(x=>x.id!==b.dataset.ruleDel);saveST();refresh()})}
+/* ---------- Access & offline tab ---------- */
+function storageBytes(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||"").length}}catch(e){}return n}
+function accessHtml(){const backups=storeGet("backups",[]);const p=ST.prefs;
+ return'<h3>Keyboard & accessibility</h3><table class="v4table"><tr><th>Shortcut</th><th>Action</th></tr>'
+ +[["Alt + P","Open / close the Pro module"],["Esc","Close the Pro module"],["Alt + , / Alt + .","Previous / next Pro tab (inside the module)"],
+   ["Tab / Shift + Tab","Move through every control (focus stays inside the module while it is open)"],
+   ["?","Open this Access & offline tab (when not typing in a field)"],
+   ["Alt + 1…9","Switch the main app views (built into the app)"]]
+  .map(r=>"<tr><td>"+r[0].split(" ").map(w=>w==="+"||w==="/"||w==="…"?w:'<span class="v4kbd">'+esc(w)+"</span>").join(" ")+"</td><td>"+esc(r[1])+"</td></tr>").join("")+"</table>"
+ +'<p class="v4muted">Screen-reader announcements use an aria-live region; every Pro control is a real button/input with a visible focus ring and a minimum 44px touch target.</p>'
+ +'<div class="v4row"><label><input type="checkbox" id="v4-pref-large" '+(p.large?"checked":"")+"> Large text</label>"
+ +'<label><input type="checkbox" id="v4-pref-contrast" '+(p.contrast?"checked":"")+"> High contrast</label>"
+ +'<label><input type="checkbox" id="v4-pref-motion" '+(p.motion?"checked":"")+"> Reduce motion</label></div>"
+ +'<h3>Offline & install</h3><p>Status: <b id="v4-net2">'+(navigator.onLine?"Online":"Offline")+'</b>. This app is a single HTML file: it keeps working with no connection, and your data stays in this browser.</p>'
+ +'<div class="v4row"><button class="v4btn primary" id="v4-install">Install / add to home screen</button>'
+ +'<button class="v4btn" id="v4-export-file">Export a standalone copy (.html)</button></div>'
+ +'<p class="v4muted">If the browser offers installation, the first button triggers it. Otherwise it explains the manual route. The standalone copy is this exact file — send it to another device and it runs there, offline.</p>'
+ +'<h3>Automatic backup & restore</h3><p class="v4muted">A rotating snapshot (last 5) of the app data + Pro data is saved automatically when the module opens, every 5 minutes while open, and when the tab is hidden. AI keys are never included. Local storage used: <b>'+Math.round(storageBytes()/102.4)/10+" KB</b>.</p>"
+ +'<div class="v4row"><button class="v4btn" id="v4-backup-now">Back up now</button><button class="v4btn" id="v4-backup-export">Export backup JSON</button>'
+ +'<label class="v4btn" style="display:inline-flex;align-items:center">Import backup JSON<input type="file" id="v4-backup-import" accept=".json,application/json" class="v4sr"></label></div>'
+ +(backups.length?'<table class="v4table" style="margin-top:10px"><tr><th>Snapshot</th><th></th></tr>'
+   +backups.map((b,i)=>"<tr><td>"+fmtDT(b.at)+'</td><td><button class="v4btn small" data-restore="'+i+'">Restore</button></td></tr>').join("")+"</table>"
+  :'<p class="v4muted">No snapshot yet — open the module once or press “Back up now”.</p>')}
+function applyPrefs(){const p=ST.prefs;const root=document.documentElement;
+ root.classList.toggle("v4-large",!!p.large);root.classList.toggle("v4-contrast",!!p.contrast);root.classList.toggle("v4-motion",!!p.motion)}
+function mountAccess(el){
+ const bind=(id,key)=>{const c=el.querySelector(id);if(c)c.onchange=()=>{ST.prefs[key]=c.checked;saveST();applyPrefs()}};
+ bind("#v4-pref-large","large");bind("#v4-pref-contrast","contrast");bind("#v4-pref-motion","motion");
+ el.querySelector("#v4-install").onclick=async()=>{
+  if(deferredInstall){deferredInstall.prompt();const choice=await deferredInstall.userChoice.catch(()=>null);
+   toast4(choice&&choice.outcome==="accepted"?"Installing…":"Install dismissed");deferredInstall=null}
+  else toast4("Use your browser menu: “Add to Home Screen” / “Install app”. Or export the standalone copy below.")};
+ el.querySelector("#v4-export-file").onclick=()=>exportStandalone();
+ el.querySelector("#v4-backup-now").onclick=()=>{autoBackup(true);toast4("Snapshot saved");refresh()};
+ el.querySelector("#v4-backup-export").onclick=()=>exportBackup();
+ el.querySelector("#v4-backup-import").onchange=async e=>{try{const f=await readFile(e.target);const data=JSON.parse(f.text);
+   if(data.app!==SLUG)throw new Error("This backup belongs to "+(data.app||"another app"));
+   if(!confirm("Replace current "+APPNAME+" data with this backup?"))return;
+   if(data.main)localStorage.setItem(mainStoreKey(),data.main);if(data.v4)storeSet("state",data.v4);
+   toast4("Backup imported — reloading");setTimeout(()=>location.reload(),600)}
+  catch(err){toast4("Import failed: "+err.message)}};
+ on(el,"[data-restore]","click",b=>{if(!confirm("Restore this snapshot? Current data will be replaced (a fresh snapshot is taken first)."))return;
+  autoBackup(true);if(restoreBackup(+b.dataset.restore)){toast4("Restored — reloading");setTimeout(()=>location.reload(),600)}})}
+/* ---------- registration & init ---------- */
+function register(definition){appDef=definition;
+ window.__APP_V4__={app:definition.app,features:definition.features,
+  api:{qrMatrix,drawQR,chart,barsHtml,countBy,lastDaysSeries,sanitizeCSS,scopeCSS,parseCSV,toCSV,parseICS,
+   state:ST,saveST,def,logEvent,tabs:allTabs,openPanel,closePanel,refresh,checkAutomations,autoBackup,aiConfig,appApi:definition.api||{}}};
+ if(typeof document==="undefined"||!document.body)return;
+ try{initUI()}catch(e){}}
+function initUI(){applyPrefs();
+ liveRegion=document.createElement("div");liveRegion.className="v4sr";liveRegion.setAttribute("aria-live","polite");liveRegion.setAttribute("role","status");
+ document.body.append(liveRegion);
+ const fab=document.createElement("button");fab.className="v4fab";fab.id="v4-fab";
+ fab.setAttribute("aria-label","Open "+APPNAME+" Pro module (Alt+P)");
+ const paintFab=()=>{fab.innerHTML='<span class="v4dot" aria-hidden="true"></span>✦ Pro'+(navigator.onLine?"":" · offline");
+  fab.classList.toggle("offline",!navigator.onLine)};
+ paintFab();fab.onclick=()=>isOpen()?closePanel():openPanel();document.body.append(fab);
+ window.addEventListener("online",()=>{paintFab();announce("Back online");const n=document.querySelector("#v4-net");if(n){n.textContent="Online";n.className="v4badge ok"}});
+ window.addEventListener("offline",()=>{paintFab();announce("Offline — everything keeps working locally");const n=document.querySelector("#v4-net");if(n){n.textContent="Offline — fully usable";n.className="v4badge warn"}});
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+ document.addEventListener("keydown",e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||"")||(document.activeElement&&document.activeElement.isContentEditable);
+  if(e.altKey&&(e.key==="p"||e.key==="P")){e.preventDefault();isOpen()?closePanel():openPanel()}
+  else if(e.key==="?"&&!typing&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();openPanel("__access")}});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)autoBackup(false)});
+ setInterval(()=>{if(!document.hidden){checkAutomations(false);autoBackup(false)}},60000);
+ autoBackup(false)}
+return{SLUG,APPNAME,K,esc,uid,clone,todayISO,addDays,fmtD,fmtDT,download,ST,saveST,def,logEvent,announce,toast4,
+ persistApp,renderApp,syncApp,toCSV,parseCSV,parseICS,sanitizeCSS,scopeCSS,qrMatrix,drawQR,chart,barsHtml,countBy,
+ lastDaysSeries,aiConfig,aiAsk,openPanel,closePanel,refresh,on,readFile,copyText,register,checkAutomations};
+})();
+
+/* ===== SlotBook Pro v4 ===== */
+(function(V4){"use strict";
+const{esc,uid,clone,todayISO,addDays,fmtD,fmtDT,download,toast4,syncApp,refresh,on,readFile,copyText,chart,barsHtml,countBy,lastDaysSeries}=V4;
+const D=V4.def("slotbook",{hosts:[],rrPointer:0,assignedHost:{},capacity:{},waitlist:[],icsEvents:[],reminders:[],attendance:{},
+ routing:{question:"What do you need help with?",options:[]}});
+const events=()=>S.eventTypes;
+const eventById=id=>S.eventTypes.find(e=>e.id===id);
+const bookings=()=>S.bookings;
+const upcoming=()=>bookings().filter(b=>b.status==="confirmed"&&b.date>=todayISO())
+ .sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+const hostName=id=>{const h=D.hosts.find(h=>h.id===id);return h?h.name:""};
+function toMinutes(t){const[h,m]=String(t||"0:0").split(":").map(Number);return h*60+(m||0)}
+/* ---- Team round-robin ---- */
+function nextHost(){const available=D.hosts.filter(h=>h.available!==false);
+ if(!available.length)return null;
+ const host=available[D.rrPointer%available.length];D.rrPointer++;V4.saveST();return host}
+function teamHtml(){const up=upcoming();
+ const counts=D.hosts.map(h=>({name:h.name,n:Object.values(D.assignedHost).filter(x=>x===h.id).length}));
+ return'<h3>Team round-robin</h3><p class="v4muted">Bookings rotate fairly across available hosts. The rotation pointer persists, so fairness survives reloads. Mark a host unavailable to skip them without losing their place in line.</p>'
+ +'<div class="v4row"><input type="text" id="sb-host-name" placeholder="Host name" style="max-width:220px">'
+ +'<input type="email" id="sb-host-email" placeholder="host@example.com" style="max-width:260px">'
+ +'<button class="v4btn primary" id="sb-host-add">Add host</button></div>'
+ +(D.hosts.length?'<div class="v4grid" style="margin-top:12px">'+D.hosts.map(h=>'<div class="v4card"><b>'+esc(h.name)+"</b>"
+   +'<p class="v4muted">'+esc(h.email||"")+" · "+counts.find(c=>c.name===h.name).n+" booking(s) assigned</p>"
+   +'<label><input type="checkbox" data-host-avail="'+h.id+'" '+(h.available!==false?"checked":"")+"> Available</label> "
+   +'<button class="v4btn small danger" data-host-del="'+h.id+'">Remove</button></div>').join("")+"</div>"
+  :'<p class="v4muted">No team hosts yet — add at least two to rotate bookings.</p>')
+ +'<h3>Upcoming bookings & assignment</h3><div class="v4row"><button class="v4btn primary" id="sb-rr-assign" '+(D.hosts.length?"":"disabled")+'>Assign unassigned bookings (round-robin)</button>'
+ +'<button class="v4btn" id="sb-rr-reset">Reset rotation</button></div>'
+ +(up.length?'<div class="v4scroll"><table class="v4table"><tr><th>When</th><th>Event</th><th>Guest</th><th>Host</th></tr>'
+  +up.map(b=>"<tr><td>"+fmtD(b.date)+" "+esc(b.start)+"</td><td>"+esc((eventById(b.eventTypeId)||{}).name||"—")+"</td><td>"+esc(b.name)+"</td>"
+   +'<td><select data-booking-host="'+b.id+'" aria-label="Host for booking"><option value="">— Unassigned —</option>'
+   +D.hosts.map(h=>'<option value="'+h.id+'"'+(D.assignedHost[b.id]===h.id?" selected":"")+">"+esc(h.name)+"</option>").join("")+"</select></td></tr>").join("")
+  +"</table></div>":'<p class="v4muted">No upcoming confirmed bookings.</p>')}
+function mountTeam(el){el.querySelector("#sb-host-add").onclick=()=>{const name=el.querySelector("#sb-host-name").value.trim();
+  if(!name)return toast4("Enter a host name");
+  D.hosts.push({id:uid("host"),name,email:el.querySelector("#sb-host-email").value.trim(),available:true});
+  V4.saveST();toast4(name+" added to the rotation");refresh()};
+ on(el,"[data-host-avail]","change",c=>{const h=D.hosts.find(x=>x.id===c.dataset.hostAvail);
+  if(h){h.available=c.checked;V4.saveST();toast4(h.name+(c.checked?" available":" marked unavailable — will be skipped"))}});
+ on(el,"[data-host-del]","click",b=>{D.hosts=D.hosts.filter(h=>h.id!==b.dataset.hostDel);
+  Object.keys(D.assignedHost).forEach(k=>{if(D.assignedHost[k]===b.dataset.hostDel)delete D.assignedHost[k]});
+  V4.saveST();refresh()});
+ const assign=el.querySelector("#sb-rr-assign");
+ if(assign)assign.onclick=()=>{let n=0;upcoming().forEach(b=>{if(!D.assignedHost[b.id]){const h=nextHost();
+   if(h){D.assignedHost[b.id]=h.id;n++}}});V4.saveST();toast4(n+" booking(s) assigned in rotation");refresh()};
+ el.querySelector("#sb-rr-reset").onclick=()=>{D.rrPointer=0;V4.saveST();toast4("Rotation pointer reset")};
+ on(el,"[data-booking-host]","change",s=>{if(s.value)D.assignedHost[s.dataset.bookingHost]=s.value;
+  else delete D.assignedHost[s.dataset.bookingHost];V4.saveST();toast4("Host assignment saved")})}
+/* ---- Group events, capacity, waitlist ---- */
+function slotGroups(){const map={};
+ upcoming().forEach(b=>{const key=b.eventTypeId+"|"+b.date+"|"+b.start;
+  map[key]=map[key]||{eventTypeId:b.eventTypeId,date:b.date,start:b.start,bookings:[]};map[key].bookings.push(b)});
+ return Object.values(map).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))}
+function groupHtml(){const groups=slotGroups();
+ return'<h3>Group events & capacity</h3><p class="v4muted">Set a seat capacity per event type (classes, webinars, tours). Occupancy is computed from real bookings; a waitlist holds extra guests until a seat frees up.</p>'
+ +'<div class="v4grid">'+events().map(e=>'<div class="v4card"><b>'+esc(e.name)+'</b><p class="v4muted">'+e.duration+" min · "+(D.capacity[e.id]?"capacity "+D.capacity[e.id]:"1-to-1 (no capacity set)")+"</p>"
+  +'<div class="v4row"><input type="number" min="1" max="500" placeholder="Seats" data-cap-input="'+e.id+'" value="'+esc(D.capacity[e.id]||"")+'" style="max-width:110px" aria-label="Capacity for '+esc(e.name)+'">'
+  +'<button class="v4btn small primary" data-cap-set="'+e.id+'">Set capacity</button>'
+  +(D.capacity[e.id]?'<button class="v4btn small" data-cap-clear="'+e.id+'">Back to 1-to-1</button>':"")+"</div></div>").join("")+"</div>"
+ +'<h3>Slot occupancy</h3>'+(groups.length?'<div class="v4scroll"><table class="v4table"><tr><th>Slot</th><th>Event</th><th>Booked</th><th>Seats left</th><th>Status</th></tr>'
+  +groups.map(g=>{const cap=D.capacity[g.eventTypeId]||1;const left=Math.max(0,cap-g.bookings.length);
+   return"<tr><td>"+fmtD(g.date)+" "+esc(g.start)+"</td><td>"+esc((eventById(g.eventTypeId)||{}).name||"—")+"</td><td>"+g.bookings.length+" / "+cap+"</td><td>"+left+"</td>"
+   +'<td>'+(left===0?'<span class="v4badge bad">Full</span>':left<=2?'<span class="v4badge warn">Almost full</span>':'<span class="v4badge ok">Open</span>')+"</td></tr>"}).join("")
+  +"</table></div>":'<p class="v4muted">No upcoming slots booked yet.</p>')
+ +'<h3>Waitlist</h3><div class="v4card"><div class="v4grid">'
+ +'<div><label class="v4lab">Guest name</label><input type="text" id="sb-wl-name"></div>'
+ +'<div><label class="v4lab">Guest email</label><input type="email" id="sb-wl-email"></div>'
+ +'<div><label class="v4lab">Event type</label><select id="sb-wl-event">'+events().map(e=>'<option value="'+e.id+'">'+esc(e.name)+"</option>").join("")+"</select></div>"
+ +'<div><label class="v4lab">Preferred date</label><input type="date" id="sb-wl-date"></div></div>'
+ +'<div class="v4row" style="margin-top:10px"><button class="v4btn primary" id="sb-wl-add">Add to waitlist</button></div></div>'
+ +(D.waitlist.length?'<table class="v4table"><tr><th>Guest</th><th>Event</th><th>Date</th><th></th></tr>'
+  +D.waitlist.map(w=>"<tr><td>"+esc(w.name)+" <span class='v4muted'>"+esc(w.email)+"</span></td><td>"+esc((eventById(w.eventTypeId)||{}).name||"—")+"</td><td>"+fmtD(w.date)+"</td>"
+   +'<td><button class="v4btn small" data-wl-promote="'+w.id+'">Promote to booking</button> <button class="v4btn small danger" data-wl-del="'+w.id+'">Remove</button></td></tr>').join("")+"</table>"
+  :'<p class="v4muted">Waitlist is empty.</p>')}
+function mountGroup(el){
+ on(el,"[data-cap-set]","click",b=>{const input=el.querySelector('[data-cap-input="'+b.dataset.capSet+'"]');
+  const v=Math.max(1,Number(input.value)||1);D.capacity[b.dataset.capSet]=v;V4.saveST();
+  toast4("Capacity set to "+v+" seat(s)");refresh()});
+ on(el,"[data-cap-clear]","click",b=>{delete D.capacity[b.dataset.capClear];V4.saveST();refresh()});
+ el.querySelector("#sb-wl-add").onclick=()=>{const name=el.querySelector("#sb-wl-name").value.trim();
+  if(!name)return toast4("Enter the guest name");
+  D.waitlist.push({id:uid("wl"),name,email:el.querySelector("#sb-wl-email").value.trim(),
+   eventTypeId:el.querySelector("#sb-wl-event").value,date:el.querySelector("#sb-wl-date").value||todayISO(),
+   at:new Date().toISOString()});V4.saveST();toast4(name+" added to the waitlist");refresh()};
+ on(el,"[data-wl-promote]","click",b=>{const w=D.waitlist.find(x=>x.id===b.dataset.wlPromote);if(!w)return;
+  const ev=eventById(w.eventTypeId);const start="09:00";
+  const endMin=toMinutes(start)+(ev?ev.duration:30);
+  const end=String(Math.floor(endMin/60)).padStart(2,"0")+":"+String(endMin%60).padStart(2,"0");
+  S.bookings.push({id:uid("bk"),eventTypeId:w.eventTypeId,date:w.date,start,end,name:w.name,email:w.email,
+   answers:{},status:"confirmed",timezone:(S.host&&S.host.timezone)||"Europe/Paris",created:new Date().toISOString()});
+  D.waitlist=D.waitlist.filter(x=>x.id!==w.id);V4.saveST();syncApp(w.name+" promoted to a booking on "+fmtD(w.date));refresh()});
+ on(el,"[data-wl-del]","click",b=>{D.waitlist=D.waitlist.filter(x=>x.id!==b.dataset.wlDel);V4.saveST();refresh()})}
+/* ---- ICS import & conflict detection ---- */
+function findConflicts(){const conflicts=[];
+ upcoming().forEach(b=>{D.icsEvents.forEach(ev=>{if(!ev.start||ev.start.date!==b.date)return;
+  if(ev.start.allDay){conflicts.push({booking:b,event:ev,reason:"All-day calendar event"});return}
+  const bStart=toMinutes(b.start),bEnd=toMinutes(b.end);
+  const eStart=toMinutes(ev.start.time),eEnd=ev.end&&ev.end.time?toMinutes(ev.end.time):eStart+60;
+  if(bStart<eEnd&&eStart<bEnd)conflicts.push({booking:b,event:ev,reason:"Overlaps "+ev.start.time+"–"+(ev.end?ev.end.time:"")})})});
+ // double bookings inside SlotBook itself
+ const up=upcoming();
+ for(let i=0;i<up.length;i++)for(let j=i+1;j<up.length;j++){const a=up[i],b=up[j];
+  if(a.date===b.date&&toMinutes(a.start)<toMinutes(b.end)&&toMinutes(b.start)<toMinutes(a.end)
+   &&!(D.capacity[a.eventTypeId]>1&&a.eventTypeId===b.eventTypeId&&a.start===b.start))
+   conflicts.push({booking:a,event:{summary:"Another booking: "+b.name+" ("+b.start+"–"+b.end+")"},reason:"Double-booked slot"})}
+ return conflicts}
+function icsHtml(){const conflicts=findConflicts();
+ return'<h3>Calendar import & conflicts</h3><p class="v4muted">Import an .ics file exported from any calendar app. Events are matched against your bookings to flag overlaps before they become double-bookings. The file never leaves this browser.</p>'
+ +'<div class="v4row"><input type="file" id="sb-ics-file" accept=".ics,text/calendar" aria-label="ICS file">'
+ +'<button class="v4btn primary" id="sb-ics-import">Import ICS</button>'
+ +(D.icsEvents.length?'<button class="v4btn danger" id="sb-ics-clear">Clear imported events ('+D.icsEvents.length+")</button>":"")+"</div>"
+ +(conflicts.length?'<div class="v4alert bad" style="margin-top:12px"><b>'+conflicts.length+" conflict(s) detected</b><ul>"
+   +conflicts.map(c=>"<li>"+esc(c.booking.name)+" · "+fmtD(c.booking.date)+" "+esc(c.booking.start)+"–"+esc(c.booking.end)
+    +" vs “"+esc(c.event.summary||"Calendar event")+"” — "+esc(c.reason)+"</li>").join("")+"</ul></div>"
+  :'<div class="v4alert good" style="margin-top:12px">No conflicts between bookings'+(D.icsEvents.length?" and imported calendar events":"")+".</div>")
+ +(D.icsEvents.length?'<h3>Imported events</h3><div class="v4scroll"><table class="v4table"><tr><th>When</th><th>Summary</th><th>Location</th></tr>'
+  +D.icsEvents.slice().sort((a,b)=>(a.start.date+a.start.time).localeCompare(b.start.date+b.start.time))
+   .map(ev=>"<tr><td>"+fmtD(ev.start.date)+(ev.start.allDay?" (all day)":" "+esc(ev.start.time))+"</td><td>"+esc(ev.summary||"—")+"</td><td>"+esc(ev.location||"")+"</td></tr>").join("")
+  +"</table></div>":"")}
+function mountIcs(el){el.querySelector("#sb-ics-import").onclick=async()=>{
+  try{const f=await readFile(el.querySelector("#sb-ics-file"));const events=V4.parseICS(f.text);
+   if(!events.length)throw new Error("No VEVENT entries found in that file");
+   D.icsEvents=events;V4.saveST();toast4(events.length+" calendar event(s) imported");refresh()}
+  catch(e){toast4("Import failed: "+e.message)}};
+ const clear=el.querySelector("#sb-ics-clear");
+ if(clear)clear.onclick=()=>{D.icsEvents=[];V4.saveST();refresh()}}
+/* ---- Reminders queue & no-show tracking ---- */
+function generateReminders(){let added=0;const now=Date.now();
+ upcoming().forEach(b=>{const start=new Date(b.date+"T"+b.start+":00").getTime();
+  [["24h",24*3600000],["1h",3600000]].forEach(([label,ms])=>{const at=start-ms;
+   if(at>now&&!D.reminders.some(r=>r.bookingId===b.id&&r.label===label)){
+    D.reminders.push({id:uid("rem"),bookingId:b.id,label,at:new Date(at).toISOString(),status:"queued"});added++}})});
+ D.reminders.sort((a,b)=>a.at.localeCompare(b.at));V4.saveST();return added}
+function remindersHtml(){const past=bookings().filter(b=>b.status==="confirmed"&&b.date<todayISO())
+  .sort((a,b)=>b.date.localeCompare(a.date));
+ const noShows=past.filter(b=>D.attendance[b.id]==="no-show");
+ const rate=past.length?Math.round(noShows.length/past.length*100):0;
+ return'<h3>Reminder queue</h3><p class="v4muted">Reminders are queued locally (24h and 1h before each booking). Send them through your own mail app — drafts are pre-filled, nothing is sent automatically.</p>'
+ +'<div class="v4row"><button class="v4btn primary" id="sb-rem-gen">Generate reminders for upcoming bookings</button>'
+ +'<button class="v4btn" id="sb-rem-clear">Clear sent</button></div>'
+ +(D.reminders.length?'<div class="v4scroll"><table class="v4table"><tr><th>Send at</th><th>Booking</th><th>Guest</th><th>Status</th><th></th></tr>'
+  +D.reminders.map(r=>{const b=bookings().find(x=>x.id===r.bookingId);if(!b)return"";
+   const due=new Date(r.at).getTime()<=Date.now();
+   const subject=encodeURIComponent("Reminder: "+((eventById(b.eventTypeId)||{}).name||"appointment")+" on "+b.date+" at "+b.start);
+   const body=encodeURIComponent("Hi "+b.name+",\n\nA quick reminder about our "+((eventById(b.eventTypeId)||{}).name||"appointment")+" on "+b.date+" at "+b.start+".\n\nSee you then!");
+   return"<tr><td>"+fmtDT(r.at)+" ("+r.label+" before)</td><td>"+fmtD(b.date)+" "+esc(b.start)+"</td><td>"+esc(b.name)+"</td>"
+   +'<td>'+(r.status==="sent"?'<span class="v4badge ok">sent</span>':due?'<span class="v4badge warn">due now</span>':'<span class="v4badge grey">queued</span>')+"</td>"
+   +'<td><a class="v4btn small" href="mailto:'+esc(b.email)+"?subject="+subject+"&body="+body+'">Email draft</a> '
+   +(r.status!=="sent"?'<button class="v4btn small" data-rem-sent="'+r.id+'">Mark sent</button>':"")+"</td></tr>"}).join("")
+  +"</table></div>":'<p class="v4muted">Queue is empty. Generate reminders above.</p>')
+ +'<h3>No-show tracking</h3><p class="v4muted">Mark past bookings as showed or no-show. Current no-show rate: <b>'+rate+"%</b> ("+noShows.length+"/"+past.length+" past bookings).</p>"
+ +(past.length?'<div class="v4scroll"><table class="v4table"><tr><th>When</th><th>Event</th><th>Guest</th><th>Attendance</th></tr>'
+  +past.slice(0,40).map(b=>"<tr><td>"+fmtD(b.date)+" "+esc(b.start)+"</td><td>"+esc((eventById(b.eventTypeId)||{}).name||"—")+"</td><td>"+esc(b.name)+"</td>"
+   +'<td><select data-attendance="'+b.id+'" aria-label="Attendance"><option value="">— Unmarked —</option>'
+   +'<option value="showed"'+(D.attendance[b.id]==="showed"?" selected":"")+'>Showed up</option>'
+   +'<option value="no-show"'+(D.attendance[b.id]==="no-show"?" selected":"")+">No-show</option></select></td></tr>").join("")
+  +"</table></div>":'<p class="v4muted">No past bookings yet.</p>')}
+function mountReminders(el){el.querySelector("#sb-rem-gen").onclick=()=>{
+  const n=generateReminders();toast4(n?n+" reminder(s) queued":"Queue already up to date");refresh()};
+ el.querySelector("#sb-rem-clear").onclick=()=>{D.reminders=D.reminders.filter(r=>r.status!=="sent");V4.saveST();refresh()};
+ on(el,"[data-rem-sent]","click",b=>{const r=D.reminders.find(x=>x.id===b.dataset.remSent);
+  if(r){r.status="sent";V4.saveST();refresh()}});
+ on(el,"[data-attendance]","change",s=>{if(s.value)D.attendance[s.dataset.attendance]=s.value;
+  else delete D.attendance[s.dataset.attendance];V4.saveST();toast4("Attendance saved");refresh()})}
+/* ---- Embed generator & routing form ---- */
+function embedHtml(){const first=events()[0];
+ return'<h3>Embed code generator</h3><p class="v4muted">Generate a snippet to paste into any website. It points at this file’s public booking route — host this file (or its standalone export) and the embed works.</p>'
+ +'<div class="v4grid"><div><label class="v4lab">Event type</label><select id="sb-embed-event">'
+ +events().map(e=>'<option value="'+e.id+'">'+esc(e.name)+" ("+e.duration+" min)</option>").join("")+"</select></div>"
+ +'<div><label class="v4lab">Style</label><select id="sb-embed-style"><option value="inline">Inline frame</option><option value="button">Button that opens booking</option><option value="popup">Popup link</option></select></div>'
+ +'<div><label class="v4lab">Height (px)</label><input type="number" id="sb-embed-height" value="640" min="320" max="1200"></div>'
+ +'<div><label class="v4lab">Accent colour</label><input type="color" id="sb-embed-color" value="'+esc(first?first.color:"#1d4ed8")+'" style="width:64px;padding:4px"></div></div>'
+ +'<label class="v4lab">Your embed code</label><textarea id="sb-embed-code" readonly style="min-height:110px;font-family:ui-monospace,monospace"></textarea>'
+ +'<div class="v4row" style="margin-top:8px"><button class="v4btn primary" id="sb-embed-copy">Copy embed code</button></div>'
+ +'<h3>Routing form</h3><p class="v4muted">Ask one question and send each guest to the right event type — like a receptionist for your booking page.</p>'
+ +'<div class="v4card"><label class="v4lab">Question</label><input type="text" id="sb-route-q" value="'+esc(D.routing.question)+'">'
+ +'<div id="sb-route-options" style="margin-top:10px">'
+ +(D.routing.options.length?D.routing.options.map((o,i)=>'<div class="v4row" style="margin-bottom:8px"><input type="text" data-route-label="'+i+'" value="'+esc(o.label)+'" placeholder="Answer label" style="flex:1;min-width:180px">'
+   +'<select data-route-event="'+i+'" style="max-width:260px">'+events().map(e=>'<option value="'+e.id+'"'+(o.eventTypeId===e.id?" selected":"")+">"+esc(e.name)+"</option>").join("")+"</select>"
+   +'<button class="v4btn small danger" data-route-del="'+i+'">Remove</button></div>').join("")
+  :'<p class="v4muted">No answers yet — add at least two.</p>')
+ +'</div><div class="v4row"><button class="v4btn" id="sb-route-add">Add answer</button>'
+ +'<button class="v4btn primary" id="sb-route-save">Save routing form</button>'
+ +'<button class="v4btn" id="sb-route-export">Export JSON</button></div></div>'
+ +'<h3>Test the routing form</h3><div class="v4card"><p><b>'+esc(D.routing.question)+'</b></p><div class="v4row">'
+ +(D.routing.options.map((o,i)=>'<button class="v4btn" data-route-test="'+i+'">'+esc(o.label)+"</button>").join("")||'<span class="v4muted">Save answers first.</span>')
+ +'</div><div id="sb-route-result" style="margin-top:10px"></div></div>'}
+function embedCode(){const ev=eventById(document.querySelector("#sb-embed-event").value)||events()[0];
+ const style=document.querySelector("#sb-embed-style").value;
+ const height=Number(document.querySelector("#sb-embed-height").value)||640;
+ const color=document.querySelector("#sb-embed-color").value;
+ const url=location.href.split("#")[0]+"#/book/"+ev.slug;
+ if(style==="button")return'<a href="'+url+'" target="_blank" rel="noopener" style="display:inline-block;padding:14px 26px;border-radius:999px;background:'+color+';color:#fff;font:600 16px system-ui;text-decoration:none">Book: '+ev.name+"</a>";
+ if(style==="popup")return'<a href="'+url+'" onclick="window.open(this.href,\'slotbook\',\'width=520,height='+height+'\');return false" style="color:'+color+';font:600 16px system-ui">Book: '+ev.name+"</a>";
+ return'<iframe src="'+url+'" title="Book: '+ev.name+'" width="100%" height="'+height+'" style="border:1px solid #ddd3bf;border-radius:16px" loading="lazy"></iframe>'}
+function mountEmbed(el){const update=()=>{el.querySelector("#sb-embed-code").value=embedCode()};
+ update();
+ ["#sb-embed-event","#sb-embed-style","#sb-embed-height","#sb-embed-color"].forEach(id=>{
+  el.querySelector(id).addEventListener("input",update);el.querySelector(id).addEventListener("change",update)});
+ el.querySelector("#sb-embed-copy").onclick=()=>copyText(el.querySelector("#sb-embed-code").value,"Embed code copied");
+ const collect=()=>{D.routing.question=el.querySelector("#sb-route-q").value.trim()||D.routing.question;
+  D.routing.options=D.routing.options.map((o,i)=>({label:(el.querySelector('[data-route-label="'+i+'"]')||{}).value||o.label,
+   eventTypeId:(el.querySelector('[data-route-event="'+i+'"]')||{}).value||o.eventTypeId}))};
+ el.querySelector("#sb-route-add").onclick=()=>{collect();
+  D.routing.options.push({label:"New answer",eventTypeId:events()[0]?events()[0].id:""});V4.saveST();refresh()};
+ on(el,"[data-route-del]","click",b=>{collect();D.routing.options.splice(+b.dataset.routeDel,1);V4.saveST();refresh()});
+ el.querySelector("#sb-route-save").onclick=()=>{collect();V4.saveST();toast4("Routing form saved");refresh()};
+ el.querySelector("#sb-route-export").onclick=()=>{collect();download("slotbook-routing.json",JSON.stringify(D.routing,null,2),"application/json")};
+ on(el,"[data-route-test]","click",b=>{const o=D.routing.options[+b.dataset.routeTest];const ev=eventById(o.eventTypeId);
+  el.querySelector("#sb-route-result").innerHTML=ev?'<div class="v4alert good">“'+esc(o.label)+'” → <b>'+esc(ev.name)+"</b> ("+ev.duration+" min). "
+   +'<a href="#/book/'+esc(ev.slug)+'">Open the booking page</a></div>':'<div class="v4alert bad">That answer points at a deleted event type.</div>'})}
+/* ---- assistant / automations / analytics ---- */
+const assistant={
+ suggestions(){const out=[];const conflicts=findConflicts();
+  if(conflicts.length)out.push({title:conflicts.length+" scheduling conflict(s)",body:conflicts.slice(0,4).map(c=>c.booking.name+" on "+fmtD(c.booking.date)+" — "+c.reason).join("; ")});
+  const unassigned=upcoming().filter(b=>!D.assignedHost[b.id]);
+  if(D.hosts.length>=2&&unassigned.length)out.push({title:unassigned.length+" upcoming booking(s) without a host",body:"Round-robin can distribute them fairly.",
+   action:{label:"Assign in rotation",run:()=>{let n=0;unassigned.forEach(b=>{const h=nextHost();if(h){D.assignedHost[b.id]=h.id;n++}});V4.saveST();return n+" booking(s) assigned"}}});
+  const soon=upcoming().filter(b=>b.date<=addDays(todayISO(),1));
+  const noReminder=soon.filter(b=>!D.reminders.some(r=>r.bookingId===b.id));
+  if(noReminder.length)out.push({title:noReminder.length+" booking(s) within 24h without reminders",body:noReminder.map(b=>b.name+" "+fmtD(b.date)+" "+b.start).join(", "),
+   action:{label:"Generate reminders",run:()=>generateReminders()+" reminder(s) queued"}});
+  const guests={};bookings().forEach(b=>{if(D.attendance[b.id]==="no-show")guests[b.name]=(guests[b.name]||0)+1});
+  const repeat=Object.entries(guests).filter(([,n])=>n>=2);
+  if(repeat.length)out.push({title:"Repeat no-show guest(s)",body:repeat.map(([n,c])=>n+" ("+c+"×)").join(", ")+". Consider a confirmation step or deposit."});
+  const full=slotGroups().filter(g=>g.bookings.length>=(D.capacity[g.eventTypeId]||1)&&(D.capacity[g.eventTypeId]||1)>1);
+  if(full.length)out.push({title:full.length+" group slot(s) full",body:full.map(g=>(eventById(g.eventTypeId)||{}).name+" "+fmtD(g.date)).join(", ")+". The waitlist can catch overflow."});
+  const buffer=(S.host&&S.host.bufferAfter)||0;
+  if(buffer){const up=upcoming();let tight=0;
+   for(let i=0;i<up.length-1;i++)if(up[i].date===up[i+1].date&&toMinutes(up[i+1].start)-toMinutes(up[i].end)<buffer&&toMinutes(up[i+1].start)>=toMinutes(up[i].end))tight++;
+   if(tight)out.push({title:tight+" back-to-back booking(s) inside your buffer",body:"Your buffer is "+buffer+" min after each booking. These gaps are smaller."})}
+  return out},
+ ask(q){const s=q.toLowerCase();const up=upcoming();
+  if(/next|upcoming|soon/.test(s))return up.length?up.slice(0,5).map(b=>fmtD(b.date)+" "+b.start+" — "+b.name+" ("+((eventById(b.eventTypeId)||{}).name||"")+"), host: "+(hostName(D.assignedHost[b.id])||"unassigned")).join("\n"):"No upcoming bookings.";
+  if(/conflict|double|overlap/.test(s)){const c=findConflicts();return c.length?c.map(x=>x.booking.name+" "+fmtD(x.booking.date)+": "+x.reason).join("\n"):"No conflicts detected."}
+  if(/no-show|noshow|attendance/.test(s)){const past=bookings().filter(b=>b.date<todayISO());
+   const ns=past.filter(b=>D.attendance[b.id]==="no-show").length;
+   return ns+" no-show(s) out of "+past.length+" past bookings ("+(past.length?Math.round(ns/past.length*100):0)+"%)."}
+  if(/host|team|rotation/.test(s))return D.hosts.length?D.hosts.map(h=>h.name+": "+Object.values(D.assignedHost).filter(x=>x===h.id).length+" assigned"+(h.available===false?" (unavailable)":"")).join("\n"):"No team hosts yet — add them in the Team tab.";
+  return up.length+" upcoming booking(s), "+events().filter(e=>e.enabled).length+" live event types, "+findConflicts().length+" conflict(s). Ask about next bookings, conflicts, no-shows or hosts."},
+ context(){return upcoming().slice(0,20).map(b=>"- "+b.date+" "+b.start+" "+((eventById(b.eventTypeId)||{}).name||"")+" guest:"+b.name+" host:"+(hostName(D.assignedHost[b.id])||"unassigned")).join("\n")}};
+const automations={
+ triggers:[
+  {id:"conflict",label:"A scheduling conflict exists",test:()=>findConflicts().length>0},
+  {id:"soon-no-reminder",label:"A booking within 24h has no reminder",test:()=>upcoming().some(b=>b.date<=addDays(todayISO(),1)&&!D.reminders.some(r=>r.bookingId===b.id))},
+  {id:"unassigned",label:"An upcoming booking has no host (team set up)",test:()=>D.hosts.length>=2&&upcoming().some(b=>!D.assignedHost[b.id])},
+  {id:"full",label:"A group slot is full",test:()=>slotGroups().some(g=>(D.capacity[g.eventTypeId]||1)>1&&g.bookings.length>=D.capacity[g.eventTypeId])}],
+ actions:[
+  {id:"gen-reminders",label:"Generate the reminder queue",run:()=>generateReminders()+" reminder(s) queued"},
+  {id:"rr-assign",label:"Assign unassigned bookings round-robin",run:()=>{let n=0;upcoming().forEach(b=>{if(!D.assignedHost[b.id]){const h=nextHost();if(h){D.assignedHost[b.id]=h.id;n++}}});V4.saveST();return n+" booking(s) assigned"}},
+  {id:"report-conflicts",label:"Report conflicts to the activity log",run:()=>{const c=findConflicts();return c.length+" conflict(s)"+(c.length?": "+c.map(x=>x.booking.name+" "+x.booking.date).join(", "):"")}},
+  {id:"promote-waitlist",label:"Promote waitlist guests into open group slots",run:()=>{let n=0;
+    D.waitlist=D.waitlist.filter(w=>{const cap=D.capacity[w.eventTypeId]||1;
+     const taken=bookings().filter(b=>b.eventTypeId===w.eventTypeId&&b.date===w.date&&b.status==="confirmed").length;
+     if(taken<cap){const ev=eventById(w.eventTypeId);const endMin=toMinutes("09:00")+(ev?ev.duration:30);
+      S.bookings.push({id:uid("bk"),eventTypeId:w.eventTypeId,date:w.date,start:"09:00",
+       end:String(Math.floor(endMin/60)).padStart(2,"0")+":"+String(endMin%60).padStart(2,"0"),
+       name:w.name,email:w.email,answers:{},status:"confirmed",timezone:(S.host&&S.host.timezone)||"Europe/Paris",created:new Date().toISOString()});
+      n++;return false}return true});
+    V4.saveST();syncApp();return n+" waitlist guest(s) promoted"}}]};
+function analytics(el){const all=bookings();
+ const series=lastDaysSeries(all,b=>b.date,14);
+ const past=all.filter(b=>b.date<todayISO()&&b.status==="confirmed");
+ const ns=past.filter(b=>D.attendance[b.id]==="no-show").length;
+ const lead=all.filter(b=>b.created).map(b=>(new Date(b.date)-new Date(b.created.slice(0,10)))/86400000).filter(n=>n>=0);
+ el.innerHTML='<h3>Booking analytics</h3><div class="v4grid">'
+ +'<div class="v4card"><div class="v4stat">'+upcoming().length+'</div><p class="v4muted">Upcoming bookings</p></div>'
+ +'<div class="v4card"><div class="v4stat">'+(past.length?Math.round(ns/past.length*100):0)+'%</div><p class="v4muted">No-show rate</p></div>'
+ +'<div class="v4card"><div class="v4stat">'+(lead.length?(lead.reduce((a,b)=>a+b,0)/lead.length).toFixed(1):"—")+'</div><p class="v4muted">Avg lead time (days)</p></div></div>'
+ +'<h3>Bookings per day (next/past 14 days by booking date)</h3><canvas class="v4canvas" id="sb-an-days" role="img" aria-label="Bar chart of bookings per day"></canvas>'
+ +'<div class="v4grid2"><div class="v4card"><h4>By event type</h4>'+barsHtml(countBy(all,b=>(eventById(b.eventTypeId)||{}).name||"—"))+"</div>"
+ +'<div class="v4card"><h4>By weekday</h4>'+barsHtml(countBy(all,b=>new Date(b.date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long"})))+"</div>"
+ +'<div class="v4card"><h4>By host (assigned)</h4>'+barsHtml(countBy(all,b=>hostName(D.assignedHost[b.id])||"Unassigned"))+"</div>"
+ +'<div class="v4card"><h4>Status</h4>'+barsHtml(countBy(all,b=>b.status))+"</div></div>";
+ chart(el.querySelector("#sb-an-days"),series.labels,series.values)}
+V4.register({app:"slotbook",
+ features:["team round-robin host rotation with availability and fairness counts","group events with seat capacity, occupancy and waitlist promotion",
+  "ICS calendar import with conflict and double-booking detection","scheduled reminder queue with pre-filled email drafts",
+  "no-show tracking with rate and repeat-guest detection","embed code generator (inline, button, popup)",
+  "routing form mapping answers to event types with live test",
+  "local assistant: conflicts, unassigned bookings, missing reminders, buffer violations","optional free AI endpoint (session-only key)",
+  "local automations: trigger-to-action rules with activity log","advanced analytics with canvas charts",
+  "keyboard shortcuts, focus trap and aria-live announcements","offline/PWA: install prompt, standalone export, auto-backup and restore"],
+ tabs:[{id:"team",label:"Team round-robin",html:teamHtml,mount:mountTeam},
+       {id:"group",label:"Group & capacity",html:groupHtml,mount:mountGroup},
+       {id:"ics",label:"Conflicts (ICS)",html:icsHtml,mount:mountIcs},
+       {id:"reminders",label:"Reminders & no-show",html:remindersHtml,mount:mountReminders},
+       {id:"embed",label:"Embed & routing",html:embedHtml,mount:mountEmbed}],
+ api:{findConflicts,generateReminders,nextHost,slotGroups},
+ assistant,automations,analytics});
+})(V4);
+
+</script>
+
+
+<!-- AppForge v5 complaint-fix module (original, MIT, free, offline) -->
+<style id="appforge-v5-style">
+/* AppForge v5 — complaint-fix module (MIT, original) */
+.v5fab{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;min-height:48px;padding:10px 18px;border:2px solid var(--ink,#1a1d24);border-radius:999px;background:var(--ink,#1a1d24);color:#fff;font:700 15px system-ui,sans-serif;box-shadow:0 10px 28px #0004;cursor:pointer}
+.v5fab:hover{background:var(--accent,#0f766e)}
+.v5overlay{position:fixed;inset:0;z-index:10000;background:rgba(20,22,28,.55);display:flex;justify-content:flex-end}
+.v5panel{background:var(--paper,#f6f1e7);color:var(--ink,#1a1d24);width:min(680px,100vw);height:100dvh;overflow:auto;padding:1rem 1.1rem 3rem;box-shadow:-18px 0 44px #0005;font:15px/1.55 system-ui,sans-serif}
+.v5panel h2{font-size:1.35rem;margin:.1rem 0 .3rem}.v5panel h3{margin:1.1rem 0 .45rem;font-size:1.02rem}
+.v5tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0;position:sticky;top:-1rem;background:var(--paper,#f6f1e7);padding:.7rem 0;z-index:2}
+.v5tabs button,.v5btn{min-height:44px;padding:.45rem .85rem;border-radius:10px;border:1px solid var(--line,#ddd3bf);background:var(--card,#fffdf8);color:inherit;cursor:pointer;font-weight:650}
+.v5tabs button[aria-selected="true"]{background:var(--ink,#1a1d24);color:#fff}
+.v5btn.primary{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}
+.v5btn.danger{color:var(--danger,#b42318)}
+.v5btn.small{min-height:38px;padding:.3rem .65rem;font-size:.88rem}
+.v5btn:disabled{opacity:.5;cursor:not-allowed}
+.v5card{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:14px;padding:.9rem 1rem;margin:.7rem 0}
+.v5row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.v5grow{flex:1;min-width:0}
+.v5muted{color:var(--muted,#6b7280)}.v5small{font-size:.87rem}
+.v5grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:.6rem}
+.v5stat{background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-top:3px solid var(--accent,#0f766e);border-radius:12px;padding:.7rem .85rem}
+.v5stat b{font-size:1.35rem;display:block}
+.v5panel input[type=text],.v5panel input[type=search],.v5panel input[type=url],.v5panel input[type=email],.v5panel input[type=number],.v5panel input[type=date],.v5panel input[type=time],.v5panel select,.v5panel textarea{width:100%;min-height:44px;padding:.5rem .65rem;border:1px solid var(--line,#ddd3bf);border-radius:10px;background:#fff;color:#1a1d24}
+.v5panel textarea{min-height:76px;resize:vertical}
+.v5panel label{display:grid;gap:.3rem;font-weight:650;font-size:.9rem}
+.v5check{display:flex!important;gap:.55rem;align-items:center;min-height:44px;cursor:pointer}
+.v5check input{width:20px;height:20px;accent-color:var(--accent,#0f766e);flex:none}
+.v5list{display:grid;gap:.45rem;margin:.5rem 0;padding:0;list-style:none}
+.v5list li{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;background:var(--card,#fffdf8);border:1px solid var(--line,#ddd3bf);border-radius:10px;padding:.5rem .7rem}
+.v5tag{display:inline-block;padding:.1rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--accent,#0f766e) 14%,#fff);border:1px solid color-mix(in srgb,var(--accent,#0f766e) 40%,#fff);font-size:.78rem;font-weight:700}
+.v5tag.warn{background:#fdf3e3;border-color:#f0d9ae;color:#92400e}.v5tag.bad{background:#fdf0ee;border-color:#f2c6c0;color:#b42318}
+.v5tag.ok{background:#e9f6ef;border-color:#bfe3d2;color:#12734a}
+.v5table{width:100%;border-collapse:collapse;font-size:.9rem}.v5table th,.v5table td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line,#ddd3bf);vertical-align:top}
+.v5bar{height:10px;border-radius:99px;background:var(--paper2,#efe8da);overflow:hidden}.v5bar i{display:block;height:100%;background:var(--accent,#0f766e)}
+.v5live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.v5-large{font-size:118%}
+html.v5-contrast{--paper:#fff;--paper2:#f2f2f2;--card:#fff;--ink:#000;--ink2:#111;--muted:#333;--line:#555;--line2:#888}
+html.v5-motion *,html.v5-motion *::before,html.v5-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.v5-focus :focus-visible{outline:4px solid #f59e0b!important;outline-offset:3px!important}
+html.v5-reading body{letter-spacing:.04em;word-spacing:.08em;line-height:1.75}
+@media(max-width:640px){.v5fab{bottom:76px}.v5panel{padding:.8rem .8rem 3rem}}
+@media print{.v5fab,.v5overlay{display:none!important}}
+
+</style>
+<script id="appforge-v5-spec">
+/* SlotBook v5 spec — scheduling category fixes (original, MIT) */
+window.__V5_SPEC_FACTORY__=function(api){
+"use strict";var h=api.h;var state={tz:"Europe/Paris",date:"",time:"10:00",email:"",eventId:""};
+function d0(){return api.data()||{}}
+function events(){return d0().eventTypes||[]}
+function bookings(){return d0().bookings||[]}
+function confirmed(){return bookings().filter(function(b){return b.status==="confirmed"})}
+function evName(id){var e=events().filter(function(x){return x.id===id})[0];return e?e.name:"—"}
+function toMin(t){var p=String(t||"0:0").split(":");return (+p[0])*60+(+p[1]||0)}
+function overlaps(a,b){return a.date===b.date&&toMin(a.start)<toMin(b.end)&&toMin(b.start)<toMin(a.end)}
+function conflictPairs(){var list=confirmed(),pairs=[];
+ for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length;j++)if(overlaps(list[i],list[j]))pairs.push([list[i],list[j]]);
+ return pairs}
+function convert(date,time,fromTz,toTz){
+ /* interpret date+time in fromTz, render in toTz, using Intl offset math */
+ try{
+  var guess=new Date(date+"T"+time+":00Z");
+  function offsetMs(tz,dt){var parts=new Intl.DateTimeFormat("en-US",{timeZone:tz,hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(dt);
+   var o={};parts.forEach(function(p){o[p.type]=p.value});
+   var asUTC=Date.UTC(+o.year,+o.month-1,+o.day,(+o.hour)%24,+o.minute,+o.second);
+   return asUTC-dt.getTime()}
+  var utc=new Date(guess.getTime()-offsetMs(fromTz,guess));
+  utc=new Date(guess.getTime()-offsetMs(fromTz,utc));
+  return new Intl.DateTimeFormat("en-GB",{timeZone:toTz,weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZoneName:"short"}).format(utc);
+ }catch(e){return "—"}}
+function dstSoon(tz){try{var now=new Date();
+  function off(dt){return new Intl.DateTimeFormat("en-US",{timeZone:tz,timeZoneName:"shortOffset"}).formatToParts(dt)
+    .filter(function(p){return p.type==="timeZoneName"})[0].value}
+  var a=off(now),b=off(new Date(now.getTime()+14*864e5));return a!==b?a+" → "+b:null}catch(e){return null}}
+function blocklist(){return ((d0().settings||{}).v5Blocklist)||[]}
+function maxPerDay(){return +((d0().settings||{}).v5MaxPerDay)||0}
+var TZS=["Europe/Paris","Europe/London","America/New_York","America/Los_Angeles","Asia/Tokyo","Australia/Sydney","UTC"];
+return{
+ intro:"Unlimited event types and calendars, reminders and routing included; timezone and double-booking guards built in.",
+ complaints:[
+  ["Free plan: one event type, one calendar — a second format or calendar means paying per seat","Unlimited event types here, clone in one click, no seats, no subscription."],
+  ["Timezone mismatches show wrong times and cause missed meetings","Timezone converter + per-booking host/guest rendering + DST-change warning below."],
+  ["Calendar sync failures and phantom events cause double-bookings","Overlap + buffer-violation detector with one-click fixes; nothing syncs silently."],
+  ["Reminders/follow-ups paywalled, so no-shows stay high","Reminder plan generator (24h + 1h) with mail drafts and .ics alarms for every booking."],
+  ["Public links attract spam bookings; branding on free booking pages","Blocklist + daily cap + minimum-notice simulator to test a booking before it can hurt you."]],
+ counts:function(){return[["Event types (unlimited)",events().length],["Enabled",events().filter(function(e){return e.enabled!==false}).length],
+  ["Bookings",bookings().length],["Upcoming confirmed",confirmed().filter(function(b){return b.date>=api.today()}).length],
+  ["Conflicts right now",conflictPairs().length]]},
+ toolsHtml:function(){var host=d0().host||{};var pairs=conflictPairs();
+  var upcoming=confirmed().filter(function(b){return b.date>=api.today()}).sort(function(a,b){return (a.date+a.start).localeCompare(b.date+b.start)});
+  return '<h3>Timezone converter</h3><div class="v5grid">'+
+  '<label>Date<input type="date" data-v5-tz-date value="'+h(state.date||api.today())+'"></label>'+
+  '<label>Time (host: '+h(host.timezone||"—")+')<input type="time" data-v5-tz-time value="'+h(state.time)+'"></label>'+
+  '<label>Guest timezone<select data-v5-tz>'+TZS.map(function(z){return '<option'+(state.tz===z?" selected":"")+">"+z+"</option>"}).join("")+"</select></label></div>"+
+  '<p class="v5card" data-v5-tz-out role="status"></p>'+
+  '<h3>Upcoming bookings in both timezones</h3><ul class="v5list">'+
+  (upcoming.slice(0,10).map(function(b){return "<li><span class=\"v5grow\"><strong>"+h(evName(b.eventTypeId))+"</strong> · "+h(b.name)+
+   '<br><span class="v5small v5muted">Host ('+h(host.timezone||"")+"): "+h(b.date)+" "+h(b.start)+"–"+h(b.end)+
+   "<br>Guest ("+h(b.timezone||host.timezone||"")+"): "+h(convert(b.date,b.start,host.timezone||"UTC",b.timezone||host.timezone||"UTC"))+"</span></span></li>"}).join("")||"<li>None upcoming.</li>")+"</ul>"+
+  '<h3>Double-booking guard</h3>'+(pairs.length?
+   '<ul class="v5list">'+pairs.map(function(pr,i){return "<li><span class=\"v5tag bad\">overlap</span><span class=\"v5grow\">"+
+     h(pr[0].name)+" ("+h(pr[0].date)+" "+h(pr[0].start)+"–"+h(pr[0].end)+") × "+h(pr[1].name)+" ("+h(pr[1].start)+"–"+h(pr[1].end)+")</span>"+
+     '<button type="button" class="v5btn small" data-v5-cancel-dup="'+h(pr[1].id)+'">Cancel second</button></li>'}).join("")+"</ul>"
+   :'<p class="v5card"><span class="v5tag ok">Clear</span> No overlapping confirmed bookings.</p>')+
+  '<h3>Spam guard &amp; booking simulator</h3><div class="v5grid">'+
+  '<label>Blocklist (emails/domains, comma-separated)<input type="text" data-v5-block value="'+h(blocklist().join(", "))+'" placeholder="spam.example, bad@x.com"></label>'+
+  '<label>Max bookings per day (0 = unlimited)<input type="number" min="0" data-v5-maxday value="'+maxPerDay()+'"></label></div>'+
+  '<div class="v5row" style="margin-top:.5rem"><button type="button" class="v5btn" data-v5-save-guard>Save guard settings</button></div>'+
+  '<div class="v5grid" style="margin-top:.7rem"><label>Test: event type<select data-v5-sim-ev>'+
+  events().map(function(e){return '<option value="'+h(e.id)+'">'+h(e.name)+" ("+e.duration+" min)</option>"}).join("")+"</select></label>"+
+  '<label>Test: date<input type="date" data-v5-sim-date value="'+api.addDays(api.today(),1)+'"></label>'+
+  '<label>Test: start<input type="time" data-v5-sim-time value="10:00"></label>'+
+  '<label>Test: guest email<input type="email" data-v5-sim-email placeholder="guest@example.com"></label></div>'+
+  '<div class="v5row" style="margin-top:.5rem"><button type="button" class="v5btn primary" data-v5-sim>Simulate booking</button></div>'+
+  '<p class="v5card" data-v5-sim-out role="status">Verdict appears here — notice period, daily cap, blocklist, overlap and buffers are all checked.</p>'+
+  '<h3>Reminders &amp; no-show defence</h3><div class="v5row">'+
+  '<button type="button" class="v5btn" data-v5-reminders>Build reminder plan (24h + 1h)</button>'+
+  '<button type="button" class="v5btn" data-v5-ics>Download bookings .ics (with alarms)</button>'+
+  '<button type="button" class="v5btn" data-v5-clone-all>Clone every event type</button></div><div data-v5-remind-out></div>'+
+  '<h3>Block days off in bulk</h3><label>Dates (comma-separated YYYY-MM-DD)<input type="text" data-v5-days-off placeholder="'+api.addDays(api.today(),7)+", "+api.addDays(api.today(),8)+'"></label>'+
+  '<div class="v5row" style="margin-top:.5rem"><button type="button" class="v5btn" data-v5-block-days>Add as unavailable overrides</button></div>'},
+ mountTools:function(root){var host=d0().host||{};
+  var date=root.querySelector("[data-v5-tz-date]"),time=root.querySelector("[data-v5-tz-time]"),
+      tz=root.querySelector("[data-v5-tz]"),out=root.querySelector("[data-v5-tz-out]");
+  function drawTz(){state.date=date.value;state.time=time.value;state.tz=tz.value;
+   var dst=dstSoon(tz.value);
+   out.innerHTML="<strong>"+h(date.value)+" "+h(time.value)+"</strong> in "+h(host.timezone||"host tz")+" = <strong>"+
+    h(convert(date.value,time.value,host.timezone||"UTC",tz.value))+"</strong> in "+h(tz.value)+
+    (dst?'<br><span class="v5tag warn">DST change within 14 days in '+h(tz.value)+": "+h(dst)+" — double-check times that week.</span>":"")}
+  if(date){[date,time,tz].forEach(function(el){el.onchange=drawTz});drawTz()}
+  root.querySelectorAll("[data-v5-cancel-dup]").forEach(function(b){b.onclick=function(){var id=b.getAttribute("data-v5-cancel-dup");
+   api.mutate("Cancel overlapping booking",function(d){d.bookings.forEach(function(x){if(x.id===id)x.status="cancelled"})})}});
+  var sg=root.querySelector("[data-v5-save-guard]");if(sg)sg.onclick=function(){
+   var block=root.querySelector("[data-v5-block]").value.split(",").map(function(s){return s.trim().toLowerCase()}).filter(Boolean);
+   var max=+root.querySelector("[data-v5-maxday]").value||0;
+   api.mutate("Save spam guard",function(d){d.settings=d.settings||{};d.settings.v5Blocklist=block;d.settings.v5MaxPerDay=max})};
+  var sim=root.querySelector("[data-v5-sim]");if(sim)sim.onclick=function(){
+   var evId=root.querySelector("[data-v5-sim-ev]").value,dateV=root.querySelector("[data-v5-sim-date]").value,
+       timeV=root.querySelector("[data-v5-sim-time]").value,email=root.querySelector("[data-v5-sim-email]").value.trim().toLowerCase();
+   var ev=events().filter(function(e){return e.id===evId})[0]||{duration:30};
+   var startMin=toMin(timeV),endMin=startMin+(+ev.duration||30);
+   var end=String(Math.floor(endMin/60)).padStart(2,"0")+":"+String(endMin%60).padStart(2,"0");
+   var reasons=[];
+   var noticeH=(new Date(dateV+"T"+timeV)-new Date())/36e5;
+   if(noticeH<(+host.minNoticeHours||0))reasons.push("inside minimum notice ("+(host.minNoticeHours||0)+"h)");
+   if(dateV<api.today())reasons.push("date is in the past");
+   var sameDay=confirmed().filter(function(b){return b.date===dateV});
+   if(maxPerDay()&&sameDay.length>=maxPerDay())reasons.push("daily cap reached ("+maxPerDay()+")");
+   if(email&&blocklist().some(function(x){return email===x||email.endsWith("@"+x)||email.endsWith("."+x)}))reasons.push("guest is blocklisted");
+   var bufB=+host.bufferBefore||0,bufA=+host.bufferAfter||0;
+   sameDay.forEach(function(b){if(startMin-bufB<toMin(b.end)&&toMin(b.start)<endMin+bufA)
+     reasons.push("overlaps "+b.name+" "+b.start+"–"+b.end+" (buffers "+bufB+"/"+bufA+" min included)")});
+   if(ev.enabled===false)reasons.push("event type is disabled");
+   root.querySelector("[data-v5-sim-out]").innerHTML=reasons.length?
+     '<span class="v5tag bad">Would be rejected</span> '+reasons.map(h).join(" · "):
+     '<span class="v5tag ok">Would be accepted</span> '+h(dateV)+" "+h(timeV)+"–"+h(end)+" passes notice, cap, blocklist, overlap and buffer checks."};
+  var rem=root.querySelector("[data-v5-reminders]");if(rem)rem.onclick=function(){
+   var upcoming=confirmed().filter(function(b){return b.date>=api.today()})
+     .sort(function(a,b){return (a.date+a.start).localeCompare(b.date+b.start)});
+   root.querySelector("[data-v5-remind-out]").innerHTML='<ul class="v5list">'+upcoming.map(function(b){
+     var subject=encodeURIComponent("Reminder: "+evName(b.eventTypeId)+" on "+b.date+" at "+b.start);
+     var body=encodeURIComponent("Hi "+b.name+",\n\nReminder of your "+evName(b.eventTypeId)+" on "+b.date+" at "+b.start+" ("+(host.timezone||"")+
+       "). Your local time: "+convert(b.date,b.start,host.timezone||"UTC",b.timezone||host.timezone||"UTC")+".\n\nNeed to reschedule? Just reply.");
+     return "<li><span class=\"v5grow\"><strong>"+h(b.name)+"</strong> · "+h(evName(b.eventTypeId))+" · "+h(b.date)+" "+h(b.start)+
+      '<br><span class="v5small v5muted">Remind '+h(api.addDays(b.date,-1))+" (24h) and 1h before · no-show risk: "+
+      (b.email?"low (email on file)":"<strong>high (no email)</strong>")+'</span></span>'+
+      '<a class="v5btn small" href="mailto:'+h(b.email||"")+"?subject="+subject+"&body="+body+'">Email draft</a></li>'}).join("")+"</ul>"};
+  var ics=root.querySelector("[data-v5-ics]");if(ics)ics.onclick=function(){
+   var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AppForge SlotBook v5//EN"];
+   confirmed().forEach(function(b){lines.push("BEGIN:VEVENT","UID:"+b.id+"@slotbook-v5",
+     "DTSTART:"+b.date.replace(/-/g,"")+"T"+b.start.replace(":","")+"00",
+     "DTEND:"+b.date.replace(/-/g,"")+"T"+b.end.replace(":","")+"00",
+     "SUMMARY:"+evName(b.eventTypeId).replace(/[\n,;]/g," ")+" — "+String(b.name||"").replace(/[\n,;]/g," "),
+     "DESCRIPTION:Guest "+String(b.email||"").replace(/[\n,;]/g," ")+" ("+(b.timezone||"")+")",
+     "BEGIN:VALARM","TRIGGER:-PT24H","ACTION:DISPLAY","DESCRIPTION:Booking tomorrow","END:VALARM",
+     "BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:Booking in 1 hour","END:VALARM","END:VEVENT")});
+   lines.push("END:VCALENDAR");api.download("slotbook-bookings.ics",lines.join("\r\n"),"text/calendar;charset=utf-8")};
+  var cloneAll=root.querySelector("[data-v5-clone-all]");if(cloneAll)cloneAll.onclick=function(){
+   api.mutate("Clone event types",function(d){var copies=d.eventTypes.map(function(e){var c=api.clone(e);
+     c.id=api.uid("ev");c.name=e.name+" (copy)";c.slug=(e.slug||"event")+"-copy-"+Math.random().toString(36).slice(2,6);return c});
+     d.eventTypes=d.eventTypes.concat(copies)})};
+  var bd=root.querySelector("[data-v5-block-days]");if(bd)bd.onclick=function(){
+   var dates=root.querySelector("[data-v5-days-off]").value.split(",").map(function(s){return s.trim()})
+     .filter(function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)});
+   if(!dates.length){api.toast("Enter dates as YYYY-MM-DD, comma-separated.");return}
+   api.mutate("Block "+dates.length+" day(s) off",function(d){d.overrides=d.overrides||[];
+     dates.forEach(function(dt){if(!d.overrides.some(function(o){return o.date===dt}))
+       d.overrides.push({id:api.uid("ov"),date:dt,enabled:false,start:"09:00",end:"17:00",note:"Day off (v5)"})})})};
+ },
+ health:function(){var items=[],host=d0().host||{};
+  conflictPairs().forEach(function(pr){items.push({level:"bad",
+   title:"Double-booking: "+pr[0].name+" × "+pr[1].name+" on "+pr[0].date,
+   detail:pr[0].start+"–"+pr[0].end+" overlaps "+pr[1].start+"–"+pr[1].end+".",
+   fixLabel:"Cancel the second booking",fix:function(d){d.bookings.forEach(function(b){if(b.id===pr[1].id)b.status="cancelled"})}})});
+  var noEmail=confirmed().filter(function(b){return b.date>=api.today()&&!(b.email||"").includes("@")});
+  if(noEmail.length)items.push({level:"warn",title:noEmail.length+" upcoming booking(s) with no usable email",
+   detail:noEmail.map(function(b){return b.name+" ("+b.date+")"}).join(", ")+" — reminders cannot reach them."});
+  var tzDiff=confirmed().filter(function(b){return b.date>=api.today()&&b.timezone&&host.timezone&&b.timezone!==host.timezone});
+  if(tzDiff.length)items.push({level:"info",title:tzDiff.length+" upcoming booking(s) in a different guest timezone",
+   detail:tzDiff.map(function(b){return b.name+": "+b.date+" "+b.start+" host = "+convert(b.date,b.start,host.timezone,b.timezone)}).join(" · ")});
+  var disabledWithBookings=events().filter(function(e){return e.enabled===false&&
+   confirmed().some(function(b){return b.eventTypeId===e.id&&b.date>=api.today()})});
+  if(disabledWithBookings.length)items.push({level:"warn",title:"Disabled event type still has upcoming bookings",
+   detail:disabledWithBookings.map(function(e){return e.name}).join(", "),
+   fixLabel:"Re-enable those event types",fix:function(d){var ids={};disabledWithBookings.forEach(function(e){ids[e.id]=1});
+     d.eventTypes.forEach(function(e){if(ids[e.id])e.enabled=true})}});
+  var past=confirmed().filter(function(b){return b.date<api.today()});
+  if(past.length)items.push({level:"info",title:past.length+" past confirmed booking(s) kept in history",
+   detail:"No history cap here. Mark them completed to keep analytics clean.",
+   fixLabel:"Mark past bookings completed",fix:function(d){d.bookings.forEach(function(b){
+     if(b.status==="confirmed"&&b.date<api.today())b.status="completed"})}});
+  var dst=dstSoon(host.timezone||"UTC");
+  if(dst)items.push({level:"warn",title:"Clock change within 14 days in host timezone "+(host.timezone||""),
+   detail:"Offset changes "+dst+". Re-check that week's bookings in the converter above."});
+  return items},
+ csvRows:function(){return [["id","event_type","date","start","end","guest","email","guest_timezone","status","created"]].concat(
+  bookings().map(function(b){return[b.id,evName(b.eventTypeId),b.date,b.start,b.end,b.name,b.email||"",b.timezone||"",b.status,b.created||""]}))},
+ mdText:function(){return "# SlotBook export — "+api.today()+"\n\n## Event types (unlimited)\n"+
+  events().map(function(e){return "- "+e.name+" ("+e.duration+" min, "+(e.enabled===false?"disabled":"enabled")+")"}).join("\n")+
+  "\n\n## Bookings\n"+bookings().map(function(b){return "- "+b.date+" "+b.start+"–"+b.end+" · "+evName(b.eventTypeId)+" · "+b.name+" · "+b.status}).join("\n")+"\n"}
+}};
+
+</script>
+<script id="appforge-v5-script">
+/* ===== AppForge v5: complaint-fix module (original, MIT, free, offline) =====
+   Fixes the recurring category complaints: paywalls & caps, lossy/locked export,
+   partial offline, data loss with no undo/backup, weak accessibility, slowness
+   at scale. Everything below runs locally on this app's real data (S). */
+(function(){
+"use strict";
+if(window.__APP_V5__)return;
+var slug=(typeof CONFIG!=="undefined"&&CONFIG.slug)||"app";
+var appName=(typeof CONFIG!=="undefined"&&CONFIG.name)||"App";
+var V5K="appforge-v5:"+slug+":";
+var undoStack=[];
+function h(v){return String(v==null?"":v).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function uid5(p){return (p||"id")+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,9)}
+function today(){var d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function addDays(iso,n){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function fmtBytes(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB"}
+function checksum(str){var x=5381;for(var i=0;i<str.length;i++){x=((x<<5)+x+str.charCodeAt(i))>>>0}return ("0000000"+x.toString(16)).slice(-8)}
+function csvCell(v){var s=String(v==null?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function toCSV5(rows){return rows.map(function(r){return r.map(csvCell).join(",")}).join("\n")}
+function download5(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
+function copy5(text,btn){function done(){if(btn){var o=btn.textContent;btn.textContent="Copied ✓";setTimeout(function(){btn.textContent=o},1600)}announce("Copied to clipboard")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+ function fallback(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}t.remove();done()}}
+function storeGet(k,d){try{var r=localStorage.getItem(V5K+k);return r?JSON.parse(r):d}catch(e){return d}}
+function storeSet(k,v){try{localStorage.setItem(V5K+k,JSON.stringify(v));return true}catch(e){return false}}
+function data(){return (typeof S!=="undefined")?S:null}
+function saveApp(){try{if(typeof persist==="function")persist()}catch(e){}}
+function rerenderApp(){try{if(typeof render==="function")render()}catch(e){}}
+function toast5(msg){announce(msg);try{if(typeof toast==="function")toast(msg)}catch(e){}}
+var liveEl=null;
+function announce(msg){if(liveEl)liveEl.textContent=msg}
+function snapshot(label){var d=data();if(!d)return null;var snap={at:new Date().toISOString(),label:label||"snapshot",data:clone(d)};
+ undoStack.push(snap);if(undoStack.length>20)undoStack.shift();
+ var ring=storeGet("snapshots",[]);ring.unshift({at:snap.at,label:snap.label,data:snap.data});
+ /* keep the ring small enough for localStorage: max 5, drop oldest on quota error */
+ while(ring.length>5)ring.pop();
+ while(ring.length&&!storeSet("snapshots",ring))ring.pop();
+ return snap}
+function mutate(label,fn){snapshot("Before: "+label);var r=fn(data());saveApp();rerenderApp();refresh();toast5(label+" — done. Undo is in the v5 panel.");return r}
+function undo(){var snap=undoStack.pop();if(!snap){toast5("Nothing to undo in this session.");return}
+ try{S=clone(snap.data)}catch(e){toast5("Undo failed in this browser.");return}
+ saveApp();rerenderApp();refresh();toast5("Undone: "+snap.label)}
+function restoreSnapshot(i){var ring=storeGet("snapshots",[]);var snap=ring[i];if(!snap)return;
+ snapshot("Before restore");try{S=clone(snap.data)}catch(e){return}saveApp();rerenderApp();refresh();
+ toast5("Restored snapshot from "+new Date(snap.at).toLocaleString())}
+function storageInfo(){var total=0,main=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);var v=localStorage.getItem(k)||"";total+=k.length+v.length;
+ if(k==="appforge-v2-"+slug)main=v.length}}catch(e){}
+ return{total:total,main:main,pct:Math.min(100,Math.round(total/5242880*100))}}
+function exportJSON(){var d=data();var payload={app:slug,appName:appName,format:"appforge-v5-lossless",version:5,exportedAt:new Date().toISOString(),data:d};
+ payload.checksum=checksum(JSON.stringify(d));return payload}
+function importJSON(text){var p;try{p=JSON.parse(text)}catch(e){throw new Error("That file is not valid JSON.")}
+ var inner=(p&&p.data&&typeof p.data==="object")?p.data:p;
+ if(!inner||typeof inner!=="object"||Array.isArray(inner))throw new Error("No app data found in that file.");
+ if(p&&p.app&&p.app!==slug)throw new Error("That backup belongs to a different app ("+p.app+"), not "+slug+".");
+ if(p&&p.checksum&&p.checksum!==checksum(JSON.stringify(inner)))throw new Error("Checksum mismatch — the file looks corrupted or edited. Nothing was imported.");
+ snapshot("Before import");S=clone(inner);if(!S.settings)S.settings={};saveApp();rerenderApp();refresh();
+ return Object.keys(inner).length}
+var api={h:h,clone:clone,uid:uid5,today:today,addDays:addDays,fmtBytes:fmtBytes,checksum:checksum,toCSV:toCSV5,
+ download:download5,copy:copy5,data:data,save:saveApp,rerender:rerenderApp,toast:toast5,announce:announce,
+ mutate:mutate,snapshot:snapshot,undo:undo,slug:slug,appName:appName,
+ debounce:function(fn,ms){var t;return function(){var a=arguments,c=this;clearTimeout(t);t=setTimeout(function(){fn.apply(c,a)},ms||140)}},
+ capList:function(items,cap){return{shown:items.slice(0,cap||50),hidden:Math.max(0,items.length-(cap||50)),total:items.length}}};
+var spec=(typeof window.__V5_SPEC_FACTORY__==="function")?window.__V5_SPEC_FACTORY__(api):{};
+spec=spec||{};
+/* ---------- accessibility prefs (persisted, applied to whole app) ---------- */
+var PREFS=[["large","Larger text"],["contrast","High contrast"],["motion","Reduce motion"],["focus","Strong focus outline"],["reading","Reading spacing (dyslexia-friendly)"]];
+function getPrefs(){return storeGet("a11y",{})}
+function applyPrefs(){var p=getPrefs();PREFS.forEach(function(x){document.documentElement.classList.toggle("v5-"+x[0],!!p[x[0]])});
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("v5-motion")}
+applyPrefs();
+/* ---------- panel ---------- */
+var overlay=null,panel=null,lastFocus=null,currentTab="tools",searchCap=50;
+function countsHtml(){var rows=[];try{rows=(spec.counts&&spec.counts())||[]}catch(e){}
+ return '<div class="v5grid">'+rows.map(function(r){return '<div class="v5stat"><b>'+h(r[1])+'</b>'+h(r[0])+'<div class="v5small v5muted">no cap · no paywall</div></div>'}).join("")+"</div>"}
+function complaintsHtml(){var rows=spec.complaints||[];if(!rows.length)return "";
+ return '<h3>Complaints this v5 module fixes</h3><table class="v5table"><thead><tr><th>What users complain about</th><th>Fix here (working tool, not a promise)</th></tr></thead><tbody>'+
+ rows.map(function(r){return "<tr><td>"+h(r[0])+"</td><td>"+h(r[1])+"</td></tr>"}).join("")+"</tbody></table>"}
+function toolsTab(){var out=countsHtml();
+ out+='<div class="v5card"><strong>Everything is unlocked.</strong> <span class="v5muted">No plan, no seat price, no monthly cap, no ads, no branding added by v5. Your data stays in this browser and exports losslessly below.</span> '+
+ '<button type="button" class="v5btn small" data-v5="undo" '+(undoStack.length?"":"disabled")+'>↩ Undo last v5 change'+(undoStack.length?" ("+h(undoStack[undoStack.length-1].label)+")":"")+"</button></div>";
+ try{out+=(spec.toolsHtml&&spec.toolsHtml())||""}catch(e){out+='<p class="v5card">Tool error: '+h(e.message)+"</p>"}
+ out+=complaintsHtml();return out}
+function healthTab(){var out='<p class="v5muted">Real checks on your current data, each with a one-click fix where a safe fix exists. Every fix snapshots first, so Undo always works.</p>';
+ var items=[];try{items=(spec.health&&spec.health())||[]}catch(e){items=[{level:"bad",title:"Health check failed",detail:e.message}]}
+ if(!items.length)out+='<div class="v5card"><span class="v5tag ok">Healthy</span> No problems found in your data.</div>';
+ out+='<ul class="v5list">'+items.map(function(it,i){
+   return "<li><span class=\"v5tag "+(it.level==="bad"?"bad":it.level==="warn"?"warn":"ok")+'">'+h(it.level||"info")+'</span><span class="v5grow"><strong>'+h(it.title)+"</strong>"+(it.detail?'<br><span class="v5small v5muted">'+h(it.detail)+"</span>":"")+"</span>"+
+   (it.fix?'<button type="button" class="v5btn small primary" data-v5-fix="'+i+'">'+h(it.fixLabel||"Fix")+"</button>":"")+"</li>"}).join("")+"</ul>";
+ panel._health=items;return out}
+function exportTab(){var info=storageInfo();var ring=storeGet("snapshots",[]);
+ var out='<h3>Lossless export — nothing held back</h3><p class="v5muted">Full data as JSON (with checksum), plus spreadsheet and readable formats. No history window, no flattened relations, no export fee.</p><div class="v5row">'+
+ '<button type="button" class="v5btn primary" data-v5="exp-json">Download JSON (lossless)</button>'+
+ '<button type="button" class="v5btn" data-v5="exp-csv">Download CSV</button>'+
+ '<button type="button" class="v5btn" data-v5="exp-md">Download readable (.md)</button>'+
+ '<button type="button" class="v5btn" data-v5="copy-json">Copy JSON</button></div>';
+ out+='<h3>Import / restore</h3><p class="v5muted">Imports are validated (app match + checksum) and snapshot your current data first.</p>'+
+ '<label>Backup file (.json)<input type="file" accept=".json,application/json" data-v5-file></label>'+
+ '<label style="margin-top:.6rem">…or paste JSON<textarea data-v5-paste placeholder="{&quot;app&quot;:&quot;'+h(slug)+'&quot;,…}"></textarea></label>'+
+ '<div class="v5row" style="margin-top:.5rem"><button type="button" class="v5btn" data-v5="import-paste">Import pasted JSON</button></div><p class="v5small" data-v5-import-msg role="status"></p>';
+ out+='<h3>Data safety</h3><div class="v5card"><div class="v5row between" style="justify-content:space-between"><span>Browser storage used by this app</span><strong>'+fmtBytes(info.main)+" data · "+fmtBytes(info.total)+" total ("+info.pct+"% of ~5 MB)</strong></div>"+
+ '<div class="v5bar" role="img" aria-label="Storage '+info.pct+' percent"><i style="width:'+info.pct+'%"></i></div>'+
+ '<p class="v5small v5muted">Snapshots are taken automatically before every v5 change and import (last 5 kept). Clearing browser site data still deletes local data — download the JSON backup to keep a copy you own.</p>'+
+ '<div class="v5row"><button type="button" class="v5btn small" data-v5="snap-now">Take snapshot now</button>'+
+ '<button type="button" class="v5btn small" data-v5="undo" '+(undoStack.length?"":"disabled")+">↩ Undo</button></div></div>";
+ if(ring.length){out+='<h3>Snapshots</h3><ul class="v5list">'+ring.map(function(s,i){
+   return "<li><span class=\"v5grow\"><strong>"+h(s.label)+'</strong><br><span class="v5small v5muted">'+h(new Date(s.at).toLocaleString())+" · "+fmtBytes(JSON.stringify(s.data).length)+'</span></span><button type="button" class="v5btn small" data-v5-restore="'+i+'">Restore</button></li>'}).join("")+"</ul>"}
+ return out}
+function accessTab(){var p=getPrefs();var info=storageInfo();
+ var out='<h3>Accessibility</h3><p class="v5muted">Applies to the whole app immediately and is remembered on this device.</p>'+
+ PREFS.map(function(x){return '<label class="v5check"><input type="checkbox" data-v5-pref="'+x[0]+'" '+(p[x[0]]?"checked":"")+"> "+h(x[1])+"</label>"}).join("");
+ out+='<h3>Offline &amp; performance</h3><div class="v5card"><p><span class="v5tag '+(navigator.onLine?"ok":"warn")+'" data-v5-online>'+(navigator.onLine?"Online":"Offline")+'</span> '+
+ '<span class="v5muted">This file works fully offline — every v5 tool runs locally, no account, no server round-trip. Status updates live if your connection drops.</span></p>'+
+ '<div class="v5row"><button type="button" class="v5btn" data-v5="dl-standalone">Download a standalone copy of this app</button>'+
+ '<button type="button" class="v5btn" data-v5="perf">Measure render speed</button></div>'+
+ '<p class="v5small" data-v5-perf role="status"></p>'+
+ '<p class="v5small v5muted">Large lists in v5 are capped at 50 rows with “show more”, and search is debounced, so big workspaces stay responsive. Storage: '+fmtBytes(info.total)+" ("+info.pct+"%).</p></div>";
+ out+='<h3>Keyboard</h3><table class="v5table"><tbody>'+
+ "<tr><td><kbd>Alt</kbd>+<kbd>V</kbd></td><td>Open / close this v5 panel</td></tr>"+
+ "<tr><td><kbd>Esc</kbd></td><td>Close panel</td></tr>"+
+ "<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Move inside panel (focus is trapped while open)</td></tr></tbody></table>";
+ return out}
+function tabHtml(){if(currentTab==="health")return healthTab();if(currentTab==="export")return exportTab();
+ if(currentTab==="access")return accessTab();return toolsTab()}
+function refresh(){if(!panel)return;var body=panel.querySelector("[data-v5-body]");if(!body)return;
+ body.innerHTML=tabHtml();
+ panel.querySelectorAll("[data-v5-tab]").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-v5-tab")===currentTab?"true":"false")});
+ bindPanel();
+ if(currentTab==="tools"&&spec.mountTools){try{spec.mountTools(body,api)}catch(e){}}
+ if(currentTab==="health"&&spec.mountHealth){try{spec.mountHealth(body,api)}catch(e){}}}
+function bindPanel(){
+ panel.querySelectorAll("[data-v5-tab]").forEach(function(b){b.onclick=function(){currentTab=b.getAttribute("data-v5-tab");searchCap=50;refresh();
+   var nb=panel.querySelector('[data-v5-tab="'+currentTab+'"]');if(nb)nb.focus()}});
+ panel.querySelectorAll("[data-v5]").forEach(function(b){b.onclick=function(){var a=b.getAttribute("data-v5");
+   if(a==="undo")undo();
+   else if(a==="exp-json")download5(slug+"-v5-backup.json",JSON.stringify(exportJSON(),null,2),"application/json");
+   else if(a==="exp-csv"){var rows=[];try{rows=(spec.csvRows&&spec.csvRows())||[]}catch(e){}
+     download5(slug+"-v5-export.csv",toCSV5(rows),"text/csv;charset=utf-8")}
+   else if(a==="exp-md"){var md="";try{md=(spec.mdText&&spec.mdText())||""}catch(e){}
+     download5(slug+"-v5-export.md",md,"text/markdown;charset=utf-8")}
+   else if(a==="copy-json")copy5(JSON.stringify(exportJSON()),b);
+   else if(a==="snap-now"){snapshot("Manual snapshot");refresh();toast5("Snapshot saved.")}
+   else if(a==="import-paste"){var t=panel.querySelector("[data-v5-paste]");var msg=panel.querySelector("[data-v5-import-msg]");
+     try{var n=importJSON(t.value);msg.textContent="Imported ✓ ("+n+" data sections). Previous data was snapshotted."}
+     catch(e){msg.textContent="⚠ "+e.message}}
+   else if(a==="dl-standalone"){var html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+     download5(slug+"-standalone.html",html,"text/html;charset=utf-8");toast5("Standalone copy downloaded — it works offline as-is.")}
+   else if(a==="perf"){var out=panel.querySelector("[data-v5-perf]");var times=[];
+     for(var i=0;i<5;i++){var t0=performance.now();rerenderApp();times.push(performance.now()-t0)}
+     times.sort(function(x,y){return x-y});var med=times[2];
+     out.textContent="Median full re-render: "+med.toFixed(1)+" ms over 5 runs ("+(med<50?"fast":med<150?"OK":"heavy — consider archiving old items")+") with your current data."}
+ }});
+ panel.querySelectorAll("[data-v5-fix]").forEach(function(b){b.onclick=function(){var it=(panel._health||[])[+b.getAttribute("data-v5-fix")];
+   if(it&&it.fix)mutate(it.fixLabel||it.title,function(d){it.fix(d)})}});
+ panel.querySelectorAll("[data-v5-restore]").forEach(function(b){b.onclick=function(){restoreSnapshot(+b.getAttribute("data-v5-restore"))}});
+ panel.querySelectorAll("[data-v5-pref]").forEach(function(c){c.onchange=function(){var p=getPrefs();p[c.getAttribute("data-v5-pref")]=c.checked;storeSet("a11y",p);applyPrefs();announce("Accessibility preference saved")}});
+ var file=panel.querySelector("[data-v5-file]");
+ if(file)file.onchange=function(){var f=file.files&&file.files[0];if(!f)return;var msg=panel.querySelector("[data-v5-import-msg]");
+   f.text().then(function(text){try{var n=importJSON(text);msg.textContent="Imported ✓ ("+n+" sections). Previous data was snapshotted."}
+     catch(e){msg.textContent="⚠ "+e.message}});};
+}
+function openPanel(){if(overlay){closePanel();return}
+ lastFocus=document.activeElement;
+ overlay=document.createElement("div");overlay.className="v5overlay";
+ overlay.innerHTML='<section class="v5panel" role="dialog" aria-modal="true" aria-label="'+h(appName)+' v5 fixes and tools">'+
+ '<div class="v5row" style="justify-content:space-between"><div><h2>'+h(appName)+' v5 — fixes &amp; power tools</h2>'+
+ '<p class="v5muted" style="margin:0">Free · MIT · offline · no caps, no paywall, no ads. '+(spec.intro?h(spec.intro):"")+'</p></div>'+
+ '<button type="button" class="v5btn" data-v5-close aria-label="Close v5 panel">✕ Close</button></div>'+
+ '<div class="v5tabs" role="tablist" aria-label="v5 sections">'+
+ [["tools","Tools"],["health","Health & fixes"],["export","Export & safety"],["access","Access & offline"]].map(function(t){
+   return '<button type="button" role="tab" data-v5-tab="'+t[0]+'" aria-selected="'+(currentTab===t[0])+'">'+t[1]+"</button>"}).join("")+"</div>"+
+ '<div data-v5-body></div></section>';
+ document.body.appendChild(overlay);panel=overlay.querySelector(".v5panel");
+ overlay.addEventListener("mousedown",function(e){if(e.target===overlay)closePanel()});
+ panel.querySelector("[data-v5-close]").onclick=closePanel;
+ panel.addEventListener("keydown",function(e){
+   if(e.key==="Escape"){e.preventDefault();closePanel();return}
+   if(e.key!=="Tab")return;
+   var f=panel.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])');
+   var list=[].filter.call(f,function(el){return !el.disabled&&el.offsetParent!==null});
+   if(!list.length)return;var first=list[0],last=list[list.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
+ refresh();
+ var closeBtn=panel.querySelector("[data-v5-close]");if(closeBtn)closeBtn.focus();
+ announce(appName+" v5 panel open")}
+function closePanel(){if(!overlay)return;overlay.remove();overlay=null;panel=null;
+ if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function init(){
+ liveEl=document.createElement("div");liveEl.className="v5live";liveEl.setAttribute("aria-live","polite");document.body.appendChild(liveEl);
+ var fab=document.createElement("button");fab.type="button";fab.className="v5fab";fab.textContent="✦ v5 fixes";
+ fab.setAttribute("aria-label","Open "+appName+" v5 fixes and power tools (Alt+V)");
+ fab.onclick=openPanel;document.body.appendChild(fab);
+ document.addEventListener("keydown",function(e){
+   if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==="v"||e.key==="V")){e.preventDefault();openPanel()}});
+ window.addEventListener("online",function(){announce("Back online — nothing to sync, your data never left this device.");refresh()});
+ window.addEventListener("offline",function(){announce("You are offline. "+appName+" keeps working fully.");refresh()});
+ /* first-run safety snapshot so there is always a restore point */
+ if(!storeGet("snapshots",[]).length&&data())snapshot("v5 first-run restore point");
+}
+api.open=openPanel;api.close=closePanel;api.refresh=refresh;
+window.__APP_V5__={version:5,app:slug,api:api,spec:spec,open:openPanel,close:closePanel,refresh:refresh,undo:undo,
+ exportJSON:exportJSON,importJSON:importJSON,storageInfo:storageInfo,checksum:checksum};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+</script>
+<!-- /AppForge v5 -->
+</body>
+</html>

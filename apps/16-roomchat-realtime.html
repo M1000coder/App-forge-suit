@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="RoomChat — Channels, threads & live presence. A free, offline, single-file AppForge app.">
+<title>RoomChat — AppForge</title>
+<style>:root{--accent:#1d4ed8}
+:root{--bg:#f6f3ec;--panel:#fffdf8;--inset:#efe9dc;--ink:#171a21;--muted:#5c6270;--line:#ddd5c4;--danger:#b42318;--ok:#12805c;--radius:14px;--shadow:0 1px 2px rgba(23,26,33,.05),0 12px 30px rgba(23,26,33,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.55}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.15;margin:.2em 0 .45em}h1{font-size:clamp(1.55rem,3vw,2.2rem)}h2{font-size:1.25rem}h3{font-size:1.02rem}
+a{color:var(--accent)}:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:99}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.8rem;padding:.55rem 1rem;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.mono{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:var(--accent);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.03em;flex:none}
+.brand strong{display:block;letter-spacing:-.02em;line-height:1.1}.brand span{color:var(--muted);font-size:.78rem}
+.top .spacer{flex:1}.pill{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:.3rem .7rem;font-size:.82rem;font-weight:650;min-height:36px}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 57px)}
+nav.side{padding:1rem .75rem;border-right:1px solid var(--line);background:#f0ebdf;position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto}
+nav.side h2{font-size:.7rem;text-transform:uppercase;letter-spacing:.11em;color:var(--muted);margin:.4rem .5rem .5rem}
+.nav-item{display:flex;width:100%;gap:.55rem;align-items:center;text-align:left;border:1px solid transparent;background:transparent;padding:.45rem .6rem;border-radius:10px;cursor:pointer;color:var(--ink);min-height:44px;font:inherit;font-size:.94rem}
+.nav-item:hover{background:var(--panel);border-color:var(--line)}.nav-item.active{background:var(--ink);color:#fff;font-weight:700}
+.nav-item .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}.nav-item.active .dot{background:#fff}
+main{padding:1.4rem;max-width:1240px;width:100%;margin:0 auto}
+.hero{background:var(--ink);color:#f7f4ec;border-radius:20px;padding:1.5rem 1.6rem;margin-bottom:1rem;box-shadow:var(--shadow);border-top:5px solid var(--accent)}
+.hero .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:800;color:color-mix(in srgb,var(--accent) 45%,#fff);margin:0 0 .35rem}
+.hero p{color:#d6d9e0;max-width:820px;margin:.2rem 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem;box-shadow:0 1px 2px rgba(23,26,33,.04);margin-bottom:1rem}
+.card.flush{padding:0;overflow:hidden}.card.flush>.pad{padding:1.05rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:.85rem .95rem}
+.stat b{font-size:1.55rem;letter-spacing:-.03em;display:block;line-height:1.1}.stat span{color:var(--muted);font-size:.82rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,#fff)}.btn.small{min-height:38px;padding:.3rem .7rem;font-size:.88rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}.small{font-size:.86rem}.tag{display:inline-flex;padding:.12rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,#fff);color:color-mix(in srgb,var(--accent) 80%,#000);font-size:.76rem;font-weight:700;border:1px solid color-mix(in srgb,var(--accent) 28%,#fff)}
+.tag.grey{background:var(--inset);color:var(--muted);border-color:var(--line)}.tag.bad{background:#fdecea;color:var(--danger);border-color:#f3c2bd}.tag.good{background:#e6f4ee;color:var(--ok);border-color:#bfe3d2}
+label{display:block;font-weight:650;font-size:.88rem;margin:.7rem 0 .3rem}
+input,select,textarea{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}input[type=checkbox],input[type=radio]{width:20px;min-height:20px;accent-color:var(--accent)}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin-bottom:1rem}.toolbar .field{flex:1;min-width:160px}.toolbar label{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+.progress{height:10px;background:var(--inset);border-radius:999px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+.bars{display:flex;align-items:end;gap:.5rem;height:130px;padding-top:.5rem}.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;justify-content:end}
+.bar i{display:block;width:100%;max-width:44px;background:var(--accent);border-radius:6px 6px 0 0;min-height:3px}.bar span{font-size:.72rem;color:var(--muted)}
+.list{display:grid;gap:.55rem}.item{display:flex;gap:.7rem;align-items:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:.65rem .8rem;text-align:left;width:100%;font:inherit;color:var(--ink)}
+button.item{cursor:pointer;min-height:44px}button.item:hover{border-color:var(--accent)}.item.active{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.avatar{width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,#fff);color:color-mix(in srgb,var(--accent) 82%,#000);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex:none;position:relative}
+.presence{width:11px;height:11px;border-radius:50%;background:#22a06b;border:2px solid #fff;position:absolute;right:-1px;bottom:-1px}.presence.away{background:#d97706}.presence.off{background:#b6bcc7}
+.msg{border:1px solid var(--line);background:#fff;border-radius:12px;padding:.7rem .85rem;margin-bottom:.55rem}.msg.me{border-color:color-mix(in srgb,var(--accent) 45%,#fff);background:color-mix(in srgb,var(--accent) 6%,#fff)}
+.msg .meta{font-size:.78rem;color:var(--muted);display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+pre{background:#14171d;color:#e8eaf0;border-radius:10px;padding:.85rem;overflow:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:var(--inset);padding:.08rem .35rem;border-radius:6px}
+.kbd{font-family:ui-monospace,monospace;background:var(--inset);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:.05rem .4rem;font-size:.82rem}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.modal-back{position:fixed;inset:0;background:rgba(20,22,28,.55);z-index:70;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal{background:var(--panel);border-radius:16px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:1.3rem;box-shadow:var(--shadow)}
+.split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:1rem;align-items:start}
+.choice{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:.8rem 1rem;min-height:52px;font:inherit;cursor:pointer;margin-bottom:.55rem}
+.choice:hover{border-color:var(--accent)}.choice.right{border-color:var(--ok);background:#e9f6f0}.choice.wrong{border-color:var(--danger);background:#fdecea}
+.notice{border:1px solid color-mix(in srgb,var(--accent) 35%,#fff);background:color-mix(in srgb,var(--accent) 7%,#fff);border-radius:12px;padding:.8rem 1rem;margin-bottom:1rem}
+.warn{border-color:#ecc9a3;background:#fdf3e3}
+details{border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem;background:#fff;margin-bottom:.6rem}summary{cursor:pointer;font-weight:700;min-height:32px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav.side{position:sticky;top:57px;height:auto;display:flex;gap:.35rem;overflow-x:auto;padding:.5rem;border-right:0;border-bottom:1px solid var(--line);z-index:25}
+nav.side h2{display:none}.nav-item{width:auto;white-space:nowrap}main{padding:1rem .8rem 2.5rem}.split{grid-template-columns:1fr}.brand span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+
+<style id="appforge-v3-style">
+.v3bar{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(96vw,720px)}
+.v3bar button,.v3panel button{min-height:44px;border:1px solid #1c1917;border-radius:999px;background:#fffdf7;color:#1c1917;padding:9px 13px;font:700 13px system-ui;box-shadow:0 8px 24px #0002;cursor:pointer}
+.v3bar button:focus-visible,.v3panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v3panel{position:fixed;inset:auto 14px 70px auto;z-index:9999;width:min(94vw,520px);max-height:78vh;overflow:auto;background:#fffdf7;color:#1c1917;border:1px solid #1c1917;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0004;font:15px/1.5 system-ui}
+.v3panel h2{margin:0 40px 8px 0;font-size:22px}.v3panel input{width:100%;min-height:44px;border:1px solid #78716c;border-radius:12px;padding:10px;margin:8px 0}
+.v3close{position:absolute;right:12px;top:12px}.v3list{display:grid;gap:7px}.v3list button{text-align:left;border-radius:12px;box-shadow:none}
+.v3check{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #e7e5e4}.v3muted{color:#57534e}
+.v3tour{outline:4px solid #f59e0b!important;outline-offset:4px!important;scroll-margin:90px}
+html.v3-large{font-size:18px}html.v3-contrast body{filter:contrast(1.18)}html.v3-motion *{transition:none!important;animation:none!important}
+@media print{.v3bar,.v3panel{display:none!important}body{background:#fff!important}}
+@media(max-width:640px){.v3bar{left:8px;right:8px;bottom:8px}.v3bar button{padding:8px 10px}.v3panel{right:8px;left:8px;width:auto;bottom:118px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="top">
+  <span class="mono" aria-hidden="true">RC</span>
+  <div class="brand"><strong>RoomChat</strong><span>Channels, threads & live presence</span></div>
+  <div class="spacer"></div>
+  <span class="pill" id="top-pill">Offline-ready · local data</span>
+</header>
+<div class="layout">
+  <nav class="side" id="nav" aria-label="App views"></nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const SLUG='roomchat', TITLE='RoomChat';
+
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtDate=iso=>{if(!iso)return '—';const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});};
+const fmtTime=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});};
+const money=(cents,cur='EUR')=>new Intl.NumberFormat('en-GB',{style:'currency',currency:cur}).format((Number(cents)||0)/100);
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const KEY='appforge-v2-'+SLUG;
+let S=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function loadState(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&d.__v===2){S=d;return;}}}catch(e){}S=seed();save();}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400);}
+function download(name,text,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsText(file);});}
+async function copyText(text,label='Copied to clipboard'){try{await navigator.clipboard.writeText(text);toast(label);}catch(e){toast('Copy failed — select the text manually.');}}
+function openModal(html){$('#modal-root').innerHTML='<div class="modal-back" data-act="modal-back"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';const f=$('.modal input,.modal textarea,.modal select,.modal button');if(f)f.focus();}
+function closeModal(){$('#modal-root').innerHTML='';}
+function statCard(label,value,sub=''){return '<div class="stat"><b>'+esc(value)+'</b><span>'+esc(label)+(sub?' · '+esc(sub):'')+'</span></div>';}
+function barChart(data){const max=Math.max(1,...data.map(d=>d.value));return '<div class="bars" role="img" aria-label="Bar chart: '+esc(data.map(d=>d.label+' '+d.value).join(', '))+'">'+data.map(d=>'<div class="bar"><span>'+esc(d.value)+'</span><i style="height:'+Math.max(3,Math.round(d.value/max*78))+'%"></i><span>'+esc(d.label)+'</span></div>').join('')+'</div>';}
+function hero(eyebrow,title,text){return '<section class="hero"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(title)+'</h1><p>'+esc(text)+'</p></section>';}
+function progressBar(pct){return '<div class="progress" role="progressbar" aria-valuenow="'+Math.round(pct)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>';}
+function helpHTML(parity,backend,shortcuts){
+ return hero('Help & honest limits','What works here — and what needs a backend','Everything on this page runs locally in one file, offline, with your data in this browser (localStorage key '+KEY+'). Nothing is sent anywhere unless you explicitly configure an endpoint and press a send/test button.')
+ +'<div class="card"><h2>Parity map</h2><div class="table-wrap"><table><thead><tr><th>Capability</th><th>Status in this file</th><th>Notes</th></tr></thead><tbody>'
+ +parity.map(r=>'<tr><td><strong>'+esc(r[0])+'</strong></td><td><span class="tag '+(r[1]==='Works'?'good':r[1]==='Partial'?'':'bad')+'">'+esc(r[1])+'</span></td><td>'+esc(r[2])+'</td></tr>').join('')
+ +'</tbody></table></div></div>'
+ +'<div class="card"><h2>Backend / going further</h2>'+backend+'</div>'
+ +'<div class="card"><h2>Keyboard shortcuts</h2><div class="table-wrap"><table><tbody>'
+ +[['/','Focus the search box'],['Alt + 1…9','Switch view'],['?','Open this help'],['Esc','Close dialog'],...(shortcuts||[])].map(r=>'<tr><td><span class="kbd">'+esc(r[0])+'</span></td><td>'+esc(r[1])+'</td></tr>').join('')
+ +'</tbody></table></div><p class="muted small">Free and open: MIT-licensed original code, no accounts, no tracking, no external assets. Export your data any time from Settings.</p></div>';
+}
+function dataToolsHTML(extra=''){
+ return '<div class="card"><h2>Your data</h2><p class="muted">Stored only in this browser under <code>'+KEY+'</code>. Export before clearing browser data. API keys are never stored here — they live in session storage only and vanish when the tab closes.</p><div class="row">'
+ +'<button class="btn" data-act="export-json">Export JSON</button>'
+ +'<label class="btn" style="margin:0">Import JSON<input type="file" accept="application/json,.json" data-change="import-json" hidden></label>'
+ +extra+'<button class="btn danger" data-act="reset-data">Reset to sample data</button></div></div>';
+}
+function settingsShell(inner){return hero('Settings','Make it yours','Preferences save instantly to this browser.')+inner+dataToolsHTML(window.__extraDataTools||'');}
+const COMMON_ACT={
+ 'nav':el=>{S.ui.view=el.dataset.view;save();render();window.scrollTo(0,0);},
+ 'export-json':()=>download(SLUG+'-export.json',JSON.stringify(S,null,2)),
+ 'reset-data':()=>{if(confirm('Replace all local data with the original sample data?')){S=seed();save();render();toast('Sample data restored.');}},
+ 'close-modal':()=>closeModal(),
+ 'modal-back':(el,ev)=>{if(ev.target===el)closeModal();},
+};
+const COMMON_CHG={
+ 'import-json':async el=>{const f=el.files[0];if(!f)return;try{const d=JSON.parse(await readFile(f));if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('bad');d.__v=2;d.ui=d.ui||{view:'dashboard'};S=d;save();render();toast('Import complete.');}catch(e){toast('That file is not a valid export.');}el.value='';},
+};
+function render(){
+ document.title=TITLE+' — AppForge';
+ $('#nav').innerHTML='<h2>Views</h2>'+VIEWS.map((v,i)=>'<button class="nav-item'+(S.ui.view===v.id?' active':'')+'" data-act="nav" data-view="'+v.id+'" aria-current="'+(S.ui.view===v.id)+'"><span class="dot"></span>'+esc(v.label)+'</button>').join('')
+  +'<h2 style="margin-top:1.2rem">Local-first</h2><p class="small muted" style="padding:0 .5rem">One file. Works offline.<br>Data stays in this browser.</p>';
+ $('#view').innerHTML=renderView(S.ui.view);
+ if(window.__afterRender)window.__afterRender();
+}
+function boot(){
+ loadState(); if(!S.ui)S.ui={view:'dashboard'};
+ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el)return;const fn=(window.ACT&&ACT[el.dataset.act])||COMMON_ACT[el.dataset.act];if(fn)fn(el,ev);});
+ document.addEventListener('change',ev=>{const el=ev.target.closest('[data-change]');if(!el)return;const fn=(window.CHG&&CHG[el.dataset.change])||COMMON_CHG[el.dataset.change];if(fn)fn(el,ev);});
+ document.addEventListener('input',ev=>{const el=ev.target.closest('[data-input]');if(!el)return;const fn=window.INP&&INP[el.dataset.input];if(fn)fn(el,ev);});
+ document.addEventListener('submit',ev=>{const el=ev.target.closest('[data-form]');if(!el)return;ev.preventDefault();const fn=window.FORM&&FORM[el.dataset.form];if(fn)fn(el,new FormData(el),ev);});
+ document.addEventListener('keydown',ev=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||'');
+  if(ev.key==='Escape')closeModal();
+  if(typing)return;
+  if(ev.key==='/'){const s=$('[data-search]');if(s){ev.preventDefault();s.focus();}}
+  else if(ev.key==='?'){S.ui.view='help';save();render();}
+  else if(ev.altKey&&/^[1-9]$/.test(ev.key)){const v=VIEWS[Number(ev.key)-1];if(v){S.ui.view=v.id;save();render();}}
+  else if(window.__keys)window.__keys(ev);
+ });
+ render();
+ if(window.__onBoot)window.__onBoot();
+}
+
+
+const VIEWS=[{id:'dashboard',label:'Dashboard'},{id:'chat',label:'Channels'},{id:'search',label:'Search'},{id:'people',label:'People & moderation'},{id:'settings',label:'Settings'},{id:'help',label:'Help & limits'}];
+function applyWordFilter(text,words){let out=String(text||'');(words||[]).forEach(w=>{if(w)out=out.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'***');});return out;}
+function toggleReaction(msg,emoji,user){const r=msg.reactions||(msg.reactions={});const arr=r[emoji]||(r[emoji]=[]);const i=arr.indexOf(user);if(i>=0)arr.splice(i,1);else arr.push(user);if(!arr.length)delete r[emoji];return msg;}
+function searchMessages(messages,q){const needle=String(q||'').toLowerCase();if(!needle)return[];return messages.filter(m=>m.text.toLowerCase().includes(needle)||m.author.toLowerCase().includes(needle));}
+function presenceStatus(lastSeen,nowMs){const age=(nowMs||Date.now())-(lastSeen||0);return age<15000?'online':age<120000?'away':'offline';}
+function threadReplies(messages,rootId){return messages.filter(m=>m.threadOf===rootId).sort((a,b)=>a.at.localeCompare(b.at));}
+window.__CORE__={applyWordFilter,toggleReaction,searchMessages,presenceStatus,threadReplies};
+
+function seed(){
+ const now=Date.now();const t=m=>new Date(now-m*60000).toISOString();
+ const people=[['You','online'],['Maya R.','online'],['Jonas K.','away'],['Priya S.','online'],['Leo M.','offline'],['Sofia T.','online']]
+  .map((p,i)=>({id:'u'+i,name:p[0],role:i===0?'admin':i===1?'moderator':'member',status:p[1],muted:false,banned:false,lastSeen:now-i*40000}));
+ const msg=(ch,author,text,min,extra={})=>({id:uid('msg'),channel:ch,author,text,at:t(min),reactions:{},pinned:false,threadOf:null,...extra});
+ const m1=msg('general','Maya R.','Morning all — the new onboarding flow is live. Feedback welcome here.',180,{pinned:true,reactions:{'👍':['Jonas K.','Priya S.']}});
+ const m2=msg('general','Jonas K.','Tried it on mobile, much smoother. One nit: the skip button is hard to spot.',165);
+ const m3=msg('general','Priya S.','Agreed, I will bump its contrast today.',160,{threadOf:null});
+ return{__v:2,ui:{view:'dashboard',channel:'general',workspace:'ws1',q:'',thread:null},
+  workspaces:[{id:'ws1',name:'Studio HQ'},{id:'ws2',name:'Weekend Club'}],
+  channels:[
+   {id:'general',ws:'ws1',name:'general',topic:'Company-wide announcements',kind:'channel'},
+   {id:'design',ws:'ws1',name:'design',topic:'Design reviews and crits',kind:'channel'},
+   {id:'random',ws:'ws1',name:'random',topic:'Anything goes (kindly)',kind:'channel'},
+   {id:'dm-maya',ws:'ws1',name:'Maya R.',topic:'Direct message',kind:'dm'},
+   {id:'dm-jonas',ws:'ws1',name:'Jonas K.',topic:'Direct message',kind:'dm'},
+   {id:'trips',ws:'ws2',name:'trips',topic:'Weekend planning',kind:'channel'},
+  ],
+  people,
+  messages:[m1,m2,m3,
+   msg('general','You','Great work everyone. Pinning the launch note.',150,{threadOf:m1.id}),
+   msg('general','Sofia T.','+1, sharing with the beta group now.',140,{threadOf:m1.id}),
+   msg('design','Priya S.','New empty states are in the shared file — thoughts?',90),
+   msg('design','Maya R.','The illustration style feels right. Ship it.',80,{reactions:{'❤️':['Priya S.']}}),
+   msg('random','Leo M.','Coffee machine on floor 2 is fixed. This is not a drill.',300),
+   msg('dm-maya','Maya R.','Can we move our 1:1 to Thursday?',45),
+   msg('dm-maya','You','Thursday works — sending an invite.',40),
+   msg('dm-jonas','Jonas K.','Pushed the fix, can you review when free?',25),
+   msg('trips','Sofia T.','Coastal walk on Saturday if the weather holds?',200),
+  ],
+  settings:{displayName:'You',wsUrl:'',wordFilter:'spam,scam',enterToSend:true,sound:false},
+  tabPresence:{}};
+}
+let bc=null,ws=null,typingUsers={},myTab=uid('tab');
+function broadcast(payload){if(bc)try{bc.postMessage({...payload,tab:myTab});}catch(e){}
+ if(ws&&ws.readyState===1)try{ws.send(JSON.stringify(payload));}catch(e){}}
+function channelMessages(id){return S.messages.filter(m=>m.channel===id&&!m.threadOf).sort((a,b)=>a.at.localeCompare(b.at));}
+function unreadCount(id){const seen=(S.seen||{})[id]||'';return S.messages.filter(m=>m.channel===id&&m.at>seen&&m.author!==S.settings.displayName).length;}
+function markSeen(id){S.seen=S.seen||{};S.seen[id]=new Date().toISOString();}
+function postMessage(channel,text,threadOf=null,file=null){
+ const me=S.people.find(p=>p.name===S.settings.displayName);
+ if(me&&me.muted){toast('You are muted by moderation (local demo). Unmute in People.');return null;}
+ const clean=applyWordFilter(text,S.settings.wordFilter.split(',').map(s=>s.trim()));
+ const m={id:uid('msg'),channel,author:S.settings.displayName,text:clean,at:new Date().toISOString(),reactions:{},pinned:false,threadOf,file};
+ S.messages.push(m);markSeen(channel);save();broadcast({type:'message',message:m});render();return m;
+}
+window.__onBoot=()=>{
+ try{bc=new BroadcastChannel('roomchat-'+'appforge');
+  bc.onmessage=ev=>{const d=ev.data;if(!d||d.tab===myTab)return;
+   if(d.type==='message'&&!S.messages.find(m=>m.id===d.message.id)){S.messages.push(d.message);save();render();toast('New message in #'+d.message.channel+' from '+d.message.author);}
+   if(d.type==='typing'){typingUsers[d.channel]=d.name;render();setTimeout(()=>{delete typingUsers[d.channel];render();},2500);}
+   if(d.type==='presence'){S.tabPresence[d.tab]={name:d.name,at:Date.now()};render();}
+   if(d.type==='reaction'){const m=S.messages.find(x=>x.id===d.id);if(m){m.reactions=d.reactions;save();render();}}
+  };
+  const beat=()=>broadcast({type:'presence',name:S.settings.displayName});
+  beat();setInterval(beat,8000);
+ }catch(e){}
+ if(S.settings.wsUrl)connectWs(S.settings.wsUrl,true);
+};
+function connectWs(url,silent){
+ try{if(ws)ws.close();ws=new WebSocket(url);
+  ws.onopen=()=>{if(!silent)toast('WebSocket connected. Messages now relay through your server.');render();};
+  ws.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.type==='message'&&!S.messages.find(m=>m.id===d.message.id)){S.messages.push(d.message);save();render();}}catch(e){}};
+  ws.onerror=()=>{if(!silent)toast('WebSocket error — check the URL and server. Cross-tab chat still works.');};
+  ws.onclose=()=>{ws=null;render();};
+ }catch(e){toast('Invalid WebSocket URL.');}
+}
+function msgHTML(m,inThread){
+ const replies=threadReplies(S.messages,m.id);
+ return '<div class="msg'+(m.author===S.settings.displayName?' me':'')+'"><div class="meta"><span class="avatar" style="width:28px;height:28px;font-size:.68rem">'+initials(m.author)+'</span><strong>'+esc(m.author)+'</strong><span>'+fmtTime(m.at)+'</span>'
+ +(m.pinned?'<span class="tag">Pinned</span>':'')+(m.edited?'<span class="small muted">(edited)</span>':'')
+ +'<span class="grow"></span>'
+ +['👍','❤️','🎉'].map(e=>'<button class="btn small" data-act="react" data-id="'+m.id+'" data-emoji="'+e+'" aria-label="React '+e+'">'+e+(m.reactions&&m.reactions[e]?' '+m.reactions[e].length:'')+'</button>').join('')
+ +(!inThread?'<button class="btn small" data-act="open-thread" data-id="'+m.id+'">Thread'+(replies.length?' ('+replies.length+')':'')+'</button>':'')
+ +'<button class="btn small" data-act="pin" data-id="'+m.id+'">'+(m.pinned?'Unpin':'Pin')+'</button>'
+ +(m.author===S.settings.displayName?'<button class="btn small" data-act="edit-msg" data-id="'+m.id+'">Edit</button>':'')
+ +'<button class="btn danger small" data-act="del-msg" data-id="'+m.id+'">Delete</button></div>'
+ +'<p style="margin:.4rem 0 0">'+esc(m.text)+'</p>'
+ +(m.file?'<p class="small"><span class="tag grey">Attachment</span> '+esc(m.file.name)+' · '+(Math.round(m.file.size/102.4)/10)+' KB'+(m.file.preview?'<br><span class="muted">'+esc(m.file.preview)+'</span>':'')+'</p>':'')
+ +'</div>';
+}
+function renderView(v){
+ const wsId=S.ui.workspace;
+ if(v==='dashboard'){
+  const pins=S.messages.filter(m=>m.pinned);
+  const tabs=Object.values(S.tabPresence||{}).filter(p=>Date.now()-p.at<20000).length;
+  return hero('RoomChat','Real-time rooms, honestly scoped','Open this file in a second tab: messages, typing and presence sync instantly via BroadcastChannel. Add your own WebSocket server for true multi-device chat.')
+  +'<div class="stats">'+statCard('Workspaces',S.workspaces.length)+statCard('Channels & DMs',S.channels.length)+statCard('Messages',S.messages.length)+statCard('People online',S.people.filter(p=>p.status==='online').length)+statCard('Other tabs live',tabs)+statCard('Pinned',pins.length)+'</div>'
+  +'<div class="grid2"><div class="card"><h2>Workspaces</h2><div class="list">'+S.workspaces.map(w=>'<button class="item'+(w.id===wsId?' active':'')+'" data-act="pick-ws" data-id="'+w.id+'"><span class="avatar">'+initials(w.name)+'</span><span class="grow"><strong>'+esc(w.name)+'</strong><br><span class="small muted">'+S.channels.filter(c=>c.ws===w.id).length+' channels</span></span></button>').join('')
+  +'</div><form data-form="new-ws" style="margin-top:.8rem"><label for="nws">New workspace</label><div class="row"><input id="nws" name="name" class="grow" placeholder="Workspace name"><button class="btn small" type="submit">Create</button></div></form></div>'
+  +'<div class="card"><h2>Pinned messages</h2>'+(pins.length?pins.map(m=>msgHTML(m,false)).join(''):'<p class="muted">Nothing pinned yet.</p>')
+  +'<h2 style="margin-top:1rem">Connection</h2><p class="muted">Cross-tab: <strong>live</strong> (BroadcastChannel). WebSocket: <strong>'+(ws?'connected':'not connected')+'</strong>'+(S.settings.wsUrl?' · '+esc(S.settings.wsUrl):'')+'</p><button class="btn" data-act="nav" data-view="chat">Open channels</button></div></div>';
+ }
+ if(v==='chat'){
+  const chans=S.channels.filter(c=>c.ws===wsId);
+  const cur=S.channels.find(c=>c.id===S.ui.channel)||chans[0];
+  const msgs=cur?channelMessages(cur.id):[];
+  const threadRoot=S.ui.thread?S.messages.find(m=>m.id===S.ui.thread):null;
+  return '<div class="split"><div class="card"><div class="row between"><h2>'+esc((S.workspaces.find(w=>w.id===wsId)||{}).name||'')+'</h2></div>'
+  +'<h3>Channels</h3><div class="list">'+chans.filter(c=>c.kind==='channel').map(c=>'<button class="item'+(cur&&c.id===cur.id?' active':'')+'" data-act="pick-channel" data-id="'+c.id+'"><span class="grow"># '+esc(c.name)+'</span>'+(unreadCount(c.id)?'<span class="tag">'+unreadCount(c.id)+'</span>':'')+'</button>').join('')+'</div>'
+  +'<h3 style="margin-top:1rem">Direct messages</h3><div class="list">'+chans.filter(c=>c.kind==='dm').map(c=>{const p=S.people.find(x=>x.name===c.name);return '<button class="item'+(cur&&c.id===cur.id?' active':'')+'" data-act="pick-channel" data-id="'+c.id+'"><span class="avatar">'+initials(c.name)+(p?'<span class="presence '+(p.status==='online'?'':p.status==='away'?'away':'off')+'"></span>':'')+'</span><span class="grow">'+esc(c.name)+'</span>'+(unreadCount(c.id)?'<span class="tag">'+unreadCount(c.id)+'</span>':'')+'</button>';}).join('')+'</div>'
+  +'<form data-form="new-channel" style="margin-top:1rem"><label for="nch">New channel</label><input id="nch" name="name" placeholder="channel-name"><label for="ncht">Topic</label><input id="ncht" name="topic" placeholder="What is it for?"><button class="btn small" style="margin-top:.6rem" type="submit">Create channel</button></form>'
+  +(cur&&cur.kind==='channel'?'<button class="btn danger small" style="margin-top:.6rem" data-act="del-channel">Delete #'+esc(cur.name)+'</button>':'')
+  +'</div>'
+  +'<div><div class="card"><div class="row between"><div><h2 style="margin:0">'+(cur.kind==='dm'?'':'# ')+esc(cur.name)+'</h2><span class="small muted">'+esc(cur.topic)+'</span></div><span class="pill">'+(ws?'WebSocket live':'Cross-tab live')+'</span></div>'
+  +'<div style="margin-top:1rem" aria-live="polite">'+(msgs.length?msgs.map(m=>msgHTML(m,false)).join(''):'<p class="muted">No messages yet. Say hello.</p>')+'</div>'
+  +(typingUsers[cur.id]?'<p class="small muted" role="status">'+esc(typingUsers[cur.id])+' is typing…</p>':'')
+  +'<form data-form="send"><label for="composer">Message #'+esc(cur.name)+'</label><textarea id="composer" name="text" required placeholder="Write a message…"></textarea>'
+  +'<div class="row" style="margin-top:.6rem"><button class="btn primary" type="submit">Send</button>'
+  +'<label class="btn" style="margin:0">Attach file<input type="file" data-change="attach" hidden></label>'
+  +'<span class="small muted">Word filter on: '+esc(S.settings.wordFilter||'off')+'</span></div></form></div>'
+  +(threadRoot?'<div class="card"><div class="row between"><h2>Thread</h2><button class="btn small" data-act="close-thread">Close thread</button></div>'
+    +msgHTML(threadRoot,true)+threadReplies(S.messages,threadRoot.id).map(m=>msgHTML(m,true)).join('')
+    +'<form data-form="send-thread"><label for="treply">Reply in thread</label><textarea id="treply" name="text" required></textarea><button class="btn primary" style="margin-top:.6rem" type="submit">Reply</button></form></div>':'')
+  +'</div></div>';
+ }
+ if(v==='search'){
+  const results=searchMessages(S.messages,S.ui.q);
+  return hero('Search','Find any message','Searches text and author across every channel and thread.')
+  +'<div class="toolbar"><div class="field"><label for="sq">Search messages</label><input id="sq" data-search data-input="q" value="'+esc(S.ui.q)+'" placeholder="Try “onboarding”…  ( / )"></div></div>'
+  +'<div class="card">'+(S.ui.q?(results.length?results.map(m=>'<div class="item" style="align-items:start;margin-bottom:.55rem"><div class="grow"><span class="tag grey">#'+esc(m.channel)+'</span> <strong>'+esc(m.author)+'</strong> <span class="small muted">'+fmtTime(m.at)+'</span><p style="margin:.3rem 0">'+esc(m.text)+'</p></div><button class="btn small" data-act="jump" data-id="'+m.channel+'">Open</button></div>').join(''):'<p class="muted">No matches for “'+esc(S.ui.q)+'”.</p>'):'<p class="muted">Type to search '+S.messages.length+' messages.</p>')+'</div>';
+ }
+ if(v==='people'){
+  return hero('People & moderation','Presence, roles and safety tools','Mute/ban here are local demonstrations of the moderation model; enforcing them for real users needs a server.')
+  +'<div class="card"><div class="table-wrap"><table><thead><tr><th>Person</th><th>Role</th><th>Presence</th><th>State</th><th>Actions</th></tr></thead><tbody>'
+  +S.people.map(p=>'<tr><td><span class="avatar" style="width:30px;height:30px;font-size:.7rem">'+initials(p.name)+'<span class="presence '+(p.status==='online'?'':p.status==='away'?'away':'off')+'"></span></span> <strong>'+esc(p.name)+'</strong></td>'
+   +'<td>'+esc(p.role)+'</td><td>'+esc(p.status)+'</td><td>'+(p.banned?'<span class="tag bad">Banned</span>':p.muted?'<span class="tag">Muted</span>':'<span class="tag good">Active</span>')+'</td>'
+   +'<td><div class="row"><button class="btn small" data-act="toggle-mute" data-id="'+p.id+'">'+(p.muted?'Unmute':'Mute')+'</button><button class="btn small danger" data-act="toggle-ban" data-id="'+p.id+'">'+(p.banned?'Unban':'Ban')+'</button>'
+   +'<button class="btn small" data-act="cycle-role" data-id="'+p.id+'">Role: '+esc(p.role)+'</button></div></td></tr>').join('')
+  +'</tbody></table></div></div>'
+  +'<div class="card"><h2>Add a person (local roster)</h2><form data-form="add-person"><label for="ap-n">Name</label><input id="ap-n" name="name" required><button class="btn primary" style="margin-top:.7rem" type="submit">Add & start DM</button></form></div>';
+ }
+ if(v==='settings'){
+  return settingsShell('<div class="card"><h2>Profile & connection</h2><form data-form="settings">'
+  +'<label for="rc-name">Display name</label><input id="rc-name" name="displayName" value="'+esc(S.settings.displayName)+'">'
+  +'<label for="rc-ws">WebSocket server URL (optional, for multi-device)</label><input id="rc-ws" name="wsUrl" value="'+esc(S.settings.wsUrl)+'" placeholder="wss://your-server.example/chat">'
+  +'<p class="small muted">Protocol: JSON messages like <code>{"type":"message","message":{…}}</code> relayed to other clients. A 20-line Node <code>ws</code> server is enough — see Help. Without it, cross-tab BroadcastChannel still works.</p>'
+  +'<label for="rc-filter">Blocked words (comma separated)</label><input id="rc-filter" name="wordFilter" value="'+esc(S.settings.wordFilter)+'">'
+  +'<label><input type="checkbox" name="enterToSend" '+(S.settings.enterToSend?'checked':'')+'> Enter to send</label>'
+  +'<div class="row" style="margin-top:.8rem"><button class="btn primary" type="submit">Save & connect</button><button class="btn" type="button" data-act="export-chat">Export chat log (JSON)</button></div></form></div>');
+ }
+ return helpHTML([
+  ['Workspaces / channels / DMs','Works','Full CRUD, topics, unread badges.'],
+  ['Threads, reactions, pins, search','Works','All local, all real.'],
+  ['Real-time across tabs','Works','BroadcastChannel: messages, typing, presence, reactions.'],
+  ['Real-time across devices','Works with your server','Point Settings at any WebSocket relay speaking the JSON protocol.'],
+  ['Presence & typing','Works','Heartbeat-based; sample roster shows away/offline states.'],
+  ['File attachments','Partial','Metadata + text preview stored locally; binary hosting needs storage backend.'],
+  ['Moderation','Partial','Mute/ban/filter model works locally; enforcement needs server auth.'],
+  ['Voice/video calls','Needs backend','WebRTC signalling + TURN servers.'],
+ ],'<p>Minimal relay server (Node):</p><pre>npm i ws\nnode -e "const {WebSocketServer}=require(\'ws\');const w=new WebSocketServer({port:8080});w.on(\'connection\',s=&gt;s.on(\'message\',d=&gt;w.clients.forEach(c=&gt;c!==s&amp;&amp;c.readyState===1&amp;&amp;c.send(d.toString()))))"</pre><p>Then set <code>ws://localhost:8080</code> in Settings on two devices. For production add auth, persistence, rate limits and abuse tooling.</p>');
+}
+document.addEventListener('input',ev=>{if(ev.target.id==='composer')broadcast({type:'typing',channel:S.ui.channel,name:S.settings.displayName});});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&S.settings.enterToSend&&document.activeElement&&document.activeElement.id==='composer'){ev.preventDefault();document.activeElement.closest('form').requestSubmit();}});
+const ACT={
+ 'pick-ws':el=>{S.ui.workspace=el.dataset.id;const first=S.channels.find(c=>c.ws===el.dataset.id);if(first)S.ui.channel=first.id;S.ui.view='chat';save();render();},
+ 'pick-channel':el=>{S.ui.channel=el.dataset.id;S.ui.thread=null;markSeen(el.dataset.id);save();render();},
+ 'jump':el=>{const c=S.channels.find(x=>x.id===el.dataset.id);if(c){S.ui.workspace=c.ws;S.ui.channel=c.id;S.ui.view='chat';markSeen(c.id);save();render();}},
+ 'react':el=>{const m=S.messages.find(x=>x.id===el.dataset.id);toggleReaction(m,el.dataset.emoji,S.settings.displayName);save();broadcast({type:'reaction',id:m.id,reactions:m.reactions});render();},
+ 'pin':el=>{const m=S.messages.find(x=>x.id===el.dataset.id);m.pinned=!m.pinned;save();render();},
+ 'del-msg':el=>{S.messages=S.messages.filter(x=>x.id!==el.dataset.id&&x.threadOf!==el.dataset.id);save();render();},
+ 'edit-msg':el=>{const m=S.messages.find(x=>x.id===el.dataset.id);const t=prompt('Edit message',m.text);if(t!==null){m.text=applyWordFilter(t,S.settings.wordFilter.split(',').map(s=>s.trim()));m.edited=true;save();render();}},
+ 'open-thread':el=>{S.ui.thread=el.dataset.id;save();render();},
+ 'close-thread':()=>{S.ui.thread=null;save();render();},
+ 'del-channel':()=>{if(confirm('Delete this channel and its messages?')){S.messages=S.messages.filter(m=>m.channel!==S.ui.channel);S.channels=S.channels.filter(c=>c.id!==S.ui.channel);const f=S.channels.find(c=>c.ws===S.ui.workspace);S.ui.channel=f?f.id:null;save();render();}},
+ 'toggle-mute':el=>{const p=S.people.find(x=>x.id===el.dataset.id);p.muted=!p.muted;save();render();},
+ 'toggle-ban':el=>{const p=S.people.find(x=>x.id===el.dataset.id);p.banned=!p.banned;save();render();},
+ 'cycle-role':el=>{const p=S.people.find(x=>x.id===el.dataset.id);p.role=p.role==='member'?'moderator':p.role==='moderator'?'admin':'member';save();render();},
+ 'export-chat':()=>download('roomchat-log.json',JSON.stringify({exportedAt:new Date().toISOString(),channels:S.channels,messages:S.messages},null,2)),
+};
+const INP={'q':el=>{S.ui.q=el.value;const pos=el.selectionStart;render();const n=$('[data-search]');if(n){n.focus();n.setSelectionRange(pos,pos);}}};
+const CHG={
+ 'attach':async el=>{const f=el.files[0];if(!f)return;let preview='';
+   if(f.type.startsWith('text/')||/\.(txt|md|csv|json)$/.test(f.name)){preview=(await readFile(f)).slice(0,280);}
+   postMessage(S.ui.channel,'Shared a file: '+f.name,null,{name:f.name,size:f.size,type:f.type,preview});el.value='';},
+};
+const FORM={
+ 'send':(el,fd)=>{const t=String(fd.get('text')).trim();if(t)postMessage(S.ui.channel,t);},
+ 'send-thread':(el,fd)=>{const t=String(fd.get('text')).trim();if(t)postMessage(S.ui.channel,t,S.ui.thread);},
+ 'new-ws':(el,fd)=>{const name=String(fd.get('name')).trim();if(!name)return;const w={id:uid('ws'),name};S.workspaces.push(w);S.channels.push({id:uid('ch'),ws:w.id,name:'general',topic:'Welcome to '+name,kind:'channel'});S.ui.workspace=w.id;save();render();},
+ 'new-channel':(el,fd)=>{const name=String(fd.get('name')).trim().toLowerCase().replace(/\s+/g,'-');if(!name)return;const c={id:uid('ch'),ws:S.ui.workspace,name,topic:String(fd.get('topic'))||'',kind:'channel'};S.channels.push(c);S.ui.channel=c.id;save();render();toast('Channel #'+name+' created.');},
+ 'add-person':(el,fd)=>{const name=String(fd.get('name')).trim();if(!name)return;S.people.push({id:uid('u'),name,role:'member',status:'online',muted:false,banned:false,lastSeen:Date.now()});
+   const dm={id:uid('dm'),ws:S.ui.workspace,name,topic:'Direct message',kind:'dm'};S.channels.push(dm);S.ui.channel=dm.id;S.ui.view='chat';save();render();},
+ 'settings':(el,fd)=>{S.settings.displayName=String(fd.get('displayName'))||'You';S.settings.wsUrl=String(fd.get('wsUrl')).trim();S.settings.wordFilter=String(fd.get('wordFilter'));S.settings.enterToSend=!!fd.get('enterToSend');
+   const me=S.people[0];if(me)me.name=S.settings.displayName;save();render();
+   if(S.settings.wsUrl)connectWs(S.settings.wsUrl);else if(ws){ws.close();ws=null;}toast('Settings saved.');},
+};
+
+window.__APP_TEST__={slug:SLUG,features:['workspaces-channels-dms', 'threads-reactions-pins', 'search', 'presence-typing', 'broadcastchannel-realtime', 'websocket-optional', 'file-metadata', 'moderation', 'settings', 'import-export-json'],core:window.__CORE__||{}};
+boot();
+</script>
+
+<script id="appforge-v3-script">
+(()=>{const APP="16-roomchat-realtime",PARITY=["Workspaces channels", "Threads reactions", "Pins search", "Presence typing", "Cross-tab realtime", "Moderation"],K='appforge-v3:'+APP+':';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},set(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+let panel;
+function close(){panel?.remove();panel=null}
+function show(title,html){close();panel=document.createElement('section');panel.className='v3panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title);panel.innerHTML=`<button class="v3close" aria-label="Close">×</button><h2>${title}</h2>${html}`;document.body.append(panel);panel.querySelector('.v3close').onclick=close;panel.querySelector('input,button:not(.v3close)')?.focus()}
+function log(action){const a=store.get('activity',[]);a.unshift({at:new Date().toISOString(),action});store.set('activity',a.slice(0,100))}
+function snapshot(label){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(K+'snap'))data[k]=localStorage.getItem(k)}const snaps=store.get('snapshots',[]);snaps.unshift({label,at:new Date().toISOString(),data});store.set('snapshots',snaps.slice(0,10));log('Snapshot '+label);alert('Snapshot saved. Restore from Parity → Snapshots.')}
+function restore(i){const s=store.get('snapshots',[])[i];if(!s||!confirm('Restore snapshot from '+s.at+'? Current local data will be replaced.'))return;const keep=localStorage.getItem(K+'snapshots');Object.keys(localStorage).forEach(k=>{if(!k.startsWith(K))localStorage.removeItem(k)});Object.entries(s.data).forEach(([k,v])=>localStorage.setItem(k,v));if(keep)localStorage.setItem(K+'snapshots',keep);location.reload()}
+function commands(){const q=prompt('Command palette — type part of a button or heading');if(q===null)return;const items=$$('button,a,h1,h2,h3').filter(e=>e.offsetParent&&e.textContent.trim().toLowerCase().includes(q.toLowerCase())).slice(0,30);show('Command palette',items.length?'<div class="v3list">'+items.map((e,i)=>`<button data-i="${i}">${e.textContent.trim().slice(0,100)}</button>`).join('')+'</div>':'<p>No matching visible command.</p>');panel?.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();const e=items[+b.dataset.i];e.scrollIntoView({behavior:'smooth',block:'center'});if(e.matches('button,a'))e.click()})}
+function tour(){const secs=$$('main section,main article,main .card,section').filter(e=>e.offsetParent).slice(0,8);if(!secs.length)return alert('No sections found.');let i=0;const step=()=>{secs.forEach(e=>e.classList.remove('v3tour'));if(i>=secs.length)return close();const e=secs[i];e.classList.add('v3tour');e.scrollIntoView({behavior:'smooth',block:'center'});show('Guided tour '+(i+1)+'/'+secs.length,`<p>${(e.querySelector('h1,h2,h3')?.textContent||'Workspace section').trim()}</p><button id="v3next">${i===secs.length-1?'Finish':'Next'}</button>`);$('#v3next').onclick=()=>{i++;step()}};step()}
+function parity(){const done=store.get('parity',{}),snaps=store.get('snapshots',[]),acts=store.get('activity',[]);
+show('Exact workflow parity',`<p class="v3muted">Original implementation. Check each screen/flow after testing it. Hosted-only layers remain documented in the suite parity guide.</p>`+PARITY.map((x,i)=>`<label class="v3check"><input type="checkbox" data-p="${i}" ${done[i]?'checked':''}> ${x}</label>`).join('')+`<h3>Snapshots</h3><div class="v3list">${snaps.map((s,i)=>`<button data-r="${i}">Restore ${new Date(s.at).toLocaleString()} — ${s.label}</button>`).join('')||'<span class="v3muted">None yet</span>'}</div><h3>Recent activity</h3><ul>${acts.slice(0,8).map(a=>`<li>${new Date(a.at).toLocaleTimeString()} — ${a.action}</li>`).join('')||'<li>No activity yet</li>'}</ul>`);
+panel.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{done[c.dataset.p]=c.checked;store.set('parity',done);log('Parity '+(c.checked?'checked ':'unchecked ')+PARITY[c.dataset.p])});
+panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restore(+b.dataset.r))}
+function access(){show('Accessibility & display',`<div class="v3list"><button data-a="large">Toggle larger text</button><button data-a="contrast">Toggle higher contrast</button><button data-a="motion">Toggle reduced motion</button><button data-a="print">Print / save PDF</button></div><p class="v3muted">Shortcuts: Ctrl/Cmd+K command palette · Ctrl/Cmd+Shift+S snapshot · ? this help</p>`);
+panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='print')return print();document.documentElement.classList.toggle('v3-'+b.dataset.a);store.set('display',document.documentElement.className);log('Display '+b.dataset.a)})}
+function backup(){const blob=new Blob([JSON.stringify({app:APP,exportedAt:new Date().toISOString(),localStorage:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP+'-backup.json';a.click();URL.revokeObjectURL(a.href);log('Backup exported')}
+const bar=document.createElement('nav');bar.className='v3bar';bar.setAttribute('aria-label','AppForge v3 tools');
+[['Tour',tour],['⌘K Commands',commands],['Parity',parity],['Snapshot',()=>snapshot('manual')],['Backup',backup],['Access',access]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b)});
+document.body.append(bar);
+const saved=store.get('display','');['v3-large','v3-contrast','v3-motion'].forEach(c=>{if(saved.includes(c))document.documentElement.classList.add(c)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commands()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshot('shortcut')}if(e.key==='?'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))access();if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.v3bar,.v3panel'))log(b.textContent.trim().slice(0,80)||'Button')},true);
+window.AppForgeV3={app:APP,parity:PARITY,snapshot,commands,tour,backup};
+})();
+</script>
+<style id="appforge-v4-style">
+/* AppForge v4 Pro module — warm paper, existing accent, 44px targets */
+.v4-fab{position:fixed;left:14px;bottom:14px;z-index:9997;min-height:48px;padding:.6rem 1rem;border-radius:999px;border:1px solid var(--ink);background:var(--accent);color:#fff;font:700 .9rem system-ui;box-shadow:0 10px 26px rgba(23,26,33,.25);cursor:pointer}
+.v4-fab:hover{filter:brightness(1.08)}
+.v4-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v4-hero{background:var(--ink);color:#f7f4ec;border-radius:20px;padding:1.3rem 1.5rem;margin-bottom:1rem;border-top:5px solid var(--accent);box-shadow:var(--shadow)}
+.v4-hero h1{margin:.1rem 0 .3rem}.v4-hero p{color:#d6d9e0;margin:.2rem 0;max-width:860px}
+.v4-eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:800;color:color-mix(in srgb,var(--accent) 45%,#fff);margin:0}
+.v4-tabs{display:flex;gap:.45rem;flex-wrap:wrap;margin:0 0 1rem}
+.v4-tab{min-height:44px;padding:.5rem .95rem;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+.v4-tab:hover{border-color:var(--accent)}
+.v4-tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.v4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.v4-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:1rem}
+.v4-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.05rem 1.15rem;box-shadow:var(--shadow);min-width:0}
+.v4-card h2{margin-top:0}.v4-card h3{margin:.9rem 0 .35rem}
+.v4-row{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+.v4-row.between{justify-content:space-between}
+.v4-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
+.v4-btn:hover{border-color:var(--accent)}
+.v4-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.v4-btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.v4-btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,#fff)}
+.v4-btn[disabled]{opacity:.5;cursor:not-allowed}
+.v4-in,.v4-sel,.v4-ta{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.v4-ta{min-height:96px;resize:vertical}
+.v4-lab{display:block;font-weight:650;font-size:.88rem;margin:.65rem 0 .25rem}
+.v4-muted{color:var(--muted)}.v4-small{font-size:.86rem}
+.v4-tag{display:inline-flex;padding:.14rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,#fff);color:color-mix(in srgb,var(--accent) 82%,#000);font-size:.76rem;font-weight:700;border:1px solid color-mix(in srgb,var(--accent) 28%,#fff)}
+.v4-tag.grey{background:var(--inset);color:var(--muted);border-color:var(--line)}
+.v4-tag.bad{background:#fdecea;color:var(--danger);border-color:#f3c2bd}
+.v4-tag.good{background:#e6f4ee;color:var(--ok);border-color:#bfe3d2}
+.v4-list{display:grid;gap:.55rem;margin:.6rem 0}
+.v4-item{border:1px solid var(--line);background:#fff;border-radius:12px;padding:.7rem .85rem;min-width:0;overflow-wrap:anywhere}
+.v4-item.active{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.v4-bar{height:12px;border-radius:999px;background:var(--inset);overflow:hidden;border:1px solid var(--line)}
+.v4-bar>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+.v4-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}
+.v4-kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}
+.v4-kpi b{display:block;font-size:1.5rem;letter-spacing:-.02em}
+.v4-kpi span{color:var(--muted);font-size:.84rem}
+.v4-tablewrap{overflow-x:auto}
+.v4-table{border-collapse:collapse;width:100%;font-size:.92rem}
+.v4-table th,.v4-table td{border-bottom:1px solid var(--line);padding:.5rem .6rem;text-align:left;vertical-align:top}
+.v4-out{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;margin:.6rem 0}
+.v4-chart{width:100%;height:auto;display:block}
+.v4-check{display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer}
+.v4-check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+input[type=range].v4-range{width:100%;min-height:44px;accent-color:var(--accent)}
+.v4-img{max-width:100%;border-radius:12px;border:1px solid var(--line)}
+.v4-kbd{font:700 .82rem ui-monospace,monospace;background:var(--inset);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:.1rem .45rem}
+.v4-audio{width:100%;min-height:44px}
+html.v4-large{font-size:118%}
+html.v4-contrast{--muted:#333a45;--line:#8a7f63;--panel:#ffffff;--bg:#fbf7ea}
+html.v4-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media(max-width:640px){.v4-grid,.v4-grid2{grid-template-columns:1fr}.v4-hero{padding:1rem}.v4-fab{bottom:76px}}
+@media(prefers-reduced-motion:reduce){.v4-bar>i{transition:none}}
+
+</style>
+<script id="appforge-v4-script">
+/* AppForge v4 Pro module — local-first, offline, no external dependencies. */
+(function(){
+'use strict';
+var APP='RoomChat', SLUG='roomchat';
+var KEY='appforge-v4-'+SLUG, SNAPKEY=KEY+'-snapshots', AIKEY='appforge-v4-ai-'+SLUG;
+var D=null, T={}, currentTab=null, proOpen=false, installPrompt=null, aiAbort=null;
+var APP_TABS=[], APP_ACTIONS={}, AUTO_TRIGGERS=[], AUTO_ACTIONS={}, DEFAULTS={}, hooks={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(p){return (p||'id')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function today(){return new Date().toISOString().slice(0,10);}
+function fmtDate(iso){try{return new Date(iso).toLocaleString();}catch(e){return String(iso||'');}}
+function money(cents,cur){return (cur||'€')+(Number(cents||0)/100).toFixed(2);}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+function num(id,d){var v=parseFloat(val(id));return isNaN(v)?(d||0):v;}
+function checked(id){var e=document.getElementById(id);return !!(e&&e.checked);}
+function readV2(){try{var r=localStorage.getItem('appforge-v2-'+SLUG);return r?JSON.parse(r):null;}catch(e){return null;}}
+function announce(msg){
+  var live=document.getElementById('v4-live'); if(live)live.textContent=msg;
+  var t=document.getElementById('toast');
+  if(t){t.textContent=msg;t.classList.add('show');clearTimeout(t._v4h);t._v4h=setTimeout(function(){t.classList.remove('show');},3200);}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){announce('Local storage is full — export a backup, then remove large attachments.');}
+  snapshot();
+}
+var snapTimer=null;
+function snapshot(){
+  clearTimeout(snapTimer);
+  snapTimer=setTimeout(function(){
+    try{
+      var arr=JSON.parse(localStorage.getItem(SNAPKEY)||'[]');
+      arr.unshift({at:new Date().toISOString(),data:clone(D)});
+      localStorage.setItem(SNAPKEY,JSON.stringify(arr.slice(0,5)));
+    }catch(e){}
+  },800);
+}
+function load(){
+  try{var r=localStorage.getItem(KEY); if(r){var d=JSON.parse(r); if(d&&d.__v4===1){D=d;}}}catch(e){}
+  if(!D)D={__v4:1,app:SLUG};
+  Object.keys(DEFAULTS).forEach(function(k){if(D[k]===undefined)D[k]=clone(DEFAULTS[k]);});
+  if(!D.rules)D.rules=[]; if(!D.autoLog)D.autoLog=[];
+  if(!D.a11y)D.a11y={large:false,contrast:false,motion:false};
+  if(!D.aiCfg)D.aiCfg={url:'',model:''};
+  applyA11y();
+}
+function applyA11y(){
+  document.documentElement.classList.toggle('v4-large',!!D.a11y.large);
+  document.documentElement.classList.toggle('v4-contrast',!!D.a11y.contrast);
+  document.documentElement.classList.toggle('v4-motion',!!D.a11y.motion);
+}
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function copyText(text,label){
+  function done(){announce((label||'Text')+' copied to clipboard.');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){announce('Copy failed — select the text manually.');}ta.remove();}
+}
+function csvCell(v){var s=String(v==null?'':v);return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function toCSV(rows){return rows.map(function(r){return r.map(csvCell).join(',');}).join('\n');}
+/* ---- local SVG charts ---- */
+function chartBar(data,title){
+  if(!data||!data.length)return '<p class="v4-muted">No data yet.</p>';
+  var max=Math.max.apply(null,data.map(function(d){return d.v;}).concat([1]));
+  var W=640,H=220,pad=34,bw=(W-pad*2)/data.length;
+  var s='<svg class="v4-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title||'Bar chart')+'">';
+  s+='<line x1="'+pad+'" y1="'+(H-30)+'" x2="'+(W-pad)+'" y2="'+(H-30)+'" stroke="var(--line)"/>';
+  data.forEach(function(d,i){
+    var h=Math.max(2,(H-70)*d.v/max),x=pad+i*bw+bw*0.18,y=H-30-h;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+(bw*0.64)+'" height="'+h+'" rx="5" fill="var(--accent)"><title>'+esc(d.k)+': '+d.v+'</title></rect>';
+    s+='<text x="'+(x+bw*0.32)+'" y="'+(y-6)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">'+d.v+'</text>';
+    s+='<text x="'+(x+bw*0.32)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(String(d.k).slice(0,12))+'</text>';
+  });
+  return s+'</svg>';
+}
+function chartLine(data,title){
+  if(!data||data.length<2)return '<p class="v4-muted">Not enough points for a trend line yet.</p>';
+  var max=Math.max.apply(null,data.map(function(d){return d.v;}).concat([1]));
+  var W=640,H=220,pad=34;
+  var pts=data.map(function(d,i){return [pad+i*(W-pad*2)/(data.length-1),H-30-(H-70)*d.v/max];});
+  var s='<svg class="v4-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title||'Trend chart')+'">';
+  s+='<line x1="'+pad+'" y1="'+(H-30)+'" x2="'+(W-pad)+'" y2="'+(H-30)+'" stroke="var(--line)"/>';
+  s+='<polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>';
+  pts.forEach(function(p,i){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="var(--accent)"><title>'+esc(data[i].k)+': '+data[i].v+'</title></circle>';
+    s+='<text x="'+p[0]+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(String(data[i].k).slice(0,10))+'</text>';});
+  return s+'</svg>';
+}
+function kpis(list){return '<div class="v4-kpis">'+list.map(function(k){return '<div class="v4-kpi"><b>'+esc(k[1])+'</b><span>'+esc(k[0])+'</span></div>';}).join('')+'</div>';}
+function progress(pct,label){var p=Math.max(0,Math.min(100,Math.round(pct)));return '<div class="v4-bar" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+esc(label||'Progress')+'"><i style="width:'+p+'%"></i></div>';}
+/* ---- optional AI endpoint (key in sessionStorage only, never exported) ---- */
+function aiKey(){try{return sessionStorage.getItem(AIKEY)||'';}catch(e){return '';}}
+function askAI(prompt,system){
+  var url=(D.aiCfg.url||'').replace(/\/+$/,''), model=D.aiCfg.model||'';
+  if(!url||!model)return Promise.reject(new Error('Configure an endpoint URL and model first (Access & offline tab). The local assistant works without it.'));
+  aiAbort=('AbortController' in window)?new AbortController():null;
+  return fetch(url+'/chat/completions',{method:'POST',
+    headers:Object.assign({'Content-Type':'application/json'},aiKey()?{Authorization:'Bearer '+aiKey()}:{}),
+    body:JSON.stringify({model:model,temperature:0.7,messages:[{role:'system',content:system||('You are a helpful assistant inside '+APP+'. Answer concisely.')},{role:'user',content:prompt}]}),
+    signal:aiAbort?aiAbort.signal:undefined
+  }).then(function(r){if(!r.ok)throw new Error('Endpoint answered HTTP '+r.status);return r.json();})
+    .then(function(j){var m=j&&j.choices&&j.choices[0]&&j.choices[0].message;if(!m)throw new Error('Unexpected endpoint response shape.');return m.content||'';});
+}
+/* ---- local automations engine ---- */
+function fireAuto(trigger,payload){
+  payload=payload||{};
+  var ran=0;
+  D.rules.filter(function(r){return r.enabled&&r.trigger===trigger;}).forEach(function(r){
+    if(r.keyword){
+      var hay=JSON.stringify(payload).toLowerCase();
+      if(hay.indexOf(String(r.keyword).toLowerCase())<0)return;
+    }
+    var act=AUTO_ACTIONS[r.action]; if(!act)return;
+    try{
+      var res=act.run(r.param||'',payload)||'done';
+      r.runs=(r.runs||0)+1; r.lastRun=new Date().toISOString(); ran++;
+      D.autoLog.unshift({at:new Date().toISOString(),rule:r.name,trigger:trigger,result:String(res)});
+    }catch(e){
+      D.autoLog.unshift({at:new Date().toISOString(),rule:r.name,trigger:trigger,result:'Error: '+e.message});
+    }
+  });
+  if(ran){D.autoLog=D.autoLog.slice(0,80);save();}
+  return ran;
+}
+/* ---- shared tabs ---- */
+function tabAssistant(){
+  var sug=hooks.assistantSuggest?hooks.assistantSuggest():[];
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Local assistant</h2>'+
+    '<p class="v4-muted">Runs entirely in this file with real rules over your local data — no account, no network. '+
+    'Suggestions below are computed now; applying one really changes your data.</p><div class="v4-list">';
+  if(!sug.length)h+='<div class="v4-item">Nothing urgent detected. Ask a question, or keep using the app — new suggestions appear as data grows.</div>';
+  sug.forEach(function(s,i){
+    h+='<div class="v4-item"><strong>'+esc(s.title)+'</strong><div class="v4-small v4-muted">'+esc(s.body)+'</div>'+
+      (s.action?'<div class="v4-row" style="margin-top:.5rem"><button class="v4-btn primary" data-v4-act="suggest" data-arg="'+i+'">'+esc(s.actionLabel||'Apply')+'</button></div>':'')+'</div>';
+  });
+  h+='</div></section><section class="v4-card"><h2>Ask</h2>'+
+    '<label class="v4-lab" for="v4-ask">Your question</label><textarea class="v4-ta" id="v4-ask" placeholder="Ask about your data in this app…">'+esc(T.ask||'')+'</textarea>'+
+    '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="ask-local">Answer locally</button>'+
+    '<button class="v4-btn" data-v4-act="ask-ai">Ask optional AI endpoint</button>'+
+    '<button class="v4-btn danger" data-v4-act="ask-stop">Stop</button></div>'+
+    '<p class="v4-small v4-muted">The optional endpoint is yours to configure (Access &amp; offline). Its key stays in session storage only and is never exported.</p>'+
+    (T.askOut?'<div class="v4-out" aria-live="polite">'+esc(T.askOut)+'</div>':'')+
+    '</section></div>';
+  return h;
+}
+function tabAutomations(){
+  var trig=AUTO_TRIGGERS.concat([{id:'open',label:'When the app opens'},{id:'daily',label:'First open of the day'},{id:'manual',label:'Manual only (Run now)'}]);
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>New local automation</h2>'+
+    '<p class="v4-muted">Trigger → action, executed inside this file. Rules and their run log persist locally.</p>'+
+    '<label class="v4-lab" for="v4-rname">Rule name</label><input class="v4-in" id="v4-rname" placeholder="e.g. Flag big orders">'+
+    '<label class="v4-lab" for="v4-rtrig">Trigger</label><select class="v4-sel" id="v4-rtrig">'+trig.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.label)+'</option>';}).join('')+'</select>'+
+    '<label class="v4-lab" for="v4-rkw">Only if payload contains (optional keyword / threshold text)</label><input class="v4-in" id="v4-rkw" placeholder="optional filter">'+
+    '<label class="v4-lab" for="v4-ract">Action</label><select class="v4-sel" id="v4-ract">'+Object.keys(AUTO_ACTIONS).map(function(k){return '<option value="'+esc(k)+'">'+esc(AUTO_ACTIONS[k].label)+'</option>';}).join('')+'</select>'+
+    '<label class="v4-lab" for="v4-rparam">Action parameter</label><input class="v4-in" id="v4-rparam" placeholder="text, tag, amount… depending on action">'+
+    '<div class="v4-row" style="margin-top:.7rem"><button class="v4-btn primary" data-v4-act="rule-add">Create rule</button></div></section>'+
+    '<section class="v4-card"><h2>Rules ('+D.rules.length+')</h2><div class="v4-list">';
+  if(!D.rules.length)h+='<div class="v4-item v4-muted">No rules yet. Create one — it runs for real on its trigger.</div>';
+  D.rules.forEach(function(r){
+    var tl=(trig.find(function(t){return t.id===r.trigger;})||{}).label||r.trigger;
+    var al=(AUTO_ACTIONS[r.action]||{}).label||r.action;
+    h+='<div class="v4-item"><div class="v4-row between"><strong>'+esc(r.name)+'</strong><span class="v4-tag '+(r.enabled?'good':'grey')+'">'+(r.enabled?'on':'off')+'</span></div>'+
+      '<div class="v4-small v4-muted">'+esc(tl)+(r.keyword?' · contains “'+esc(r.keyword)+'”':'')+' → '+esc(al)+(r.param?' (“'+esc(r.param)+'”)':'')+' · runs: '+(r.runs||0)+(r.lastRun?' · last '+fmtDate(r.lastRun):'')+'</div>'+
+      '<div class="v4-row" style="margin-top:.45rem"><button class="v4-btn" data-v4-act="rule-run" data-arg="'+esc(r.id)+'">Run now</button>'+
+      '<button class="v4-btn" data-v4-act="rule-toggle" data-arg="'+esc(r.id)+'">'+(r.enabled?'Disable':'Enable')+'</button>'+
+      '<button class="v4-btn danger" data-v4-act="rule-del" data-arg="'+esc(r.id)+'">Delete</button></div></div>';
+  });
+  h+='</div><h3>Run log</h3><div class="v4-list">';
+  if(!D.autoLog.length)h+='<div class="v4-item v4-muted">No runs yet.</div>';
+  D.autoLog.slice(0,12).forEach(function(l){h+='<div class="v4-item v4-small"><strong>'+esc(l.rule)+'</strong> · '+esc(l.trigger)+' · '+fmtDate(l.at)+'<br>'+esc(l.result)+'</div>';});
+  return h+'</div></section></div>';
+}
+function tabAnalytics(){
+  var a=hooks.analyticsData?hooks.analyticsData():{kpis:[],bars:[],line:[],notes:[]};
+  var h=kpis(a.kpis||[]);
+  h+='<div class="v4-grid2"><section class="v4-card"><h2>'+esc(a.barTitle||'Breakdown')+'</h2>'+chartBar(a.bars,a.barTitle)+'</section>'+
+     '<section class="v4-card"><h2>'+esc(a.lineTitle||'Trend')+'</h2>'+chartLine(a.line,a.lineTitle)+'</section></div>';
+  h+='<section class="v4-card" style="margin-top:1rem"><h2>Insights (computed locally)</h2><div class="v4-list">';
+  (a.notes||[]).forEach(function(n){h+='<div class="v4-item">'+esc(n)+'</div>';});
+  if(!(a.notes||[]).length)h+='<div class="v4-item v4-muted">Use the app a little — insights are computed from your real local data.</div>';
+  h+='</div><div class="v4-row"><button class="v4-btn" data-v4-act="analytics-csv">Export chart data CSV</button></div></section>';
+  return h;
+}
+function tabAccess(){
+  var snaps=[]; try{snaps=JSON.parse(localStorage.getItem(SNAPKEY)||'[]');}catch(e){}
+  var online=navigator.onLine;
+  var h='<div class="v4-grid2">';
+  h+='<section class="v4-card"><h2>Offline &amp; install</h2>'+
+    '<p><span class="v4-tag '+(online?'good':'bad')+'" id="v4-net">'+(online?'Online':'Offline — everything here still works')+'</span></p>'+
+    '<p class="v4-muted">This app is one self-contained file: no CDN, no account. Save it anywhere and open it offline. '+
+    'If your browser offers installation it will use that prompt; otherwise use “Add to Home Screen / Install” in the browser menu, or keep the exported file.</p>'+
+    '<div class="v4-row"><button class="v4-btn primary" data-v4-act="install">Install app</button>'+
+    '<button class="v4-btn" data-v4-act="export-standalone">Export standalone HTML copy</button></div>'+
+    '<h3>Backup &amp; restore (Pro data)</h3><p class="v4-muted v4-small">Auto-saved locally on every change; the last 5 snapshots are kept. Exports never contain your AI key.</p>'+
+    '<div class="v4-row"><button class="v4-btn" data-v4-act="export-json">Export Pro data JSON</button>'+
+    '<label class="v4-btn" for="v4-import-file">Import JSON<input id="v4-import-file" type="file" accept="application/json,.json" class="v4-sr"></label>'+
+    '<button class="v4-btn danger" data-v4-act="reset-v4">Erase Pro data</button></div>'+
+    '<div class="v4-list">'+(snaps.length?snaps.map(function(s,i){return '<div class="v4-item v4-row between"><span class="v4-small">Snapshot '+fmtDate(s.at)+'</span><button class="v4-btn" data-v4-act="restore-snap" data-arg="'+i+'">Restore</button></div>';}).join(''):'<div class="v4-item v4-muted">No snapshots yet — make a change in Pro studio.</div>')+'</div></section>';
+  h+='<section class="v4-card"><h2>Accessibility</h2>'+
+    '<label class="v4-check"><input type="checkbox" id="v4-a11y-large" '+(D.a11y.large?'checked':'')+'> Larger text</label>'+
+    '<label class="v4-check"><input type="checkbox" id="v4-a11y-contrast" '+(D.a11y.contrast?'checked':'')+'> Higher contrast</label>'+
+    '<label class="v4-check"><input type="checkbox" id="v4-a11y-motion" '+(D.a11y.motion?'checked':'')+'> Reduce motion</label>'+
+    '<div class="v4-row"><button class="v4-btn primary" data-v4-act="a11y-save">Apply display options</button></div>'+
+    '<h3>Keyboard shortcuts</h3><div class="v4-tablewrap"><table class="v4-table">'+
+    '<tr><td><span class="v4-kbd">Alt</span>+<span class="v4-kbd">P</span></td><td>Open / close Pro studio</td></tr>'+
+    '<tr><td><span class="v4-kbd">Alt</span>+<span class="v4-kbd">1</span>…<span class="v4-kbd">9</span></td><td>Jump to a Pro tab</td></tr>'+
+    '<tr><td><span class="v4-kbd">Tab</span> / <span class="v4-kbd">Shift</span>+<span class="v4-kbd">Tab</span></td><td>Move through every control (all targets ≥ 44px)</td></tr>'+
+    '<tr><td><span class="v4-kbd">Enter</span> / <span class="v4-kbd">Space</span></td><td>Activate the focused control</td></tr>'+
+    '<tr><td><span class="v4-kbd">Esc</span></td><td>Leave Pro studio back to the app</td></tr></table></div>'+
+    '<p class="v4-small v4-muted">Status changes are announced through a polite live region for screen readers.</p></section>';
+  h+='<section class="v4-card"><h2>Optional AI endpoint (free choice)</h2>'+
+    '<p class="v4-muted">Point the assistant at any chat-completions-compatible endpoint you control or a free tier you chose. '+
+    'The URL and model persist locally; the key is kept in <strong>session storage only</strong> — it disappears when the tab closes and is never written into exports or backups.</p>'+
+    '<label class="v4-lab" for="v4-ai-url">Endpoint base URL</label><input class="v4-in" id="v4-ai-url" placeholder="https://your-endpoint.example/v1" value="'+esc(D.aiCfg.url||'')+'">'+
+    '<label class="v4-lab" for="v4-ai-model">Model name</label><input class="v4-in" id="v4-ai-model" placeholder="model-name" value="'+esc(D.aiCfg.model||'')+'">'+
+    '<label class="v4-lab" for="v4-ai-key">API key (session only)</label><input class="v4-in" id="v4-ai-key" type="password" autocomplete="off" placeholder="'+(aiKey()?'Key set for this session':'No key set')+'">'+
+    '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="ai-save">Save endpoint</button>'+
+    '<button class="v4-btn" data-v4-act="ai-test">Test connection</button>'+
+    '<button class="v4-btn danger" data-v4-act="ai-clear-key">Forget key</button></div>'+
+    (T.aiTest?'<div class="v4-out" aria-live="polite">'+esc(T.aiTest)+'</div>':'')+'</section>';
+  h+='<section class="v4-card"><h2>About this module</h2><p class="v4-muted">Pro studio extends '+esc(APP)+' with local-first power features. '+
+    'Everything is computed and stored in your browser (localStorage key <code>'+esc(KEY)+'</code>). Nothing is uploaded unless you configure your own AI endpoint above and press “Ask”.</p></section>';
+  return h+'</div>';
+}
+var SHARED_TABS=[
+  {id:'v4-assistant',label:'Assistant',render:tabAssistant},
+  {id:'v4-auto',label:'Automations',render:tabAutomations},
+  {id:'v4-analytics',label:'Analytics',render:tabAnalytics},
+  {id:'v4-access',label:'Access & offline',render:tabAccess}
+];
+function allTabs(){return APP_TABS.concat(SHARED_TABS);}
+function renderPro(tabId){
+  var tabs=allTabs();
+  currentTab=tabId&&tabs.some(function(t){return t.id===tabId;})?tabId:(currentTab&&tabs.some(function(t){return t.id===currentTab;})?currentTab:tabs[0].id);
+  proOpen=true;
+  var main=document.getElementById('view'); if(!main)return;
+  var tab=tabs.find(function(t){return t.id===currentTab;});
+  var h='<section class="v4-hero"><p class="v4-eyebrow">'+esc(APP)+' · Pro studio</p><h1>Pro studio</h1>'+
+    '<p>Boosted local-first tools: everything runs and persists in this file, offline. Press <span class="v4-kbd">Alt</span>+<span class="v4-kbd">P</span> to toggle.</p></section>';
+  h+='<div class="v4-tabs" role="tablist" aria-label="Pro studio sections">'+tabs.map(function(t,i){
+    return '<button class="v4-tab" role="tab" aria-selected="'+(t.id===currentTab)+'" data-v4-act="tab" data-arg="'+esc(t.id)+'" title="Alt+'+(i+1)+'">'+esc(t.label)+'</button>';
+  }).join('')+'</div>';
+  h+='<div id="v4-body">'+tab.render()+'</div>';
+  main.innerHTML=h;
+  markNav();
+  if(hooks.onRender)hooks.onRender(currentTab);
+  var imp=document.getElementById('v4-import-file');
+  if(imp)imp.addEventListener('change',importJSON);
+}
+function refresh(){if(proOpen)renderPro(currentTab);}
+function markNav(){
+  document.querySelectorAll('#nav .nav-item').forEach(function(b){
+    var isPro=b.getAttribute('data-v4-nav')==='1';
+    b.classList.toggle('active',proOpen?isPro:false);
+    if(proOpen&&!isPro)b.classList.remove('active');
+  });
+}
+function ensureNav(){
+  var nav=document.getElementById('nav'); if(!nav)return;
+  if(nav.querySelector('[data-v4-nav]')){markNav();return;}
+  var h=document.createElement('h2');h.textContent='Pro';h.setAttribute('data-v4-nav-h','1');
+  var b=document.createElement('button');
+  b.className='nav-item';b.setAttribute('data-v4-nav','1');b.type='button';
+  b.innerHTML='<span class="dot" aria-hidden="true"></span>★ Pro studio';
+  b.addEventListener('click',function(){renderPro();document.getElementById('view').focus({preventScroll:true});window.scrollTo({top:0});});
+  nav.appendChild(h);nav.appendChild(b);markNav();
+}
+function importJSON(e){
+  var f=e.target.files&&e.target.files[0]; if(!f)return;
+  f.text().then(function(txt){
+    var d=JSON.parse(txt);
+    if(!d||d.__v4!==1||d.app!==SLUG)throw new Error('This file is not a '+APP+' Pro backup.');
+    D=d; save(); refresh(); announce('Pro data imported.');
+  }).catch(function(err){announce('Import failed: '+err.message);});
+}
+var SHARED_ACTIONS={
+  'tab':function(arg){renderPro(arg);},
+  'suggest':function(arg){var s=(hooks.assistantSuggest?hooks.assistantSuggest():[])[Number(arg)];if(s&&s.action){s.action();save();refresh();announce('Applied: '+s.title);}},
+  'ask-local':function(){T.ask=val('v4-ask');T.askOut=hooks.assistantAnswer?hooks.assistantAnswer(T.ask):'No local answer engine for that yet — try the suggestions.';refresh();},
+  'ask-ai':function(){T.ask=val('v4-ask');T.askOut='Asking your endpoint…';refresh();
+    askAI(T.ask).then(function(r){T.askOut=r;refresh();announce('AI answer received.');})
+    .catch(function(e){T.askOut='Endpoint error: '+e.message+'\n\nLocal answer instead:\n'+(hooks.assistantAnswer?hooks.assistantAnswer(T.ask):'');refresh();});},
+  'ask-stop':function(){if(aiAbort)aiAbort.abort();T.askOut='Stopped.';refresh();announce('Request stopped.');},
+  'rule-add':function(){
+    var name=val('v4-rname')||'Untitled rule';
+    D.rules.unshift({id:uid('rule'),name:name,trigger:val('v4-rtrig'),keyword:val('v4-rkw'),action:val('v4-ract'),param:val('v4-rparam'),enabled:true,runs:0,lastRun:null});
+    save();refresh();announce('Automation “'+name+'” created.');
+  },
+  'rule-toggle':function(arg){var r=D.rules.find(function(x){return x.id===arg;});if(r){r.enabled=!r.enabled;save();refresh();}},
+  'rule-del':function(arg){D.rules=D.rules.filter(function(x){return x.id!==arg;});save();refresh();announce('Rule deleted.');},
+  'rule-run':function(arg){var r=D.rules.find(function(x){return x.id===arg;});if(!r)return;
+    var act=AUTO_ACTIONS[r.action];var res='done';
+    try{res=act?act.run(r.param||'',{manual:true,text:r.param||''}):'unknown action';}catch(e){res='Error: '+e.message;}
+    r.runs=(r.runs||0)+1;r.lastRun=new Date().toISOString();
+    D.autoLog.unshift({at:new Date().toISOString(),rule:r.name,trigger:'manual',result:String(res)});
+    save();refresh();announce('Ran “'+r.name+'”: '+res);},
+  'analytics-csv':function(){var a=hooks.analyticsData?hooks.analyticsData():{};
+    var rows=[['section','label','value']];
+    (a.bars||[]).forEach(function(d){rows.push(['breakdown',d.k,d.v]);});
+    (a.line||[]).forEach(function(d){rows.push(['trend',d.k,d.v]);});
+    download(SLUG+'-analytics.csv',toCSV(rows),'text/csv;charset=utf-8');announce('Analytics CSV downloaded.');},
+  'install':function(){
+    if(installPrompt){installPrompt.prompt();installPrompt.userChoice.then(function(c){announce(c.outcome==='accepted'?'Installing…':'Install dismissed. The file also works fully offline as-is.');installPrompt=null;});}
+    else announce('No install prompt from this browser: use its “Add to Home Screen / Install app” menu, or export the standalone HTML copy — it works offline.');
+  },
+  'export-standalone':function(){
+    var cloneEl=document.documentElement.cloneNode(true);
+    var v=cloneEl.querySelector('#view'); if(v)v.innerHTML='';
+    cloneEl.querySelectorAll('.v4-fab,#v4-live,[data-v4-nav],[data-v4-nav-h]').forEach(function(n){n.remove();});
+    download(SLUG+'-standalone.html','<!DOCTYPE html>\n'+cloneEl.outerHTML,'text/html;charset=utf-8');
+    announce('Standalone copy downloaded — open it anywhere, offline.');
+  },
+  'export-json':function(){download(SLUG+'-pro-data.json',JSON.stringify(D,null,2),'application/json');announce('Pro data exported (no AI key inside).');},
+  'reset-v4':function(){if(confirm('Erase all Pro studio data for '+APP+'? The main app data is untouched.')){
+    localStorage.removeItem(KEY);localStorage.removeItem(SNAPKEY);D=null;load();refresh();announce('Pro data erased.');}},
+  'restore-snap':function(arg){try{var arr=JSON.parse(localStorage.getItem(SNAPKEY)||'[]');var s=arr[Number(arg)];
+    if(s&&s.data){D=s.data;save();refresh();announce('Snapshot from '+fmtDate(s.at)+' restored.');}}catch(e){announce('Restore failed.');}},
+  'a11y-save':function(){D.a11y={large:checked('v4-a11y-large'),contrast:checked('v4-a11y-contrast'),motion:checked('v4-a11y-motion')};
+    applyA11y();save();refresh();announce('Display options applied.');},
+  'ai-save':function(){D.aiCfg={url:val('v4-ai-url'),model:val('v4-ai-model')};
+    var k=val('v4-ai-key'); if(k){try{sessionStorage.setItem(AIKEY,k);}catch(e){}}
+    save();refresh();announce('Endpoint saved. Key kept for this session only.');},
+  'ai-clear-key':function(){try{sessionStorage.removeItem(AIKEY);}catch(e){}refresh();announce('Session key forgotten.');},
+  'ai-test':function(){D.aiCfg={url:val('v4-ai-url'),model:val('v4-ai-model')};var k=val('v4-ai-key');
+    if(k){try{sessionStorage.setItem(AIKEY,k);}catch(e){}}
+    save();T.aiTest='Testing…';refresh();
+    askAI('Reply with the single word: ready').then(function(r){T.aiTest='Endpoint OK — replied: '+r.slice(0,200);refresh();})
+    .catch(function(e){T.aiTest='Test failed: '+e.message;refresh();});}
+};
+function boot(){
+  load();
+  var live=document.createElement('div');
+  live.id='v4-live';live.className='v4-sr';live.setAttribute('aria-live','polite');live.setAttribute('role','status');
+  document.body.appendChild(live);
+  var fab=document.createElement('button');
+  fab.className='v4-fab';fab.type='button';fab.textContent='★ Pro studio';
+  fab.setAttribute('aria-label','Open '+APP+' Pro studio (Alt+P)');
+  fab.addEventListener('click',function(){renderPro();window.scrollTo({top:0});});
+  document.body.appendChild(fab);
+  ensureNav();
+  var nav=document.getElementById('nav');
+  if(nav&&window.MutationObserver){
+    new MutationObserver(function(){ensureNav();}).observe(nav,{childList:true});
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-v4-act]'); if(!b)return;
+    var act=b.getAttribute('data-v4-act'),arg=b.getAttribute('data-arg');
+    var fn=APP_ACTIONS[act]||SHARED_ACTIONS[act];
+    if(fn){e.preventDefault();fn(arg,b,e);}
+  });
+  document.addEventListener('click',function(e){
+    var n=e.target.closest('#nav .nav-item');
+    if(n&&n.getAttribute('data-v4-nav')!=='1')proOpen=false;
+  },true);
+  document.addEventListener('keydown',function(e){
+    var tag=(document.activeElement||{}).tagName||'';
+    if(e.altKey&&!e.ctrlKey&&!e.metaKey){
+      if(e.key.toLowerCase()==='p'){e.preventDefault();if(proOpen){proOpen=false;announce('Pro studio closed — pick a section in the menu.');var first=document.querySelector('#nav .nav-item:not([data-v4-nav])');if(first)first.click();}else{renderPro();window.scrollTo({top:0});}return;}
+      var n=parseInt(e.key,10);
+      if(proOpen&&n>=1&&n<=9){var tabs=allTabs();if(tabs[n-1]){e.preventDefault();renderPro(tabs[n-1].id);}return;}
+    }
+    if(e.key==='Escape'&&proOpen&&!/INPUT|TEXTAREA|SELECT/.test(tag)){
+      proOpen=false;var f=document.querySelector('#nav .nav-item:not([data-v4-nav])');if(f)f.click();
+    }
+  });
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;});
+  window.addEventListener('online',function(){announce('Back online. Pro studio also works fully offline.');if(currentTab==='v4-access')refresh();});
+  window.addEventListener('offline',function(){announce('You are offline — Pro studio keeps working, data stays local.');if(currentTab==='v4-access')refresh();});
+  if(hooks.init)hooks.init();
+  fireAuto('open',{app:APP,at:new Date().toISOString()});
+  if(D.lastOpenDay!==today()){var first=D.lastOpenDay;D.lastOpenDay=today();save();
+    if(first)fireAuto('daily',{app:APP,date:today()});}
+  window.__APP_V4__={app:'RoomChat',features:["local voice notes in channels", "local file attachments", "scheduled messages", "message reminders", "per-channel canvas pinned notes", "user groups", "configurable retention auto-delete", "channel export", "local intelligent assistant (heuristics over local data)", "optional free AI endpoint (session-only key, never exported)", "local trigger\u2192action automations", "advanced analytics with locally drawn SVG charts", "enhanced accessibility (documented keyboard shortcuts, full keyboard navigation, aria-live)", "offline/PWA: install prompt, standalone export, auto-backup snapshots + restore, explicit offline mode"]};
+}
+/* registry used by the app module below */
+window.__V4REG__={
+  register:function(cfg){
+    APP_TABS=cfg.tabs||[];APP_ACTIONS=cfg.actions||{};
+    AUTO_TRIGGERS=cfg.triggers||[];AUTO_ACTIONS=cfg.autoActions||{};
+    DEFAULTS=cfg.defaults||{};hooks=cfg.hooks||{};
+  },
+  boot:boot,
+  api:{esc:esc,uid:uid,today:today,fmtDate:fmtDate,money:money,clone:clone,val:val,num:num,checked:checked,
+    readV2:readV2,announce:announce,save:save,download:download,copyText:copyText,toCSV:toCSV,
+    chartBar:chartBar,chartLine:chartLine,kpis:kpis,progress:progress,askAI:askAI,fireAuto:fireAuto,
+    refresh:refresh,renderPro:renderPro,
+    get D(){return D;},get T(){return T;}}
+};
+})();
+
+/* RoomChat Pro: voice notes, attachments, scheduled messages, reminders, canvas notes, groups, retention, export */
+(function(){
+'use strict';
+var A=window.__V4REG__.api, esc=A.esc, uid=A.uid, today=A.today, fmtDate=A.fmtDate;
+function D(){return A.D;} function T(){return A.T;}
+function v2(){return A.readV2()||{};}
+function channels(){return v2().channels||[{id:'general',name:'general'}];}
+function people(){return v2().people||[{id:'u0',name:'You'}];}
+function messages(){return v2().messages||[];}
+function chanName(id){var c=channels().find(function(x){return x.id===id;});return c?c.name:id;}
+function chanSelect(id,selected){
+  return '<select class="v4-sel" id="'+id+'">'+channels().map(function(c){
+    return '<option value="'+esc(c.id)+'"'+(selected===c.id?' selected':'')+'>#'+esc(c.name)+'</option>';}).join('')+'</select>';
+}
+function deliverScheduled(){
+  var now=Date.now(),sent=0;
+  D().scheduled.forEach(function(s){
+    if(s.status==='pending'&&new Date(s.at).getTime()<=now){
+      s.status='sent';s.sentAt=new Date().toISOString();
+      D().localLog.unshift({id:uid('msg'),channel:s.channel,author:'You (scheduled)',text:s.text,at:s.sentAt,kind:'scheduled'});
+      sent++;A.fireAuto('scheduled-sent',{channel:s.channel,text:s.text});
+    }
+  });
+  if(sent){A.save();A.announce(sent+' scheduled message(s) delivered to their channel log.');}
+  return sent;
+}
+function dueReminders(){
+  var now=Date.now();
+  return D().reminders.filter(function(r){return !r.done&&new Date(r.at).getTime()<=now;});
+}
+function checkReminders(){
+  var due=dueReminders();
+  due.forEach(function(r){
+    if(!r.notified){r.notified=true;
+      A.announce('Reminder: “'+r.text.slice(0,80)+'” (#'+chanName(r.channel)+')');
+      if(window.Notification&&Notification.permission==='granted')new Notification('RoomChat reminder',{body:r.text.slice(0,120)});
+      A.fireAuto('reminder',{text:r.text,channel:r.channel});
+    }
+  });
+  if(due.length)A.save();
+}
+/* ---------- tabs ---------- */
+function tabVoiceAttach(){
+  var t=T();
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Voice notes</h2>'+
+   '<p class="v4-muted">Recorded with your microphone, stored only in this browser (small clips persist; audio is never uploaded).</p>'+
+   '<label class="v4-lab" for="rc-vn-chan">Channel</label>'+chanSelect('rc-vn-chan',t.vnChan)+
+   '<div class="v4-row" style="margin-top:.6rem">'+
+   (t.recording?'<button class="v4-btn danger" data-v4-act="vn-stop">⏹ Stop &amp; save</button>':'<button class="v4-btn primary" data-v4-act="vn-record">🎙 Record voice note</button>')+'</div>'+
+   (t.vnError?'<div class="v4-out">'+esc(t.vnError)+'</div>':'')+
+   '<div class="v4-list" style="margin-top:.8rem">';
+  if(!D().voiceNotes.length)h+='<div class="v4-item v4-muted">No voice notes yet.</div>';
+  D().voiceNotes.slice(0,10).forEach(function(n){
+    h+='<div class="v4-item"><div class="v4-row between"><span><strong>#'+esc(chanName(n.channel))+'</strong> <span class="v4-tag grey">'+n.seconds+'s</span></span><span class="v4-small v4-muted">'+fmtDate(n.at)+'</span></div>'+
+       (n.dataUrl?'<audio class="v4-audio" controls src="'+n.dataUrl+'"></audio>':'<div class="v4-small v4-muted">Audio kept for the recording session only (too large to persist).</div>')+
+       '<div class="v4-row"><button class="v4-btn danger" data-v4-act="vn-del" data-arg="'+n.id+'">Delete</button></div></div>';
+  });
+  h+='</div></section><section class="v4-card"><h2>Local attachments</h2>'+
+   '<label class="v4-lab" for="rc-at-chan">Channel</label>'+chanSelect('rc-at-chan',t.atChan)+
+   '<div class="v4-row" style="margin-top:.6rem"><label class="v4-btn primary" for="rc-at-file">Attach file<input id="rc-at-file" type="file" class="v4-sr"></label></div>'+
+   '<p class="v4-small v4-muted">Images preview inline; files up to ~600 KB persist locally with a download link. Larger files keep metadata only.</p>'+
+   '<div class="v4-list">';
+  if(!D().attachments.length)h+='<div class="v4-item v4-muted">No attachments yet.</div>';
+  D().attachments.slice(0,10).forEach(function(a){
+    h+='<div class="v4-item"><div class="v4-row between"><span><strong>'+esc(a.name)+'</strong> <span class="v4-tag grey">#'+esc(chanName(a.channel))+'</span></span>'+
+       '<span class="v4-small v4-muted">'+Math.round(a.bytes/1024)+' KB</span></div>'+
+       (a.dataUrl&&a.type.indexOf('image/')===0?'<img class="v4-img" alt="Attachment preview" src="'+a.dataUrl+'" style="margin:.5rem 0">':'')+
+       '<div class="v4-row">'+(a.dataUrl?'<a class="v4-btn" href="'+a.dataUrl+'" download="'+esc(a.name)+'">Download</a>':'<span class="v4-small v4-muted">metadata only</span>')+
+       '<button class="v4-btn danger" data-v4-act="at-del" data-arg="'+a.id+'">Remove</button></div></div>';
+  });
+  return h+'</div></section></div>';
+}
+function tabSchedule(){
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Schedule a message</h2>'+
+   '<label class="v4-lab" for="rc-sc-chan">Channel</label>'+chanSelect('rc-sc-chan')+
+   '<label class="v4-lab" for="rc-sc-text">Message</label><textarea class="v4-ta" id="rc-sc-text" placeholder="Standup moved to 10:00 tomorrow"></textarea>'+
+   '<label class="v4-lab" for="rc-sc-at">Send at</label><input class="v4-in" type="datetime-local" id="rc-sc-at">'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="sc-add">Schedule message</button>'+
+   '<button class="v4-btn" data-v4-act="sc-check">Deliver due now</button></div>'+
+   '<p class="v4-small v4-muted">Delivery is checked every 20 seconds while the app is open, and on open. Delivered messages appear in the channel log below and in exports.</p>'+
+   '<h3>Queue</h3><div class="v4-list">';
+  if(!D().scheduled.length)h+='<div class="v4-item v4-muted">Nothing scheduled.</div>';
+  D().scheduled.slice(0,12).forEach(function(s){
+    h+='<div class="v4-item"><div class="v4-row between"><span><strong>#'+esc(chanName(s.channel))+'</strong></span>'+
+       '<span class="v4-tag '+(s.status==='sent'?'good':s.status==='cancelled'?'bad':'grey')+'">'+s.status+'</span></div>'+
+       '<div>'+esc(s.text)+'</div><div class="v4-small v4-muted">'+fmtDate(s.at)+'</div>'+
+       (s.status==='pending'?'<div class="v4-row" style="margin-top:.4rem"><button class="v4-btn" data-v4-act="sc-send-now" data-arg="'+s.id+'">Send now</button>'+
+       '<button class="v4-btn danger" data-v4-act="sc-cancel" data-arg="'+s.id+'">Cancel</button></div>':'')+'</div>';
+  });
+  h+='</div></section><section class="v4-card"><h2>Message reminders</h2>'+
+   '<p class="v4-muted">Pick a message and get reminded at a chosen time (live announcement + optional browser notification).</p>'+
+   '<label class="v4-lab" for="rc-rm-msg">Message</label><select class="v4-sel" id="rc-rm-msg">'+
+   messages().slice(-20).reverse().map(function(m){return '<option value="'+esc(m.id)+'">#'+esc(chanName(m.channel))+' · '+esc(m.author)+': '+esc(String(m.text).slice(0,60))+'</option>';}).join('')+'</select>'+
+   '<label class="v4-lab" for="rc-rm-at">Remind at</label><input class="v4-in" type="datetime-local" id="rc-rm-at">'+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="rm-add">Set reminder</button>'+
+   '<button class="v4-btn" data-v4-act="rm-notify">Enable browser notifications</button></div>'+
+   '<div class="v4-list" style="margin-top:.8rem">';
+  if(!D().reminders.length)h+='<div class="v4-item v4-muted">No reminders.</div>';
+  D().reminders.slice(0,12).forEach(function(r){
+    var due=!r.done&&new Date(r.at).getTime()<=Date.now();
+    h+='<div class="v4-item'+(due?' active':'')+'"><div class="v4-row between"><span>'+(due?'🔔 ':'')+esc(r.text.slice(0,90))+'</span>'+
+       '<span class="v4-tag '+(r.done?'good':due?'bad':'grey')+'">'+(r.done?'done':due?'due':'pending')+'</span></div>'+
+       '<div class="v4-small v4-muted">#'+esc(chanName(r.channel))+' · '+fmtDate(r.at)+'</div>'+
+       '<div class="v4-row" style="margin-top:.4rem"><button class="v4-btn" data-v4-act="rm-done" data-arg="'+r.id+'">'+(r.done?'Reopen':'Mark done')+'</button>'+
+       '<button class="v4-btn" data-v4-act="rm-snooze" data-arg="'+r.id+'">Snooze 1h</button>'+
+       '<button class="v4-btn danger" data-v4-act="rm-del" data-arg="'+r.id+'">Delete</button></div></div>';
+  });
+  h+='</div><h3>Channel log (Pro deliveries)</h3><div class="v4-list">'+
+     (D().localLog.slice(0,8).map(function(m){return '<div class="v4-item v4-small"><strong>#'+esc(chanName(m.channel))+'</strong> · '+esc(m.author)+' · '+fmtDate(m.at)+'<br>'+esc(m.text)+'</div>';}).join('')||'<div class="v4-item v4-muted">Scheduled deliveries will appear here.</div>')+
+     '</div></section></div>';
+  return h;
+}
+function tabCanvasGroups(){
+  var chan=T().canvasChan||channels()[0].id;
+  var notes=D().canvas.filter(function(n){return n.channel===chan;});
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Channel canvas (pinned notes)</h2>'+
+   '<label class="v4-lab" for="rc-cv-chan">Channel</label>'+chanSelect('rc-cv-chan',chan)+
+   '<div class="v4-row" style="margin-top:.5rem"><button class="v4-btn" data-v4-act="cv-switch">Show canvas</button></div>'+
+   '<label class="v4-lab" for="rc-cv-title">Note title</label><input class="v4-in" id="rc-cv-title" placeholder="Launch checklist">'+
+   '<label class="v4-lab" for="rc-cv-body">Note (Markdown-lite: **bold**, - lists)</label><textarea class="v4-ta" id="rc-cv-body" placeholder="- Freeze scope&#10;- **Ship** Friday"></textarea>'+
+   '<label class="v4-check"><input type="checkbox" id="rc-cv-pin" checked> Pin to top</label>'+
+   '<div class="v4-row"><button class="v4-btn primary" data-v4-act="cv-add">Add to canvas</button></div>'+
+   '<div class="v4-list" style="margin-top:.8rem">';
+  notes.slice().sort(function(a,b){return (b.pinned?1:0)-(a.pinned?1:0);}).forEach(function(n){
+    var body=esc(n.body).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/^- (.+)$/gm,'• $1').replace(/\n/g,'<br>');
+    h+='<div class="v4-item'+(n.pinned?' active':'')+'"><div class="v4-row between"><strong>'+(n.pinned?'📌 ':'')+esc(n.title)+'</strong>'+
+       '<span class="v4-small v4-muted">'+fmtDate(n.at)+'</span></div><div class="v4-small">'+body+'</div>'+
+       '<div class="v4-row" style="margin-top:.4rem"><button class="v4-btn" data-v4-act="cv-pin" data-arg="'+n.id+'">'+(n.pinned?'Unpin':'Pin')+'</button>'+
+       '<button class="v4-btn danger" data-v4-act="cv-del" data-arg="'+n.id+'">Delete</button></div></div>';
+  });
+  if(!notes.length)h+='<div class="v4-item v4-muted">Canvas is empty for #'+esc(chanName(chan))+'.</div>';
+  h+='</div></section><section class="v4-card"><h2>User groups</h2>'+
+   '<label class="v4-lab" for="rc-gr-name">Group name (mention handle)</label><input class="v4-in" id="rc-gr-name" placeholder="design-team">'+
+   '<label class="v4-lab">Members</label><div class="v4-list">'+
+   people().map(function(p){return '<label class="v4-check"><input type="checkbox" class="rc-gr-member" value="'+esc(p.name)+'"> '+esc(p.name)+' <span class="v4-tag grey">'+esc(p.role||'member')+'</span></label>';}).join('')+
+   '</div><div class="v4-row"><button class="v4-btn primary" data-v4-act="gr-create">Create group</button></div>'+
+   '<div class="v4-list" style="margin-top:.8rem">';
+  D().groups.forEach(function(g){
+    h+='<div class="v4-item"><div class="v4-row between"><strong>@'+esc(g.name)+'</strong><span class="v4-tag grey">'+g.members.length+' members</span></div>'+
+       '<div class="v4-small v4-muted">'+g.members.map(esc).join(', ')+'</div>'+
+       '<div class="v4-row" style="margin-top:.4rem"><button class="v4-btn" data-v4-act="gr-mention" data-arg="'+g.id+'">Copy mention expansion</button>'+
+       '<button class="v4-btn danger" data-v4-act="gr-del" data-arg="'+g.id+'">Delete</button></div></div>';
+  });
+  if(!D().groups.length)h+='<div class="v4-item v4-muted">No groups yet. Groups turn one @mention into the right people.</div>';
+  return h+'</div></section></div>';
+}
+function tabRetentionExport(){
+  var r=D().retention;
+  var h='<div class="v4-grid2"><section class="v4-card"><h2>Retention &amp; auto-delete</h2>'+
+   '<p class="v4-muted">Applies to Pro data (voice notes, attachments, delivered log, canvas). Your main channel history is never touched by this module.</p>'+
+   '<label class="v4-lab" for="rc-ret-days">Delete Pro items older than (days, 0 = keep forever)</label>'+
+   '<input class="v4-in" type="number" min="0" max="3650" id="rc-ret-days" value="'+r.days+'">'+
+   '<label class="v4-check"><input type="checkbox" id="rc-ret-auto" '+(r.auto?'checked':'')+'> Run automatically when the app opens</label>'+
+   '<div class="v4-row"><button class="v4-btn primary" data-v4-act="ret-save">Save policy</button>'+
+   '<button class="v4-btn" data-v4-act="ret-dry">Dry run (count only)</button>'+
+   '<button class="v4-btn danger" data-v4-act="ret-run">Purge now</button></div>'+
+   (T().retOut?'<div class="v4-out" aria-live="polite">'+esc(T().retOut)+'</div>':'')+
+   '<p class="v4-small v4-muted">Current Pro items: '+D().voiceNotes.length+' voice notes · '+D().attachments.length+' attachments · '+D().canvas.length+' canvas notes · '+D().localLog.length+' log entries.</p></section>'+
+   '<section class="v4-card"><h2>Export a channel</h2>'+
+   '<label class="v4-lab" for="rc-ex-chan">Channel</label>'+chanSelect('rc-ex-chan')+
+   '<div class="v4-row" style="margin-top:.6rem"><button class="v4-btn primary" data-v4-act="ex-md">Download Markdown</button>'+
+   '<button class="v4-btn" data-v4-act="ex-json">Download JSON</button>'+
+   '<button class="v4-btn" data-v4-act="ex-copy">Copy Markdown</button></div>'+
+   '<p class="v4-small v4-muted">Includes channel messages, Pro deliveries, canvas notes and attachment metadata for that channel.</p></section></div>';
+  return h;
+}
+function channelExport(chan){
+  var msgs=messages().filter(function(m){return m.channel===chan;})
+    .concat(D().localLog.filter(function(m){return m.channel===chan;}))
+    .sort(function(a,b){return new Date(a.at)-new Date(b.at);});
+  var notes=D().canvas.filter(function(n){return n.channel===chan;});
+  var atts=D().attachments.filter(function(a){return a.channel===chan;});
+  var md='# #'+chanName(chan)+' — exported '+today()+'\n\n'+
+    msgs.map(function(m){return '**'+m.author+'** · '+fmtDate(m.at)+'\n\n'+m.text+'\n';}).join('\n')+
+    (notes.length?'\n## Canvas notes\n\n'+notes.map(function(n){return '### '+(n.pinned?'📌 ':'')+n.title+'\n\n'+n.body+'\n';}).join('\n'):'')+
+    (atts.length?'\n## Attachments\n\n'+atts.map(function(a){return '- '+a.name+' ('+Math.round(a.bytes/1024)+' KB)';}).join('\n')+'\n':'');
+  return{md:md,json:{channel:chanName(chan),exported:today(),messages:msgs,canvas:notes,attachments:atts.map(function(a){return{name:a.name,bytes:a.bytes,type:a.type};})}};
+}
+function retentionTargets(days){
+  if(!days)return{voiceNotes:[],attachments:[],canvas:[],localLog:[]};
+  var cutoff=Date.now()-days*86400000;
+  function old(x){return new Date(x.at).getTime()<cutoff;}
+  return{voiceNotes:D().voiceNotes.filter(old),attachments:D().attachments.filter(old),
+    canvas:D().canvas.filter(old),localLog:D().localLog.filter(old)};
+}
+var actions={
+ 'vn-record':function(){
+   T().vnChan=A.val('rc-vn-chan');T().vnError='';
+   if(!navigator.mediaDevices||!window.MediaRecorder){T().vnError='Voice recording is not supported in this browser.';A.refresh();return;}
+   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+     var rec=new MediaRecorder(stream),chunks=[],start=Date.now();
+     T().recorder=rec;T().recording=true;
+     rec.ondataavailable=function(e){chunks.push(e.data);};
+     rec.onstop=function(){
+       stream.getTracks().forEach(function(tr){tr.stop();});
+       var seconds=Math.max(1,Math.round((Date.now()-start)/1000));
+       var blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+       var finish=function(dataUrl){
+         D().voiceNotes.unshift({id:uid('vn'),channel:T().vnChan,seconds:seconds,at:new Date().toISOString(),dataUrl:dataUrl});
+         T().recording=false;A.fireAuto('voice-note',{channel:T().vnChan,seconds:seconds});
+         A.save();A.refresh();A.announce('Voice note saved to #'+chanName(T().vnChan)+' ('+seconds+'s).');
+       };
+       if(blob.size<600000){var fr=new FileReader();fr.onload=function(){finish(fr.result);};fr.readAsDataURL(blob);}
+       else finish(null);
+     };
+     rec.start();A.refresh();A.announce('Recording voice note…');
+   }).catch(function(){T().vnError='Microphone permission denied. Allow it to record; audio stays on this device.';A.refresh();});},
+ 'vn-stop':function(){if(T().recorder)T().recorder.stop();},
+ 'vn-del':function(arg){D().voiceNotes=D().voiceNotes.filter(function(n){return n.id!==arg;});A.save();A.refresh();},
+ 'at-del':function(arg){D().attachments=D().attachments.filter(function(a){return a.id!==arg;});A.save();A.refresh();},
+ 'sc-add':function(){
+   var text=A.val('rc-sc-text'),at=A.val('rc-sc-at'),chan=A.val('rc-sc-chan');
+   if(!text||!at){A.announce('Message and send time are required.');return;}
+   D().scheduled.unshift({id:uid('sc'),channel:chan,text:text,at:new Date(at).toISOString(),status:'pending'});
+   A.save();deliverScheduled();A.refresh();
+   A.announce('Scheduled for '+fmtDate(at)+' in #'+chanName(chan)+'.');},
+ 'sc-check':function(){var n=deliverScheduled();A.refresh();if(!n)A.announce('No messages due yet.');},
+ 'sc-send-now':function(arg){var s=D().scheduled.find(function(x){return x.id===arg;});
+   if(s){s.at=new Date().toISOString();deliverScheduled();A.refresh();}},
+ 'sc-cancel':function(arg){var s=D().scheduled.find(function(x){return x.id===arg;});
+   if(s)s.status='cancelled';A.save();A.refresh();},
+ 'rm-add':function(){
+   var m=messages().find(function(x){return x.id===A.val('rc-rm-msg');});
+   var at=A.val('rc-rm-at');
+   if(!m||!at){A.announce('Pick a message and a reminder time.');return;}
+   D().reminders.unshift({id:uid('rm'),channel:m.channel,text:m.author+': '+m.text,at:new Date(at).toISOString(),done:false,notified:false});
+   A.save();checkReminders();A.refresh();A.announce('Reminder set for '+fmtDate(at)+'.');},
+ 'rm-notify':function(){
+   if(!window.Notification){A.announce('Browser notifications are not supported here; in-app announcements still work.');return;}
+   Notification.requestPermission().then(function(p){A.announce(p==='granted'?'Notifications enabled.':'Notifications not enabled — in-app reminders still work.');});},
+ 'rm-done':function(arg){var r=D().reminders.find(function(x){return x.id===arg;});
+   if(r){r.done=!r.done;r.notified=r.done;}A.save();A.refresh();},
+ 'rm-snooze':function(arg){var r=D().reminders.find(function(x){return x.id===arg;});
+   if(r){r.at=new Date(Date.now()+3600000).toISOString();r.done=false;r.notified=false;}A.save();A.refresh();A.announce('Snoozed 1 hour.');},
+ 'rm-del':function(arg){D().reminders=D().reminders.filter(function(x){return x.id!==arg;});A.save();A.refresh();},
+ 'cv-switch':function(){T().canvasChan=A.val('rc-cv-chan');A.refresh();},
+ 'cv-add':function(){
+   var chan=A.val('rc-cv-chan'),title=A.val('rc-cv-title'),body=A.val('rc-cv-body');
+   if(!title||!body){A.announce('Title and note body are required.');return;}
+   D().canvas.unshift({id:uid('cv'),channel:chan,title:title,body:body,pinned:A.checked('rc-cv-pin'),at:new Date().toISOString()});
+   T().canvasChan=chan;A.fireAuto('canvas',{channel:chan,title:title});
+   A.save();A.refresh();A.announce('Canvas note added to #'+chanName(chan)+'.');},
+ 'cv-pin':function(arg){var n=D().canvas.find(function(x){return x.id===arg;});if(n)n.pinned=!n.pinned;A.save();A.refresh();},
+ 'cv-del':function(arg){D().canvas=D().canvas.filter(function(x){return x.id!==arg;});A.save();A.refresh();},
+ 'gr-create':function(){
+   var name=A.val('rc-gr-name').replace(/^@/,'').replace(/\s+/g,'-').toLowerCase();
+   var members=Array.prototype.map.call(document.querySelectorAll('.rc-gr-member:checked'),function(c){return c.value;});
+   if(!name||!members.length){A.announce('Group needs a name and at least one member.');return;}
+   D().groups.unshift({id:uid('gr'),name:name,members:members});
+   A.save();A.refresh();A.announce('Group @'+name+' created with '+members.length+' members.');},
+ 'gr-mention':function(arg){var g=D().groups.find(function(x){return x.id===arg;});
+   if(g)A.copyText('@'+g.name+' → '+g.members.map(function(m){return '@'+m;}).join(' '),'Mention expansion');},
+ 'gr-del':function(arg){D().groups=D().groups.filter(function(x){return x.id!==arg;});A.save();A.refresh();},
+ 'ret-save':function(){D().retention={days:A.num('rc-ret-days',0),auto:A.checked('rc-ret-auto')};
+   A.save();A.refresh();A.announce('Retention policy saved.');},
+ 'ret-dry':function(){var days=A.num('rc-ret-days',0),t=retentionTargets(days);
+   T().retOut=days?('Dry run: would delete '+t.voiceNotes.length+' voice notes, '+t.attachments.length+' attachments, '+t.canvas.length+' canvas notes, '+t.localLog.length+' log entries older than '+days+' days.'):'Retention is 0 days = keep forever. Nothing would be deleted.';
+   A.refresh();},
+ 'ret-run':function(){var days=A.num('rc-ret-days',D().retention.days),t=retentionTargets(days);
+   function without(list,targets){var ids=targets.map(function(x){return x.id;});return list.filter(function(x){return ids.indexOf(x.id)<0;});}
+   D().voiceNotes=without(D().voiceNotes,t.voiceNotes);
+   D().attachments=without(D().attachments,t.attachments);
+   D().canvas=without(D().canvas,t.canvas);
+   D().localLog=without(D().localLog,t.localLog);
+   var n=t.voiceNotes.length+t.attachments.length+t.canvas.length+t.localLog.length;
+   T().retOut='Purged '+n+' Pro item(s) older than '+days+' days.';
+   A.fireAuto('retention',{purged:n});A.save();A.refresh();A.announce(T().retOut);},
+ 'ex-md':function(){var chan=A.val('rc-ex-chan'),ex=channelExport(chan);
+   A.download(chanName(chan)+'-export.md',ex.md,'text/markdown;charset=utf-8');
+   A.fireAuto('export',{channel:chan});A.announce('Channel exported as Markdown.');},
+ 'ex-json':function(){var chan=A.val('rc-ex-chan'),ex=channelExport(chan);
+   A.download(chanName(chan)+'-export.json',JSON.stringify(ex.json,null,2),'application/json');},
+ 'ex-copy':function(){var chan=A.val('rc-ex-chan');A.copyText(channelExport(chan).md,'Channel Markdown');}
+};
+window.__V4REG__.register({
+ tabs:[
+  {id:'rc-voice',label:'Voice & files',render:tabVoiceAttach},
+  {id:'rc-schedule',label:'Scheduled & reminders',render:tabSchedule},
+  {id:'rc-canvas',label:'Canvas & groups',render:tabCanvasGroups},
+  {id:'rc-retention',label:'Retention & export',render:tabRetentionExport}
+ ],
+ actions:actions,
+ triggers:[
+  {id:'voice-note',label:'Voice note recorded'},{id:'scheduled-sent',label:'Scheduled message delivered'},
+  {id:'reminder',label:'Reminder due'},{id:'canvas',label:'Canvas note added'},
+  {id:'retention',label:'Retention purge ran'},{id:'export',label:'Channel exported'}],
+ autoActions:{
+  'schedule-note':{label:'Schedule a message to #general in 1h (parameter = text)',run:function(p){
+    D().scheduled.unshift({id:uid('sc'),channel:channels()[0].id,text:p||'Reminder from automation',at:new Date(Date.now()+3600000).toISOString(),status:'pending'});
+    return 'Scheduled in #'+channels()[0].name;}},
+  'canvas-note':{label:'Add canvas note to first channel (parameter = text)',run:function(p){
+    D().canvas.unshift({id:uid('cv'),channel:channels()[0].id,title:'Automation note',body:p||'',pinned:false,at:new Date().toISOString()});
+    return 'Canvas note added';}},
+  'announce':{label:'Announce a message (parameter = text)',run:function(p){A.announce(p||'Automation ran');return 'Announced';}}
+ },
+ defaults:{voiceNotes:[],attachments:[],scheduled:[],reminders:[],canvas:[],groups:[],localLog:[],
+   retention:{days:0,auto:false}},
+ hooks:{
+  init:function(){
+    deliverScheduled();checkReminders();
+    if(D().retention.auto&&D().retention.days)actions['ret-run']();
+    setInterval(function(){deliverScheduled();checkReminders();},20000);
+  },
+  onRender:function(tab){
+    if(tab==='rc-voice'){
+      var f=document.getElementById('rc-at-file');
+      if(f)f.addEventListener('change',function(e){
+        var file=e.target.files[0];if(!file)return;
+        var chan=A.val('rc-at-chan');T().atChan=chan;
+        var finish=function(dataUrl){
+          D().attachments.unshift({id:uid('at'),channel:chan,name:file.name,type:file.type||'file',bytes:file.size,
+            at:new Date().toISOString(),dataUrl:dataUrl});
+          A.fireAuto('attachment',{channel:chan,name:file.name});
+          A.save();A.refresh();A.announce('Attached '+file.name+' to #'+chanName(chan)+'.');
+        };
+        if(file.size<600000){var fr=new FileReader();fr.onload=function(){finish(fr.result);};fr.readAsDataURL(file);}
+        else finish(null);
+      });
+    }
+  },
+  assistantSuggest:function(){
+    var out=[],due=dueReminders(),pending=D().scheduled.filter(function(s){return s.status==='pending';});
+    if(due.length)out.push({title:due.length+' reminder(s) due now',body:due[0].text.slice(0,100),actionLabel:'Review reminders',action:function(){A.renderPro('rc-schedule');}});
+    if(pending.length)out.push({title:pending.length+' scheduled message(s) queued',body:'Next: #'+chanName(pending[pending.length-1].channel)+' at '+fmtDate(pending[pending.length-1].at),actionLabel:'See queue',action:function(){A.renderPro('rc-schedule');}});
+    var busy={};messages().forEach(function(m){busy[m.channel]=(busy[m.channel]||0)+1;});
+    var top=Object.keys(busy).sort(function(a,b){return busy[b]-busy[a];})[0];
+    if(top&&!D().canvas.some(function(n){return n.channel===top;}))
+      out.push({title:'Busiest channel #'+chanName(top)+' has no canvas',body:'Pin the decisions that matter so they stop scrolling away.',actionLabel:'Start its canvas',action:function(){T().canvasChan=top;A.renderPro('rc-canvas');}});
+    if(!D().groups.length)out.push({title:'No user groups yet',body:'Group mentions reach the right people in one word.',actionLabel:'Create a group',action:function(){A.renderPro('rc-canvas');}});
+    if(!D().retention.days&&(D().voiceNotes.length+D().attachments.length)>5)
+      out.push({title:'Pro storage growing without retention',body:(D().voiceNotes.length+D().attachments.length)+' voice notes/attachments kept forever. Set an auto-delete window.',actionLabel:'Set retention',action:function(){A.renderPro('rc-retention');}});
+    return out;
+  },
+  assistantAnswer:function(q){
+    var s=String(q||'').toLowerCase();
+    if(/remind/.test(s)){var due=dueReminders();
+      return due.length?due.length+' reminder(s) due: '+due.map(function(r){return '“'+r.text.slice(0,60)+'”';}).join('; '):'No reminders due. '+D().reminders.filter(function(r){return !r.done;}).length+' pending.';}
+    if(/schedul|queue|later/.test(s)){var p=D().scheduled.filter(function(x){return x.status==='pending';});
+      return p.length?p.length+' scheduled: '+p.map(function(x){return '#'+chanName(x.channel)+' at '+fmtDate(x.at);}).join('; '):'Nothing scheduled. Queue one in Scheduled & reminders.';}
+    if(/channel|busy|active/.test(s)){var busy={};messages().forEach(function(m){busy[m.channel]=(busy[m.channel]||0)+1;});
+      return 'Messages per channel: '+Object.keys(busy).map(function(k){return '#'+chanName(k)+' '+busy[k];}).join(' · ')+'.';}
+    if(/group|mention/.test(s))return D().groups.length?('Groups: '+D().groups.map(function(g){return '@'+g.name+' ('+g.members.length+')';}).join(', ')+'.'):'No groups yet — create one in Canvas & groups.';
+    if(/voice|audio|file|attach/.test(s))return D().voiceNotes.length+' voice notes and '+D().attachments.length+' attachments stored locally.';
+    if(/export|backup|download/.test(s))return 'Retention & export downloads any channel as Markdown or JSON, canvas included.';
+    return 'Ask about reminders, scheduled messages, busiest channels, groups, voice notes or exports — computed from your local RoomChat data.';
+  },
+  analyticsData:function(){
+    var busy={},byAuthor={},byDay={};
+    messages().forEach(function(m){busy[chanName(m.channel)]=(busy[chanName(m.channel)]||0)+1;
+      byAuthor[m.author]=(byAuthor[m.author]||0)+1;
+      var d=String(m.at).slice(0,10);byDay[d]=(byDay[d]||0)+1;});
+    var topAuthor=Object.keys(byAuthor).sort(function(a,b){return byAuthor[b]-byAuthor[a];})[0];
+    return{kpis:[['Channels',channels().length],['Messages',messages().length],['Voice notes',D().voiceNotes.length],
+      ['Scheduled pending',D().scheduled.filter(function(s){return s.status==='pending';}).length],['Groups',D().groups.length]],
+      bars:Object.keys(busy).map(function(k){return{k:'#'+k,v:busy[k]};}),barTitle:'Messages per channel',
+      line:Object.keys(byDay).sort().map(function(k){return{k:k.slice(5),v:byDay[k]};}),lineTitle:'Messages per day',
+      notes:['Most active author: '+(topAuthor||'—')+' ('+(byAuthor[topAuthor]||0)+' messages).',
+        D().canvas.length+' canvas notes keep decisions pinned across '+channels().length+' channels.',
+        dueReminders().length?dueReminders().length+' reminder(s) are due right now.':'No reminders due.']};
+  }
+ }
+});
+})();
+
+window.__V4REG__.boot();
+</script>
+<style id="appforge-v5-style">
+/* AppForge v5 complaint-fix module — original, MIT, no paywall */
+.v5-fab{position:fixed;right:14px;bottom:14px;z-index:9998;min-height:48px;padding:.6rem 1rem;border-radius:999px;border:2px solid var(--ink,#222);background:var(--ink,#222);color:#fff;font:700 .9rem system-ui;box-shadow:0 10px 26px rgba(0,0,0,.28);cursor:pointer}
+.v5-fab:focus-visible,.v5-panel :focus-visible{outline:3px solid var(--accent,#06c);outline-offset:2px}
+.v5-panel{position:fixed;right:12px;bottom:74px;z-index:9998;width:min(760px,calc(100vw - 24px));max-height:min(86vh,920px);overflow:auto;background:var(--panel,#fff);color:var(--ink,#222);border:1px solid var(--line,#ccc);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.32);padding:1rem;font:1rem/1.5 system-ui}
+.v5-panel[hidden]{display:none}
+.v5-panel.v5-large{font-size:1.14rem}
+.v5-panel.v5-contrast{background:#fff;color:#000;border:3px solid #000}
+.v5-panel.v5-contrast .v5-card{border:2px solid #000;background:#fff}
+.v5-panel.v5-contrast .v5-muted{color:#222}
+.v5-panel.v5-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){.v5-panel *{transition:none!important;animation:none!important}}
+.v5-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.v5-head h2{margin:.1rem 0}.v5-eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.7rem;font-weight:800;color:var(--accent,#06c);margin:0}
+.v5-muted{color:var(--muted,#555)}.v5-small{font-size:.87rem}
+.v5-tabs,.v5-row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.v5-tab,.v5-btn{min-height:44px;padding:.5rem .95rem;border-radius:999px;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:inherit;font:inherit;font-weight:650;cursor:pointer}
+.v5-tab[aria-selected="true"]{background:var(--ink,#222);color:#fff}
+.v5-btn.primary{background:var(--accent,#06c);border-color:var(--accent,#06c);color:#fff}
+.v5-btn.danger{color:var(--danger,#b00);border-color:var(--danger,#b00)}
+.v5-card{border:1px solid var(--line,#ccc);border-radius:14px;padding:.95rem 1rem;margin:.8rem 0;background:var(--panel,#fff)}
+.v5-card h3{margin:.1rem 0 .35rem}
+.v5-lab{display:block;font-weight:650;font-size:.9rem;margin:.6rem 0 .25rem}
+.v5-in,.v5-sel,.v5-ta{width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line,#bbb);border-radius:10px;background:#fff;color:#111;font:inherit;box-sizing:border-box}
+.v5-ta{min-height:92px;resize:vertical}
+.v5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.7rem}
+.v5-out{white-space:pre-wrap;word-break:break-word;background:var(--inset,#f4f1ea);border:1px solid var(--line,#ddd);border-radius:10px;padding:.7rem;margin-top:.6rem;min-height:2.6rem}
+.v5-tag{display:inline-block;padding:.1rem .55rem;border-radius:999px;border:1px solid var(--line,#ccc);font-size:.78rem;font-weight:700}
+.v5-list{margin:.4rem 0;padding-left:1.2rem}.v5-list li{margin:.25rem 0}
+.v5-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin:.7rem 0}
+.v5-kpi{border:1px solid var(--line,#ddd);border-radius:12px;padding:.6rem}.v5-kpi b{display:block;font-size:1.25rem}
+@media(max-width:560px){.v5-panel{right:6px;bottom:68px;width:calc(100vw - 12px)}}
+</style>
+<script id="appforge-v5-script">
+(function(){'use strict';
+var APP="16-roomchat-realtime";
+var V5_FEATURES=["Unlimited local history archive: no 90-day cliff, no per-seat price", "Notification rules with quiet hours and keyword alerts", "Catch-up digest: decisions, questions, mentions and links", "Full-text search with author and channel filters", "Retention planner that previews deletion and exports first", "Thread triage inbox with age and resolved state", "Plain-language and image alt-text checker", "Export Markdown/JSON, snapshots and redacted export"];
+var KEY='appforge-v5:'+APP;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(id){return document.getElementById(id);}
+function uid(p){return (p||'id')+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
+function today(){return new Date().toISOString().slice(0,10);}
+function words(t){return String(t||'').trim().split(/\s+/).filter(Boolean);}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+function num(v,d){var n=parseFloat(v);return isFinite(n)?n:(d||0);}
+function download(name,text,type){try{var b=new Blob([text],{type:type||'text/plain'});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},800);}catch(e){}}
+function toCSV(rows){return rows.map(function(r){return r.map(function(c){var s=String(c==null?'':c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');}).join('\n');}
+function parseCSV(text){var rows=[],row=[],cur='',q=false,i,c; text=String(text||'').replace(/\r\n/g,'\n');
+ for(i=0;i<text.length;i++){c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+  else if(c==='"')q=true; else if(c===','||c==='\t'){row.push(cur);cur='';}
+  else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else cur+=c;}
+ if(cur!==''||row.length){row.push(cur);rows.push(row);}
+ return rows.filter(function(r){return r.some(function(x){return String(x).trim()!=='';});});}
+function csvObjects(text){var r=parseCSV(text);if(r.length<2)return[];var h=r[0].map(function(x){return String(x).trim().toLowerCase();});
+ return r.slice(1).map(function(row){var o={};h.forEach(function(k,i){o[k]=row[i]==null?'':String(row[i]).trim();});return o;});}
+var SECRET_RE=/\b(sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|Bearer\s+[A-Za-z0-9._-]{16,}|(?:api[_-]?key|password|passwd|secret|token)\s*[:=]\s*\S{6,})/gi;
+function scanSecrets(text){var m=String(text||'').match(SECRET_RE);return m?m.length:0;}
+function redact(text){return String(text||'')
+ .replace(SECRET_RE,'[REDACTED-SECRET]')
+ .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,'[email]')
+ .replace(/\b(?:\+?\d[\s.-]?){8,15}\d\b/g,function(m){return m.replace(/\D/g,'').length>=9?'[phone]':m;})
+ .replace(/\b(?:\d[ -]?){13,19}\b/g,function(m){return m.replace(/\D/g,'').length>=13?'[card-number]':m;});}
+function piiScan(text){var t=String(text||'');return{secrets:scanSecrets(t),
+ emails:(t.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g)||[]).length,
+ urls:(t.match(/https?:\/\/\S+/g)||[]).length};}
+function tokenEst(text){var t=String(text||'');return Math.max(0,Math.ceil(t.length/4)+words(t).length*0.15)|0;}
+function syllables(w){w=String(w).toLowerCase().replace(/[^a-zà-ÿ]/g,'');if(!w)return 0;
+ var g=w.match(/[aeiouyàâéèêëîïôöùûü]+/g);var n=g?g.length:1;if(/e$/.test(w)&&n>1)n--;return Math.max(1,n);}
+function readability(text){var ws=words(text);if(!ws.length)return{score:0,grade:'—',words:0,sentences:0,avgSentence:0};
+ var sents=String(text).split(/[.!?]+/).filter(function(s){return s.trim();}).length||1;
+ var syl=ws.reduce(function(a,w){return a+syllables(w);},0);
+ var score=clamp(Math.round(206.835-1.015*(ws.length/sents)-84.6*(syl/ws.length)),0,100);
+ return{score:score,grade:score>=80?'very easy':score>=65?'easy':score>=50?'medium':score>=35?'hard':'very hard',
+  words:ws.length,sentences:sents,avgSentence:+(ws.length/sents).toFixed(1)};}
+function ngrams(text,n){var ws=words(String(text).toLowerCase().replace(/[^a-z0-9à-ÿ\s]/g,''));var s={};
+ for(var i=0;i+n<=ws.length;i++)s[ws.slice(i,i+n).join(' ')]=1;return s;}
+function overlap(a,b,n){n=n||5;var A=ngrams(a,n),B=ngrams(b,n);var ka=Object.keys(A);if(!ka.length)return 0;
+ var hit=ka.filter(function(k){return B[k];}).length;return Math.round(hit/ka.length*100);}
+function claims(text){return String(text||'').split(/(?<=[.!?])\s+/).map(function(s){return s.trim();})
+ .filter(function(s){return /\d|%|best|fastest|cheapest|guarantee|proven|always|never|#1|number one/i.test(s);});}
+function topKeywords(text,n){var stop={the:1,and:1,for:1,with:1,this:1,that:1,from:1,have:1,will:1,your:1,you:1,are:1,not:1,but:1,all:1,can:1,les:1,des:1,une:1,est:1,pour:1,dans:1,qui:1,sur:1,plus:1,pas:1};
+ var c={};words(String(text).toLowerCase().replace(/[^a-zà-ÿ0-9\s-]/g,'')).forEach(function(w){if(w.length>3&&!stop[w])c[w]=(c[w]||0)+1;});
+ return Object.keys(c).sort(function(a,b){return c[b]-c[a];}).slice(0,n||8).map(function(k){return{k:k,v:c[k]};});}
+function extractiveSummary(text,max){var sents=String(text||'').split(/(?<=[.!?\n])\s+/).map(function(s){return s.trim();}).filter(function(s){return s.length>25;});
+ var kw=topKeywords(text,12).map(function(x){return x.k;});
+ var scored=sents.map(function(s,i){var low=s.toLowerCase();var sc=kw.reduce(function(a,k){return a+(low.indexOf(k)>=0?1:0);},0);
+  if(/\b(decided|decision|todo|action|deadline|question|\?)\b/i.test(s))sc+=2;return{s:s,i:i,sc:sc};});
+ return scored.sort(function(a,b){return b.sc-a.sc;}).slice(0,max||5).sort(function(a,b){return a.i-b.i;}).map(function(x){return x.s;});}
+function diffWords(a,b){var A=words(a),B=words(b),setB={},setA={};B.forEach(function(w){setB[w.toLowerCase()]=1;});A.forEach(function(w){setA[w.toLowerCase()]=1;});
+ return{added:B.filter(function(w){return !setA[w.toLowerCase()];}).slice(0,60),
+        removed:A.filter(function(w){return !setB[w.toLowerCase()];}).slice(0,60),
+        similarity:100-overlap(a,b,3)};}
+var state={prefs:{large:false,contrast:false,motion:false,calm:false},items:{},snapshots:[],created:today()};
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);
+ if(d&&typeof d==='object'){state.prefs=Object.assign(state.prefs,d.prefs||{});state.items=d.items||{};state.snapshots=Array.isArray(d.snapshots)?d.snapshots.slice(0,5):[];}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){announce('Storage full: export your v5 data, then trim snapshots.');}}
+function items(tool){if(!Array.isArray(state.items[tool]))state.items[tool]=[];return state.items[tool];}
+function addItem(tool,obj){obj.id=obj.id||uid(tool);obj.at=obj.at||new Date().toISOString();
+ var list=items(tool);list.unshift(obj);if(list.length>300)list.length=300;save();return obj;}
+function storageBytes(){var n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);n+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){}return n;}
+var live=null;
+function announce(msg){if(live)live.textContent=msg;}
+function out(id,text){var el=$(id);if(el)el.textContent=text;}
+function val(id){var el=$(id);return el?el.value:'';}
+function checked(id){var el=$(id);return !!(el&&el.checked);}
+var H={esc:esc,$:$,uid:uid,today:today,words:words,clamp:clamp,num:num,download:download,toCSV:toCSV,
+ parseCSV:parseCSV,csvObjects:csvObjects,scanSecrets:scanSecrets,redact:redact,piiScan:piiScan,tokenEst:tokenEst,
+ readability:readability,overlap:overlap,claims:claims,topKeywords:topKeywords,extractiveSummary:extractiveSummary,
+ diffWords:diffWords,items:items,addItem:addItem,save:save,announce:announce,out:out,val:val,checked:checked,
+ get state(){return state;}};
+
+
+var APP_TITLE='RoomChat';
+function parseChat(text){return String(text||'').split(/\n+/).map(function(l){return l.trim();}).filter(Boolean)
+ .map(function(l){var m=l.match(/^(?:\[([^\]]+)\]\s*)?(?:#([\w-]+)\s+)?([^:]{1,40}):\s*(.*)$/);
+  return m?{at:m[1]||'',channel:m[2]||'general',author:m[3].trim(),text:m[4]}
+          :{at:'',channel:'general',author:'?',text:l};});}
+function digest(text,me){var msgs=parseChat(text);
+ var decisions=msgs.filter(function(m){return /\b(decided|decision|agreed|todo|action|deadline)\b/i.test(m.text);});
+ var questions=msgs.filter(function(m){return /\?/.test(m.text);});
+ var mentions=me?msgs.filter(function(m){return m.text.toLowerCase().indexOf('@'+me.toLowerCase())>=0;}):[];
+ var links=[];msgs.forEach(function(m){var u=m.text.match(/https?:\/\/\S+/g);if(u)links=links.concat(u);});
+ return{messages:msgs.length,decisions:decisions,questions:questions,mentions:mentions,links:links,
+  keywords:topKeywords(text,8)};}
+function inQuietHours(hour,start,end){hour=+hour;start=+start;end=+end;
+ if(start===end)return false; if(start<end)return hour>=start&&hour<end; return hour>=start||hour<end;}
+function notifyDecision(rule,msg,me,hour,quiet){ /* rule: all|mentions|mute */
+ if(rule==='mute')return 'muted';
+ if(quiet&&inQuietHours(hour,quiet.start,quiet.end)
+    &&!(me&&msg.text.toLowerCase().indexOf('@'+me.toLowerCase())>=0))return 'quiet-hours digest';
+ if(rule==='mentions')return (me&&msg.text.toLowerCase().indexOf('@'+me.toLowerCase())>=0)?'notify now':'digest only';
+ return 'notify now';}
+var PURE={parseChat:parseChat,digest:digest,inQuietHours:inQuietHours,notifyDecision:notifyDecision};
+var TOOLS=[
+{id:'archive',title:'Unlimited history archive & search',
+ desc:'Fixes history expiring on free plans: archive channel exports locally, search forever, export in open formats. No per-seat anything.',
+ html:function(){var a=H.items('chatArchive');
+  return '<label class="v5-lab" for="rc-a-in">Messages (one per line: #channel author: text)</label><textarea class="v5-ta" id="rc-a-in" placeholder="#general sam: Deploy is decided for Friday"></textarea>'
+  +'<div class="v5-row"><button class="v5-btn primary" id="rc-a-save">Archive messages</button>'
+  +'<button class="v5-btn" id="rc-a-md">Export archive (.md)</button>'
+  +'<button class="v5-btn" id="rc-a-json">Export archive (.json)</button></div>'
+  +'<div class="v5-grid"><div><label class="v5-lab" for="rc-a-q">Search text</label><input class="v5-in" id="rc-a-q"></div>'
+  +'<div><label class="v5-lab" for="rc-a-author">Author contains</label><input class="v5-in" id="rc-a-author"></div>'
+  +'<div><label class="v5-lab" for="rc-a-channel">Channel contains</label><input class="v5-in" id="rc-a-channel"></div></div>'
+  +'<div class="v5-row" style="margin-top:.6rem"><button class="v5-btn" id="rc-a-search">Search archive</button></div>'
+  +'<div class="v5-out" id="rc-a-out" aria-live="polite">Archived batches: '+a.length+'. History here never expires.</div>';},
+ bind:function(){
+  $('rc-a-save').addEventListener('click',function(){var msgs=parseChat(H.val('rc-a-in'));
+   if(!msgs.length){H.out('rc-a-out','Paste messages first.');return;}
+   H.addItem('chatArchive',{messages:msgs});H.out('rc-a-out','Archived '+msgs.length+' messages. Search them below, any time.');});
+  function all(){var out=[];H.items('chatArchive').forEach(function(b){out=out.concat(b.messages||[]);});return out;}
+  $('rc-a-search').addEventListener('click',function(){var q=H.val('rc-a-q').toLowerCase(),
+   au=H.val('rc-a-author').toLowerCase(),ch=H.val('rc-a-channel').toLowerCase();
+   var hits=all().filter(function(m){return(!q||m.text.toLowerCase().indexOf(q)>=0)
+    &&(!au||m.author.toLowerCase().indexOf(au)>=0)&&(!ch||m.channel.toLowerCase().indexOf(ch)>=0);});
+   H.out('rc-a-out',hits.length?hits.slice(0,30).map(function(m){return '#'+m.channel+' '+m.author+': '+m.text;}).join('\n'):'No matches.');});
+  $('rc-a-md').addEventListener('click',function(){download('roomchat-archive.md',
+   all().map(function(m){return '- **#'+m.channel+' '+m.author+'**: '+m.text;}).join('\n'),'text/markdown');});
+  $('rc-a-json').addEventListener('click',function(){download('roomchat-archive.json',JSON.stringify(all(),null,2),'application/json');});}},
+{id:'notify',title:'Notification rules, quiet hours & keyword alerts',
+ desc:'Fixes notification overload: per-channel rules, quiet hours that still let direct mentions through, and a simulator to test before you commit.',
+ html:function(){var rules=H.items('notifyRules');
+  return '<div class="v5-grid"><div><label class="v5-lab" for="rc-n-channel">Channel</label><input class="v5-in" id="rc-n-channel" placeholder="general"></div>'
+  +'<div><label class="v5-lab" for="rc-n-rule">Rule</label><select class="v5-sel" id="rc-n-rule"><option value="all">All messages</option><option value="mentions" selected>Mentions only</option><option value="mute">Muted</option></select></div>'
+  +'<div><label class="v5-lab" for="rc-n-me">Your handle (for @mentions)</label><input class="v5-in" id="rc-n-me" placeholder="sam"></div>'
+  +'<div><label class="v5-lab" for="rc-n-kw">Keyword alerts (comma separated)</label><input class="v5-in" id="rc-n-kw" placeholder="urgent, deploy, invoice"></div>'
+  +'<div><label class="v5-lab" for="rc-n-qs">Quiet hours start</label><input class="v5-in" type="number" id="rc-n-qs" min="0" max="23" value="22"></div>'
+  +'<div><label class="v5-lab" for="rc-n-qe">Quiet hours end</label><input class="v5-in" type="number" id="rc-n-qe" min="0" max="23" value="8"></div></div>'
+  +'<div class="v5-row" style="margin-top:.6rem"><button class="v5-btn primary" id="rc-n-save">Save rule</button></div>'
+  +'<label class="v5-lab" for="rc-n-sim">Simulate on pasted messages</label><textarea class="v5-ta" id="rc-n-sim" placeholder="#general lee: standup moved&#10;#general lee: @sam can you review?"></textarea>'
+  +'<div class="v5-row"><button class="v5-btn" id="rc-n-run">Simulate notifications</button></div>'
+  +'<div class="v5-out" id="rc-n-out" aria-live="polite">Saved rules: '+rules.length+'. Simulation uses the current hour.</div>';},
+ bind:function(){
+  $('rc-n-save').addEventListener('click',function(){H.addItem('notifyRules',{channel:H.val('rc-n-channel')||'general',
+   rule:H.val('rc-n-rule'),me:H.val('rc-n-me'),keywords:H.val('rc-n-kw'),
+   quietStart:num(H.val('rc-n-qs'),22),quietEnd:num(H.val('rc-n-qe'),8)});
+   H.out('rc-n-out','Rule saved for #'+(H.val('rc-n-channel')||'general')+': '+H.val('rc-n-rule')+', quiet '+H.val('rc-n-qs')+':00–'+H.val('rc-n-qe')+':00.');});
+  $('rc-n-run').addEventListener('click',function(){var me=H.val('rc-n-me');
+   var kw=H.val('rc-n-kw').split(',').map(function(s){return s.trim().toLowerCase();}).filter(Boolean);
+   var hour=new Date().getHours();
+   var lines=parseChat(H.val('rc-n-sim')).map(function(m){
+    var d=notifyDecision(H.val('rc-n-rule'),m,me,hour,{start:num(H.val('rc-n-qs'),22),end:num(H.val('rc-n-qe'),8)});
+    var hit=kw.filter(function(k){return m.text.toLowerCase().indexOf(k)>=0;});
+    if(hit.length&&d!=='muted')d='notify now (keyword: '+hit.join(', ')+')';
+    return d+' — #'+m.channel+' '+m.author+': '+m.text;});
+   H.out('rc-n-out',lines.length?lines.join('\n'):'Paste messages to simulate.');});}},
+{id:'catchup',title:'Catch-up digest (decisions, questions, mentions)',
+ desc:'Fixes scrolling 400 unread messages: extract what needs you, locally, without an AI summary paywall.',
+ html:function(){return '<label class="v5-lab" for="rc-c-me">Your handle</label><input class="v5-in" id="rc-c-me" placeholder="sam">'
+  +'<label class="v5-lab" for="rc-c-in">Unread messages</label><textarea class="v5-ta" id="rc-c-in"></textarea>'
+  +'<div class="v5-row"><button class="v5-btn primary" id="rc-c-make">Build digest</button>'
+  +'<button class="v5-btn" id="rc-c-dl">Download digest (.md)</button></div>'
+  +'<div class="v5-out" id="rc-c-out" aria-live="polite">Extractive and local: it quotes messages, it does not invent summaries.</div>';},
+ bind:function(){var last='';
+  function build(){var d=digest(H.val('rc-c-in'),H.val('rc-c-me'));
+   function sec(t,list,f){return '\n\n## '+t+' ('+list.length+')\n'+(list.length?list.map(f).join('\n'):'- none');}
+   last='# Catch-up digest\nMessages: '+d.messages+' · top topics: '+d.keywords.map(function(k){return k.k;}).join(', ')
+    +sec('Mentions of you',d.mentions,function(m){return '- #'+m.channel+' '+m.author+': '+m.text;})
+    +sec('Decisions & actions',d.decisions,function(m){return '- #'+m.channel+' '+m.author+': '+m.text;})
+    +sec('Questions',d.questions,function(m){return '- #'+m.channel+' '+m.author+': '+m.text;})
+    +sec('Links',d.links,function(u){return '- '+u;});
+   H.out('rc-c-out',last);}
+  $('rc-c-make').addEventListener('click',build);
+  $('rc-c-dl').addEventListener('click',function(){if(!last)build();download('catchup-digest.md',last,'text/markdown');});}},
+{id:'retention',title:'Retention planner (preview before anything is deleted)',
+ desc:'Fixes surprise history deletion: default is keep forever; any cleanup is previewed and exported first, never automatic.',
+ html:function(){return '<label class="v5-lab" for="rc-r-days">Keep messages for (days, 0 = forever)</label><input class="v5-in" type="number" id="rc-r-days" value="0" min="0">'
+  +'<div class="v5-row" style="margin-top:.6rem"><button class="v5-btn primary" id="rc-r-preview">Preview impact on archive</button>'
+  +'<button class="v5-btn" id="rc-r-export-first">Export archive first (.json)</button></div>'
+  +'<div class="v5-out" id="rc-r-out" aria-live="polite">Nothing is ever auto-deleted by v5. This tool only previews.</div>';},
+ bind:function(){
+  function all(){var out=[];H.items('chatArchive').forEach(function(b){out=out.concat(b.messages||[]);});return out;}
+  $('rc-r-preview').addEventListener('click',function(){var days=num(H.val('rc-r-days'),0);var msgs=all();
+   if(!days){H.out('rc-r-out','Keep forever: all '+msgs.length+' archived messages stay. Recommended unless a policy says otherwise.');return;}
+   var cutoff=new Date();cutoff.setDate(cutoff.getDate()-days);
+   var dated=msgs.filter(function(m){return m.at&&!isNaN(Date.parse(m.at));});
+   var old=dated.filter(function(m){return Date.parse(m.at)<cutoff.getTime();});
+   H.out('rc-r-out','Policy: keep '+days+' days (cutoff '+cutoff.toISOString().slice(0,10)+').\nArchived: '+msgs.length+' · with dates: '+dated.length+' · would be removed: '+old.length
+    +'\nUndated messages are never counted as deletable. Export first, then decide.');});
+  $('rc-r-export-first').addEventListener('click',function(){download('roomchat-before-retention.json',JSON.stringify(all(),null,2),'application/json');});}},
+{id:'triage',title:'Thread triage & plain-language checker',
+ desc:'Track open threads with age, and check announcements for readability and missing image alt text.',
+ html:function(){var t=H.items('threads').filter(function(x){return !x.resolved;});
+  return '<label class="v5-lab" for="rc-t-title">Open thread / question</label><input class="v5-in" id="rc-t-title">'
+  +'<div class="v5-row"><button class="v5-btn primary" id="rc-t-add">Add to triage</button>'
+  +'<button class="v5-btn" id="rc-t-list">List open threads</button>'
+  +'<button class="v5-btn" id="rc-t-resolve">Resolve oldest</button></div>'
+  +'<label class="v5-lab" for="rc-t-announce">Announcement draft to check</label><textarea class="v5-ta" id="rc-t-announce" placeholder="Paste announcement; include ![alt text](image) for images"></textarea>'
+  +'<div class="v5-row"><button class="v5-btn" id="rc-t-check">Check plain language & alt text</button></div>'
+  +'<div class="v5-out" id="rc-t-out" aria-live="polite">Open threads: '+t.length+'.</div>';},
+ bind:function(){
+  $('rc-t-add').addEventListener('click',function(){if(!H.val('rc-t-title').trim())return;
+   H.addItem('threads',{title:H.val('rc-t-title'),resolved:false});
+   H.out('rc-t-out','Added. Open: '+H.items('threads').filter(function(x){return !x.resolved;}).length);});
+  $('rc-t-list').addEventListener('click',function(){var open=H.items('threads').filter(function(x){return !x.resolved;});
+   H.out('rc-t-out',open.length?open.map(function(x){var age=Math.max(0,Math.round((Date.now()-Date.parse(x.at))/3600000));
+    return '• '+x.title+' ('+age+'h old)';}).join('\n'):'Inbox zero.');});
+  $('rc-t-resolve').addEventListener('click',function(){var open=H.items('threads').filter(function(x){return !x.resolved;});
+   if(!open.length){H.out('rc-t-out','Nothing open.');return;}
+   open[open.length-1].resolved=true;H.save();H.out('rc-t-out','Resolved: '+open[open.length-1].title);});
+  $('rc-t-check').addEventListener('click',function(){var t=H.val('rc-t-announce');var r=readability(t);
+   var imgs=t.match(/!\[([^\]]*)\]\([^)]*\)/g)||[];var noAlt=imgs.filter(function(i){return /^!\[\s*\]/.test(i);}).length;
+   H.out('rc-t-out','Readability '+r.score+'/100 ('+r.grade+'), avg sentence '+r.avgSentence+' words.'
+    +'\nImages: '+imgs.length+', missing alt text: '+noAlt+(noAlt?' — add alt text so screen readers can describe them.':'')
+    +(r.avgSentence>22?'\nSentences are long: split them for clarity.':''));});}}
+];
+
+
+/* ---- v5 shell: data safety, accessibility, performance (common, functional) ---- */
+var panel=null,fab=null,tab='tools',lastFocus=null;
+function featureList(){return '<ul class="v5-list">'+V5_FEATURES.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>';}
+function dataHTML(){
+ var bytes=storageBytes(),snap=state.snapshots.length;
+ return '<div class="v5-card"><h3>Your data, no lock-in</h3>'
+ +'<p class="v5-muted">Everything in v5 is stored only in this browser (<code>'+esc(KEY)+'</code>), works offline, and exports in open formats. No account, no paywall, no credits, no history expiry. API keys are never asked for or stored here.</p>'
+ +'<div class="v5-kpis"><div class="v5-kpi"><b>'+(navigator.onLine?'Online':'Offline')+'</b><span class="v5-muted">connection (app works either way)</span></div>'
+ +'<div class="v5-kpi"><b>'+Math.round(bytes/102.4)/10+' KB</b><span class="v5-muted">browser storage used by this origin</span></div>'
+ +'<div class="v5-kpi"><b>'+snap+'/5</b><span class="v5-muted">v5 snapshots kept</span></div></div>'
+ +'<div class="v5-row"><button class="v5-btn primary" id="v5-export">Export v5 JSON</button>'
+ +'<button class="v5-btn" id="v5-export-redacted">Export redacted JSON</button>'
+ +'<button class="v5-btn" id="v5-snapshot">Take snapshot</button>'
+ +'<button class="v5-btn" id="v5-restore" '+(snap?'':'disabled')+'>Restore latest snapshot</button></div>'
+ +'<label class="v5-lab" for="v5-import">Import v5 JSON (validated, 2 MB max, replaces v5 data only)</label>'
+ +'<input class="v5-in" type="file" id="v5-import" accept=".json,application/json">'
+ +'<div class="v5-row" style="margin-top:.6rem"><button class="v5-btn" id="v5-scan">Scan v5 data for secrets</button>'
+ +'<button class="v5-btn danger" id="v5-wipe">Erase v5 data</button></div>'
+ +'<div class="v5-out" id="v5-data-out" aria-live="polite">Tip: export before switching browser or device. Redacted export masks emails, phones, card-like numbers and secret-looking strings.</div></div>'
+ +'<div class="v5-card"><h3>Complaint fixes in this module</h3>'+featureList()+'</div>';}
+function accessHTML(){
+ var p=state.prefs;
+ function tog(id,label,on){return '<label class="v5-row" style="margin:.45rem 0"><input type="checkbox" id="'+id+'" '+(on?'checked':'')+' style="width:22px;height:22px"> '+label+'</label>';}
+ return '<div class="v5-card"><h3>Accessibility</h3>'
+ +tog('v5-pref-large','Larger text in this panel',p.large)
+ +tog('v5-pref-contrast','Higher contrast in this panel',p.contrast)
+ +tog('v5-pref-motion','Reduce motion',p.motion)
+ +'<p class="v5-muted v5-small">Keyboard: <b>Alt+5</b> opens/closes v5, <b>Esc</b> closes and returns focus, Tab moves through 44px+ targets. Status messages use a polite live region. Your system reduced-motion setting is always respected.</p></div>'
+ +'<div class="v5-card"><h3>Performance &amp; offline</h3><p class="v5-muted">Single file, zero network requests from v5, lists capped at 300 entries per tool, snapshots capped at 5 so storage cannot grow without bound.</p>'
+ +'<div class="v5-row"><button class="v5-btn" id="v5-diag">Run local diagnostics</button>'
+ +'<button class="v5-btn" id="v5-trim">Trim snapshots &amp; old entries</button></div>'
+ +'<div class="v5-out" id="v5-diag-out" aria-live="polite">Diagnostics measure this page only; nothing is sent anywhere.</div></div>';}
+function render(){
+ if(!panel)return;
+ panel.className='v5-panel'+(state.prefs.large?' v5-large':'')+(state.prefs.contrast?' v5-contrast':'')+(state.prefs.motion?' v5-motion':'');
+ var body='';
+ if(tab==='tools')body=TOOLS.map(function(t){return '<section class="v5-card" aria-label="'+esc(t.title)+'"><h3>'+esc(t.title)+'</h3><p class="v5-muted v5-small">'+esc(t.desc)+'</p>'+t.html(H)+'</section>';}).join('');
+ else if(tab==='data')body=dataHTML(); else body=accessHTML();
+ panel.innerHTML='<div class="v5-head"><div><p class="v5-eyebrow">AppForge v5 · free forever · offline</p>'
+  +'<h2>'+esc(APP_TITLE)+' — complaint fixes</h2><p class="v5-muted v5-small">No paywall, no credits, no expiry. Every tool below runs locally on your data.</p></div>'
+  +'<button class="v5-btn" id="v5-close" aria-label="Close v5 panel">✕</button></div>'
+  +'<div class="v5-tabs" role="tablist" aria-label="v5 sections">'
+  +[['tools','Tools'],['data','Data & safety'],['access','Access & speed']].map(function(t){
+     return '<button class="v5-tab" role="tab" aria-selected="'+(tab===t[0])+'" data-v5tab="'+t[0]+'">'+t[1]+'</button>';}).join('')
+  +'</div><div id="v5-body">'+body+'</div>'
+  +'<p class="v5-sr" id="v5-live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden"></p>';
+ live=$('v5-live');
+ $('v5-close').addEventListener('click',close);
+ Array.prototype.forEach.call(panel.querySelectorAll('[data-v5tab]'),function(b){
+   b.addEventListener('click',function(){tab=b.getAttribute('data-v5tab');render();});});
+ if(tab==='tools')TOOLS.forEach(function(t){if(t.bind)t.bind(H);});
+ if(tab==='data')bindData(); if(tab==='access')bindAccess();
+}
+function bindData(){
+ $('v5-export').addEventListener('click',function(){download(APP+'-v5.json',JSON.stringify({app:APP,version:5,exported:new Date().toISOString(),state:state},null,2),'application/json');announce('Exported.');});
+ $('v5-export-redacted').addEventListener('click',function(){download(APP+'-v5-redacted.json',redact(JSON.stringify({app:APP,version:5,state:state},null,2)),'application/json');announce('Redacted export downloaded.');});
+ $('v5-snapshot').addEventListener('click',function(){state.snapshots.unshift({at:new Date().toISOString(),items:JSON.parse(JSON.stringify(state.items))});
+   state.snapshots=state.snapshots.slice(0,5);save();render();announce('Snapshot taken.');});
+ var r=$('v5-restore');if(r)r.addEventListener('click',function(){var s=state.snapshots[0];if(!s)return;
+   state.items=JSON.parse(JSON.stringify(s.items||{}));save();render();announce('Snapshot restored.');});
+ $('v5-scan').addEventListener('click',function(){var n=scanSecrets(JSON.stringify(state.items));
+   out('v5-data-out',n?('Warning: '+n+' secret-looking string(s) found in v5 data. Use the redacted export and remove them before sharing.')
+                      :'No secret-looking strings found in v5 data.');});
+ $('v5-wipe').addEventListener('click',function(){if(!confirm('Erase all v5 data for this app in this browser? Export first if unsure.'))return;
+   state.items={};state.snapshots=[];save();render();announce('v5 data erased.');});
+ $('v5-import').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;
+   if(f.size>2*1024*1024){out('v5-data-out','Import refused: file over 2 MB.');return;}
+   f.text().then(function(txt){var d=JSON.parse(txt);var s=d.state||d;
+     if(!s||typeof s!=='object'||typeof s.items!=='object')throw new Error('missing items object');
+     state.items=s.items;state.prefs=Object.assign(state.prefs,s.prefs||{});
+     state.snapshots=Array.isArray(s.snapshots)?s.snapshots.slice(0,5):[];save();render();announce('Import complete.');
+   }).catch(function(err){out('v5-data-out','Import failed safely, nothing changed: '+err.message);});});
+}
+function bindAccess(){
+ [['v5-pref-large','large'],['v5-pref-contrast','contrast'],['v5-pref-motion','motion']].forEach(function(pair){
+   var el=$(pair[0]);if(el)el.addEventListener('change',function(){state.prefs[pair[1]]=el.checked;save();render();});});
+ $('v5-diag').addEventListener('click',function(){var t0=performance.now();
+   var nodes=document.getElementsByTagName('*').length;
+   var entries=Object.keys(state.items).reduce(function(a,k){return a+(state.items[k]||[]).length;},0);
+   out('v5-diag-out','DOM nodes: '+nodes+'\nOrigin storage: '+(Math.round(storageBytes()/102.4)/10)+' KB\nv5 entries: '+entries
+     +'\nConnection: '+(navigator.onLine?'online':'offline (fully usable)')
+     +'\nDiagnostics took '+(performance.now()-t0).toFixed(1)+' ms. No network request was made.');});
+ $('v5-trim').addEventListener('click',function(){state.snapshots=state.snapshots.slice(0,2);
+   Object.keys(state.items).forEach(function(k){if(state.items[k].length>100)state.items[k]=state.items[k].slice(0,100);});
+   save();out('v5-diag-out','Trimmed to 2 snapshots and 100 entries per tool. Export first if you need the rest.');});
+}
+function open(){lastFocus=document.activeElement;panel.hidden=false;render();
+ var c=$('v5-close');if(c)c.focus();}
+function close(){panel.hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus();else if(fab)fab.focus();}
+function boot(){load();
+ fab=document.createElement('button');fab.className='v5-fab';fab.type='button';
+ fab.textContent='✦ v5 fixes · free';fab.setAttribute('aria-haspopup','dialog');
+ fab.addEventListener('click',function(){panel.hidden?open():close();});
+ panel=document.createElement('section');panel.className='v5-panel';panel.hidden=true;
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-label',APP_TITLE+' v5 complaint fixes');
+ document.body.appendChild(fab);document.body.appendChild(panel);
+ document.addEventListener('keydown',function(e){
+   if(e.altKey&&(e.key==='5')){e.preventDefault();panel.hidden?open():close();}
+   else if(e.key==='Escape'&&!panel.hidden)close();});
+ window.addEventListener('online',function(){if(!panel.hidden&&tab==='data')render();});
+ window.addEventListener('offline',function(){if(!panel.hidden&&tab==='data')render();});
+}
+window.__APP_V5__={app:APP,version:5,features:V5_FEATURES,helpers:H,pure:(typeof PURE!=='undefined'?PURE:{}),
+ open:function(){if(panel)open();},close:function(){if(panel)close();}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+</body>
+</html>
