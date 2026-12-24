@@ -6,7 +6,7 @@
 <title>FlowBoard — Kanban</title>
 <meta name="description" content="Kanban boards with drag-and-drop cards, checklists, WIP limits and local automations. Free, MIT, works offline in one file.">
 <meta name="theme-color" content="#0f766e">
-<!-- Original work, MIT licence. One autonomous file: no external assets, no CDN, no tracking. Works offline. -->
+<!-- Original work. One autonomous file: no external assets, no CDN, no tracking. Works offline. -->
 <style>
 :root{--accent:#0f766e}
 :root{--bg:#f6f3ec;--panel:#fffdf8;--inset:#efe9db;--ink:#191c22;--muted:#5d6470;--line:#ddd5c3;--danger:#b42318;--ok:#127a52;--warn:#9a5b00;--radius:16px;--shadow:0 1px 2px rgba(25,28,34,.05),0 14px 34px rgba(25,28,34,.08)}
@@ -159,7 +159,7 @@ function shell(o){
   <section class="stats" aria-label="Key numbers">${o.stats.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</section>
   <nav class="tabs" role="tablist" aria-label="Views">${tabs}</nav>
   <main id="main">${o.body}</main>
-  <p class="footer">${esc(o.title)} is an original, free, MIT-licensed local-first app. No account, no tracking, no external requests. Data lives in localStorage key <code>${esc(storeKey())}</code>.</p>
+  <p class="footer">${esc(o.title)} is an original, free, local-first app. No account, no tracking, no external requests. Data lives in localStorage key <code>${esc(storeKey())}</code>.</p>
   </div>`;
 }
 const searchBox=(ph='Search…')=>`<label>Search<input id="search" type="search" data-ui="search" value="${esc(state.ui.search||'')}" placeholder="${esc(ph)}" aria-label="Search"></label>`;

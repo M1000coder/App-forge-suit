@@ -135,7 +135,7 @@ function helpHTML(parity,backend,shortcuts){
  +'<div class="card"><h2>Backend / going further</h2>'+backend+'</div>'
  +'<div class="card"><h2>Keyboard shortcuts</h2><div class="table-wrap"><table><tbody>'
  +[['/','Focus the search box'],['Alt + 1…9','Switch view'],['?','Open this help'],['Esc','Close dialog'],...(shortcuts||[])].map(r=>'<tr><td><span class="kbd">'+esc(r[0])+'</span></td><td>'+esc(r[1])+'</td></tr>').join('')
- +'</tbody></table></div><p class="muted small">Free and open: MIT-licensed original code, no accounts, no tracking, no external assets. Export your data any time from Settings.</p></div>';
+ +'</tbody></table></div><p class="muted small">Free and open: original code, no accounts, no tracking, no external assets. Export your data any time from Settings.</p></div>';
 }
 function dataToolsHTML(extra=''){
  return '<div class="card"><h2>Your data</h2><p class="muted">Stored only in this browser under <code>'+KEY+'</code>. Export before clearing browser data. API keys are never stored here — they live in session storage only and vanish when the tab closes.</p><div class="row">'
