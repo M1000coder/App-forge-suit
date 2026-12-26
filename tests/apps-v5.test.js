@@ -22,4 +22,9 @@ for(const file of files){
  total+=feats.length;
  console.log('ok',file,html.length,'bytes',feats.length,'v5 fixes');
 }
+const readme=fs.readFileSync(path.join(__dirname,'..','README.md'),'utf8');
+for(const match of readme.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)){
+ const image=path.resolve(__dirname,'..',match[1]);
+ assert(fs.existsSync(image),'README image is missing: '+match[1]);
+}
 console.log('\n18/18 standalone apps passed v5;',total,'declared complaint-fix features');

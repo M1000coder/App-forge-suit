@@ -1,8 +1,8 @@
 # AppForge Suite v5
 
-![AppForge Suite hero](assets/hero.png)
+![AppForge Suite hero](assets/hero.svg)
 
-![AppForge Suite home preview](assets/preview-home.png)
+![Illustration of the AppForge Suite home launcher](assets/preview-home.svg)
 
 **18 original local-first apps, each as one autonomous HTML file — complaint-fixed and boosted beyond the originals.** V5 researched recurring public complaints in every category and implemented feasible corrections in each file: no paywall/account/ads, complete checksum export, validated import, snapshots/undo, offline status, accessibility and performance tools, plus app-specific fixes documented in [`docs/COMPLAINTS_TO_FIXES.md`](docs/COMPLAINTS_TO_FIXES.md). The v4 Pro studio remains (★ Pro / Alt+P), alongside the new v5 fixes panel. 592 declared feature areas in total (220 core + 234 Pro + 138 complaint fixes), verified file by file. Notes, tasks, link pages, booking, URL shortening, forms, kanban, habits, shared expenses, newsletters, digital products, screen recording, language lessons, AI chat, copy generation, realtime chat, automations and a shop — running offline in the browser with no account, no payment and no build step. `index.html` is the launcher; `suite.html` keeps the combined interface.
 
